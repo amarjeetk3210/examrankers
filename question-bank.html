@@ -1,0 +1,377 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="Question Bank — practice questions for competitive exams with answers and explanations.">
+<link rel="icon" href="data:,">
+<title>Question Bank</title>
+<style>
+  *{box-sizing:border-box}
+  :root{
+    --bg:#f4f6fb; --surface:#ffffff; --surface2:#eef2fa; --text:#16233c; --muted:#5b6b87;
+    --line:#dbe3f0; --brand:#0b4ea2; --brand-dark:#083a7a; --accent:#0e9f6e; --accent-bg:#e6f6ef;
+    --warn-bg:#fff4e0; --shadow:0 6px 24px rgba(16,42,86,.08);
+  }
+  @media (prefers-color-scheme:dark){
+    :root{--bg:#0d1422;--surface:#162033;--surface2:#1c2a44;--text:#eef3fc;--muted:#a9b8d0;--line:#2a3a58;--brand:#5aa2f2;--brand-dark:#8fc0ff;--accent:#3ecf8e;--accent-bg:#123527;--warn-bg:#3a2d12;--shadow:0 6px 24px rgba(0,0,0,.35)}
+  }
+  html{scroll-behavior:smooth}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;background:var(--bg);color:var(--text);line-height:1.55;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+  a{color:var(--brand)}
+  button,input{font:inherit}
+  button{min-height:40px;cursor:pointer}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 18px}
+
+  header{position:sticky;top:0;z-index:20;background:var(--surface);border-bottom:1px solid var(--line)}
+  .nav{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:62px;flex-wrap:wrap;padding-top:8px;padding-bottom:8px}
+  .brand{font-size:24px;font-weight:800;letter-spacing:-.02em;color:var(--text);text-decoration:none}
+  .brand span{color:var(--brand)}
+  nav{display:flex;gap:6px;flex-wrap:wrap}
+  nav a{color:var(--muted);text-decoration:none;font-weight:600;font-size:15px;padding:9px 12px;border-radius:8px}
+  nav a:hover{background:var(--surface2);color:var(--text)}
+
+  .hero{background:linear-gradient(135deg,var(--brand-dark),var(--brand));color:#fff;padding:52px 0 46px}
+  @media (prefers-color-scheme:dark){.hero{background:linear-gradient(135deg,#0a2c5c,#0b4ea2)}}
+  .hero h1{margin:0 0 12px;font-size:clamp(32px,6vw,52px);line-height:1.08;letter-spacing:-.03em;max-width:720px}
+  .hero p{margin:0 0 26px;font-size:18px;opacity:.92;max-width:640px}
+  .search{display:flex;gap:10px;max-width:640px;flex-wrap:wrap}
+  .search input{flex:1 1 260px;min-height:48px;border:0;border-radius:10px;padding:0 16px;font-size:16px;background:#fff;color:#16233c}
+  .btn{border:0;border-radius:10px;padding:0 20px;font-weight:700;background:var(--accent);color:#fff;min-height:48px}
+  .btn:hover{filter:brightness(1.06)}
+  .btn-secondary{background:var(--surface2);color:var(--text);border:1px solid var(--line)}
+  .stats{display:flex;gap:28px;flex-wrap:wrap;margin-top:30px}
+  .stat b{display:block;font-size:24px}
+  .stat span{font-size:14px;opacity:.85}
+
+  section{padding:42px 0 8px}
+  h2{font-size:28px;margin:0 0 8px;letter-spacing:-.02em}
+  .sub{color:var(--muted);margin:0 0 22px;max-width:680px}
+
+  .cats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px}
+  .cat{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px;text-align:left;color:var(--text);box-shadow:var(--shadow)}
+  .cat:hover{border-color:var(--brand)}
+  .cat b{display:block;font-size:17px;margin-bottom:4px}
+  .cat span{color:var(--muted);font-size:14px}
+  .cat .count{display:inline-block;margin-top:12px;background:var(--surface2);border-radius:999px;padding:3px 10px;font-size:13px;font-weight:700;color:var(--brand)}
+
+  .filters{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 20px}
+  .pill{border:1px solid var(--line);background:var(--surface);color:var(--text);border-radius:999px;padding:0 16px;font-weight:600}
+  .pill[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:#fff}
+
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px}
+  @media (max-width:420px){.grid{grid-template-columns:1fr}}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px;box-shadow:var(--shadow);display:flex;flex-direction:column}
+  .tag{align-self:flex-start;background:var(--surface2);color:var(--brand);font-size:12px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;border-radius:999px;padding:4px 10px;margin-bottom:12px}
+  .card h3{margin:0 0 14px;font-size:17px;line-height:1.45}
+  .opts{list-style:none;margin:0 0 16px;padding:0;display:grid;gap:8px}
+  .opts li{border:1px solid var(--line);border-radius:9px;padding:9px 12px;font-size:15px}
+  .opts li.correct{background:var(--accent-bg);border-color:var(--accent);font-weight:700}
+  .answer{display:none;background:var(--accent-bg);border-radius:9px;padding:12px 14px;font-size:15px;margin-bottom:14px}
+  .answer.show{display:block}
+  .answer b{color:var(--accent)}
+  .card .toggle{margin-top:auto;align-self:flex-start;background:none;border:0;color:var(--brand);font-weight:700;padding:6px 2px}
+  .empty{display:none;background:var(--surface);border:1px dashed var(--line);border-radius:14px;padding:32px;text-align:center;color:var(--muted)}
+  .empty.show{display:block}
+
+  .quiz{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:26px;box-shadow:var(--shadow);margin-bottom:48px}
+  .quiz-head{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;align-items:center}
+  .progress{height:8px;background:var(--surface2);border-radius:999px;overflow:hidden;margin:18px 0}
+  .progress i{display:block;height:100%;width:0;background:var(--accent);transition:width .3s}
+  .quiz-opts{display:grid;gap:10px;margin:18px 0}
+  .quiz-opts button{text-align:left;background:var(--surface);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:13px 16px;font-size:16px}
+  .quiz-opts button:hover{border-color:var(--brand)}
+  .quiz-opts button.right{background:var(--accent-bg);border-color:var(--accent);font-weight:700}
+  .quiz-opts button.wrong{background:var(--warn-bg);border-color:#d99a26;font-weight:700}
+  .quiz-opts button:disabled{cursor:default;opacity:1}
+  .feedback{min-height:26px;font-weight:600}
+  .hidden{display:none!important}
+
+  footer{border-top:1px solid var(--line);background:var(--surface);padding:30px 0 38px;margin-top:20px}
+  .foot{display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap;color:var(--muted);font-size:14px}
+  .foot b{color:var(--text);font-size:17px}
+  footer nav a{padding:8px 10px}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="#top">Question <span>Bank</span></a>
+    <nav aria-label="Main">
+      <a href="#categories">Categories</a>
+      <a href="#questions">Questions</a>
+      <a href="#practice">Practice Test</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <div class="hero">
+    <div class="wrap">
+      <h1>Practice questions for competitive exams</h1>
+      <p>General Knowledge, Maths, Reasoning, English and Science — with answers and short explanations for every question.</p>
+      <form class="search" id="searchForm">
+        <input id="searchInput" type="search" placeholder="Search questions…" aria-label="Search questions">
+        <button class="btn" type="submit">Search</button>
+      </form>
+      <div class="stats">
+        <div class="stat"><b id="statTotal">–</b><span>Questions</span></div>
+        <div class="stat"><b id="statCats">–</b><span>Categories</span></div>
+        <div class="stat"><b>Free</b><span>For everyone</span></div>
+      </div>
+    </div>
+  </div>
+
+  <section id="categories">
+    <div class="wrap">
+      <h2>Categories</h2>
+      <p class="sub">Choose a subject to see only its questions.</p>
+      <div class="cats" id="catGrid"></div>
+    </div>
+  </section>
+
+  <section id="questions">
+    <div class="wrap">
+      <h2>Questions</h2>
+      <p class="sub" id="resultInfo">All questions</p>
+      <div class="filters" id="filters"></div>
+      <div class="grid" id="grid"></div>
+      <div class="empty" id="empty">No questions match your search. Try a different word or category.</div>
+    </div>
+  </section>
+
+  <section id="practice">
+    <div class="wrap">
+      <h2>Practice Test</h2>
+      <p class="sub">Answer one question at a time and see your score at the end.</p>
+      <div class="quiz">
+        <div id="quizStart">
+          <p style="margin-top:0">A quick mixed test from all categories. You get instant feedback after every answer.</p>
+          <button class="btn" id="startBtn" type="button">Start Practice Test</button>
+        </div>
+        <div id="quizPlay" class="hidden">
+          <div class="quiz-head">
+            <strong id="quizStep"></strong>
+            <span id="quizScore" style="color:var(--muted)"></span>
+          </div>
+          <div class="progress"><i id="quizBar"></i></div>
+          <h3 id="quizQ" style="margin:0;font-size:19px"></h3>
+          <div class="quiz-opts" id="quizOpts"></div>
+          <p class="feedback" id="quizFeedback" aria-live="polite"></p>
+          <button class="btn hidden" id="nextBtn" type="button">Next Question</button>
+        </div>
+        <div id="quizEnd" class="hidden">
+          <h3 style="margin-top:0;font-size:24px" id="quizResult"></h3>
+          <p id="quizMessage" style="color:var(--muted)"></p>
+          <button class="btn" id="restartBtn" type="button">Try Again</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <div>
+      <b>Question Bank</b><br>
+      Practice questions with answers and explanations.<br>
+      For education purpose.
+    </div>
+    <nav aria-label="Footer">
+      <a href="#categories">Categories</a>
+      <a href="#questions">Questions</a>
+      <a href="#practice">Practice Test</a>
+    </nav>
+    <div>© 2026 Question Bank</div>
+  </div>
+</footer>
+
+<script>
+var QUESTIONS = [
+  {cat:"General Knowledge", q:"What is the capital of India?", opts:["Mumbai","New Delhi","Kolkata","Chennai"], ans:1, why:"New Delhi is the capital of India."},
+  {cat:"General Knowledge", q:"Who was the first Prime Minister of India?", opts:["Sardar Patel","Dr. Rajendra Prasad","Jawaharlal Nehru","Lal Bahadur Shastri"], ans:2, why:"Jawaharlal Nehru became India's first Prime Minister in 1947."},
+  {cat:"General Knowledge", q:"Which is the largest state of India by area?", opts:["Madhya Pradesh","Maharashtra","Uttar Pradesh","Rajasthan"], ans:3, why:"Rajasthan is India's largest state by area."},
+  {cat:"General Knowledge", q:"What is the currency of Japan?", opts:["Won","Yuan","Yen","Ringgit"], ans:2, why:"The currency of Japan is the Yen."},
+  {cat:"General Knowledge", q:"At what age can a citizen of India vote in elections?", opts:["16 years","18 years","21 years","25 years"], ans:1, why:"The minimum voting age in India is 18 years."},
+  {cat:"General Knowledge", q:"On which date was the Constitution of India adopted?", opts:["15 August 1947","26 January 1950","26 November 1949","2 October 1949"], ans:2, why:"The Constitution was adopted on 26 November 1949 and came into force on 26 January 1950."},
+  {cat:"Maths", q:"What is 15% of 200?", opts:["20","25","30","35"], ans:2, why:"15% of 200 = (15 × 200) ÷ 100 = 30."},
+  {cat:"Maths", q:"What is the square root of 144?", opts:["11","12","13","14"], ans:1, why:"12 × 12 = 144, so the square root of 144 is 12."},
+  {cat:"Maths", q:"What is the average of 10, 20 and 30?", opts:["15","20","25","30"], ans:1, why:"Average = (10 + 20 + 30) ÷ 3 = 60 ÷ 3 = 20."},
+  {cat:"Maths", q:"If a train travels 120 km in 2 hours, what is its speed?", opts:["40 km/h","50 km/h","60 km/h","80 km/h"], ans:2, why:"Speed = Distance ÷ Time = 120 ÷ 2 = 60 km/h."},
+  {cat:"Reasoning", q:"What comes next in the series: 2, 4, 8, 16, …?", opts:["20","24","32","64"], ans:2, why:"Each number is double the previous one, so 16 × 2 = 32."},
+  {cat:"Reasoning", q:"Which one is different from the others?", opts:["Apple","Banana","Mango","Potato"], ans:3, why:"Apple, Banana and Mango are fruits; Potato is a vegetable."},
+  {cat:"Reasoning", q:"If CAT is coded as 3120, how is DOG coded? (A=1, B=2, …)", opts:["4157","4156","4147","3157"], ans:0, why:"D=4, O=15, G=7, so DOG = 4157."},
+  {cat:"English", q:"Choose the synonym of “Happy”.", opts:["Sad","Joyful","Angry","Tired"], ans:1, why:"“Joyful” means the same as “Happy”."},
+  {cat:"English", q:"Choose the antonym of “Ancient”.", opts:["Old","Antique","Modern","Historic"], ans:2, why:"The opposite of “Ancient” is “Modern”."},
+  {cat:"English", q:"Fill in the blank: She ___ to school every day.", opts:["go","goes","going","gone"], ans:1, why:"With “she”, the verb takes -s: “She goes to school every day.”"},
+  {cat:"Science", q:"What is the chemical formula of water?", opts:["CO₂","O₂","H₂O","NaCl"], ans:2, why:"Water is made of two hydrogen atoms and one oxygen atom: H₂O."},
+  {cat:"Science", q:"Which planet is known as the Red Planet?", opts:["Venus","Mars","Jupiter","Saturn"], ans:1, why:"Mars looks red because of iron oxide on its surface."},
+  {cat:"Science", q:"What is the SI unit of force?", opts:["Joule","Watt","Newton","Pascal"], ans:2, why:"Force is measured in newtons (N)."},
+  {cat:"Science", q:"Which gas do plants release during photosynthesis?", opts:["Carbon dioxide","Nitrogen","Oxygen","Hydrogen"], ans:2, why:"Plants absorb carbon dioxide and release oxygen during photosynthesis."}
+];
+
+var CATS = ["All"];
+QUESTIONS.forEach(function(item){ if(CATS.indexOf(item.cat) === -1) CATS.push(item.cat); });
+
+var activeCat = "All";
+var searchText = "";
+var letters = ["A","B","C","D"];
+
+document.getElementById("statTotal").textContent = QUESTIONS.length;
+document.getElementById("statCats").textContent = CATS.length - 1;
+
+var catGrid = document.getElementById("catGrid");
+CATS.slice(1).forEach(function(cat){
+  var n = QUESTIONS.filter(function(x){ return x.cat === cat; }).length;
+  var b = document.createElement("button");
+  b.type = "button"; b.className = "cat";
+  b.innerHTML = "<b></b><span>Practice questions with answers</span><br><span class='count'></span>";
+  b.querySelector("b").textContent = cat;
+  b.querySelector(".count").textContent = n + " questions";
+  b.addEventListener("click", function(){
+    setCategory(cat);
+    document.getElementById("questions").scrollIntoView({behavior:"smooth"});
+  });
+  catGrid.appendChild(b);
+});
+
+var filtersEl = document.getElementById("filters");
+CATS.forEach(function(cat){
+  var b = document.createElement("button");
+  b.type = "button"; b.className = "pill"; b.textContent = cat;
+  b.setAttribute("aria-pressed", cat === activeCat ? "true" : "false");
+  b.addEventListener("click", function(){ setCategory(cat); });
+  filtersEl.appendChild(b);
+});
+
+function setCategory(cat){
+  activeCat = cat;
+  Array.prototype.forEach.call(filtersEl.children, function(b){
+    b.setAttribute("aria-pressed", b.textContent === cat ? "true" : "false");
+  });
+  render();
+}
+
+function render(){
+  var grid = document.getElementById("grid");
+  grid.innerHTML = "";
+  var list = QUESTIONS.filter(function(item){
+    var inCat = activeCat === "All" || item.cat === activeCat;
+    var hay = (item.q + " " + item.cat + " " + item.opts.join(" ")).toLowerCase();
+    return inCat && hay.indexOf(searchText) !== -1;
+  });
+  document.getElementById("resultInfo").textContent =
+    list.length + (list.length === 1 ? " question" : " questions") +
+    (activeCat === "All" ? " in all categories" : " in " + activeCat) +
+    (searchText ? " matching “" + searchText + "”" : "");
+  document.getElementById("empty").className = "empty" + (list.length ? "" : " show");
+
+  list.forEach(function(item){
+    var card = document.createElement("article");
+    card.className = "card";
+    var tag = document.createElement("span"); tag.className = "tag"; tag.textContent = item.cat;
+    var h = document.createElement("h3"); h.textContent = item.q;
+    var ul = document.createElement("ul"); ul.className = "opts";
+    item.opts.forEach(function(opt, i){
+      var li = document.createElement("li");
+      li.textContent = letters[i] + ". " + opt;
+      ul.appendChild(li);
+    });
+    var ans = document.createElement("div"); ans.className = "answer";
+    ans.innerHTML = "<b>Answer: </b>";
+    ans.appendChild(document.createTextNode(letters[item.ans] + ". " + item.opts[item.ans] + " — " + item.why));
+    var toggle = document.createElement("button");
+    toggle.type = "button"; toggle.className = "toggle"; toggle.textContent = "Show Answer";
+    toggle.addEventListener("click", function(){
+      var show = ans.classList.toggle("show");
+      ul.children[item.ans].classList.toggle("correct", show);
+      toggle.textContent = show ? "Hide Answer" : "Show Answer";
+    });
+    card.appendChild(tag); card.appendChild(h); card.appendChild(ul);
+    card.appendChild(ans); card.appendChild(toggle);
+    grid.appendChild(card);
+  });
+}
+
+document.getElementById("searchForm").addEventListener("submit", function(e){
+  e.preventDefault();
+  searchText = document.getElementById("searchInput").value.trim().toLowerCase();
+  render();
+  document.getElementById("questions").scrollIntoView({behavior:"smooth"});
+});
+document.getElementById("searchInput").addEventListener("input", function(e){
+  searchText = e.target.value.trim().toLowerCase();
+  render();
+});
+
+/* Practice test */
+var quiz = [], qi = 0, score = 0;
+function shuffle(a){
+  a = a.slice();
+  for(var i = a.length - 1; i > 0; i--){
+    var j = Math.floor(Math.random() * (i + 1));
+    var t = a[i]; a[i] = a[j]; a[j] = t;
+  }
+  return a;
+}
+function startQuiz(){
+  quiz = shuffle(QUESTIONS).slice(0, 10);
+  qi = 0; score = 0;
+  document.getElementById("quizStart").classList.add("hidden");
+  document.getElementById("quizEnd").classList.add("hidden");
+  document.getElementById("quizPlay").classList.remove("hidden");
+  showQuiz();
+}
+function showQuiz(){
+  var item = quiz[qi];
+  document.getElementById("quizStep").textContent = "Question " + (qi + 1) + " of " + quiz.length + " · " + item.cat;
+  document.getElementById("quizScore").textContent = "Score: " + score;
+  document.getElementById("quizBar").style.width = (qi / quiz.length * 100) + "%";
+  document.getElementById("quizQ").textContent = item.q;
+  document.getElementById("quizFeedback").textContent = "";
+  document.getElementById("nextBtn").classList.add("hidden");
+  document.getElementById("nextBtn").textContent = qi === quiz.length - 1 ? "See Result" : "Next Question";
+  var box = document.getElementById("quizOpts");
+  box.innerHTML = "";
+  item.opts.forEach(function(opt, i){
+    var b = document.createElement("button");
+    b.type = "button";
+    b.textContent = letters[i] + ". " + opt;
+    b.addEventListener("click", function(){
+      Array.prototype.forEach.call(box.children, function(x){ x.disabled = true; });
+      box.children[item.ans].classList.add("right");
+      if(i === item.ans){
+        score++;
+        document.getElementById("quizFeedback").textContent = "Correct! " + item.why;
+      } else {
+        b.classList.add("wrong");
+        document.getElementById("quizFeedback").textContent = "Not quite. " + item.why;
+      }
+      document.getElementById("quizScore").textContent = "Score: " + score;
+      document.getElementById("quizBar").style.width = ((qi + 1) / quiz.length * 100) + "%";
+      document.getElementById("nextBtn").classList.remove("hidden");
+    });
+    box.appendChild(b);
+  });
+}
+document.getElementById("startBtn").addEventListener("click", startQuiz);
+document.getElementById("restartBtn").addEventListener("click", startQuiz);
+document.getElementById("nextBtn").addEventListener("click", function(){
+  qi++;
+  if(qi < quiz.length){ showQuiz(); return; }
+  document.getElementById("quizPlay").classList.add("hidden");
+  document.getElementById("quizEnd").classList.remove("hidden");
+  document.getElementById("quizResult").textContent = "Your score: " + score + " / " + quiz.length;
+  document.getElementById("quizMessage").textContent =
+    score === quiz.length ? "Perfect score. Excellent work!" :
+    score >= quiz.length * 0.7 ? "Very good. Keep practising to reach a perfect score." :
+    score >= quiz.length * 0.4 ? "Good effort. Review the explanations above and try again." :
+    "Keep practising — go through the questions above and try once more.";
+});
+
+render();
+</script>
+</body>
+</html>
