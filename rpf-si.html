@@ -1318,13 +1318,17 @@ body.yct .sol-ans { border-left: 4px solid #0E5C43; }
 body.yct .attempted-card { border-color: #E6E2D8; border-radius: 16px; }
 body.yct .tool-btn.is-on { color: #0E5C43; border-color: #0E5C43; }
 
-/* --- YCT series page: subject tabs, chapter chips, suggested next, weak chapters --- */
-body.yct .yct-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin: 18px 0 10px; }
-body.yct .yct-tab { border: 1.5px solid #E6E2D8; background: #fff; color: #33463B; border-radius: 99px; padding: 9px 16px; font-weight: 700; font-size: 14.5px; cursor: pointer; min-height: 44px; }
-body.yct .yct-tab.is-on { background: #0E5C43; border-color: #0E5C43; color: #fff; }
-body.yct .yct-chips { display: flex; gap: 8px; flex-wrap: wrap; margin: 0 0 16px; }
-body.yct .yct-chip { border: 1px solid #E6E2D8; background: #F3F6F2; color: #33463B; border-radius: 99px; padding: 7px 13px; font-weight: 600; font-size: 13.5px; cursor: pointer; min-height: 40px; }
-body.yct .yct-chip.is-on { background: #E4F0E9; border-color: #0E5C43; color: #0E5C43; }
+/* --- YCT series page: subject jump nav, grouped subject sections, suggested next, weak chapters --- */
+body.yct .yct-jump { display: flex; gap: 8px; flex-wrap: wrap; margin: 18px 0 6px; }
+body.yct .yct-jump a { border: 1.5px solid #E6E2D8; background: #fff; color: #0E5C43; border-radius: 99px; padding: 9px 16px; font-weight: 700; font-size: 14.5px; text-decoration: none; min-height: 44px; display: inline-flex; align-items: center; }
+body.yct .yct-jump a:hover { background: #E4F0E9; border-color: #0E5C43; }
+body.yct .yct-subject { margin: 26px 0 8px; }
+body.yct .yct-subject-head { background: #0E5C43; color: #fff; border-radius: 12px; padding: 14px 18px; display: flex; gap: 12px; align-items: baseline; justify-content: space-between; flex-wrap: wrap; }
+body.yct .yct-subject-head h2 { margin: 0; font-size: 21px; color: #fff; }
+body.yct .yct-subject-head h2 .yct-subject-en { font-size: 15px; font-weight: 600; opacity: .85; }
+body.yct .yct-subject-count { font-weight: 700; font-size: 14px; white-space: nowrap; }
+body.yct .yct-chapter { margin: 16px 0 6px; }
+body.yct .yct-chapter-head { margin-top: 10px; }
 body.yct .yct-suggest { background: #fff; border: 1px solid #E6E2D8; border-left: 4px solid #0E5C43; border-radius: 16px; padding: 16px 18px; margin: 0 0 18px; display: flex; gap: 14px; align-items: center; flex-wrap: wrap; box-shadow: 0 1px 2px rgba(27,42,34,.06), 0 8px 24px rgba(27,42,34,.08); }
 body.yct .yct-suggest b { color: #1B2A22; }
 body.yct .yct-suggest .yct-suggest-meta { color: #68786D; font-weight: 600; }
@@ -2378,25 +2382,21 @@ body.yct .yct-submit-sec:hover { background: #0A4634; }
           var yearList = Object.keys(years).sort().reverse().join(", ");
           var isYct = def.key === "ycthin";
           var rows = "", lastYg = null;
-          var yctTabsHtml = "", yctSuggestHtml = "", yctInfoRows = "", avgAccHtml = "";
+          var yctJumpHtml = "", yctSuggestHtml = "", yctInfoRows = "", avgAccHtml = "";
           if (isYct) {
-            var subCounts = { all: items.length, phy: 0, che: 0, bio: 0, com: 0, env: 0 };
             var chapters = [];
             var chMap = {};
             items.forEach(function (it) {
               var yc2 = yctChapterOfId(it.c.id);
-              subCounts[yc2.kind]++;
               if (!chMap[yc2.chapter]) { chMap[yc2.chapter] = { key: yc2.chapter, label: yctChapterLabel(it), count: 0 }; chapters.push(chMap[yc2.chapter]); }
               chMap[yc2.chapter].count++;
             });
-            var tabDefs = [["all", "सभी"], ["phy", "भौतिकी"], ["che", "रसायन विज्ञान"], ["bio", "जीव विज्ञान"], ["com", "कंप्यूटर"], ["env", "पर्यावरण"]];
-            yctTabsHtml = '<div class="yct-tabs" role="tablist">' + tabDefs.map(function (td, k) {
-              return '<button class="yct-tab' + (k === 0 ? ' is-on' : '') + '" type="button" data-yct-tab="' + td[0] + '">' + td[1] + ' <span class="num">(' + subCounts[td[0]] + ')</span></button>';
-            }).join("") + '</div>' +
-            '<div class="yct-chips">' + '<button class="yct-chip is-on" type="button" data-yct-chip="all">सभी अध्याय</button>' +
-            chapters.map(function (ch) {
-              return '<button class="yct-chip" type="button" data-yct-chip="' + ch.key + '">' + esc(ch.label) + ' <span class="num">(' + ch.count + ')</span></button>';
-            }).join("") + '</div>';
+            /* YCT series page: hamesha dikhne wale grouped sections —
+               Subject → Chapter → Part; tab/chip filter hataya gaya */
+            var yctSubDefs = [["phy", "भौतिक विज्ञान", "Physics", "भौतिकी"], ["che", "रसायन विज्ञान", "Chemistry", "रसायन"], ["bio", "जीव विज्ञान", "Biology", "जीव"], ["com", "कंप्यूटर", "Computer", "कंप्यूटर"], ["env", "पर्यावरण", "Environment", "पर्यावरण"]];
+            yctJumpHtml = '<nav class="yct-jump" aria-label="विषय पर जाएँ">' + yctSubDefs.map(function (sd) {
+              return '<a href="#yct-sub-' + sd[0] + '">' + sd[3] + '</a>';
+            }).join("") + '</nav>';
             var next = null, worst = null, worstAcc = 101;
             items.forEach(function (it) { if (!attemptedIds[it.c.id] && !next) next = it; });
             if (!next) {
@@ -2429,14 +2429,27 @@ body.yct .yct-submit-sec:hover { background: #0A4634; }
               }
             });
             if (accN) avgAccHtml = '<span>औसत स्कोर: <b class="num">' + Math.round(accSum / accN) + '%</b></span>';
-            var lastCh = null;
-            items.forEach(function (it) {
-              var ch2 = yctChapterOfId(it.c.id);
-              if (ch2.chapter !== lastCh) {
-                lastCh = ch2.chapter;
-                rows += '<div class="year-divider" data-yct-chapter="' + ch2.chapter + '"><b class="num">' + esc(yctChapterLabel(it)) + '</b><span>' + chMap[ch2.chapter].count + ' पेपर</span></div>';
-              }
-              rows += testRowHtml(it, def);
+            yctSubDefs.forEach(function (sd) {
+              var subItems = items.filter(function (it) { return yctChapterOfId(it.c.id).kind === sd[0]; });
+              if (!subItems.length) return;
+              var subQ = 0;
+              subItems.forEach(function (it) { subQ += it.c.questions.length; });
+              var chKeys = [], chSeen = {};
+              subItems.forEach(function (it) { var k = yctChapterOfId(it.c.id).chapter; if (!chSeen[k]) { chSeen[k] = true; chKeys.push(k); } });
+              rows += '<section class="yct-subject" id="yct-sub-' + sd[0] + '">' +
+                '<div class="yct-subject-head"><h2>' + esc(sd[1]) + ' <span class="yct-subject-en">(' + sd[2] + ')</span></h2>' +
+                '<span class="yct-subject-count num">' + subItems.length + ' भाग · ' + subQ + ' सवाल · ' + chKeys.length + ' अध्याय</span></div>';
+              chKeys.forEach(function (ck) {
+                var chItems = subItems.filter(function (it) { return yctChapterOfId(it.c.id).chapter === ck; });
+                var chQ = 0;
+                chItems.forEach(function (it) { chQ += it.c.questions.length; });
+                var chNum = ck.indexOf("-") > 0 ? ck.split("-")[1] : "1";
+                rows += '<div class="yct-chapter" data-yct-chapter="' + ck + '">' +
+                  '<div class="year-divider yct-chapter-head"><b class="num">अध्याय ' + chNum + ': ' + esc(yctChapterLabel(chItems[0])) + '</b><span>' + chItems.length + ' भाग · ' + chQ + ' सवाल</span></div>';
+                chItems.forEach(function (it) { rows += testRowHtml(it, def); });
+                rows += '</div>';
+              });
+              rows += '</section>';
             });
           } else {
             items.forEach(function (it, ii) {
@@ -2477,7 +2490,7 @@ body.yct .yct-submit-sec:hover { background: #0A4634; }
               '<div><dt>भाषा / Language</dt><dd>' + seriesLangLabel(items, def.key) + '</dd></div>' +
             '</dl></div>' +
             '</div></section>' +
-            (isYct ? yctSuggestHtml + yctTabsHtml : '') + '<div class="test-list">' + rows + '</div>' +
+            (isYct ? yctSuggestHtml + yctJumpHtml : '') + '<div class="test-list">' + rows + '</div>' +
             '</div>';
         }
 
@@ -2599,40 +2612,6 @@ body.yct .yct-submit-sec:hover { background: #0A4634; }
           var open = panel.hidden;
           panel.hidden = !open;
           siBtn.setAttribute("aria-expanded", open ? "true" : "false");
-        });
-        /* YCT series page: subject tabs + chapter chips se test list filter */
-        var yctTabBtns = app.querySelectorAll("[data-yct-tab]");
-        var yctChipBtns = app.querySelectorAll("[data-yct-chip]");
-        function yctFilterRows(sub, ch) {
-          app.querySelectorAll("#series-page .test-row").forEach(function (row) {
-            var show = true;
-            if (sub && sub !== "all") show = row.getAttribute("data-yct-subject") === sub;
-            if (ch && ch !== "all") show = row.getAttribute("data-yct-chapter") === ch;
-            row.style.display = show ? "" : "none";
-          });
-          app.querySelectorAll("#series-page .year-divider[data-yct-chapter]").forEach(function (dv) {
-            var dch = dv.getAttribute("data-yct-chapter");
-            var show = true;
-            if (sub && sub !== "all") show = (dch.indexOf(sub + "-") === 0 || dch === sub);
-            if (ch && ch !== "all") show = (dch === ch);
-            dv.style.display = show ? "" : "none";
-          });
-        }
-        yctTabBtns.forEach(function (b) {
-          b.addEventListener("click", function () {
-            var sub = b.getAttribute("data-yct-tab");
-            yctTabBtns.forEach(function (x) { x.classList.toggle("is-on", x === b); });
-            yctChipBtns.forEach(function (x) { x.classList.toggle("is-on", x.getAttribute("data-yct-chip") === "all"); });
-            yctFilterRows(sub, null);
-          });
-        });
-        yctChipBtns.forEach(function (b) {
-          b.addEventListener("click", function () {
-            var ch = b.getAttribute("data-yct-chip");
-            yctChipBtns.forEach(function (x) { x.classList.toggle("is-on", x === b); });
-            yctTabBtns.forEach(function (x) { x.classList.toggle("is-on", x.getAttribute("data-yct-tab") === "all"); });
-            yctFilterRows(null, ch);
-          });
         });
         /* data-start ke click delegated handler sambhalta hai (neeche) —
            search wale cards baad mein bante hain, unpar bhi chalega */
