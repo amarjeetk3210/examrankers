@@ -1944,6 +1944,10 @@ body.yct .yct-submit-sec:hover { background: #0A4634; }
       function esc(s) {
         return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
       }
+      /* erFmt: number formatter — pehle sirf renderHome() ke andar local
+         tha, isliye renderPyqAnalysis() se click par "erFmt is not defined"
+         ReferenceError aata tha aur Analysis view kabhi nahi khulta tha. */
+      function erFmt(n) { return n.toLocaleString("en-IN"); }
       function fmtTime(sec) {
         var m = Math.floor(sec / 60), s = sec % 60;
         return (m < 10 ? "0" : "") + m + ":" + (s < 10 ? "0" : "") + s;
