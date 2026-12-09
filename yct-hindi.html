@@ -4159,6 +4159,47 @@ body.yct .yct-submit-sec:hover { background: #0A4634; }
         });
         return worst;
       }
+      /* सेक्शन-वार समय: हर सवाल पर बिताए सेकंड (qTimes, हर result में
+         पहले से save है — पुराने attempts पर भी दिखता है) को section
+         boundaries से जोड़कर. Question Paper view और pause का समय इसमें
+         नहीं गिना जाता. */
+      function maxSectionTime(t, r) {
+        var secs = getSections(t);
+        if (!secs || secs.length < 2) return null;
+        var total = 0, maxT = -1, maxSec = null;
+        secs.forEach(function (sec) {
+          var tm = sectionStats(t, r, sec).time;
+          total += tm;
+          if (tm > maxT) { maxT = tm; maxSec = sec; }
+        });
+        if (total <= 0 || !maxSec) return null;
+        return { sec: maxSec, time: maxT, total: total };
+      }
+      function maxTimeLineHtml(t, r) {
+        var m = maxSectionTime(t, r);
+        if (!m) return "";
+        return '<p class="worst-line">सबसे ज़्यादा समय: <b>' + esc(m.sec.name) + '</b> — <span class="num">' + fmtClock(m.time) + '</span> · कुल समय का <span class="num">' + Math.round(m.time / m.total * 100) + '%</span></p>';
+      }
+      function sectionTimeHtml(t, r) {
+        var secs = getSections(t);
+        if (!secs || secs.length < 2) return "";
+        var total = 0, rows = [];
+        secs.forEach(function (sec) { var st = sectionStats(t, r, sec); total += st.time; rows.push({ sec: sec, st: st }); });
+        if (total <= 0) return "";
+        var m = maxSectionTime(t, r);
+        var trs = rows.map(function (x) {
+          var pct = Math.round(x.st.time / total * 100);
+          var avgTxt = x.st.attempted > 0 ? fmtTime(Math.round(x.st.time / x.st.attempted)) : "—";
+          return '<tr' + (m && x.sec.name === m.sec.name ? ' class="worst-row"' : '') + '><td data-label="Section">' + esc(x.sec.name) + '</td>' +
+            '<td data-label="समय" class="num">' + fmtClock(x.st.time) + '</td>' +
+            '<td data-label="कुल समय का %" class="num">' + pct + '%</td>' +
+            '<td data-label="प्रति सवाल" class="num">' + avgTxt + '</td></tr>';
+        }).join("");
+        return '<section class="tb-card"><h2>सेक्शन-वार समय</h2>' +
+          '<table class="tb-table resp-table"><thead><tr><th>Section</th><th>समय</th><th>कुल समय का %</th><th>प्रति सवाल</th></tr></thead><tbody>' + trs + '</tbody></table>' +
+          maxTimeLineHtml(t, r) +
+          '<p class="yct-note">सवाल देखते/हल करते हुए बिताया समय — Question Paper view का समय इसमें नहीं गिना जाता।</p></section>';
+      }
       function yctChapterOfId(id) {
         var m = /^yct-hin-(phy|che|bio)-(\d+)-/.exec(id);
         if (m) return { kind: m[1], chapter: m[1] + "-" + m[2], subject: YCT_SUBJECTS[m[1]] };
@@ -4852,6 +4893,7 @@ body.yct .yct-submit-sec:hover { background: #0A4634; }
           '</section>' +
 
           resultSectionHtml +
+          sectionTimeHtml(t, r) +
           resultChapterHtml +
 
           '<section class="tb-card">' +
@@ -4950,6 +4992,7 @@ body.yct .yct-submit-sec:hover { background: #0A4634; }
         }).join("") + sectionalRow("Total", null, true);
         var worstSectionLineHtml = (_aWorst && _secs.length > 1)
           ? '<p class="worst-line">सबसे ज़्यादा गलती: <b>' + esc(_aWorst.sec.name) + '</b> — <span class="num">' + _aWorst.st.wrong + '</span> गलत · एक्यूरेसी <span class="num">' + _aWorst.st.acc + '%</span></p>' : '';
+        var maxTimeLine = maxTimeLineHtml(t, r);
         var weakChaptersHtml = "";
         if (t.theme === "yct") {
           var weak = yctWeakChapters();
@@ -5036,6 +5079,7 @@ body.yct .yct-submit-sec:hover { background: #0A4634; }
               '<th>Section</th><th>Marks</th><th>Questions</th><th>Attempted</th><th>Correct</th><th>Incorrect</th><th>Skipped</th><th>Score</th><th>Accuracy</th><th>Time Taken</th><th>Date</th>' +
             '</tr></thead><tbody>' + sectionalRowsHtml + '</tbody></table>' +
             worstSectionLineHtml +
+            maxTimeLine +
             '<div class="stacked-bar" aria-hidden="true">' + seg(r.correct, "#12a150") + seg(r.wrong, "#e23b3b") + seg(r.skipped, "#cbd5e1") + '</div>' +
           '</section>' +
 
