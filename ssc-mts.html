@@ -661,6 +661,13 @@
       .q-tag { font-size: 13.5px; font-weight: 700; color: var(--primary); letter-spacing: .02em; }
       .q-text { font-size: 19.5px; font-weight: 600; margin: 6px 0 18px; line-height: 1.5; }
       .q-en-inline { font-size: 17px; color: var(--muted); font-weight: 500; }
+      .q-both { display: grid; grid-template-columns: 1fr; gap: 0; }
+      .q-both .q-text { margin: 6px 0 18px; }
+      .q-both .q-en { color: var(--muted); font-size: 17px; font-weight: 500; border-top: 1px dashed var(--line); padding-top: 10px; margin-top: -4px; }
+      @media (min-width: 901px) {
+        .q-both { grid-template-columns: 1fr 1fr; gap: 20px; }
+        .q-both .q-en { border-top: 0; border-left: 1px solid var(--line); padding-top: 0; padding-left: 20px; margin-top: 6px; color: #42526a; }
+      }
       .opt-en-inline { font-size: 15.5px; color: var(--muted); font-weight: 500; }
       .lang-slash { color: var(--muted); font-weight: 500; }
       .opt-row.right .opt-en-inline, .opt-row.right .lang-slash,
@@ -1238,6 +1245,21 @@
       .er-pyq-strip b{font-family:"Poppins","Hind",sans-serif;font-size:16.5px;color:#141a24}
       .er-pyq-strip span{color:var(--muted);font-size:14.5px;font-weight:600}
       .er-pyq-strip button{margin-left:auto}
+      .pyq-sum{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0 18px}
+      .pyq-sum>div{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 14px;box-shadow:var(--shadow)}
+      .pyq-sum b{font-size:19px;display:block}
+      .pyq-sum span{color:var(--muted);font-size:13px;font-weight:600}
+      .pyq-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+      .pyq-card{background:#fff;border:1px solid var(--line);border-radius:13px;padding:16px;box-shadow:var(--shadow)}
+      .pyq-card h3{margin:0 0 4px;font-size:17px;font-family:"Poppins","Hind",sans-serif}
+      .pyq-meta{color:var(--muted);font-size:13.5px;margin:0 0 10px;line-height:1.5}
+      .pyq-bar-row{display:flex;align-items:center;gap:8px;font-size:13.5px;margin:5px 0}
+      .pyq-bar-row>span:first-child{flex:0 0 128px;font-weight:600;overflow-wrap:anywhere}
+      .pyq-bar-row .bar-track{flex:1;min-width:0}
+      .pyq-bar-row .num{flex:0 0 auto}
+      .pyq-rep{font-size:13.5px;color:var(--muted);margin:10px 0 0;line-height:1.55}
+      .pyq-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+      .pyq-note{color:var(--muted);font-size:13px;line-height:1.6;margin-top:18px}
       .er-why-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:16px}
       @media(max-width:1000px){.er-why-grid{grid-template-columns:repeat(2,1fr)}}
       @media(max-width:520px){.er-why-grid{grid-template-columns:1fr}}
@@ -1523,12 +1545,12 @@ body.yct .yct-submit-sec:hover { background: #0A4634; }
          alag files mein hain aur sirf tab load hote hain jab woh test
          khola jaye (ensureTestData). Pehle saare 428 tests ke 41,954
          sawal page khulte hi load hote the, isliye site dheemi thi. */
-      var TB_SOURCES = {"pyqmts1":{"file":"assets/t/pyqmts1.js","global":"__TB_pyqmts1"},"pyqmts2":{"file":"assets/t/pyqmts2.js","global":"__TB_pyqmts2"},"pyqmts3":{"file":"assets/t/pyqmts3.js","global":"__TB_pyqmts3"},"pyqmts2023-14sep-s1":{"file":"assets/t/pyqmts2023-14sep-s1.js","global":"__TB_pyqmts2023-14sep-s1"},"pyqmts2023-14sep-s2":{"file":"assets/t/pyqmts2023-14sep-s2.js","global":"__TB_pyqmts2023-14sep-s2"},"pyqmts2023-14sep-s3":{"file":"assets/t/pyqmts2023-14sep-s3.js","global":"__TB_pyqmts2023-14sep-s3"},"pyqmts2023-13sep-s1":{"file":"assets/t/pyqmts2023-13sep-s1.js","global":"__TB_pyqmts2023-13sep-s1"},"pyqmts2023-13sep-s2":{"file":"assets/t/pyqmts2023-13sep-s2.js","global":"__TB_pyqmts2023-13sep-s2"},"pyqmts2023-13sep-s3":{"file":"assets/t/pyqmts2023-13sep-s3.js","global":"__TB_pyqmts2023-13sep-s3"},"pyqmts2023-12sep-s1":{"file":"assets/t/pyqmts2023-12sep-s1.js","global":"__TB_pyqmts2023-12sep-s1"},"pyqmts2023-12sep-s2":{"file":"assets/t/pyqmts2023-12sep-s2.js","global":"__TB_pyqmts2023-12sep-s2"},"pyqmts2023-12sep-s3":{"file":"assets/t/pyqmts2023-12sep-s3.js","global":"__TB_pyqmts2023-12sep-s3"},"pyqmts2023-11sep-s1":{"file":"assets/t/pyqmts2023-11sep-s1.js","global":"__TB_pyqmts2023-11sep-s1"},"pyqmts2023-11sep-s2":{"file":"assets/t/pyqmts2023-11sep-s2.js","global":"__TB_pyqmts2023-11sep-s2"},"pyqmts2023-11sep-s3":{"file":"assets/t/pyqmts2023-11sep-s3.js","global":"__TB_pyqmts2023-11sep-s3"},"pyqmts2023-8sep-s1":{"file":"assets/t/pyqmts2023-8sep-s1.js","global":"__TB_pyqmts2023-8sep-s1"},"pyqmts2023-8sep-s3":{"file":"assets/t/pyqmts2023-8sep-s3.js","global":"__TB_pyqmts2023-8sep-s3"},"pyqmts2023-6sep-s1":{"file":"assets/t/pyqmts2023-6sep-s1.js","global":"__TB_pyqmts2023-6sep-s1"},"pyqmts2023-6sep-s2":{"file":"assets/t/pyqmts2023-6sep-s2.js","global":"__TB_pyqmts2023-6sep-s2"},"pyqmts2023-6sep-s3":{"file":"assets/t/pyqmts2023-6sep-s3.js","global":"__TB_pyqmts2023-6sep-s3"},"pyqmts2023-5sep-s1":{"file":"assets/t/pyqmts2023-5sep-s1.js","global":"__TB_pyqmts2023-5sep-s1"},"pyqmts2023-5sep-s2":{"file":"assets/t/pyqmts2023-5sep-s2.js","global":"__TB_pyqmts2023-5sep-s2"},"pyqmts2023-5sep-s3":{"file":"assets/t/pyqmts2023-5sep-s3.js","global":"__TB_pyqmts2023-5sep-s3"},"pyqmts2023-4sep-s1":{"file":"assets/t/pyqmts2023-4sep-s1.js","global":"__TB_pyqmts2023-4sep-s1"},"pyqmts2023-4sep-s2":{"file":"assets/t/pyqmts2023-4sep-s2.js","global":"__TB_pyqmts2023-4sep-s2"},"pyqmts2023-4sep-s3":{"file":"assets/t/pyqmts2023-4sep-s3.js","global":"__TB_pyqmts2023-4sep-s3"},"pyqmts2023-1sep-s1":{"file":"assets/t/pyqmts2023-1sep-s1.js","global":"__TB_pyqmts2023-1sep-s1"},"pyqmts2023-1sep-s2":{"file":"assets/t/pyqmts2023-1sep-s2.js","global":"__TB_pyqmts2023-1sep-s2"},"pyqmts2023-1sep-s3":{"file":"assets/t/pyqmts2023-1sep-s3.js","global":"__TB_pyqmts2023-1sep-s3"}};
+      var TB_SOURCES = {"pyqmts1":{"file":"assets/t/pyqmts1.js","global":"__TB_pyqmts1"},"pyqmts2":{"file":"assets/t/pyqmts2.js","global":"__TB_pyqmts2"},"pyqmts3":{"file":"assets/t/pyqmts3.js","global":"__TB_pyqmts3"},"pyqmts2023-14sep-s1":{"file":"assets/t/pyqmts2023-14sep-s1.js","global":"__TB_pyqmts2023-14sep-s1"},"pyqmts2023-14sep-s2":{"file":"assets/t/pyqmts2023-14sep-s2.js","global":"__TB_pyqmts2023-14sep-s2"},"pyqmts2023-14sep-s3":{"file":"assets/t/pyqmts2023-14sep-s3.js","global":"__TB_pyqmts2023-14sep-s3"},"pyqmts2023-13sep-s1":{"file":"assets/t/pyqmts2023-13sep-s1.js","global":"__TB_pyqmts2023-13sep-s1"},"pyqmts2023-13sep-s2":{"file":"assets/t/pyqmts2023-13sep-s2.js","global":"__TB_pyqmts2023-13sep-s2"},"pyqmts2023-13sep-s3":{"file":"assets/t/pyqmts2023-13sep-s3.js","global":"__TB_pyqmts2023-13sep-s3"},"pyqmts2023-12sep-s1":{"file":"assets/t/pyqmts2023-12sep-s1.js","global":"__TB_pyqmts2023-12sep-s1"},"pyqmts2023-12sep-s2":{"file":"assets/t/pyqmts2023-12sep-s2.js","global":"__TB_pyqmts2023-12sep-s2"},"pyqmts2023-12sep-s3":{"file":"assets/t/pyqmts2023-12sep-s3.js","global":"__TB_pyqmts2023-12sep-s3"},"pyqmts2023-11sep-s1":{"file":"assets/t/pyqmts2023-11sep-s1.js","global":"__TB_pyqmts2023-11sep-s1"},"pyqmts2023-11sep-s2":{"file":"assets/t/pyqmts2023-11sep-s2.js","global":"__TB_pyqmts2023-11sep-s2"},"pyqmts2023-11sep-s3":{"file":"assets/t/pyqmts2023-11sep-s3.js","global":"__TB_pyqmts2023-11sep-s3"},"pyqmts2023-8sep-s1":{"file":"assets/t/pyqmts2023-8sep-s1.js","global":"__TB_pyqmts2023-8sep-s1"},"pyqmts2023-8sep-s3":{"file":"assets/t/pyqmts2023-8sep-s3.js","global":"__TB_pyqmts2023-8sep-s3"},"pyqmts2023-6sep-s1":{"file":"assets/t/pyqmts2023-6sep-s1.js","global":"__TB_pyqmts2023-6sep-s1"},"pyqmts2023-6sep-s2":{"file":"assets/t/pyqmts2023-6sep-s2.js","global":"__TB_pyqmts2023-6sep-s2"},"pyqmts2023-6sep-s3":{"file":"assets/t/pyqmts2023-6sep-s3.js","global":"__TB_pyqmts2023-6sep-s3"},"pyqmts2023-5sep-s1":{"file":"assets/t/pyqmts2023-5sep-s1.js","global":"__TB_pyqmts2023-5sep-s1"},"pyqmts2023-5sep-s2":{"file":"assets/t/pyqmts2023-5sep-s2.js","global":"__TB_pyqmts2023-5sep-s2"},"pyqmts2023-5sep-s3":{"file":"assets/t/pyqmts2023-5sep-s3.js","global":"__TB_pyqmts2023-5sep-s3"},"pyqmts2023-4sep-s1":{"file":"assets/t/pyqmts2023-4sep-s1.js","global":"__TB_pyqmts2023-4sep-s1"},"pyqmts2023-4sep-s2":{"file":"assets/t/pyqmts2023-4sep-s2.js","global":"__TB_pyqmts2023-4sep-s2"},"pyqmts2023-4sep-s3":{"file":"assets/t/pyqmts2023-4sep-s3.js","global":"__TB_pyqmts2023-4sep-s3"},"pyqmts2023-1sep-s1":{"file":"assets/t/pyqmts2023-1sep-s1.js","global":"__TB_pyqmts2023-1sep-s1"},"pyqmts2023-1sep-s2":{"file":"assets/t/pyqmts2023-1sep-s2.js","global":"__TB_pyqmts2023-1sep-s2"},"pyqmts2023-1sep-s3":{"file":"assets/t/pyqmts2023-1sep-s3.js","global":"__TB_pyqmts2023-1sep-s3"},"pyqmts-an-mock1":{"file":"assets/t/pyqmts-an-mock1.js","global":"__TB_pyqmts-an-mock1"}};
       var TB_ICONS_META = ["<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M6 2.5h9L19 6.5v15H6z\"/><path d=\"M14.5 2.5v4.5H19M9 11h6M9 14.5h6M9 18h4\"/></svg>", "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 3l7 3v5c0 4.6-3 8.1-7 10-4-1.9-7-5.4-7-10V6z\"/><path d=\"M9 11.5l2.2 2.2L15.5 9.5\"/></svg>", "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 3l7 3v5c0 4.6-3 8.1-7 10-4-1.9-7-5.4-7-10V6z\"/><path d=\"M9 11.5l2.2 2.2L15.5 9.5\"/></svg>", "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M10 3v5.2L4.9 18a2 2 0 0 0 1.8 3h10.6a2 2 0 0 0 1.8-3L14 8.2V3\"/><path d=\"M8.5 3h7\"/><path d=\"M7.4 14.5h9.2\"/><circle cx=\"12\" cy=\"17.2\" r=\"1.1\"/><circle cx=\"14.6\" cy=\"16.4\" r=\"0.7\"/></svg>"];
       /* har row: [id, name, en, minutes, neg, negLabel, marksEach, sortKey,
          flags(enOnly=1,hiOnly=2,langLockHi=4,langLockEn=8), iconIdx, src,
          sawalGinti, scoringSawal, harSawalKeVikalp, bhasha(hasHi=1,hasEn=2)] */
-      var TB_INDEX = [["pyqmts1","SSC MTS 2024 — 30 Sep Shift 1","SSC MTS 2024 Original Paper · 30 Sep 2024, Shift 1",90,1,"1 (Session II)",3,null,0,0,"pyqmts1",90,90,"444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444",3],["pyqmts2","SSC MTS 2024 — 30 Sep Shift 2","SSC MTS 2024 Original Paper · 30 Sep 2024, Shift 2",90,1,"1 (Session II)",3,null,0,0,"pyqmts2",90,90,"444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444",3],["pyqmts3","SSC MTS 2024 — 30 Sep Shift 3","SSC MTS 2024 Original Paper · 30 Sep 2024, Shift 3",90,1,"1 (Session II)",3,null,0,0,"pyqmts3",90,90,"444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444",3],["pyqmts2023-14sep-s1","SSC MTS 2023 — 14 Sep Shift 1","SSC MTS 2023 Original Paper · 14 Sep 2023, Shift 1 (9:00 AM – 11:00 AM)",90,1,"1 (Session II)",3,{"year":2023,"date":-914,"shift":1},0,0,"pyqmts2023-14sep-s1",90,90,"444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444",3],["pyqmts2023-14sep-s2","SSC MTS 2023 — 14 Sep Shift 2","SSC MTS 2023 Original Paper · 14 Sep 2023, Shift 2 (12:30 PM – 2:30 PM)",90,1,"1 (Session II)",3,{"year":2023,"date":-914,"shift":2},0,0,"pyqmts2023-14sep-s2",90,90,"444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444",3],["pyqmts2023-14sep-s3","SSC MTS 2023 — 14 Sep Shift 3","SSC MTS 2023 Original Paper · 14 Sep 2023, Shift 3 (4:00 PM – 6:00 PM)",90,1,"1 (Session II)",3,{"year":2023,"date":-914,"shift":3},0,0,"pyqmts2023-14sep-s3",90,90,"444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444",3],["pyqmts2023-13sep-s1","SSC MTS 2023 — 13 Sep Shift 1","SSC MTS 2023 Original Paper · 13 Sep 2023, Shift 1 (9:00 AM – 11:00 AM)",90,1,"1 (Session II)",3,{"year":2023,"date":-913,"shift":1},0,0,"pyqmts2023-13sep-s1",90,90,"444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444",3],["pyqmts2023-13sep-s2","SSC MTS 2023 — 13 Sep Shift 2","SSC MTS 2023 Original Paper · 13 Sep 2023, Shift 2 (12:30 PM – 2:30 PM)",90,1,"1 (Session II)",3,{"year":2023,"date":-913,"shift":2},0,0,"pyqmts2023-13sep-s2",90,90,"444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444",3],["pyqmts2023-13sep-s3","SSC MTS 2023 — 13 Sep Shift 3","SSC MTS 2023 Original Paper · 13 Sep 2023, Shift 3 (4:00 PM – 6:00 PM)",90,1,"1 (Session II)",3,{"year":2023,"date":-913,"shift":3},0,0,"pyqmts2023-13sep-s3",90,90,"444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444",3],["pyqmts2023-12sep-s1","SSC MTS 2023 — 12 Sep Shift 1","SSC MTS 2023 Original Paper · 12 Sep 2023, Shift 1 (9:00 AM – 11:00 AM)",90,1,"1 (Session II)",3,{"year":2023,"date":-912,"shift":1},0,0,"pyqmts2023-12sep-s1",90,90,"444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444",3],["pyqmts2023-12sep-s2","SSC MTS 2023 — 12 Sep Shift 2","SSC MTS 2023 Original Paper · 12 Sep 2023, Shift 2 (12:30 PM – 2:30 PM)",90,1,"1 (Session II)",3,{"year":2023,"date":-912,"shift":2},0,0,"pyqmts2023-12sep-s2",90,90,"444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444",3],["pyqmts2023-12sep-s3","SSC MTS 2023 — 12 Sep Shift 3","SSC MTS 2023 Original Paper · 12 Sep 2023, Shift 3 (4:00 PM – 6:00 PM)",90,1,"1 (Session II)",3,{"year":2023,"date":-912,"shift":3},0,0,"pyqmts2023-12sep-s3",90,90,"444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444",3],["pyqmts2023-11sep-s1","SSC MTS 2023 — 11 Sep Shift 1","SSC MTS 2023 Original Paper · 11 Sep 2023, Shift 1 (9:00 AM – 11:00 AM)",90,1,"1 (Session II)",3,{"year":2023,"date":-911,"shift":1},0,0,"pyqmts2023-11sep-s1",90,90,"444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444",3],["pyqmts2023-11sep-s2","SSC MTS 2023 — 11 Sep Shift 2","SSC MTS 2023 Original Paper · 11 Sep 2023, Shift 2 (12:30 PM – 2:30 PM)",90,1,"1 (Session II)",3,{"year":2023,"date":-911,"shift":2},0,0,"pyqmts2023-11sep-s2",90,90,"444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444",3],["pyqmts2023-11sep-s3","SSC MTS 2023 — 11 Sep Shift 3","SSC MTS 2023 Original Paper · 11 Sep 2023, Shift 3 (4:00 PM – 6:00 PM)",90,1,"1 (Session II)",3,{"year":2023,"date":-911,"shift":3},0,0,"pyqmts2023-11sep-s3",90,90,"444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444",3],["pyqmts2023-8sep-s1","SSC MTS 2023 — 8 Sep Shift 1","SSC MTS 2023 Original Paper · 8 Sep 2023, Shift 1 (9:00 AM – 11:00 AM)",90,1,"1 (Session II)",3,{"year":2023,"date":-908,"shift":1},0,0,"pyqmts2023-8sep-s1",90,90,"444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444",3],["pyqmts2023-8sep-s3","SSC MTS 2023 — 8 Sep Shift 3","SSC MTS 2023 Original Paper · 8 Sep 2023, Shift 3 (4:00 PM – 6:00 PM)",90,1,"1 (Session II)",3,{"year":2023,"date":-908,"shift":3},0,0,"pyqmts2023-8sep-s3",90,90,"444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444",3],["pyqmts2023-6sep-s1","SSC MTS 2023 — 6 Sep Shift 1","SSC MTS 2023 Original Paper · 6 Sep 2023, Shift 1 (9:00 AM – 11:00 AM)",90,1,"1 (Session II)",3,{"year":2023,"date":-906,"shift":1},0,0,"pyqmts2023-6sep-s1",90,90,"444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444",3],["pyqmts2023-6sep-s2","SSC MTS 2023 — 6 Sep Shift 2","SSC MTS 2023 Original Paper · 6 Sep 2023, Shift 2 (12:30 PM – 2:30 PM)",90,1,"1 (Session II)",3,{"year":2023,"date":-906,"shift":2},0,0,"pyqmts2023-6sep-s2",90,90,"444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444",3],["pyqmts2023-6sep-s3","SSC MTS 2023 — 6 Sep Shift 3","SSC MTS 2023 Original Paper · 6 Sep 2023, Shift 3 (4:00 PM – 6:00 PM)",90,1,"1 (Session II)",3,{"year":2023,"date":-906,"shift":3},0,0,"pyqmts2023-6sep-s3",90,90,"444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444",3],["pyqmts2023-5sep-s1","SSC MTS 2023 — 5 Sep Shift 1","SSC MTS 2023 Original Paper · 5 Sep 2023, Shift 1 (9:00 AM – 11:00 AM)",90,1,"1 (Session II)",3,{"year":2023,"date":-905,"shift":1},0,0,"pyqmts2023-5sep-s1",90,90,"444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444",3],["pyqmts2023-5sep-s2","SSC MTS 2023 — 5 Sep Shift 2","SSC MTS 2023 Original Paper · 5 Sep 2023, Shift 2 (12:30 PM – 2:30 PM)",90,1,"1 (Session II)",3,{"year":2023,"date":-905,"shift":2},0,0,"pyqmts2023-5sep-s2",90,90,"444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444",3],["pyqmts2023-5sep-s3","SSC MTS 2023 — 5 Sep Shift 3","SSC MTS 2023 Original Paper · 5 Sep 2023, Shift 3 (4:00 PM – 6:00 PM)",90,1,"1 (Session II)",3,{"year":2023,"date":-905,"shift":3},0,0,"pyqmts2023-5sep-s3",90,90,"444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444",3],["pyqmts2023-4sep-s1","SSC MTS 2023 — 4 Sep Shift 1","SSC MTS 2023 Original Paper · 4 Sep 2023, Shift 1 (9:00 AM – 11:00 AM)",90,1,"1 (Session II)",3,{"year":2023,"date":-904,"shift":1},0,0,"pyqmts2023-4sep-s1",90,90,"444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444",3],["pyqmts2023-4sep-s2","SSC MTS 2023 — 4 Sep Shift 2","SSC MTS 2023 Original Paper · 4 Sep 2023, Shift 2 (12:30 PM – 2:30 PM)",90,1,"1 (Session II)",3,{"year":2023,"date":-904,"shift":2},0,0,"pyqmts2023-4sep-s2",90,90,"444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444",3],["pyqmts2023-4sep-s3","SSC MTS 2023 — 4 Sep Shift 3","SSC MTS 2023 Original Paper · 4 Sep 2023, Shift 3 (4:00 PM – 6:00 PM)",90,1,"1 (Session II)",3,{"year":2023,"date":-904,"shift":3},0,0,"pyqmts2023-4sep-s3",90,90,"444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444",3],["pyqmts2023-1sep-s1","SSC MTS 2023 — 1 Sep Shift 1","SSC MTS 2023 Original Paper · 1 Sep 2023, Shift 1 (9:00 AM – 11:00 AM)",90,1,"1 (Session II)",3,{"year":2023,"date":-901,"shift":1},0,0,"pyqmts2023-1sep-s1",90,90,"444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444",3],["pyqmts2023-1sep-s2","SSC MTS 2023 — 1 Sep Shift 2","SSC MTS 2023 Original Paper · 1 Sep 2023, Shift 2 (12:30 PM – 2:30 PM)",90,1,"1 (Session II)",3,{"year":2023,"date":-901,"shift":2},0,0,"pyqmts2023-1sep-s2",90,90,"444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444",3],["pyqmts2023-1sep-s3","SSC MTS 2023 — 1 Sep Shift 3","SSC MTS 2023 Original Paper · 1 Sep 2023, Shift 3 (4:00 PM – 6:00 PM)",90,1,"1 (Session II)",3,{"year":2023,"date":-901,"shift":3},0,0,"pyqmts2023-1sep-s3",90,90,"444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444",3]];;
+      var TB_INDEX = [["pyqmts1","SSC MTS 2024 — 30 Sep Shift 1","SSC MTS 2024 Original Paper · 30 Sep 2024, Shift 1",90,1,"1 (Session II)",3,null,0,0,"pyqmts1",90,90,"444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444",3],["pyqmts2","SSC MTS 2024 — 30 Sep Shift 2","SSC MTS 2024 Original Paper · 30 Sep 2024, Shift 2",90,1,"1 (Session II)",3,null,0,0,"pyqmts2",90,90,"444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444",3],["pyqmts3","SSC MTS 2024 — 30 Sep Shift 3","SSC MTS 2024 Original Paper · 30 Sep 2024, Shift 3",90,1,"1 (Session II)",3,null,0,0,"pyqmts3",90,90,"444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444",3],["pyqmts2023-14sep-s1","SSC MTS 2023 — 14 Sep Shift 1","SSC MTS 2023 Original Paper · 14 Sep 2023, Shift 1 (9:00 AM – 11:00 AM)",90,1,"1 (Session II)",3,{"year":2023,"date":-914,"shift":1},0,0,"pyqmts2023-14sep-s1",90,90,"444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444",3],["pyqmts2023-14sep-s2","SSC MTS 2023 — 14 Sep Shift 2","SSC MTS 2023 Original Paper · 14 Sep 2023, Shift 2 (12:30 PM – 2:30 PM)",90,1,"1 (Session II)",3,{"year":2023,"date":-914,"shift":2},0,0,"pyqmts2023-14sep-s2",90,90,"444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444",3],["pyqmts2023-14sep-s3","SSC MTS 2023 — 14 Sep Shift 3","SSC MTS 2023 Original Paper · 14 Sep 2023, Shift 3 (4:00 PM – 6:00 PM)",90,1,"1 (Session II)",3,{"year":2023,"date":-914,"shift":3},0,0,"pyqmts2023-14sep-s3",90,90,"444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444",3],["pyqmts2023-13sep-s1","SSC MTS 2023 — 13 Sep Shift 1","SSC MTS 2023 Original Paper · 13 Sep 2023, Shift 1 (9:00 AM – 11:00 AM)",90,1,"1 (Session II)",3,{"year":2023,"date":-913,"shift":1},0,0,"pyqmts2023-13sep-s1",90,90,"444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444",3],["pyqmts2023-13sep-s2","SSC MTS 2023 — 13 Sep Shift 2","SSC MTS 2023 Original Paper · 13 Sep 2023, Shift 2 (12:30 PM – 2:30 PM)",90,1,"1 (Session II)",3,{"year":2023,"date":-913,"shift":2},0,0,"pyqmts2023-13sep-s2",90,90,"444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444",3],["pyqmts2023-13sep-s3","SSC MTS 2023 — 13 Sep Shift 3","SSC MTS 2023 Original Paper · 13 Sep 2023, Shift 3 (4:00 PM – 6:00 PM)",90,1,"1 (Session II)",3,{"year":2023,"date":-913,"shift":3},0,0,"pyqmts2023-13sep-s3",90,90,"444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444",3],["pyqmts2023-12sep-s1","SSC MTS 2023 — 12 Sep Shift 1","SSC MTS 2023 Original Paper · 12 Sep 2023, Shift 1 (9:00 AM – 11:00 AM)",90,1,"1 (Session II)",3,{"year":2023,"date":-912,"shift":1},0,0,"pyqmts2023-12sep-s1",90,90,"444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444",3],["pyqmts2023-12sep-s2","SSC MTS 2023 — 12 Sep Shift 2","SSC MTS 2023 Original Paper · 12 Sep 2023, Shift 2 (12:30 PM – 2:30 PM)",90,1,"1 (Session II)",3,{"year":2023,"date":-912,"shift":2},0,0,"pyqmts2023-12sep-s2",90,90,"444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444",3],["pyqmts2023-12sep-s3","SSC MTS 2023 — 12 Sep Shift 3","SSC MTS 2023 Original Paper · 12 Sep 2023, Shift 3 (4:00 PM – 6:00 PM)",90,1,"1 (Session II)",3,{"year":2023,"date":-912,"shift":3},0,0,"pyqmts2023-12sep-s3",90,90,"444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444",3],["pyqmts2023-11sep-s1","SSC MTS 2023 — 11 Sep Shift 1","SSC MTS 2023 Original Paper · 11 Sep 2023, Shift 1 (9:00 AM – 11:00 AM)",90,1,"1 (Session II)",3,{"year":2023,"date":-911,"shift":1},0,0,"pyqmts2023-11sep-s1",90,90,"444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444",3],["pyqmts2023-11sep-s2","SSC MTS 2023 — 11 Sep Shift 2","SSC MTS 2023 Original Paper · 11 Sep 2023, Shift 2 (12:30 PM – 2:30 PM)",90,1,"1 (Session II)",3,{"year":2023,"date":-911,"shift":2},0,0,"pyqmts2023-11sep-s2",90,90,"444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444",3],["pyqmts2023-11sep-s3","SSC MTS 2023 — 11 Sep Shift 3","SSC MTS 2023 Original Paper · 11 Sep 2023, Shift 3 (4:00 PM – 6:00 PM)",90,1,"1 (Session II)",3,{"year":2023,"date":-911,"shift":3},0,0,"pyqmts2023-11sep-s3",90,90,"444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444",3],["pyqmts2023-8sep-s1","SSC MTS 2023 — 8 Sep Shift 1","SSC MTS 2023 Original Paper · 8 Sep 2023, Shift 1 (9:00 AM – 11:00 AM)",90,1,"1 (Session II)",3,{"year":2023,"date":-908,"shift":1},0,0,"pyqmts2023-8sep-s1",90,90,"444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444",3],["pyqmts2023-8sep-s3","SSC MTS 2023 — 8 Sep Shift 3","SSC MTS 2023 Original Paper · 8 Sep 2023, Shift 3 (4:00 PM – 6:00 PM)",90,1,"1 (Session II)",3,{"year":2023,"date":-908,"shift":3},0,0,"pyqmts2023-8sep-s3",90,90,"444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444",3],["pyqmts2023-6sep-s1","SSC MTS 2023 — 6 Sep Shift 1","SSC MTS 2023 Original Paper · 6 Sep 2023, Shift 1 (9:00 AM – 11:00 AM)",90,1,"1 (Session II)",3,{"year":2023,"date":-906,"shift":1},0,0,"pyqmts2023-6sep-s1",90,90,"444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444",3],["pyqmts2023-6sep-s2","SSC MTS 2023 — 6 Sep Shift 2","SSC MTS 2023 Original Paper · 6 Sep 2023, Shift 2 (12:30 PM – 2:30 PM)",90,1,"1 (Session II)",3,{"year":2023,"date":-906,"shift":2},0,0,"pyqmts2023-6sep-s2",90,90,"444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444",3],["pyqmts2023-6sep-s3","SSC MTS 2023 — 6 Sep Shift 3","SSC MTS 2023 Original Paper · 6 Sep 2023, Shift 3 (4:00 PM – 6:00 PM)",90,1,"1 (Session II)",3,{"year":2023,"date":-906,"shift":3},0,0,"pyqmts2023-6sep-s3",90,90,"444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444",3],["pyqmts2023-5sep-s1","SSC MTS 2023 — 5 Sep Shift 1","SSC MTS 2023 Original Paper · 5 Sep 2023, Shift 1 (9:00 AM – 11:00 AM)",90,1,"1 (Session II)",3,{"year":2023,"date":-905,"shift":1},0,0,"pyqmts2023-5sep-s1",90,90,"444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444",3],["pyqmts2023-5sep-s2","SSC MTS 2023 — 5 Sep Shift 2","SSC MTS 2023 Original Paper · 5 Sep 2023, Shift 2 (12:30 PM – 2:30 PM)",90,1,"1 (Session II)",3,{"year":2023,"date":-905,"shift":2},0,0,"pyqmts2023-5sep-s2",90,90,"444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444",3],["pyqmts2023-5sep-s3","SSC MTS 2023 — 5 Sep Shift 3","SSC MTS 2023 Original Paper · 5 Sep 2023, Shift 3 (4:00 PM – 6:00 PM)",90,1,"1 (Session II)",3,{"year":2023,"date":-905,"shift":3},0,0,"pyqmts2023-5sep-s3",90,90,"444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444",3],["pyqmts2023-4sep-s1","SSC MTS 2023 — 4 Sep Shift 1","SSC MTS 2023 Original Paper · 4 Sep 2023, Shift 1 (9:00 AM – 11:00 AM)",90,1,"1 (Session II)",3,{"year":2023,"date":-904,"shift":1},0,0,"pyqmts2023-4sep-s1",90,90,"444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444",3],["pyqmts2023-4sep-s2","SSC MTS 2023 — 4 Sep Shift 2","SSC MTS 2023 Original Paper · 4 Sep 2023, Shift 2 (12:30 PM – 2:30 PM)",90,1,"1 (Session II)",3,{"year":2023,"date":-904,"shift":2},0,0,"pyqmts2023-4sep-s2",90,90,"444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444",3],["pyqmts2023-4sep-s3","SSC MTS 2023 — 4 Sep Shift 3","SSC MTS 2023 Original Paper · 4 Sep 2023, Shift 3 (4:00 PM – 6:00 PM)",90,1,"1 (Session II)",3,{"year":2023,"date":-904,"shift":3},0,0,"pyqmts2023-4sep-s3",90,90,"444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444",3],["pyqmts2023-1sep-s1","SSC MTS 2023 — 1 Sep Shift 1","SSC MTS 2023 Original Paper · 1 Sep 2023, Shift 1 (9:00 AM – 11:00 AM)",90,1,"1 (Session II)",3,{"year":2023,"date":-901,"shift":1},0,0,"pyqmts2023-1sep-s1",90,90,"444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444",3],["pyqmts2023-1sep-s2","SSC MTS 2023 — 1 Sep Shift 2","SSC MTS 2023 Original Paper · 1 Sep 2023, Shift 2 (12:30 PM – 2:30 PM)",90,1,"1 (Session II)",3,{"year":2023,"date":-901,"shift":2},0,0,"pyqmts2023-1sep-s2",90,90,"444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444",3],["pyqmts2023-1sep-s3","SSC MTS 2023 — 1 Sep Shift 3","SSC MTS 2023 Original Paper · 1 Sep 2023, Shift 3 (4:00 PM – 6:00 PM)",90,1,"1 (Session II)",3,{"year":2023,"date":-901,"shift":3},0,0,"pyqmts2023-1sep-s3",90,90,"444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444",3],["pyqmts-an-mock1","SSC MTS — Mixed Mock (PYQ Analysis)","SSC MTS Mixed Mock · 90 PYQs from 2023–2024 papers",90,1,"1",3,{"year":2026,"date":0,"shift":0},0,0,"pyqmts-an-mock1",90,90,"444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444",3]];;
       var CATEGORIES = TB_INDEX.map(function (r) {
         var c = {
           id: r[0], name: r[1], icon: TB_ICONS_META[r[9]],
@@ -1558,6 +1580,7 @@ body.yct .yct-submit-sec:hover { background: #0A4634; }
         return c;
       });
       TB_INDEX = null;
+      var PYQ_ANALYSIS = {"generated":"2026-12-09","papers":505,"questions":48885,"repeatedTotal":56,"newTests":21,"exams":[{"key":"ntpc","title":"RRB NTPC CBT-1","file":"rrb-ntpc.html","papers":108,"years":{"2026":4,"2025":104},"totalQ":10800,"effQ":10800,"qpp":"100","minutes":90,"neg":"1/3","sections":[["गणित",30],["रीज़निंग",30],["सामान्य जागरूकता",40]],"note":"","repeated":8,"mock":"pyqntpc-an-mock1","rep":null},{"key":"ycthin","title":"सामान्य विज्ञान (हिंदी)","file":"yct-hindi.html","papers":77,"years":{"2026":77},"totalQ":6931,"effQ":6826,"qpp":"77 / 78 / 80 / 81 / 83 / 84 / 86 / 87 / 89 / 90 / 94 / 95 / 96 / 97 / 98","minutes":90,"neg":"1/3","sections":[["भौतिकी",1822],["रसायन विज्ञान",1925],["जीव विज्ञान",2002],["कंप्यूटर",680],["पर्यावरण",502]],"note":"किताब के अध्याय-वार सवाल — गिनती बैंक से की गई है, परीक्षा पैटर्न नहीं।","repeated":0,"mock":null,"rep":null},{"key":"alp","title":"RRB ALP CBT-1","file":"rrb-alp.html","papers":45,"years":{"2026":9,"2025":11,"2024":15,"2018":10},"totalQ":3369,"effQ":3369,"qpp":"75 (एक पेपर 69 सवाल)","minutes":60,"neg":"1/3","sections":[["गणित",20],["रीज़निंग",25],["सामान्य विज्ञान",20],["सामान्य जागरूकता",10]],"note":"","repeated":0,"mock":"pyq2026-an-mock1","rep":null},{"key":"cgl","title":"SSC CGL Tier 1","file":"ssc-cgl.html","papers":39,"years":{"2025":3,"2024":36},"totalQ":3900,"effQ":3759,"qpp":"100","minutes":60,"neg":"0.5","sections":[["सामान्य जागरूकता",25],["रीज़निंग",25],["मात्रात्मक योग्यता",25],["अंग्रेज़ी",25]],"note":"","repeated":2,"mock":"pyqcgl-an-mock1","rep":null},{"key":"chsl","title":"SSC CHSL Tier 1","file":"ssc-chsl.html","papers":39,"years":{"2025":3,"2024":36},"totalQ":3900,"effQ":3900,"qpp":"100","minutes":60,"neg":"0.5","sections":[["सामान्य जागरूकता",25],["रीज़निंग",25],["मात्रात्मक योग्यता",25],["अंग्रेज़ी",25]],"note":"","repeated":9,"mock":"pyqchsl-an-mock1","rep":null},{"key":"gd","title":"SSC GD Constable","file":"ssc-gd.html","papers":29,"years":{"2025":2,"2024":27},"totalQ":2320,"effQ":2320,"qpp":"80","minutes":60,"neg":"0.25","sections":[["रीज़निंग",20],["सामान्य ज्ञान",20],["गणित",20],["अंग्रेज़ी/हिंदी",20]],"note":"","repeated":33,"mock":"pyqgd-an-mock1","rep":"pyqgd-an-rep1"},{"key":"mts","title":"SSC MTS","file":"ssc-mts.html","papers":29,"years":{"2024":3,"2023":26},"totalQ":2610,"effQ":2610,"qpp":"90","minutes":90,"neg":"1 (Session II)","sections":[["संख्यात्मक योग्यता",20],["रीज़निंग",20],["सामान्य जागरूकता",25],["अंग्रेज़ी",25]],"note":"दो सत्रों में परीक्षा: सत्र 1 — संख्यात्मक + रीज़निंग, सत्र 2 — सामान्य जागरूकता + अंग्रेज़ी।","repeated":1,"mock":"pyqmts-an-mock1","rep":null},{"key":"technician","title":"RRB Technician","file":"rrb-technician.html","papers":27,"years":{"2024":27},"totalQ":2700,"effQ":2699,"qpp":"100","minutes":90,"neg":"1/3","sections":[["गणित",25],["रीज़निंग",25],["सामान्य विज्ञान",40],["सामान्य जागरूकता",10]],"note":"","repeated":2,"mock":"pyqtechnician-an-mock1","rep":null},{"key":"afcat","title":"AFCAT","file":"afcat.html","papers":24,"years":{"2025":18,"2024":6},"totalQ":2400,"effQ":2400,"qpp":"100","minutes":120,"neg":"1","sections":[["सामान्य जागरूकता",25],["वर्बल",25],["संख्यात्मक योग्यता",18],["रीज़निंग",32]],"note":"","repeated":7,"mock":"pyqafcat-an-mock1","rep":null},{"key":"je","title":"RRB JE CBT-1","file":"rrb-je.html","papers":17,"years":{"2024":9,"2019":8},"totalQ":1700,"effQ":1696,"qpp":"100","minutes":90,"neg":"1/3","sections":[["गणित",30],["रीज़निंग",25],["सामान्य जागरूकता",15],["सामान्य विज्ञान",30]],"note":"","repeated":0,"mock":"pyqrrbje-an-mock1","rep":null},{"key":"rpfsi","title":"RPF SI","file":"rpf-si.html","papers":15,"years":{"2024":15},"totalQ":1800,"effQ":1800,"qpp":"120","minutes":90,"neg":"1/3","sections":[["अंकगणित",35],["रीज़निंग",35],["सामान्य जागरूकता",50]],"note":"","repeated":0,"mock":"pyqrpfsi-an-mock1","rep":null},{"key":"bpsc","title":"BPSC CCE Prelims","file":"bpsc.html","papers":13,"years":{"2025":1,"2024":1,"2023":2,"2022":1,"2021":1,"2019":1,"2018":2,"2017":1,"2015":1,"2011":1,"2008":1},"totalQ":1950,"effQ":1934,"qpp":"150","minutes":120,"neg":"नहीं है (नए पेपर में 1/3)","sections":[["सामान्य अध्ययन",150]],"note":"एक ही पेपर — 150 सवाल सामान्य अध्ययन के।","repeated":0,"mock":"pyqbpsc-an-mock1","rep":null},{"key":"cds","title":"CDS","file":"cds.html","papers":12,"years":{"2025":6,"2024":6},"totalQ":1360,"effQ":1360,"qpp":"120 / 120 / 100 (अलग पेपर)","minutes":120,"neg":"0.28","sections":[["अंग्रेज़ी",120],["सामान्य ज्ञान",120],["गणित",100]],"note":"तीन अलग पेपर — हर विषय का अपना पेपर।","repeated":0,"mock":"pyqcds-an-eng-mock1","rep":null},{"key":"ibpspo","title":"IBPS PO","file":"ibps-po.html","papers":11,"years":{"2025":4,"2024":7},"totalQ":1165,"effQ":1147,"qpp":"100 (Prelims; Mains 110/155)","minutes":60,"neg":"0.25","sections":[["अंग्रेज़ी",30],["मात्रात्मक योग्यता",35],["रीज़निंग",35]],"note":"सेक्शन बँटवारा Prelims का है; बैंक में Mains के 2 पेपर भी हैं।","repeated":0,"mock":"pyqibpspo-an-mock1","rep":null},{"key":"nda","title":"NDA","file":"nda.html","papers":8,"years":{"2025":4,"2024":4},"totalQ":1080,"effQ":1080,"qpp":"120 / 150 (अलग पेपर)","minutes":150,"neg":"1.33","sections":[["गणित",120],["GAT",150]],"note":"दो अलग पेपर — गणित और GAT।","repeated":0,"mock":"pyqnda-an-maths-mock1","rep":null},{"key":"agniveer","title":"Agniveer Army GD","file":"agniveer.html","papers":6,"years":{"2025":3,"2024":3},"totalQ":300,"effQ":300,"qpp":"50","minutes":60,"neg":"0.5","sections":[["सामान्य ज्ञान",15],["गणित",15],["रीज़निंग",10],["विज्ञान",10]],"note":"","repeated":0,"mock":"pyqagniveer-an-mock1","rep":null},{"key":"ibps","title":"IBPS Clerk Prelims","file":"ibps-clerk.html","papers":3,"years":{"2025":3},"totalQ":300,"effQ":300,"qpp":"100","minutes":60,"neg":"0.25","sections":[["अंग्रेज़ी",30],["मात्रात्मक योग्यता",35],["रीज़निंग",35]],"note":"","repeated":0,"mock":"pyqibps-an-mock1","rep":null},{"key":"groupd","title":"RRB Group D","file":"rrb-groupd.html","papers":3,"years":{"2025":3},"totalQ":300,"effQ":300,"qpp":"100","minutes":90,"neg":"1/3","sections":[["गणित",25],["रीज़निंग",30],["सामान्य विज्ञान",25],["सामान्य जागरूकता",20]],"note":"","repeated":0,"mock":"pyqgroupd-an-mock1","rep":null}]};
 
       function findCat(testId) {
         for (var i = 0; i < CATEGORIES.length; i++) {
@@ -1737,6 +1760,27 @@ body.yct .yct-submit-sec:hover { background: #0A4634; }
         }
       }
       var attempts = loadAttempts();
+      /* Result page par refresh ho to wahi result wapas dikhao — sirf isi
+         tab ke liye (sessionStorage). Naya tab kholne par hamesha home. */
+      var LAST_RESULT_KEY = "tb-last-result";
+      function saveLastResult(r) {
+        try { sessionStorage.setItem(LAST_RESULT_KEY, JSON.stringify({ testId: r.testId, attemptedAt: r.attemptedAt })); } catch (e) {}
+      }
+      function clearLastResult() {
+        try { sessionStorage.removeItem(LAST_RESULT_KEY); } catch (e) {}
+      }
+      function readLastResult() {
+        try {
+          var raw = sessionStorage.getItem(LAST_RESULT_KEY);
+          if (!raw) return null;
+          var o = JSON.parse(raw);
+          if (!o || !o.testId || !o.attemptedAt) return null;
+          for (var i = 0; i < attempts.length; i++) {
+            if (attempts[i].testId === o.testId && attempts[i].attemptedAt === o.attemptedAt) return attempts[i];
+          }
+          return null;
+        } catch (e) { return null; }
+      }
       function storeAttempts() {
         var list = attempts.slice(0, 100);
         while (list.length) {
@@ -1956,6 +2000,7 @@ body.yct .yct-submit-sec:hover { background: #0A4634; }
          apne aap chala jata hai. */
       function examKeyOf(id) {
         if (id.indexOf("pyq2025-") === 0 || id.indexOf("pyq2024-") === 0 || id.indexOf("pyq2018-") === 0) return "alp";
+        if (id.indexOf("pyq2026-") === 0) return "alp";
         if (id === "pyq" || /^pyq[0-9]$/.test(id)) return "alp";
         if (id.indexOf("pyqcgl") === 0) return "cgl";
         if (id.indexOf("pyqchsl") === 0) return "chsl";
@@ -2051,6 +2096,7 @@ body.yct .yct-submit-sec:hover { background: #0A4634; }
         }
       }
       function goHomeThen(scrollId) {
+        clearLastResult();
         saveProgress(); stopTimer(); session = null;
         var input = document.getElementById("header-search");
         if (input) input.value = "";
@@ -2221,6 +2267,7 @@ body.yct .yct-submit-sec:hover { background: #0A4634; }
           return;
         }
         if (t.closest("[data-er-allpapers]")) { goHomeThen("all-papers"); return; }
+        if (t.closest("[data-pyq-analysis]")) { renderPyqAnalysis(); return; }
         var sc = t.closest("[data-er-scroll]");
         if (sc) {
           var el2 = document.getElementById(sc.getAttribute("data-er-scroll"));
@@ -2414,6 +2461,7 @@ body.yct .yct-submit-sec:hover { background: #0A4634; }
       })();
 
       function renderHome(examKey, allPapers) {
+        clearLastResult();
         openExamKey = examKey || null;
         showAllPapers = !!allPapers && !openExamKey;
         setInstrMode(false);
@@ -2885,6 +2933,8 @@ body.yct .yct-submit-sec:hover { background: #0A4634; }
             '<div class="er-pop-list">' + erPopRows + '</div>' +
             '<div class="er-pyq-strip"><b>Previous-Year Papers</b><span>परीक्षा / साल / शिफ्ट के हिसाब से सारे <span class="num">' + erFmt(erTotalTests) + '</span> पेपर</span>' +
             '<button class="btn btn-primary btn-sm" type="button" data-er-allpapers>सारे पेपर देखें</button></div>' +
+            '<div class="er-pyq-strip"><b>PYQ Analysis</b><span>पिछले प्रश्न-पत्रों का विश्लेषण — सेक्शन वेटेज, दोहराए गए सवाल और Mixed Mock</span>' +
+            '<button class="btn btn-primary btn-sm" type="button" data-pyq-analysis>एनालिसिस देखें</button></div>' +
           '</section>';
         var erWhyHtml =
           '<section data-home-extra aria-label="ExamRank क्यों">' +
@@ -2996,6 +3046,7 @@ body.yct .yct-submit-sec:hover { background: #0A4634; }
       /* ================= INSTRUCTIONS ================= */
       var chosenMode = "exam";
       function renderInstructions(testId) {
+        clearLastResult();
         if (!erRequireLogin(function () { renderInstructions(testId); })) return;
         var entry = findCat(testId);
         if (entry && !entryLoaded(entry)) {
@@ -3247,6 +3298,7 @@ body.yct .yct-submit-sec:hover { background: #0A4634; }
       /* resume diya ho to wahi sawal, jawab, marks, language aur bacha
          hua time lekar shuru karo — timer reset nahi hota */
       function startTest(t, mode, resume, lang) {
+        clearLastResult();
         setInstrMode(false);
         setPlayerMode(true);
         applyYctTheme(t.theme === "yct" || isYctPage());
@@ -3715,7 +3767,7 @@ body.yct .yct-submit-sec:hover { background: #0A4634; }
           bodyHtml = (lang === "en" ? '<p class="lang-note">English उपलब्ध नहीं है — यह सवाल हिंदी में दिखाया गया है।</p>' : '') +
             '<p class="q-text">' + esc(q.q) + '</p>' + optsList(q.o);
         } else {
-          bodyHtml = '<p class="q-text">' + bilingualHtml(q.q, enQ, "q-en-inline") + '</p>' +
+          bodyHtml = '<div class="q-both"><p class="q-text q-hi">' + esc(q.q) + '</p><p class="q-text q-en" lang="en">' + esc(enQ) + '</p></div>' +
             optsList(q.o, enOpts);
         }
 
@@ -4114,6 +4166,7 @@ body.yct .yct-submit-sec:hover { background: #0A4634; }
       }
 
       function renderResult(r, t) {
+        saveLastResult(r);
         try { if (window.history && history.replaceState) history.replaceState(null, "", window.location.pathname); } catch (e) {}
         setInstrMode(false);
         setPlayerMode(false);
@@ -4213,6 +4266,7 @@ body.yct .yct-submit-sec:hover { background: #0A4634; }
       }
 
       function renderAnalysis(r, t) {
+        clearLastResult();
         setInstrMode(false);
         setPlayerMode(false);
         applyYctTheme(t.theme === "yct" || isYctPage());
@@ -4338,6 +4392,7 @@ body.yct .yct-submit-sec:hover { background: #0A4634; }
 
       var solState = { key: "", idx: 0, view: "q", reattemptOn: false, filter: "all" };
       function openSolutions(r, t, idx) {
+        clearLastResult();
         solState = { key: r.testId + "@" + (r.attemptedAt || 0), idx: idx || 0, view: "q", reattemptOn: false, filter: "all" };
         renderSolutions(r, t);
       }
@@ -4402,7 +4457,7 @@ body.yct .yct-submit-sec:hover { background: #0A4634; }
           bodyHtml = (lang === "en" ? '<p class="lang-note">English उपलब्ध नहीं है — यह सवाल हिंदी में दिखाया गया है।</p>' : '') +
             '<p class="q-text">' + esc(q.q) + '</p>' + solOpts(q.o);
         } else {
-          bodyHtml = '<p class="q-text">' + bilingualHtml(q.q, enQ, "q-en-inline") + '</p>' +
+          bodyHtml = '<div class="q-both"><p class="q-text q-hi">' + esc(q.q) + '</p><p class="q-text q-en" lang="en">' + esc(enQ) + '</p></div>' +
             solOpts(q.o, enOpts);
         }
 
@@ -4700,7 +4755,74 @@ body.yct .yct-submit-sec:hover { background: #0A4634; }
       }
 
       /* ================= MY RESULTS / ATTEMPTED TESTS ================= */
+      /* PYQ Analysis view — pichle papers ki ginti (bank se) + official
+         section pattern + Mixed Mock / Most Repeated tests ke button. */
+      function renderPyqAnalysis() {
+        clearLastResult();
+        setInstrMode(false);
+        setPlayerMode(false);
+        setTabs("home");
+        closeDropdowns(); closeSidebar();
+        var A = (typeof PYQ_ANALYSIS !== "undefined" && PYQ_ANALYSIS) ? PYQ_ANALYSIS : null;
+        if (!A) { renderHome(); return; }
+        var exHtml = A.exams.map(function (ex) {
+          var total = 0;
+          ex.sections.forEach(function (s) { total += s[1]; });
+          var bars = ex.sections.map(function (s) {
+            var pct = total > 0 ? Math.round(s[1] / total * 100) : 0;
+            return '<div class="pyq-bar-row"><span>' + esc(s[0]) + '</span>' +
+              '<span class="bar-track"><span class="bar-fill" style="width:' + pct + '%;background:var(--tb-cyan)"></span></span>' +
+              '<span class="num">' + erFmt(s[1]) + ' (' + pct + '%)</span></div>';
+          }).join("");
+          var yrs = Object.keys(ex.years || {}).sort();
+          var yrTxt = yrs.length ? (yrs[0] === yrs[yrs.length - 1] ? yrs[0] : yrs[0] + "–" + yrs[yrs.length - 1]) : "";
+          var acts = "";
+          if (ex.mock) acts += '<button class="btn btn-primary btn-sm" type="button" data-pyq-mock="' + ex.mock + '" data-pyq-file="' + ex.file + '">Mixed Mock दो</button>';
+          if (ex.rep) acts += '<button class="btn btn-primary btn-sm" type="button" data-pyq-mock="' + ex.rep + '" data-pyq-file="' + ex.file + '">Most Repeated दो</button>';
+          acts += '<button class="btn btn-ghost btn-sm" type="button" data-pyq-papers="' + ex.key + '" data-pyq-file="' + ex.file + '">सारे पेपर देखें</button>';
+          return '<div class="pyq-card"><h3>' + esc(ex.title) + '</h3>' +
+            '<p class="pyq-meta">' + erFmt(ex.papers) + ' पेपर' + (yrTxt ? ' · ' + yrTxt : '') + ' · ' + esc(ex.qpp) + ' सवाल/पेपर · ' + ex.minutes + ' मिनट · नेगेटिव ' + esc(ex.neg) + '</p>' +
+            bars +
+            (ex.note ? '<p class="pyq-rep">' + esc(ex.note) + '</p>' : '') +
+            '<p class="pyq-rep">2 अलग papers में दोहराए गए सवाल: <b class="num">' + erFmt(ex.repeated || 0) + '</b> · कुल सवाल: <b class="num">' + erFmt(ex.totalQ) + '</b></p>' +
+            '<div class="pyq-actions">' + acts + '</div></div>';
+        }).join("");
+        app.innerHTML =
+          '<div class="view-in">' +
+          '<button class="btn btn-ghost btn-sm" type="button" id="pyq-back">← वापस</button>' +
+          '<h2 class="section-title" style="margin-top:10px;">PYQ Analysis — पिछले प्रश्न-पत्रों का विश्लेषण</h2>' +
+          '<p class="section-sub">गिनती साइट के अपने ' + erFmt(A.papers) + ' असली पेपरों और ' + erFmt(A.questions) + ' सवालों से की गई है। सेक्शन बँटवारा आधिकारिक परीक्षा पैटर्न के अनुसार है — सवाल-दर-सवाल टॉपिक गिनती बैंक में नहीं है, इसलिए वह नहीं दिखाई गई है।</p>' +
+          '<div class="pyq-sum">' +
+            '<div><b class="num">' + erFmt(A.papers) + '</b><span>असली पेपर</span></div>' +
+            '<div><b class="num">' + erFmt(A.questions) + '</b><span>कुल सवाल</span></div>' +
+            '<div><b class="num">' + A.exams.length + '</b><span>परीक्षाएँ</span></div>' +
+            '<div><b class="num">' + erFmt(A.repeatedTotal) + '</b><span>दोहराए गए सवाल (2 papers में)</span></div>' +
+            '<div><b class="num">' + erFmt(A.newTests) + '</b><span>नए Analysis टेस्ट</span></div>' +
+          '</div>' +
+          '<div class="pyq-grid">' + exHtml + '</div>' +
+          '<p class="pyq-note">नोट: “दोहराए गए सवाल” वे हैं जिनका सवाल और चारों विकल्प दो अलग papers में हूबहू मिले (आकृति-आधारित placeholder सवाल गिने नहीं गए)। Mixed Mock में हर परीक्षा के अलग-अलग सालों के papers से सवाल चुने गए हैं — कोई सवाल नया नहीं बनाया गया है।</p>' +
+          '</div>';
+        document.getElementById("pyq-back").addEventListener("click", function () { renderHome(); });
+        app.querySelectorAll("[data-pyq-mock]").forEach(function (b) {
+          b.addEventListener("click", function () {
+            var id = b.getAttribute("data-pyq-mock"), file = b.getAttribute("data-pyq-file");
+            if (findCat(id)) { renderInstructions(id); return; }
+            window.location.href = file + "?test=" + encodeURIComponent(id);
+          });
+        });
+        app.querySelectorAll("[data-pyq-papers]").forEach(function (b) {
+          b.addEventListener("click", function () {
+            var key = b.getAttribute("data-pyq-papers"), file = b.getAttribute("data-pyq-file");
+            var here = (window.location.pathname || "").split("/").pop() || "index.html";
+            if (here === file) { renderHome(key); return; }
+            window.location.href = file;
+          });
+        });
+        window.scrollTo(0, 0);
+      }
+
       function renderAttempts() {
+        clearLastResult();
         if (!erRequireLogin(function () { renderAttempts(); })) return;
         setInstrMode(false);
         setPlayerMode(false);
@@ -4785,7 +4907,39 @@ body.yct .yct-submit-sec:hover { background: #0A4634; }
         window.scrollTo(0, 0);
       }
 
-      renderHome();
+      /* Result page par refresh: wahi result wapas dikhao (sirf isi tab
+         ke liye — sessionStorage; naya tab kholne par hamesha home). */
+      (function () {
+        var id = null;
+        try { id = new URLSearchParams(window.location.search).get("test"); } catch (e) { id = null; }
+        if (!id && window.location.hash) {
+          var hm = window.location.hash.replace(/^#/, "").match(/(?:^|&)test=([^&]*)/);
+          if (hm) { try { id = decodeURIComponent(hm[1]); } catch (e) { id = hm[1]; } }
+        }
+        if (id) {
+          var entry = findCat(id);
+          if (entry) {
+            if (getProgress(id)) { resumeTest(id); return; }
+            withTestData(id, function () {
+              var t = getTest(id);
+              if (!t) { renderHome(); return; }
+              if (!erRequireLogin(function () { renderInstructions(id); })) return;
+              closeDropdowns(); closeSidebar();
+              startTest(t, "exam", null, t.langLock || "both");
+            });
+            return;
+          }
+        }
+        var lr = readLastResult();
+        if (lr) {
+          withTestData(lr.testId, function () {
+            var t = getTest(lr.testId);
+            if (t) { renderResult(lr, t); } else { renderHome(); }
+          });
+          return;
+        }
+        renderHome();
+      })();
     </script>
   </body>
 </html>
