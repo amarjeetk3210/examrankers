@@ -1238,6 +1238,35 @@
       .bank-row-main{flex:1;min-width:220px}
       .bank-row-main b{display:block;font-family:"Poppins","Hind",sans-serif;font-size:16.5px;font-weight:600;line-height:1.4;color:#141a24}
       .bank-row-main span{color:var(--muted);font-size:14px;font-weight:600}
+      /* section-wise split (9 Dec 2026): palette per-section + breakup lines */
+      .sec-breakup{display:block;margin-top:6px;color:var(--muted);font-size:13.5px;font-weight:600;line-height:1.5}
+      .sec-breakup b{color:var(--ink)}
+      .test-sections{display:block;margin-top:7px;color:var(--muted);font-size:13.5px;font-weight:600;line-height:1.5}
+      .test-sections b{color:var(--ink)}
+      .sec-prog{display:flex;flex-direction:column;gap:6px;margin:12px 0 4px}
+      .sec-prog-row{appearance:none;border:1px solid var(--line);background:#fff;cursor:pointer;font:inherit;text-align:left;border-radius:10px;padding:8px 10px;display:flex;flex-direction:column;gap:2px;width:100%}
+      .sec-prog-row:hover{border-color:var(--primary)}
+      .sec-prog-row.is-current{border-color:var(--primary);box-shadow:0 0 0 1px var(--primary);background:var(--primary-soft)}
+      .sec-prog-row b{font-size:13.5px;color:var(--ink)}
+      .sec-prog-row span{font-size:12.5px;color:var(--muted);font-weight:600}
+      .sec-prog-head{font-size:12px;font-weight:800;letter-spacing:.05em;color:var(--muted);margin:14px 0 2px}
+      .qpaper-sec-head{margin:22px 0 10px;padding:9px 12px;background:var(--primary-soft);border-left:4px solid var(--primary);border-radius:8px;font-weight:800;color:var(--navy);font-size:15px}
+      .qpaper-sec-head:first-child{margin-top:4px}
+      .er-sec-strip{margin-top:8px}
+      .er-sec-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:16px}
+      @media(max-width:900px){.er-sec-grid{grid-template-columns:repeat(2,1fr)}}
+      @media(max-width:600px){.er-sec-grid{grid-template-columns:1fr}}
+      .er-sec-card{background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);padding:16px 18px}
+      .er-sec-card h3{margin:0 0 3px;font-size:16.5px;font-family:"Poppins","Hind",sans-serif}
+      .er-sec-card p{margin:0 0 10px;color:var(--muted);font-size:13.5px;font-weight:600}
+      .er-sec-chips{display:flex;flex-wrap:wrap;gap:8px}
+      .er-sec-chip{appearance:none;cursor:pointer;border:1.5px solid var(--line);background:var(--surface-2);color:var(--ink);font:inherit;font-size:13.5px;font-weight:700;border-radius:99px;padding:7px 13px;min-height:36px}
+      .er-sec-chip:hover{border-color:var(--primary);background:var(--primary-soft)}
+      .er-sec-chip .num{color:var(--primary)}
+      .attempt-sec-line{margin:6px 0 0;color:var(--muted);font-size:13.5px;font-weight:600;line-height:1.55}
+      .attempt-sec-line b{color:var(--ink)}
+      .instr-sec-line{margin:0 0 14px;color:var(--muted);font-weight:600;font-size:14.5px;line-height:1.6}
+      .instr-sec-line b{color:var(--ink)}
 
       .er-hero{background:linear-gradient(135deg,#08142c 0%,#0c1a36 45%,#14305f 100%);color:#fff;border-radius:0 0 32px 32px;padding:44px 34px 38px;margin-top:4px;position:relative;overflow:hidden;display:grid;grid-template-columns:1.25fr .75fr;gap:28px;align-items:center}
       .er-hero::before{content:"";position:absolute;width:520px;height:520px;border:70px solid rgba(61,219,185,.07);border-radius:50%;right:-180px;top:-260px;pointer-events:none}
@@ -2334,6 +2363,13 @@ body.yct .yct-submit-sec:hover { background: #0A4634; }
         if (t.closest("[data-er-allpapers]")) { goHomeThen("all-papers"); return; }
         if (t.closest("[data-pyq-analysis]")) { renderPyqAnalysis(); return; }
         if (t.closest("[data-pyq-bank]")) { renderPyqBank(); return; }
+        var ers = t.closest("[data-er-sec]");
+        if (ers) {
+          var _v = ers.getAttribute("data-er-sec") || "";
+          var _p = _v.split("|");
+          if (_p.length === 2) { renderPyqBank(_p[0], _p[1]); }
+          return;
+        }
         var pop = t.closest("[data-er-pop]");
         if (pop) {
           var hs = document.getElementById("er-hero-search");
@@ -2588,18 +2624,43 @@ body.yct .yct-submit-sec:hover { background: #0A4634; }
         var icArrowR = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15M13 5l7 7-7 7"/></svg>';
         var icChev = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9.5 6 6 6-6"/></svg>';
 
+        /* home/series rows aur cards ke neeche section breakup — har jagah
+           ek hi order/count (testBreakupFor). */
+        function testSectionLineHtml(c) {
+          var b = testBreakupFor(c);
+          return b ? '<span class="test-sections">सेक्शन: ' + b + '</span>' : "";
+        }
+        function seriesBreakupLineHtml(key) {
+          if (key === "ycthin") return "";
+          var bl = bankSectionsForKey(key);
+          if (!bl.length) return "";
+          if (key === "cds" || key === "nda") return '<span class="test-sections">अलग-अलग पेपर — हर विषय का अपना पेपर</span>';
+          if (key === "afcat") return '<span class="test-sections">सेक्शन: ' + sectionBreakupText(bl) + ' · क्रम पेपर के अनुसार बदलता है</span>';
+          var note = SECTION_DATA[key] ? "" : " · सवाल मिले-जुले क्रम में";
+          return '<span class="test-sections">सेक्शन: ' + sectionBreakupText(bl) + note + '</span>';
+        }
+        function seriesInfoSectionsHtml(key) {
+          if (key === "ycthin") return "";
+          var bl = bankSectionsForKey(key);
+          if (!bl.length) return "";
+          if (key === "cds" || key === "nda") return '<div><dt>सेक्शन</dt><dd>अलग-अलग पेपर — हर विषय का अपना पेपर (' + sectionBreakupText(bl) + ')</dd></div>';
+          if (key === "afcat") return '<div><dt>सेक्शन (प्रति पेपर)</dt><dd>' + sectionBreakupText(bl) + ' — क्रम पेपर के अनुसार बदलता है</dd></div>';
+          var note = SECTION_DATA[key] ? "" : " — सवाल मिले-जुले क्रम में हैं";
+          return '<div><dt>सेक्शन (प्रति पेपर)</dt><dd>' + sectionBreakupText(bl) + note + '</dd></div>';
+        }
         function cardHtml(item, def, catTitle) {
           var c = item.c;
           var prog = savedById[c.id] || null;
           var enParts = (c.en || "").split("·");
           var dateLine = enParts.length > 1 ? enParts.slice(1).join("·").trim() : "";
-          var hay = (c.name + " " + (c.en || "") + " " + def.title + " " + (def.alias || "") + " " + catTitle).toLowerCase();
+          var secText = testBreakupFor(c).replace(/<[^>]+>/g, " ");
+          var hay = (c.name + " " + (c.en || "") + " " + def.title + " " + (def.alias || "") + " " + catTitle + " " + secText).toLowerCase();
           var yg = def.key + "-" + (item.sk.grp || 0) + "-" + item.sk.year;
           var cardBody =
             '<span class="card-top"><span class="card-ic">' + c.icon + '</span><span class="card-tags"><span class="tag-type">' + (/similar/i.test(c.en || "") ? "MEMORY-BASED" : "ORIGINAL PAPER") + '</span><span class="tag-free">FREE</span></span></span>' +
             '<h3>' + esc(c.name) + '</h3>' +
             (dateLine ? '<p class="card-date">' + icCal + esc(dateLine) + '</p>' : '') +
-            '<span class="card-meta2"><span>' + icFile + '<span class="num">' + c.questions.length + '</span> सवाल</span><span>' + icClock + '<span class="num">' + (c.minutes || 10) + '</span> मिनट</span><span>' + icAward + '<span class="num">' + (Math.round(effQuestions(c) * (c.marksEach || 1) * 100) / 100) + '</span> अंक</span>' + (c.negLabel ? '<span class="neg">−' + esc(c.negLabel) + ' नेगेटिव</span>' : '<span class="neg-none">कोई नेगेटिव नहीं</span>') + '</span>';
+            '<span class="card-meta2"><span>' + icFile + '<span class="num">' + c.questions.length + '</span> सवाल</span><span>' + icClock + '<span class="num">' + (c.minutes || 10) + '</span> मिनट</span><span>' + icAward + '<span class="num">' + (Math.round(effQuestions(c) * (c.marksEach || 1) * 100) / 100) + '</span> अंक</span>' + (c.negLabel ? '<span class="neg">−' + esc(c.negLabel) + ' नेगेटिव</span>' : '<span class="neg-none">कोई नेगेटिव नहीं</span>') + '</span>' + testSectionLineHtml(c);
           if (prog) {
             var pctDone = prog.total ? Math.round(prog.answered / prog.total * 100) : 0;
             return '<article class="cat-card has-resume" data-yg="' + yg + '" data-search="' + escAttr(hay) + '">' +
@@ -2680,6 +2741,7 @@ body.yct .yct-submit-sec:hover { background: #0A4634; }
               '<h3>' + esc(def.title) + '</h3>' +
               '<span class="series-counts"><span><b class="num">' + items.length + '</b>Total Tests</span><span class="sep" aria-hidden="true">|</span><span class="free-part"><b class="num">' + items.length + '</b>Free Tests</span></span>' +
               '<span class="series-lang">' + icTranslate + seriesLangLabel(items, def.key) + '</span>' +
+              seriesBreakupLineHtml(def.key) +
               '<span class="series-divider" aria-hidden="true"></span>' +
               '<span class="series-bullets">' + bullets + '</span>' +
             '</span>' +
@@ -2706,7 +2768,8 @@ body.yct .yct-submit-sec:hover { background: #0A4634; }
           var main = '<div class="test-row-main">' +
             '<h3>' + esc(c.name) + ' <span class="tag-free">FREE</span><span class="tag-type">' + (/similar/i.test(c.en || "") ? "MEMORY-BASED" : "ORIGINAL PAPER") + '</span></h3>' +
             '<p class="test-meta">' + meta + '</p>' +
-            '<span class="test-lang">' + icTranslate + (c.enOnly ? 'English only' : (c.hiOnly ? 'Hindi only' : 'Hindi + English · Bilingual')) + '</span>';
+            '<span class="test-lang">' + icTranslate + (c.enOnly ? 'English only' : (c.hiOnly ? 'Hindi only' : 'Hindi + English · Bilingual')) + '</span>' +
+            testSectionLineHtml(c);
           if (prog) {
             var pctDone = prog.total ? Math.round(prog.answered / prog.total * 100) : 0;
             return '<article class="test-row"' + yctAttrs + '>' + main +
@@ -2845,6 +2908,7 @@ body.yct .yct-submit-sec:hover { background: #0A4634; }
               '<div><dt>कुल टेस्ट / Total Tests</dt><dd class="num">' + items.length + ' (' + totalQ + ' सवाल)</dd></div>' +
               (isYct ? yctInfoRows : (yearList ? '<div><dt>पेपर के साल / Years</dt><dd class="num">' + yearList + '</dd></div>' : '')) +
               '<div><dt>प्रति टेस्ट सवाल</dt><dd class="num">' + (qMin === qMax ? qMin : qMin + '–' + qMax) + ' Questions</dd></div>' +
+              seriesInfoSectionsHtml(def.key) +
               '<div><dt>समय / Duration</dt><dd class="num">' + (mMin === mMax ? mMin : mMin + '–' + mMax) + ' Mins</dd></div>' +
               '<div><dt>नेगेटिव मार्किंग (एग्ज़ाम मोड)</dt><dd>' + esc(Object.keys(negs).join(", ")) + '</dd></div>' +
               '<div><dt>भाषा / Language</dt><dd>' + seriesLangLabel(items, def.key) + '</dd></div>' +
@@ -3024,6 +3088,49 @@ body.yct .yct-submit-sec:hover { background: #0A4634; }
             '<div class="er-pyq-strip"><b>PYQ Analysis</b><span>पिछले प्रश्न-पत्रों का विश्लेषण — सेक्शन वेटेज, दोहराए गए सवाल और Mixed Mock</span>' +
             '<span class="er-pyq-actions"><button class="btn btn-primary btn-sm" type="button" data-pyq-analysis>एनालिसिस देखें</button><button class="btn btn-ghost btn-sm" type="button" data-pyq-bank>प्रश्न बैंक देखें</button></span></div>' +
           '</section>';
+        var erSectionsHtml = (function () {
+          /* homepage se section-wise entry: verified exams + YCT subjects
+             + CDS/NDA separate-paper subjects. Mixed/AFCAT exams is strip
+             mein nahi hain (unke paper section-wise bante nahi) — note
+             mein saaf likha hai. */
+          var cards = "";
+          var stripKeys = ["cgl", "chsl", "gd", "mts", "rpfsi", "ibps", "ibpspo", "agniveer", "bpsc"];
+          stripKeys.forEach(function (key) {
+            var items = byExam[key];
+            if (!items || !items.length) return;
+            var def = null;
+            EXAM_CATALOG.forEach(function (cat) { cat.exams.forEach(function (d) { if (d.key === key) def = d; }); });
+            if (!def) return;
+            var chips = SECTION_DATA[key].map(function (s) {
+              return '<button class="er-sec-chip" type="button" data-er-sec="' + key + '|' + escAttr(s[0]) + '">' + esc(s[0]) + ' · <span class="num">' + erFmt(s[1]) + '</span>/पेपर</button>';
+            }).join("");
+            cards += '<div class="er-sec-card"><h3>' + esc(def.title) + '</h3><p><span class="num">' + items.length + '</span> पेपर · सेक्शन चुनो, उस सेक्शन के पेपर खुलेंगे</p><div class="er-sec-chips">' + chips + '</div></div>';
+          });
+          var yctItems = byExam.ycthin;
+          if (yctItems && yctItems.length) {
+            var yctChips = yctSubjectChapterCounts().map(function (s) {
+              return '<button class="er-sec-chip" type="button" data-er-sec="ycthin|' + s.kind + '">' + esc(s.subject) + ' · <span class="num">' + s.tests + '</span> टेस्ट</button>';
+            }).join("");
+            cards += '<div class="er-sec-card"><h3>सामान्य विज्ञान (हिंदी)</h3><p><span class="num">' + yctItems.length + '</span> टेस्ट · विषय चुनो, उसके अध्याय खुलेंगे</p><div class="er-sec-chips">' + yctChips + '</div></div>';
+          }
+          ["cds", "nda"].forEach(function (key) {
+            var items = byExam[key];
+            if (!items || !items.length) return;
+            var def = null;
+            EXAM_CATALOG.forEach(function (cat) { cat.exams.forEach(function (d) { if (d.key === key) def = d; }); });
+            if (!def) return;
+            var chips = examSectionsOrdered(pyqBankExam(key)).map(function (s) {
+              return '<button class="er-sec-chip" type="button" data-er-sec="' + key + '|' + escAttr(s[0]) + '">' + esc(s[0]) + ' · <span class="num">' + erFmt(s[1]) + '</span> सवाल</button>';
+            }).join("");
+            cards += '<div class="er-sec-card"><h3>' + esc(def.title) + '</h3><p>हर विषय का अपना अलग पेपर — विषय चुनो, उसके पेपर खुलेंगे</p><div class="er-sec-chips">' + chips + '</div></div>';
+          });
+          if (!cards) return "";
+          return '<section class="er-sec-strip" data-home-extra aria-label="सेक्शन-वार प्रश्न बैंक">' +
+            '<div class="er-sec-head"><h2>सेक्शन के हिसाब से पढ़ो</h2><p>परीक्षा और सेक्शन चुनो — उस सेक्शन के पेपर खुलेंगे। सेक्शन का क्रम और गिनती पेपर के असली बँटवारे के हिसाब से है।</p></div>' +
+            '<div class="er-sec-grid">' + cards + '</div>' +
+            '<p class="pyq-note">NTPC, ALP, Technician, JE, Group D और AFCAT के पेपरों में सवाल सेक्शन-वार क्रम में नहीं हैं (या क्रम पेपर के अनुसार बदलता है), इसलिए उनमें सेक्शन टैब नहीं हैं — उनके सारे पेपर नीचे टेस्ट सीरीज़ में मिलेंगे।</p>' +
+          '</section>';
+        })();
         var erWhyHtml =
           '<section data-home-extra aria-label="ExamRank क्यों">' +
             '<div class="er-sec-head"><h2>अभी फ्री, बिना किसी छिपी शर्त के</h2></div>' +
@@ -3077,6 +3184,7 @@ body.yct .yct-submit-sec:hover { background: #0A4634; }
           adhureHtml +
           '<p class="search-count num" id="search-count" aria-live="polite"></p>' +
           erCatHtml +
+          erSectionsHtml +
           '<section class="your-exams" id="your-exams" data-home-extra aria-label="Your Exams">' +
             '<div class="ye-head"><h2>Your Exams</h2>' +
             '<button class="ye-arrow" type="button" id="ye-next" aria-label="और परीक्षाएँ देखें">' + icArrowR + '</button></div>' +
@@ -3177,6 +3285,12 @@ body.yct .yct-submit-sec:hover { background: #0A4634; }
           (delNums.length ? '<p class="lang-note">नोट: ' + delBy + ' ने इस पेपर के ' + delNums.length + ' सवाल निरस्त किए हैं (Q.' + delNums.join(', Q.') + ') — वे सवाल टेस्ट में “निरस्त / Deleted — कोई अंक नहीं” नोट के साथ दिखेंगे और स्कोरिंग से बाहर रहेंगे। प्रभावी सवाल: ' + (t.questions.length - delNums.length - unvNums.length) + ' · प्रभावी अंक: ' + totalMarks + '।</p>' : '') +
           (unvNums.length ? '<p class="lang-note">नोट: इस पेपर के ' + unvNums.length + ' सवालों (Q.' + unvNums.join(', Q.') + ') का उत्तर किसी भी स्रोत से सत्यापित नहीं हो सका — वे सवाल टेस्ट में “उत्तर सत्यापित नहीं — कोई अंक नहीं” नोट के साथ दिखेंगे और स्कोरिंग से बाहर रहेंगे। प्रभावी सवाल: ' + (t.questions.length - delNums.length - unvNums.length) + ' · प्रभावी अंक: ' + totalMarks + '।</p>' : '');
 
+        var _tBr = testBreakupFor(t);
+        var _tBrNote = "";
+        if (_tBr) {
+          var _tKey = examKeyOf(t.id);
+          _tBrNote = SECTION_DATA[_tKey] ? " — सवाल सेक्शन-वार क्रम में हैं" : (paperSubjectName(t.id) ? " — पूरा पेपर इसी विषय का है" : " — सवाल मिले-जुले क्रम में हैं");
+        }
         app.innerHTML =
           '<div class="instr-page view-in">' +
           '<div class="instr-topbar">' +
@@ -3196,6 +3310,7 @@ body.yct .yct-submit-sec:hover { background: #0A4634; }
           '<div class="instr-col">' +
             '<h1 class="instr-title">' + esc(t.name) + ' <span class="tag-free">FREE</span></h1>' +
             '<p class="instr-sub">' + esc(t.en) + '</p>' +
+            (_tBr ? '<p class="instr-sec-line"><b>इस पेपर के सेक्शन:</b> ' + _tBr + esc(_tBrNote) + '</p>' : '') +
             '<div class="instr-lang-row">' +
               '<label for="instr-lang">भाषा / Language</label>' +
               '<select class="instr-lang-select" id="instr-lang"' + langDisabled + '>' + langOptions + '</select>' +
@@ -3320,14 +3435,21 @@ body.yct .yct-submit-sec:hover { background: #0A4634; }
         /* Question Paper tab: saare sawal bina jawab ke (pehli baar par banta hai) */
         var qpBuilt = false;
         function buildQPaper() {
+          var _qpSecs = getSections(t);
           document.getElementById("qpaper-list").innerHTML = t.questions.map(function (q, qi) {
+            var _qpHead = "";
+            if (_qpSecs.length > 1) {
+              for (var _k = 0; _k < _qpSecs.length; _k++) {
+                if (_qpSecs[_k].from === qi) _qpHead = '<div class="qpaper-sec-head">' + esc(_qpSecs[_k].name) + ' <span class="num">(Q.' + (_qpSecs[_k].from + 1) + '–' + (_qpSecs[_k].to + 1) + ')</span></div>';
+              }
+            }
             var enQ = qEn(q), enOpts = qEnOpts(q);
             var single = t.enOnly || q.enOnlyQ || q.hiMissing;
             var bilingual = !single && chosenLang === "both" && !!enQ;
             var opts = (!single && chosenLang === "en" && enOpts) ? enOpts : q.o;
             var qHtml = bilingual ? bilingualHtml(q.q, enQ, "qp-en-inline")
               : esc(!single && chosenLang === "en" && enQ ? enQ : q.q);
-            var h = '<div class="qpaper-item"><p class="qp-q"><span class="num">Q.' + (qi + 1) + '</span> ' + qHtml + '</p>';
+            var h = _qpHead + '<div class="qpaper-item"><p class="qp-q"><span class="num">Q.' + (qi + 1) + '</span> ' + qHtml + '</p>';
             if (q.del || q.unv) h += '<p class="lang-note" style="margin:0 0 9px;">' + delBadge(q) + '</p>';
             h += '<ol class="qpaper-opts" type="A">' + opts.map(function (o, oi) {
               return '<li>' + (bilingual ? bilingualHtml(o, enOpts ? enOpts[oi] : "", "qp-en-inline") : esc(o)) + '</li>';
@@ -3709,7 +3831,123 @@ body.yct .yct-submit-sec:hover { background: #0A4634; }
       /* sections[] (YCT) — section helpers; jin tests mein sections nahi,
          wahi ek "Test" section hoti hai */
       var YCT_SUBJECTS = { phy: "भौतिकी", che: "रसायन विज्ञान", bio: "जीव विज्ञान", com: "कंप्यूटर", env: "पर्यावरण और पारिस्थितिकी" };
-      function getSections(t) { if (t && Array.isArray(t.sections) && t.sections.length) return t.sections; return [{ name: "Test", from: 0, to: (t ? t.questions.length - 1 : 0) }]; }
+      /* ================= SECTION DATA (paper-verified) =================
+         Har test ke sawal uske exam ke sections ke hisaab se — DATA order
+         mein, PYQ_ANALYSIS.sections ke official order mein NAHI (dono
+         alag hain!). 9 Dec 2026 ko verify kiya gaya:
+         (a) 67 papers mein per-question `sec` label (ground truth) —
+             CGL 3, CHSL 3, GD 29/29, MTS 29/29, IBPS Clerk 3/3 papers
+             mein order 100% consistent;
+         (b) har block boundary par asli stems padhkar (>=2 papers/exam)
+             — RPF SI, IBPS PO, Agniveer (2024 + 2025 papers).
+         - CGL: Reasoning, GA, Quant, English (pattern mein GA pehle hai —
+           data mein Reasoning pehle hai); CHSL: English pehle, GA aakhir
+           mein; IBPS Clerk: Quant, English, Reasoning; IBPS PO: Reasoning,
+           English, Quant.
+         - Agniveer: GK 15, विज्ञान 15, गणित 15, रीज़निंग 5 — pattern data
+           (Science 10 / Reasoning 10) se alag; 6/6 papers mein yahi
+           composition hai, isliye yahi counts use hoti hain.
+         - NTPC / ALP / Technician / JE / Group D: paper mein sawal
+           mile-jule (interleaved) hain — koi contiguous block nahi, isliye
+           in exams ki entry NAHI hai: purana behaviour (single "Test").
+         - AFCAT: order AUR counts paper ke hisaab se badalte hain (2024:
+           GA 25 / Verbal 25 / Quant 18 / Reasoning 32; 2025: Verbal 30 /
+           Quant 20 / GA 25 / Reasoning 25) — entry NAHI hai.
+         - CDS / NDA: alag-alag subject papers — entry NAHI hai.
+         - YCT: chapters (t.sections) — entry NAHI hai.
+         - Mixed Mock / Most Repeated (-an-): koi sections nahi — entry
+           NAHI hai. Sirf yahan listed exams ko derived sections milte
+           hain; section naam/ginti kabhi invent nahi ki jati. */
+      var SECTION_DATA = {
+        cgl: [["रीज़निंग", 25], ["सामान्य जागरूकता", 25], ["मात्रात्मक योग्यता", 25], ["अंग्रेज़ी", 25]],
+        chsl: [["अंग्रेज़ी", 25], ["रीज़निंग", 25], ["मात्रात्मक योग्यता", 25], ["सामान्य जागरूकता", 25]],
+        gd: [["रीज़निंग", 20], ["सामान्य ज्ञान", 20], ["गणित", 20], ["अंग्रेज़ी/हिंदी", 20]],
+        mts: [["संख्यात्मक योग्यता", 20], ["रीज़निंग", 20], ["सामान्य जागरूकता", 25], ["अंग्रेज़ी", 25]],
+        rpfsi: [["अंकगणित", 35], ["रीज़निंग", 35], ["सामान्य जागरूकता", 50]],
+        ibps: [["मात्रात्मक योग्यता", 35], ["अंग्रेज़ी", 30], ["रीज़निंग", 35]],
+        ibpspo: [["रीज़निंग", 35], ["अंग्रेज़ी", 30], ["मात्रात्मक योग्यता", 35]],
+        agniveer: [["सामान्य ज्ञान", 15], ["विज्ञान", 15], ["गणित", 15], ["रीज़निंग", 5]],
+        bpsc: [["सामान्य अध्ययन", 150]]
+      };
+      /* ek test ke liye verified sections (data order) — sirf tab jab
+         counts ka yog test ke sawalon se EXACTLY mile; nahi to null. */
+      function verifiedSectionsFor(t) {
+        if (!t || !t.questions || !t.id) return null;
+        var list = SECTION_DATA[examKeyOf(t.id)];
+        if (!list) return null;
+        var total = 0;
+        list.forEach(function (s) { total += s[1]; });
+        if (total !== t.questions.length) return null;
+        var from = 0;
+        return list.map(function (s) {
+          var sec = { name: s[0], from: from, to: from + s[1] - 1 };
+          from += s[1];
+          return sec;
+        });
+      }
+      /* PYQ_ANALYSIS exam object ke sections — verified data order mein
+         jahan SECTION_DATA hai (bank/analysis views bhi wahi order
+         dikhayein, test screen jaisa hi). */
+      function examSectionsOrdered(ex) {
+        if (!ex) return [];
+        var list = SECTION_DATA[ex.key];
+        if (list) return list.map(function (s) { return [s[0], s[1]]; });
+        return ex.sections || [];
+      }
+      /* ek exam ke per-paper section counts (breakup text ke liye):
+         verified exams mein SECTION_DATA, baaki mein exam pattern. */
+      function bankSectionsForKey(key) {
+        if (SECTION_DATA[key]) return SECTION_DATA[key].map(function (s) { return [s[0], s[1]]; });
+        var ex = pyqBankExam(key);
+        return ex ? (ex.sections || []) : [];
+      }
+      function sectionBreakupText(list) {
+        return (list || []).map(function (s) { return s[0] + ' <span class="num">' + erFmt(s[1]) + '</span>'; }).join(' · ');
+      }
+      /* CDS/NDA: har paper ek hi subject ka hota hai — id ke suffix se. */
+      var BANK_SUBJECT_SUFFIX = {
+        cds: { "अंग्रेज़ी": "eng", "सामान्य ज्ञान": "gk", "गणित": "maths" },
+        nda: { "गणित": "maths", "GAT": "gat" }
+      };
+      function paperSubjectName(id) {
+        var m = /-((?:eng|gk|maths|gat))$/.exec(id || "");
+        if (!m) return null;
+        var key = examKeyOf(id);
+        if (key !== "cds" && key !== "nda") return null;
+        var names = { eng: "अंग्रेज़ी", gk: "सामान्य ज्ञान", maths: "गणित", gat: "GAT" };
+        return names[m[1]] || null;
+      }
+      /* ek test ke liye section breakup (har view mein ek jaisa):
+         verified -> verified counts; mixed -> pattern counts; CDS/NDA ->
+         paper ka subject; YCT / mocks / AFCAT / galat size -> "" . */
+      function testBreakupFor(t) {
+        if (!t || !t.id) return "";
+        var subj = paperSubjectName(t.id);
+        if (subj) return esc(subj);
+        var key = examKeyOf(t.id);
+        if (key === "ycthin" || key === "afcat") return "";
+        if (t.id.indexOf("-an-") !== -1) return "";
+        var bl = bankSectionsForKey(key);
+        if (!bl.length) return "";
+        var tot = 0;
+        bl.forEach(function (s) { tot += s[1]; });
+        if (tot !== t.questions.length) return "";
+        return sectionBreakupText(bl);
+      }
+      /* Attempted Tests ki ek row mein us attempt ka section-wise score
+         (asli answers se) — sirf jab test load ho aur sections hon
+         (verified / t.sections); nahi to khaali. */
+      function attemptSectionLineHtml(r, t) {
+        if (!r || !t || !r.answers || !t.questions || !t.questions[0]) return "";
+        var secs = getSections(t);
+        if (secs.length <= 1) return "";
+        var parts = secs.map(function (sec) {
+          var st = sectionStats(t, r, sec);
+          return esc(sec.name) + ' <b class="num">' + st.correct + '/' + st.q + '</b> सही · <span class="num">' + st.acc + '%</span>';
+        });
+        return '<p class="attempt-sec-line">सेक्शन: ' + parts.join(' · ') + '</p>';
+      }
+      function getSections(t) { if (t && Array.isArray(t.sections) && t.sections.length) return t.sections; var d = derivedSectionsFor(t); if (d) return d; return [{ name: "Test", from: 0, to: (t ? t.questions.length - 1 : 0) }]; }
       function sectionIndexOf(t, qi) { var secs = getSections(t); for (var k = 0; k < secs.length; k++) { if (qi >= secs[k].from && qi <= secs[k].to) return k; } return 0; }
       /* ek section ke andar ke attempt ke aankde (finishTest jaisi scoring) */
       function sectionStats(t, r, sec) {
@@ -3800,8 +4038,15 @@ body.yct .yct-submit-sec:hover { background: #0A4634; }
         return bilingualHtml(q.q, enQ, "qp-en-inline");
       }
       function qpaperPlainHtml(t, lang) {
+        var _qpSecs = getSections(t);
         var items = t.questions.map(function (q, qi) {
-          return '<div class="qpaper-plain-item"><span class="num">Q.' + (qi + 1) + '</span> ' + qStemHtml(q, lang, t) + '</div>';
+          var head = "";
+          if (_qpSecs.length > 1) {
+            for (var _k = 0; _k < _qpSecs.length; _k++) {
+              if (_qpSecs[_k].from === qi) head = '<div class="qpaper-sec-head">' + esc(_qpSecs[_k].name) + ' <span class="num">(Q.' + (_qpSecs[_k].from + 1) + '–' + (_qpSecs[_k].to + 1) + ')</span></div>';
+            }
+          }
+          return head + '<div class="qpaper-plain-item"><span class="num">Q.' + (qi + 1) + '</span> ' + qStemHtml(q, lang, t) + '</div>';
         }).join("");
         return '<div class="qpaper-plain"><h2>Question Paper</h2>' + items +
           '<div class="qpaper-back-row"><button class="cyan-btn" id="qpaper-back" type="button">Back</button></div></div>';
@@ -3917,7 +4162,31 @@ body.yct .yct-submit-sec:hover { background: #0A4634; }
           if (s.filter === "not-visited") return st === "notVisited";
           return true;
         }
+        var _secs = getSections(t);
+        var _curSec = sectionIndexOf(t, i);
+        var _secRange = _secs[_curSec] || { from: 0, to: t.questions.length - 1 };
+        /* palette: sirf current section ke sawal; upar har section ki
+           progress (answered / not visited) — click karke section badlo */
+        function secProgCounts(sec) {
+          var c = { total: 0, answered: 0, notVisited: 0 };
+          for (var pi = sec.from; pi <= sec.to && pi < t.questions.length; pi++) {
+            var st = palState(pi);
+            c.total++;
+            if (st === "answered" || st === "markedAnswered") c.answered++;
+            if (st === "notVisited") c.notVisited++;
+          }
+          return c;
+        }
+        var secProgHtml = "";
+        if (_secs.length > 1) {
+          secProgHtml = '<div class="sec-prog-head">SECTIONS — प्रगति</div><div class="sec-prog">' + _secs.map(function (sec, k) {
+            var c = secProgCounts(sec);
+            return '<button class="sec-prog-row' + (k === _curSec ? ' is-current' : '') + '" type="button" data-sec-jump="' + k + '">' +
+              '<b>' + esc(sec.name) + '</b><span>Answered <span class="num">' + c.answered + '/' + c.total + '</span> · Not visited <span class="num">' + c.notVisited + '</span></span></button>';
+          }).join("") + '</div>';
+        }
         var palHtml = t.questions.map(function (_, pi) {
+          if (pi < _secRange.from || pi > _secRange.to) return "";
           var st = palState(pi);
           var cls = "pal-tile " + ((pi === i && st === "notAnswered") ? "st-current-open" : stateCls[st]);
           if (pi === i) cls += " is-current";
@@ -3946,7 +4215,7 @@ body.yct .yct-submit-sec:hover { background: #0A4634; }
               '<td data-label="Marked for Review" class="num">' + marked + '</td>' +
               '<td data-label="Not Visited" class="num">' + notVisited + '</td></tr>';
           }
-          if (!t.sections) {
+          if (getSections(t).length <= 1 && !t.sections) {
             submitRowsHtml = rowHtml("Test", t.questions.length, answeredTotal, counts.notAnswered + counts.marked, markedTotal, counts.notVisited, false);
             return;
           }
@@ -4015,6 +4284,7 @@ body.yct .yct-submit-sec:hover { background: #0A4634; }
                   legendItem("notVisited") + legendItem("markedAnswered") +
                   legendItem("notAnswered") +
                 '</div>' +
+                secProgHtml +
                 '<div class="pal-grid2">' + palHtml + '</div>' +
               '</div>' +
             '</aside>' +
@@ -4121,6 +4391,12 @@ body.yct .yct-submit-sec:hover { background: #0A4634; }
         app.querySelectorAll("[data-sec]").forEach(function (b) {
           b.addEventListener("click", function () {
             var secs = getSections(t), k = parseInt(b.getAttribute("data-sec"), 10) || 0;
+            if (secs[k]) { s.current = secs[k].from; s.view = "q"; renderQuestion(); }
+          });
+        });
+        app.querySelectorAll("[data-sec-jump]").forEach(function (b) {
+          b.addEventListener("click", function () {
+            var secs = getSections(t), k = parseInt(b.getAttribute("data-sec-jump"), 10) || 0;
             if (secs[k]) { s.current = secs[k].from; s.view = "q"; renderQuestion(); }
           });
         });
@@ -4286,6 +4562,24 @@ body.yct .yct-submit-sec:hover { background: #0A4634; }
         else milestone = "शानदार स्कोर! अगला लक्ष्य: यही स्तर बनाए रखना और गति (Speed) बढ़ाना — Reattempt करके समय घटाने की कोशिश करें।";
         var totalSec = (r.minutes || t.minutes) * 60;
         var avgPerQ = m.effQ > 0 ? Math.round(r.timeUsed / m.effQ) : 0;
+        /* सेक्शन-वार स्कोर — attempt ke asli answers aur section
+           boundaries se (sectionStats); single-section test mein nahi */
+        var resultSectionHtml = "";
+        var _rSecs = getSections(t);
+        if (_rSecs.length > 1) {
+          var _rRows = _rSecs.map(function (sec) {
+            var st = sectionStats(t, r, sec);
+            return '<tr><td data-label="Section">' + esc(sec.name) + '</td>' +
+              '<td data-label="Questions" class="num">' + st.q + '</td>' +
+              '<td data-label="Attempted" class="num">' + st.attempted + '</td>' +
+              '<td data-label="Correct" class="num">' + st.correct + '</td>' +
+              '<td data-label="Incorrect" class="num">' + st.wrong + '</td>' +
+              '<td data-label="Score" class="num">' + st.score + ' / ' + Math.round(st.q * t.marksEach * 100) / 100 + '</td>' +
+              '<td data-label="Accuracy" class="num">' + st.acc + '%</td></tr>';
+          }).join("");
+          resultSectionHtml = '<section class="tb-card"><h2>सेक्शन-वार स्कोर</h2>' +
+            '<table class="tb-table resp-table"><thead><tr><th>Section</th><th>Questions</th><th>Attempted</th><th>Correct</th><th>Incorrect</th><th>Score</th><th>Accuracy</th></tr></thead><tbody>' + _rRows + '</tbody></table></section>';
+        }
 
         app.innerHTML =
           '<div class="view-in">' +
@@ -4316,6 +4610,8 @@ body.yct .yct-submit-sec:hover { background: #0A4634; }
               barRow("Skipped", r.skipped, "#94a3b8") +
             '</div>' +
           '</section>' +
+
+          resultSectionHtml +
 
           '<section class="tb-card">' +
             '<h2>Your next milestone</h2>' +
@@ -4672,7 +4968,30 @@ body.yct .yct-submit-sec:hover { background: #0A4634; }
           if (solState.filter === "saved") return !!(r.savedQs && r.savedQs[pi]);
           return true;
         }
+        var _solSecs = getSections(t);
+        var _solCur = sectionIndexOf(t, i);
+        var _solRange = _solSecs[_solCur] || { from: 0, to: t.questions.length - 1 };
+        function solSecCounts(sec) {
+          var c = { total: 0, correct: 0, wrong: 0, skipped: 0 };
+          for (var pi = sec.from; pi <= sec.to && pi < t.questions.length; pi++) {
+            var st = qState(pi);
+            c.total++;
+            if (st === "ok") c.correct++;
+            else if (st === "bad") c.wrong++;
+            else if (st === "skip") c.skipped++;
+          }
+          return c;
+        }
+        var solSecProgHtml = "";
+        if (_solSecs.length > 1) {
+          solSecProgHtml = '<div class="sec-prog-head">SECTIONS — परिणाम</div><div class="sec-prog">' + _solSecs.map(function (sec, k) {
+            var c = solSecCounts(sec);
+            return '<button class="sec-prog-row' + (k === _solCur ? ' is-current' : '') + '" type="button" data-sol-sec="' + k + '">' +
+              '<b>' + esc(sec.name) + '</b><span>सही <span class="num">' + c.correct + '/' + c.total + '</span> · गलत <span class="num">' + c.wrong + '</span> · छूटे <span class="num">' + c.skipped + '</span></span></button>';
+          }).join("") + '</div>';
+        }
         var palHtml = t.questions.map(function (_, pi) {
+          if (pi < _solRange.from || pi > _solRange.to) return "";
           var st = qState(pi);
           var cls = "pal-tile " + (st === "ok" ? "st-correct" : st === "bad" ? "st-incorrect" : "st-unattempted");
           if (pi === i) cls += " is-current";
@@ -4745,7 +5064,7 @@ body.yct .yct-submit-sec:hover { background: #0A4634; }
                 '</div>' +
               '</div>' +
               '<div class="palette-head">SECTION: ' + esc(getSections(t)[sectionIndexOf(t, i)].name) + '</div>' +
-              '<div class="palette-body"><div class="pal-grid2">' + palHtml + '</div></div>' +
+              '<div class="palette-body">' + solSecProgHtml + '<div class="pal-grid2">' + palHtml + '</div></div>' +
             '</aside>' +
           '</div>' +
           (solState.reattemptOn ? '<div class="reattempt-strip">Re-attempt mode is ON, Click on question number to re-attempt any question</div>' : '') +
@@ -4813,6 +5132,18 @@ body.yct .yct-submit-sec:hover { background: #0A4634; }
             solState.idx = parseInt(b.getAttribute("data-pal"), 10);
             solState.view = "q";
             renderSolutions(r, t);
+          });
+        });
+        app.querySelectorAll("[data-sol-sec]").forEach(function (b) {
+          b.addEventListener("click", function () {
+            var secs = getSections(t), k = parseInt(b.getAttribute("data-sol-sec"), 10) || 0;
+            if (secs[k]) { solState.idx = secs[k].from; solState.view = "q"; renderSolutions(r, t); }
+          });
+        });
+        app.querySelectorAll("[data-sec]").forEach(function (b) {
+          b.addEventListener("click", function () {
+            var secs = getSections(t), k = parseInt(b.getAttribute("data-sec"), 10) || 0;
+            if (secs[k]) { solState.idx = secs[k].from; solState.view = "q"; renderSolutions(r, t); }
           });
         });
         app.querySelectorAll("[data-reopt]").forEach(function (b) {
@@ -4923,31 +5254,16 @@ body.yct .yct-submit-sec:hover { background: #0A4634; }
         });
         return { label: label, tests: tests, questions: questions, attempted: attempted, correct: correct, acc: attempted ? Math.round(correct / attempted * 100) : null };
       }
-      /* RULE (विषय बनाम अध्याय): बड़े multi-subject exams में SUBJECT rows
-         ही दिखती हैं — अध्याय नहीं; sectional/chapterwise family
-         (सामान्य विज्ञान, हिंदी) में अध्याय भी दिखते हैं, क्योंकि
-         अध्याय-वार data बैंक में सिर्फ उसी के लिए है। Derived sections
-         सिर्फ तब, जब PYQ_ANALYSIS के section counts का योग टेस्ट के
-         सवालों की संख्या से EXACTLY मिले — नहीं तो single-row behaviour. */
+      /* derived sections = SECTION_DATA (paper-verified data order).
+         PYQ_ANALYSIS.sections ka official order yahan use NAHI hota —
+         woh data order se alag hai (CGL/CHSL/Clerk/PO). Sum check +
+         -an- exclusion barkarar: galat size wale paper (ALP 69Q,
+         IBPS PO Mains 110/155Q) aur mocks ko sections nahi milte. */
       function derivedSectionsFor(t) {
         if (!t || !t.questions) return null;
         if (Array.isArray(t.sections) && t.sections.length) return null;
         if (t.id && t.id.indexOf("-an-") !== -1) return null; // Mixed Mock / Most Repeated: सवाल मिले-जुले होते हैं, section range असली नहीं होगा
-        var key = examKeyOf(t.id);
-        var A = (typeof PYQ_ANALYSIS !== "undefined" && PYQ_ANALYSIS) ? PYQ_ANALYSIS : null;
-        if (!A) return null;
-        var ex = null;
-        A.exams.forEach(function (e) { if (e.key === key) ex = e; });
-        if (!ex || !Array.isArray(ex.sections) || !ex.sections.length) return null;
-        var total = 0;
-        ex.sections.forEach(function (s) { total += s[1]; });
-        if (total !== t.questions.length) return null;
-        var from = 0;
-        return ex.sections.map(function (s) {
-          var sec = { name: s[0], from: from, to: from + s[1] - 1 };
-          from += s[1];
-          return sec;
-        });
+        return verifiedSectionsFor(t);
       }
       function pyqBankExam(key) {
         var A = (typeof PYQ_ANALYSIS !== "undefined" && PYQ_ANALYSIS) ? PYQ_ANALYSIS : null;
@@ -4971,8 +5287,26 @@ body.yct .yct-submit-sec:hover { background: #0A4634; }
         var c = it.c;
         var enParts = (c.en || "").split("·");
         var dateLine = enParts.length > 1 ? enParts.slice(1).join("·").trim() : "";
+        /* paper row: real section breakup. Single-subject paper (CDS/NDA)
+           mein sirf wahi subject; verified exams mein verified counts;
+           mixed exams mein exam pattern counts (composition — सवाल
+           मिले-जुले क्रम में हैं, order nahi); AFCAT mein koi breakup
+           nahi (order/counts paper ke hisaab se badalte hain); galat
+           size wale paper (PO Mains, ALP 69Q) mein bhi nahi. */
+        var brHtml = "";
+        var subj = paperSubjectName(c.id);
+        if (subj) {
+          brHtml = '<span class="sec-breakup">सेक्शन: <b>' + esc(subj) + '</b> · <span class="num">' + c.questions.length + '</span> सवाल</span>';
+        } else if (examKeyOf(c.id) !== "afcat" && examKeyOf(c.id) !== "ycthin") {
+          var bl = bankSectionsForKey(examKeyOf(c.id));
+          var btot = 0;
+          bl.forEach(function (s) { btot += s[1]; });
+          if (bl.length && btot === c.questions.length) {
+            brHtml = '<span class="sec-breakup">सेक्शन: ' + sectionBreakupText(bl) + '</span>';
+          }
+        }
         return '<div class="bank-row"><div class="bank-row-main"><b>' + esc(c.name) + '</b>' +
-          '<span>' + (dateLine ? esc(dateLine) + ' · ' : '') + '<span class="num">' + c.questions.length + '</span> सवाल · <span class="num">' + (c.minutes || 10) + '</span> मिनट' + (c.negLabel ? ' · −' + esc(c.negLabel) + ' नेगेटिव' : ' · कोई नेगेटिव नहीं') + '</span></div>' +
+          '<span>' + (dateLine ? esc(dateLine) + ' · ' : '') + '<span class="num">' + c.questions.length + '</span> सवाल · <span class="num">' + (c.minutes || 10) + '</span> मिनट' + (c.negLabel ? ' · −' + esc(c.negLabel) + ' नेगेटिव' : ' · कोई नेगेटिव नहीं') + '</span>' + brHtml + '</div>' +
           '<button class="btn btn-primary btn-sm" type="button" data-pyq-bank-start="' + c.id + '">शुरू करो</button></div>';
       }
       function renderPyqBank(examKey, subject, chapter) {
@@ -5004,8 +5338,13 @@ body.yct .yct-submit-sec:hover { background: #0A4634; }
         var body = "";
         if (!ex) {
           var examCards = A.exams.filter(function (e) { return pyqBankPapers(e.key).length > 0; }).map(function (e) {
+            var _br = "";
+            if (e.key === "ycthin") _br = "";
+            else if (e.key === "cds" || e.key === "nda") _br = "अलग-अलग पेपर — हर विषय का अपना पेपर";
+            else _br = sectionBreakupText(examSectionsOrdered(e));
             return '<div class="pyq-card"><h3>' + esc(e.title) + '</h3>' +
               '<p class="pyq-meta"><span class="num">' + erFmt(e.papers) + '</span> पेपर · <span class="num">' + erFmt(e.totalQ) + '</span> सवाल · <span class="num">' + esc(e.qpp) + '</span> सवाल/पेपर</p>' +
+              (_br ? '<p class="pyq-meta">सेक्शन: ' + _br + '</p>' : '') +
               '<div class="pyq-actions"><button class="btn btn-primary btn-sm" type="button" data-pyq-bank-exam="' + e.key + '">विषय देखें</button></div></div>';
           }).join("");
           body = '<div class="pyq-grid">' + examCards + '</div>' +
@@ -5019,10 +5358,12 @@ body.yct .yct-submit-sec:hover { background: #0A4634; }
             }).join("");
             body = '<div class="pyq-grid">' + body + '</div>';
           } else {
-            body = ex.sections.map(function (s) {
-              var total = s[1] * ex.papers;
+            body = examSectionsOrdered(ex).map(function (s) {
+              var _suf2 = (BANK_SUBJECT_SUFFIX[examKey] || {})[s[0]];
+              var _n = _suf2 ? pyqBankPapers(examKey).filter(function (it) { return it.c.id.slice(-(_suf2.length + 1)) === "-" + _suf2; }).length : ex.papers;
+              var total = s[1] * _n;
               return '<div class="pyq-card"><h3>' + esc(s[0]) + '</h3>' +
-                '<p class="pyq-meta">प्रति पेपर <span class="num">' + erFmt(s[1]) + '</span> सवाल · <span class="num">' + erFmt(ex.papers) + '</span> पेपर · कुल <span class="num">' + erFmt(total) + '</span> सवाल</p>' +
+                '<p class="pyq-meta">प्रति पेपर <span class="num">' + erFmt(s[1]) + '</span> सवाल · <span class="num">' + erFmt(_n) + '</span> पेपर · कुल <span class="num">' + erFmt(total) + '</span> सवाल</p>' +
                 '<div class="pyq-actions"><button class="btn btn-primary btn-sm" type="button" data-pyq-bank-subject="' + esc(s[0]) + '">पेपर देखें</button></div></div>';
             }).join("");
             body = '<div class="pyq-grid">' + body + '</div>' +
@@ -5052,13 +5393,19 @@ body.yct .yct-submit-sec:hover { background: #0A4634; }
           body = '<div class="test-list">' + parts.map(bankPaperRow).join("") + '</div>';
         } else {
           var sec = null;
-          ex.sections.forEach(function (s) { if (s[0] === subject) sec = s; });
+          examSectionsOrdered(ex).forEach(function (s) { if (s[0] === subject) sec = s; });
           var papers = pyqBankPapers(examKey);
-          if (!papers.length) {
+          /* CDS/NDA: har paper ek hi subject ka — sirf us subject ke
+             paper dikhao; baaki exams mein har paper mein saare विषय
+             hote hain, isliye saare paper dikhte hain. */
+          var _suf = (BANK_SUBJECT_SUFFIX[examKey] || {})[subject];
+          var _subjPapers = _suf ? papers.filter(function (it) { return it.c.id.slice(-(_suf.length + 1)) === "-" + _suf; }) : papers;
+          var _singleSubj = !!_suf;
+          if (!_subjPapers.length) {
             body = '<div class="empty-note">इस पेज पर इस परीक्षा के पेपर नहीं हैं — सारे पेपर होम पेज (index.html) पर मिलेंगे।</div>';
           } else {
-            body = (sec ? '<p class="section-sub">' + esc(subject) + ' — प्रति पेपर <span class="num">' + erFmt(sec[1]) + '</span> सवाल · <span class="num">' + erFmt(ex.papers) + '</span> पेपर · कुल <span class="num">' + erFmt(sec[1] * ex.papers) + '</span> सवाल। हर पेपर में सारे विषय होते हैं — नीचे पेपर चुनो।</p>' : '') +
-              '<div class="test-list">' + papers.map(bankPaperRow).join("") + '</div>';
+            body = (sec ? '<p class="section-sub">' + esc(subject) + ' — प्रति पेपर <span class="num">' + erFmt(sec[1]) + '</span> सवाल · <span class="num">' + erFmt(_singleSubj ? _subjPapers.length : ex.papers) + '</span> पेपर · कुल <span class="num">' + erFmt(sec[1] * (_singleSubj ? _subjPapers.length : ex.papers)) + '</span> सवाल। ' + (_singleSubj ? 'इस विषय के अपने अलग पेपर हैं — नीचे पेपर चुनो।' : 'हर पेपर में सारे विषय होते हैं — नीचे पेपर चुनो।') + '</p>' : '') +
+              '<div class="test-list">' + _subjPapers.map(bankPaperRow).join("") + '</div>';
           }
         }
         app.innerHTML =
@@ -5101,9 +5448,10 @@ body.yct .yct-submit-sec:hover { background: #0A4634; }
         var A = (typeof PYQ_ANALYSIS !== "undefined" && PYQ_ANALYSIS) ? PYQ_ANALYSIS : null;
         if (!A) { renderHome(); return; }
         var exHtml = A.exams.map(function (ex) {
+          var _exSecs = examSectionsOrdered(ex);
           var total = 0;
-          ex.sections.forEach(function (s) { total += s[1]; });
-          var bars = ex.sections.map(function (s) {
+          _exSecs.forEach(function (s) { total += s[1]; });
+          var bars = _exSecs.map(function (s) {
             var pct = total > 0 ? Math.round(s[1] / total * 100) : 0;
             return '<div class="pyq-bar-row"><span>' + esc(s[0]) + '</span>' +
               '<span class="bar-track"><span class="bar-fill" style="width:' + pct + '%;background:var(--tb-cyan)"></span></span>' +
@@ -5128,7 +5476,7 @@ body.yct .yct-submit-sec:hover { background: #0A4634; }
           '<div class="pyq-top-row"><button class="btn btn-ghost btn-sm" type="button" id="pyq-back">← वापस</button>' +
           '<button class="btn btn-primary btn-sm" type="button" data-pyq-bank>प्रश्न बैंक देखें</button></div>' +
           '<h2 class="section-title" style="margin-top:10px;">PYQ Analysis — पिछले प्रश्न-पत्रों का विश्लेषण</h2>' +
-          '<p class="section-sub">गिनती साइट के अपने ' + erFmt(A.papers) + ' असली पेपरों और ' + erFmt(A.questions) + ' सवालों से की गई है। सेक्शन बँटवारा आधिकारिक परीक्षा पैटर्न के अनुसार है — सवाल-दर-सवाल टॉपिक गिनती बैंक में नहीं है, इसलिए वह नहीं दिखाई गई है।</p>' +
+          '<p class="section-sub">गिनती साइट के अपने ' + erFmt(A.papers) + ' असली पेपरों और ' + erFmt(A.questions) + ' सवालों से की गई है। सेक्शन बँटवारा पेपरों में सवालों के असली क्रम के अनुसार है — जहाँ पेपरों का क्रम मिला-जुला है या बदलता है, वहाँ परीक्षा पैटर्न दिखाया गया है।</p>' +
           '<div class="pyq-sum">' +
             '<div><b class="num">' + erFmt(A.papers) + '</b><span>असली पेपर</span></div>' +
             '<div><b class="num">' + erFmt(A.questions) + '</b><span>कुल सवाल</span></div>' +
@@ -5214,6 +5562,7 @@ body.yct .yct-submit-sec:hover { background: #0A4634; }
               '<div class="score-line"><span>Score</span><span class="num">' + r.score + ' / ' + r.max + ' (' + pct + '%)</span></div>' +
               '<span class="bar-track" style="display:block;"><span class="bar-fill" style="width:' + pct + '%;background:var(--tb-cyan)"></span></span>' +
               '<p class="attempted-date">सही: <span class="num">' + r.correct + '</span> · गलत: <span class="num">' + r.wrong + '</span> · Accuracy: <span class="num">' + r.accuracy + '%</span> · समय: <span class="num">' + fmtClock(r.timeUsed) + '</span></p>' +
+              attemptSectionLineHtml(r, t) +
             '</div>' +
             '<div class="attempted-actions">' +
               '<button class="outline-cyan-btn" type="button" data-att-reattempt="' + ri + '">Reattempt</button>' +
