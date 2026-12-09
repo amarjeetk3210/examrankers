@@ -1419,6 +1419,7 @@ body.yct .tool-btn.is-on { color: #0E5C43; border-color: #0E5C43; }
 body.yct .yct-jump { display: flex; gap: 8px; flex-wrap: wrap; margin: 18px 0 6px; }
 body.yct .yct-jump a { border: 1.5px solid #E6E2D8; background: #fff; color: #0E5C43; border-radius: 99px; padding: 9px 16px; font-weight: 700; font-size: 14.5px; text-decoration: none; min-height: 44px; display: inline-flex; align-items: center; }
 body.yct .yct-jump a:hover { background: #E4F0E9; border-color: #0E5C43; }
+body.yct .yct-jump a.active { background: #0E5C43; color: #fff; border-color: #0E5C43; }
 body.yct .yct-subject { margin: 26px 0 8px; }
 body.yct .yct-subject-head { background: #0E5C43; color: #fff; border-radius: 12px; padding: 14px 18px; display: flex; gap: 12px; align-items: baseline; justify-content: space-between; flex-wrap: wrap; }
 body.yct .yct-subject-head h2 { margin: 0; font-size: 21px; color: #fff; }
@@ -2224,6 +2225,19 @@ body.yct .yct-submit-sec:hover { background: #0A4634; }
           var el2 = document.getElementById(sc.getAttribute("data-er-scroll"));
           if (el2) el2.scrollIntoView({ block: "start" });
         }
+        var yf = t.closest(".yct-jump a[data-yct-filter]");
+        if (yf) {
+          e.preventDefault();
+          var fk = yf.getAttribute("data-yct-filter");
+          var yn = yf.closest(".yct-jump");
+          var yl = yn.querySelectorAll("a[data-yct-filter]");
+          for (var yi = 0; yi < yl.length; yi++) yl[yi].classList.toggle("active", yl[yi] === yf);
+          var ys = document.querySelectorAll("section.yct-subject");
+          for (var yj = 0; yj < ys.length; yj++) ys[yj].style.display = (fk === "all" || ys[yj].id === "yct-sub-" + fk) ? "" : "none";
+          var yfirst = fk === "all" ? document.querySelector("section.yct-subject") : document.getElementById("yct-sub-" + fk);
+          if (yfirst) yfirst.scrollIntoView({ block: "start" });
+          return;
+        }
       });
       document.addEventListener("input", function (e) {
         if (e.target && e.target.id === "er-hero-search") {
@@ -2580,8 +2594,8 @@ body.yct .yct-submit-sec:hover { background: #0A4634; }
             /* YCT series page: hamesha dikhne wale grouped sections —
                Subject → Chapter → Part; tab/chip filter hataya gaya */
             var yctSubDefs = [["phy", "भौतिक विज्ञान", "Physics", "भौतिकी"], ["che", "रसायन विज्ञान", "Chemistry", "रसायन"], ["bio", "जीव विज्ञान", "Biology", "जीव"], ["com", "कंप्यूटर", "Computer", "कंप्यूटर"], ["env", "पर्यावरण", "Environment", "पर्यावरण"]];
-            yctJumpHtml = '<nav class="yct-jump" aria-label="विषय पर जाएँ">' + yctSubDefs.map(function (sd) {
-              return '<a href="#yct-sub-' + sd[0] + '">' + sd[3] + '</a>';
+            yctJumpHtml = '<nav class="yct-jump" aria-label="विषय पर जाएँ">' + '<a href="#" data-yct-filter="all" class="active">सभी</a>' + yctSubDefs.map(function (sd) {
+              return '<a href="#yct-sub-' + sd[0] + '" data-yct-filter="' + sd[0] + '">' + sd[3] + '</a>';
             }).join("") + '</nav>';
             var next = null, worst = null, worstAcc = 101;
             items.forEach(function (it) { if (!attemptedIds[it.c.id] && !next) next = it; });
