@@ -1253,6 +1253,19 @@
       .qpaper-sec-head{margin:22px 0 10px;padding:9px 12px;background:var(--primary-soft);border-left:4px solid var(--primary);border-radius:8px;font-weight:800;color:var(--navy);font-size:15px}
       .qpaper-sec-head:first-child{margin-top:4px}
       .er-sec-strip{margin-top:8px}
+      /* year-wise grouping + chapter/mistake analysis (9 Dec 2026) */
+      .bank-year-head{margin:18px 0 8px;padding:9px 12px;background:var(--primary-soft);border-left:4px solid var(--primary);border-radius:8px;font-weight:800;color:var(--navy);font-size:15px}
+      .er-year-chip{appearance:none;cursor:pointer;border:1.5px solid var(--line);background:var(--surface-2);color:var(--ink);font:inherit;font-size:13.5px;font-weight:700;border-radius:99px;padding:7px 13px;min-height:36px}
+      .er-year-chip:hover{border-color:var(--primary);background:var(--primary-soft)}
+      .er-year-chip .num{color:var(--primary)}
+      .bank-year-chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px}
+      .bank-year-chip{appearance:none;cursor:pointer;border:1.5px solid var(--line);background:#fff;color:var(--ink);font:inherit;font-size:13.5px;font-weight:700;border-radius:99px;padding:7px 13px;min-height:36px}
+      .bank-year-chip:hover{border-color:var(--primary);background:var(--primary-soft)}
+      .bank-year-chip.is-active{background:var(--navy);color:#fff;border-color:var(--navy)}
+      .bank-year-chip.is-active .num{color:#fff}
+      .tb-table tr.worst-row td{background:#fdecec}
+      .worst-line{margin:10px 0 0;color:#b42318;font-weight:700;font-size:14px}
+      .worst-line b{color:#b42318}
       .er-sec-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:16px}
       @media(max-width:900px){.er-sec-grid{grid-template-columns:repeat(2,1fr)}}
       @media(max-width:600px){.er-sec-grid{grid-template-columns:1fr}}
@@ -1380,6 +1393,7 @@
       .er-google-btn:hover{border-color:var(--primary);background:var(--primary-soft)}
       .er-google-btn svg{width:21px;height:21px;flex:0 0 auto}
       .er-login-note{margin:16px 0 0!important;font-size:13px!important;line-height:1.55}
+      .er-login-error{margin:12px 0 0!important;font-size:13px!important;line-height:1.5;color:#B42318;font-weight:700}
       .er-login-close{position:absolute;top:10px;right:10px;appearance:none;border:0;background:transparent;cursor:pointer;width:40px;height:40px;border-radius:50%;font-size:19px;color:var(--muted)}
       .er-login-close:hover{background:var(--surface-2);color:var(--ink)}
 
@@ -1559,6 +1573,7 @@ body.yct .yct-submit-sec:hover { background: #0A4634; }
 }
 
     </style>
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
   </head>
   <body>
     <div class="shell" id="shell">
@@ -1604,7 +1619,7 @@ body.yct .yct-submit-sec:hover { background: #0A4634; }
                 <div class="dropdown profile-menu" id="profile-menu" hidden>
                   <div class="profile-head">
                     <span class="profile-ava"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c1.4-3.4 4.2-5 7.5-5s6.1 1.6 7.5 5"/></svg></span>
-                    <div><b>विद्यार्थी</b><span id="profile-stats"></span></div>
+                    <div><b id="profile-name">विद्यार्थी</b><span id="profile-stats"></span></div>
                   </div>
                   <button class="menu-item" id="profile-all" type="button">सभी टेस्ट</button>
                   <button class="menu-item" id="profile-results" type="button">मेरे रिज़ल्ट (My Tests)</button>
@@ -1625,7 +1640,8 @@ body.yct .yct-submit-sec:hover { background: #0A4634; }
         <h2 id="er-login-title">टेस्ट के लिए लॉगिन करो</h2>
         <p>टेस्ट सिर्फ़ लॉगिन के बाद खुलेगा। Google अकाउंट से लॉगिन करो — सभी टेस्ट अभी 100% फ्री हैं, कोई पेमेंट नहीं।</p>
         <button class="er-google-btn" id="er-google-btn" type="button"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.611 20.083H42V20H24v8h11.303c-1.649 4.657-6.08 8-11.303 8-6.627 0-12-5.373-12-12s5.373-12 12-12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4 12.955 4 4 12.955 4 24s8.955 20 20 20 20-8.955 20-20c0-1.341-.138-2.65-.389-3.917z"/><path fill="#FF3D00" d="m6.306 14.691 6.571 4.819C14.655 15.108 18.961 12 24 12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4 16.318 4 9.656 8.337 6.306 14.691z"/><path fill="#4CAF50" d="M24 44c5.166 0 9.86-1.977 13.409-5.192l-6.19-5.238C29.211 35.091 26.715 36 24 36c-5.202 0-9.619-3.317-11.283-7.946l-6.522 5.025C9.505 39.556 16.227 44 24 44z"/><path fill="#1976D2" d="M43.611 20.083H42V20H24v8h11.303c-.792 2.237-2.231 4.166-4.087 5.571.001-.001.002-.001.003-.002l6.19 5.238C36.971 39.205 44 34 44 24c0-1.341-.138-2.65-.389-3.917z"/></svg><span>Google से लॉगिन करो</span></button>
-        <p class="er-login-note">यह डिज़ाइन प्रीव्यू है — असली Google अकाउंट अभी नहीं जुड़ा है। इस पेज पर लॉगिन की स्थिति सिर्फ़ इसी सेशन में दिखेगी; कोई पासवर्ड नहीं माँगा या भेजा जाएगा। लाइव वेबसाइट पर यही बटन Google अकाउंट चुनने की स्क्रीन खोलेगा।</p>
+        <p class="er-login-note">असली Google लॉगिन — बटन दबाते ही Google की अकाउंट चुनने वाली स्क्रीन खुलेगी। अभी टेस्टिंग मोड में है, इसलिए सिर्फ़ टेस्ट यूज़र के रूप में जोड़ा गया Gmail अकाउंट ही लॉगिन कर पाएगा; कोई और अकाउंट चुनने पर Google access error देगा। तुम्हारा नाम और ईमेल सिर्फ़ तुम्हारे ब्राउज़र में सहेजा जाता है।</p>
+        <p class="er-login-error" id="er-login-error" hidden></p>
       </div>
     </div>
     <script>
@@ -2136,6 +2152,64 @@ body.yct .yct-submit-sec:hover { background: #0A4634; }
           shift: sm ? parseInt(sm[1], 10) : 0
         };
       }
+      /* ============ YEAR-WISE GROUPING (9 Dec 2026) ============
+         Paper ka saal = paperSortKey ka year (naam wala exam-cycle
+         saal; ALP 2025 ke paper Feb 2026 mein hue — naam ka 2025 hi
+         saal hai). Saal kabhi guess nahi kiya jata: naam/date mein
+         saal na ho to year 0 (YCT book tests — unmein saal nahi hota,
+         isliye YCT saal-wise nahi bantaa, chapter-wise hi rehta hai). */
+      function paperYear(c) { if (c && c.id && c.id.indexOf("yct-hin-") === 0) return 0; var sk = paperSortKey(c); return (sk && sk.year) || 0; } /* YCT: kitabi adhyaay hain, dated paper nahi — naam mein 2026 kitabi saal hai, paper saal nahi, isliye saal 0 */
+      /* pyqBankPapers items se saal-वार गिनती: {years:[desc], counts:{y:n}, total} */
+      function bankYearCounts(items) {
+        var counts = {}, years = [], total = 0;
+        (items || []).forEach(function (it) {
+          var y = paperYear(it.c);
+          if (!y) return;
+          if (!counts[y]) { counts[y] = 0; years.push(y); }
+          counts[y]++; total++;
+        });
+        years.sort(function (a, b) { return b - a; });
+        return { years: years, counts: counts, total: total };
+      }
+      function bankYearQuestions(items, year) {
+        var q = 0;
+        (items || []).forEach(function (it) {
+          if (year && paperYear(it.c) !== year) return;
+          q += (it.c.questions ? it.c.questions.length : 0);
+        });
+        return q;
+      }
+      /* "2026 (4) · 2025 (104)" jaisi line — exam card par saal breakup */
+      function bankYearLine(items) {
+        var yc = bankYearCounts(items);
+        if (!yc.years.length) return "";
+        return yc.years.map(function (y) { return y + ' (<span class="num">' + yc.counts[y] + '</span>)'; }).join(' · ');
+      }
+      /* saare bank papers (CATEGORIES) se global saal-वार गिनती — homepage
+         strip aur bank top view ke liye; -an- tests aur saal-0 (YCT) bahar */
+      function bankAllYears() {
+        var counts = {}, years = [], total = 0;
+        CATEGORIES.forEach(function (c) {
+          if (c.id.indexOf("-an-") !== -1) return;
+          var y = paperYear(c);
+          if (!y) return;
+          if (!counts[y]) { counts[y] = 0; years.push(y); }
+          counts[y]++; total++;
+        });
+        years.sort(function (a, b) { return b - a; });
+        return { years: years, counts: counts, total: total };
+      }
+      /* saal chip row: "सभी साल" + har saal (count ke saath); active saal
+         dark dikhta hai; click par wahi view us saal se khulta hai */
+      function bankYearChipsHtml(years, counts, activeYear) {
+        if (!years || !years.length) return "";
+        var h = '<div class="bank-year-chips" role="group" aria-label="साल चुनें">';
+        h += '<button class="bank-year-chip' + (!activeYear ? ' is-active' : '') + '" type="button" data-pyq-year-chip="">सभी साल</button>';
+        years.forEach(function (y) {
+          h += '<button class="bank-year-chip' + (activeYear === y ? ' is-active' : '') + '" type="button" data-pyq-year-chip="' + y + '">' + y + ' · <span class="num">' + counts[y] + '</span> पेपर</button>';
+        });
+        return h + '</div>';
+      }
 
       /* ================= SHELL: header dropdowns, sidebar, search =================
          Sirf home ka layout/navigation hai — test ke questions, marking,
@@ -2300,19 +2374,85 @@ body.yct .yct-submit-sec:hover { background: #0A4634; }
       }
 
 /* ================= ExamRank LOGIN GATE (brief) =================
-         Test sirf Google login ke baad khulega. Ye static design
-         preview hai — asli Google account abhi nahi juda, isliye
-         login sthiti sirf is session mein rehti hai (modal mein
-         ye saaf likha hai). Login hote hi wahi chuna hua test
-         aage badhta hai, homepage par wapas nahi phenkta. */
+         Test sirf Google login ke baad khulega. Asli login Google
+         Identity Services (GIS) se hai — Client ID: ExamRank Web
+         (Google Cloud project ExamRank). GIS se sirf ID token
+         (JWT) aata hai; koi client secret site mein nahi hai.
+         Naam/email/picture sirf isi browser ke localStorage mein
+         rehte hain (key "erProfile"); server ko kuch nahi bheja
+         jata. Consent screen TESTING mein hai — sirf test user
+         login kar payega; koi aur account Google se access error
+         payega (modal mein ye saaf likha hai). Login hote hi wahi
+         chuna hua test aage badhta hai, homepage par wapas nahi
+         phenkta. */
       var erLoggedIn = false;
       var erPendingAction = null;
+      var ER_GIS_CLIENT_ID = "58868598197-gj1h5e97k4rt7g5nslv1ednicl6300qr.apps.googleusercontent.com";
+      var erProfile = null;
+      try {
+        var _erSaved = localStorage.getItem("erProfile");
+        if (_erSaved) { erProfile = JSON.parse(_erSaved); erLoggedIn = !!erProfile; }
+      } catch (e) { erProfile = null; }
+      function erDecodeJwt(token) {
+        try {
+          var parts = String(token).split(".");
+          if (parts.length < 2) return null;
+          var b64 = parts[1].replace(/-/g, "+").replace(/_/g, "/");
+          while (b64.length % 4) b64 += "=";
+          return JSON.parse(decodeURIComponent(escape(atob(b64))));
+        } catch (e) { return null; }
+      }
+      function erSaveProfile(p) {
+        erProfile = p;
+        try { localStorage.setItem("erProfile", JSON.stringify(p)); } catch (e) {}
+        erLoggedIn = true;
+        erUpdateAuthUI();
+      }
+      function erClearProfile() {
+        erProfile = null;
+        try { localStorage.removeItem("erProfile"); } catch (e) {}
+        erLoggedIn = false;
+        try { if (typeof google !== "undefined" && google.accounts && google.accounts.id) google.accounts.id.disableAutoSelect(); } catch (e) {}
+      }
+      function erShowLoginError(msg) {
+        var el = document.getElementById("er-login-error");
+        if (el) { el.textContent = msg; el.hidden = false; }
+      }
+      function erHandleCredential(resp) {
+        var payload = (resp && resp.credential) ? erDecodeJwt(resp.credential) : null;
+        if (!payload || !payload.email) { erShowLoginError("Google से लॉगिन नहीं हो पाया — दोबारा कोशिश करो।"); return; }
+        erSaveProfile({ name: payload.name || payload.email, email: payload.email, picture: payload.picture || "" });
+        var act = erPendingAction; erPendingAction = null;
+        erCloseLogin(false);
+        if (act) act();
+      }
+      function erInitGis() {
+        try {
+          if (typeof google === "undefined" || !google.accounts || !google.accounts.id) return false;
+          google.accounts.id.initialize({ client_id: ER_GIS_CLIENT_ID, callback: erHandleCredential, auto_select: false, cancel_on_tap_outside: true });
+          return true;
+        } catch (e) { return false; }
+      }
+      function erStartGoogleLogin() {
+        var el = document.getElementById("er-login-error");
+        if (el) el.hidden = true;
+        if (!erInitGis()) { erShowLoginError("Google लॉगिन लोड नहीं हुआ — इंटरनेट चेक करके पेज दोबारा खोलो।"); return; }
+        try {
+          google.accounts.id.prompt(function (n) {
+            if (n && n.isNotDisplayed && n.isNotDisplayed()) erShowLoginError("Google की अकाउंट चुनने वाली स्क्रीन नहीं खुली — ब्राउज़र में pop-up या third-party cookie block तो नहीं है, यह देखो।");
+            else if (n && n.isSkippedMoment && n.isSkippedMoment()) erShowLoginError("Google लॉगिन रुक गया — दोबारा बटन दबाकर अकाउंट चुनो।");
+          });
+        } catch (e) { erShowLoginError("Google से लॉगिन नहीं हो पाया — दोबारा कोशिश करो।"); }
+      }
       function erUpdateAuthUI() {
         var t = document.getElementById("er-login-btn-text");
         if (t) t.textContent = erLoggedIn ? "My Tests" : "Google से लॉगिन";
         var pa = document.getElementById("profile-auth");
         if (pa) pa.textContent = erLoggedIn ? "लॉगआउट करो" : "Google से लॉगिन करो";
+        var pn = document.getElementById("profile-name");
+        if (pn) pn.textContent = (erLoggedIn && erProfile && erProfile.name) ? erProfile.name : "विद्यार्थी";
       }
+      erUpdateAuthUI();
       function erOpenLogin() {
         closeDropdowns(); closeSidebar();
         var m = document.getElementById("er-login-modal");
@@ -2335,15 +2475,11 @@ body.yct .yct-submit-sec:hover { background: #0A4634; }
       });
       document.getElementById("profile-auth").addEventListener("click", function () {
         closeDropdowns();
-        if (erLoggedIn) { erLoggedIn = false; erPendingAction = null; erUpdateAuthUI(); renderHome(); }
+        if (erLoggedIn) { erClearProfile(); erPendingAction = null; erUpdateAuthUI(); renderHome(); }
         else erOpenLogin();
       });
       document.getElementById("er-google-btn").addEventListener("click", function () {
-        erLoggedIn = true;
-        erUpdateAuthUI();
-        var act = erPendingAction; erPendingAction = null;
-        erCloseLogin(false);
-        if (act) act();
+        erStartGoogleLogin();
       });
       document.getElementById("er-login-close").addEventListener("click", function () { erCloseLogin(true); });
       document.getElementById("er-login-modal").addEventListener("click", function (e) {
@@ -2368,6 +2504,12 @@ body.yct .yct-submit-sec:hover { background: #0A4634; }
           var _v = ers.getAttribute("data-er-sec") || "";
           var _p = _v.split("|");
           if (_p.length === 2) { renderPyqBank(_p[0], _p[1]); }
+          return;
+        }
+        var ery = t.closest("[data-er-year]");
+        if (ery) {
+          var _yv = parseInt(ery.getAttribute("data-er-year") || "", 10);
+          if (_yv) renderPyqBank(null, null, null, _yv);
           return;
         }
         var pop = t.closest("[data-er-pop]");
@@ -3131,6 +3273,20 @@ body.yct .yct-submit-sec:hover { background: #0A4634; }
             '<p class="pyq-note">NTPC, ALP, Technician, JE, Group D और AFCAT के पेपरों में सवाल सेक्शन-वार क्रम में नहीं हैं (या क्रम पेपर के अनुसार बदलता है), इसलिए उनमें सेक्शन टैब नहीं हैं — उनके सारे पेपर नीचे टेस्ट सीरीज़ में मिलेंगे।</p>' +
           '</section>';
         })();
+        var erYearsHtml = (function () {
+          /* homepage se year-wise entry: 2026/2025/2024 + purane saal —
+             counts CATEGORIES se (bank papers only, -an- aur YCT bahar);
+             click par bank ka year view khulta hai. */
+          var yc = bankAllYears();
+          if (!yc.years.length) return "";
+          var chips = yc.years.map(function (y) {
+            return '<button class="er-year-chip" type="button" data-er-year="' + y + '">' + y + ' · <span class="num">' + yc.counts[y] + '</span> पेपर</button>';
+          }).join("");
+          return '<section class="er-sec-strip" data-home-extra aria-label="साल-वार प्रश्न बैंक">' +
+            '<div class="er-sec-head"><h2>साल के हिसाब से पढ़ो</h2><p>2026, 2025, 2024 के पेपर अलग-अलग — साल चुनो, उस साल के सारे पेपर खुलेंगे। पुराने साल भी नीचे हैं। सामान्य विज्ञान (हिंदी) किताब के टेस्ट हैं — उनमें साल नहीं होता, वे अध्याय के हिसाब से हैं।</p></div>' +
+            '<div class="er-sec-chips">' + chips + '</div>' +
+          '</section>';
+        })();
         var erWhyHtml =
           '<section data-home-extra aria-label="ExamRank क्यों">' +
             '<div class="er-sec-head"><h2>अभी फ्री, बिना किसी छिपी शर्त के</h2></div>' +
@@ -3166,7 +3322,7 @@ body.yct .yct-submit-sec:hover { background: #0A4634; }
           '<section data-home-extra aria-label="आम सवाल">' +
             '<div class="er-sec-head"><h2>आम सवाल</h2></div><div class="er-faq">' +
             '<details><summary>क्या सच में फ्री है?</summary><p>हाँ — अभी सभी <span class="num">' + erFmt(erTotalTests) + '</span> टेस्ट और <span class="num">' + erFmt(erTotalQ) + '</span> सवाल बिल्कुल फ्री हैं। कोई Pass नहीं, कोई पेमेंट नहीं।</p></details>' +
-            '<details><summary>Google लॉगिन क्यों ज़रूरी है?</summary><p>टेस्ट सिर्फ़ लॉगिन के बाद खुलेगा, ताकि तुम्हारे टेस्ट और प्रगति एक जगह रहें। अभी यह डिज़ाइन प्रीव्यू है — असली Google अकाउंट लाइव वेबसाइट पर जुड़ेगा, यहाँ लॉगिन सिर्फ़ इसी सेशन में दिखेगा।</p></details>' +
+            '<details><summary>Google लॉगिन क्यों ज़रूरी है?</summary><p>टेस्ट सिर्फ़ लॉगिन के बाद खुलेगा, ताकि तुम्हारे टेस्ट और प्रगति एक जगह रहें। लॉगिन Google अकाउंट से होता है — तुम्हारा नाम और ईमेल सिर्फ़ तुम्हारे ब्राउज़र में सहेजा जाता है, कहीं और नहीं भेजा जाता।</p></details>' +
             '<details><summary>हिंदी में टेस्ट दे सकता हूँ?</summary><p>हाँ — केवल हिंदी, केवल English या दोनों साथ (Bilingual) चुन सकते हो। भाषा Instructions पेज पर चुनो और टेस्ट के बीच में भी बदलो। जिस पेपर का हिंदी संस्करण नहीं है, वहाँ नोट साफ़ लिखा मिलेगा।</p></details>' +
             '<details><summary>Previous-Year Papers कहाँ से आए?</summary><p>हर कार्ड पर पेपर का प्रकार लिखा है — ORIGINAL PAPER या MEMORY-BASED — साथ में परीक्षा, साल और शिफ्ट। जो पेपर याद से बना है, उसे वैसा ही लिखा गया है, छिपाया नहीं गया।</p></details>' +
             '<details><summary>अधूरा टेस्ट फिर से मिलेगा?</summary><p>हाँ — बीच में छूटा टेस्ट Adhure Tests में Resume के साथ मिलेगा, बचे हुए समय और जवाबों समेत। प्रगति अभी इसी ब्राउज़र में सेव रहती है।</p></details>' +
@@ -3185,6 +3341,7 @@ body.yct .yct-submit-sec:hover { background: #0A4634; }
           '<p class="search-count num" id="search-count" aria-live="polite"></p>' +
           erCatHtml +
           erSectionsHtml +
+          erYearsHtml +
           '<section class="your-exams" id="your-exams" data-home-extra aria-label="Your Exams">' +
             '<div class="ye-head"><h2>Your Exams</h2>' +
             '<button class="ye-arrow" type="button" id="ye-next" aria-label="और परीक्षाएँ देखें">' + icArrowR + '</button></div>' +
@@ -3966,6 +4123,19 @@ body.yct .yct-submit-sec:hover { background: #0A4634; }
         score = Math.round(score * 100) / 100;
         return { q: effQ, attempted: attempted, correct: correct, wrong: wrong, skipped: skipped, score: score, acc: attempted ? Math.round(correct / attempted * 100) : 0, time: time };
       }
+      /* sections mein sabse zyada galti wala section (wrong max;
+         barabar ho to accuracy min). Sirf attempted sections mein se;
+         koi galti nahi to null. getSections verified sections deta hai. */
+      function worstSectionOf(t, r) {
+        var secs = getSections(t);
+        if (!secs || secs.length <= 1) return null;
+        var worst = null;
+        secs.forEach(function (sec) {
+          var st = sectionStats(t, r, sec);
+          if (st.wrong > 0 && (!worst || st.wrong > worst.st.wrong || (st.wrong === worst.st.wrong && st.acc < worst.st.acc))) worst = { sec: sec, st: st };
+        });
+        return worst;
+      }
       function yctChapterOfId(id) {
         var m = /^yct-hin-(phy|che|bio)-(\d+)-/.exec(id);
         if (m) return { kind: m[1], chapter: m[1] + "-" + m[2], subject: YCT_SUBJECTS[m[1]] };
@@ -4566,10 +4736,12 @@ body.yct .yct-submit-sec:hover { background: #0A4634; }
            boundaries se (sectionStats); single-section test mein nahi */
         var resultSectionHtml = "";
         var _rSecs = getSections(t);
+        var _rWorst = worstSectionOf(t, r);
         if (_rSecs.length > 1) {
           var _rRows = _rSecs.map(function (sec) {
             var st = sectionStats(t, r, sec);
-            return '<tr><td data-label="Section">' + esc(sec.name) + '</td>' +
+            var _isWorst = _rWorst && _rWorst.sec.name === sec.name;
+            return '<tr' + (_isWorst ? ' class="worst-row"' : '') + '><td data-label="Section">' + esc(sec.name) + '</td>' +
               '<td data-label="Questions" class="num">' + st.q + '</td>' +
               '<td data-label="Attempted" class="num">' + st.attempted + '</td>' +
               '<td data-label="Correct" class="num">' + st.correct + '</td>' +
@@ -4578,7 +4750,26 @@ body.yct .yct-submit-sec:hover { background: #0A4634; }
               '<td data-label="Accuracy" class="num">' + st.acc + '%</td></tr>';
           }).join("");
           resultSectionHtml = '<section class="tb-card"><h2>सेक्शन-वार स्कोर</h2>' +
-            '<table class="tb-table resp-table"><thead><tr><th>Section</th><th>Questions</th><th>Attempted</th><th>Correct</th><th>Incorrect</th><th>Score</th><th>Accuracy</th></tr></thead><tbody>' + _rRows + '</tbody></table></section>';
+            '<table class="tb-table resp-table"><thead><tr><th>Section</th><th>Questions</th><th>Attempted</th><th>Correct</th><th>Incorrect</th><th>Score</th><th>Accuracy</th></tr></thead><tbody>' + _rRows + '</tbody></table>' +
+            (_rWorst ? '<p class="worst-line">सबसे ज़्यादा गलती: <b>' + esc(_rWorst.sec.name) + '</b> — <span class="num">' + _rWorst.st.wrong + '</span> गलत · एक्यूरेसी <span class="num">' + _rWorst.st.acc + '%</span></p>' : '') +
+            '</section>';
+        }
+        /* YCT: is attempt ka chapter + is subject mein ab tak sabse zyada
+           galti wala chapter (attempts se; chapter data asli hai — ek
+           part test ke saare sawal ek hi chapter ke hote hain) */
+        var resultChapterHtml = "";
+        if (t.theme === "yct") {
+          var _rch = yctChapterOfId(r.testId);
+          if (_rch) {
+            var _rst = sectionStats(t, r, { from: 0, to: t.questions.length - 1 });
+            var _rSub = yctSubjectChapterStats(_rch.kind);
+            var _rWorstCh = _rSub.worst;
+            if (!_rWorstCh && _rst.wrong > 0) _rWorstCh = { label: yctChapterLabel({ c: { name: t.name } }), wrong: _rst.wrong, acc: _rst.acc };
+            resultChapterHtml = '<section class="tb-card yct-weak"><h3>अध्याय-वार स्कोर</h3>' +
+              '<div class="yct-weak-row"><span>' + esc(yctChapterLabel({ c: { name: t.name } })) + '</span><span><span class="num">' + _rst.attempted + '/' + _rst.q + '</span> attempt · सही <span class="num">' + _rst.correct + '</span> · <b class="num">' + _rst.wrong + '</b> गलत · एक्यूरेसी <span class="num">' + _rst.acc + '%</span></span></div>' +
+              (_rWorstCh ? '<p class="worst-line">इस विषय में अब तक सबसे ज़्यादा गलती: <b>' + esc(_rWorstCh.label) + '</b> — <span class="num">' + _rWorstCh.wrong + '</span> गलत · एक्यूरेसी <span class="num">' + (_rWorstCh.acc == null ? '—' : _rWorstCh.acc + '%') + '</span></p>' : '<p class="yct-note">इस विषय में अभी कोई attempt नहीं — टेस्ट देकर आएँ।</p>') +
+              '</section>';
+          }
         }
 
         app.innerHTML =
@@ -4612,6 +4803,7 @@ body.yct .yct-submit-sec:hover { background: #0A4634; }
           '</section>' +
 
           resultSectionHtml +
+          resultChapterHtml +
 
           '<section class="tb-card">' +
             '<h2>Your next milestone</h2>' +
@@ -4676,7 +4868,7 @@ body.yct .yct-submit-sec:hover { background: #0A4634; }
           return '<div class="stat-row2"><span class="ic" style="background:' + bg + ';color:' + color + '">' + icon + '</span>' +
             label + '<b class="num ' + valCls + '">' + value + '</b></div>';
         }
-        var sectionalRow = function (label, st, bold) {
+        var sectionalRow = function (label, st, bold, worst) {
           var marks = st ? Math.round(st.q * t.marksEach * 100) / 100 : r.max;
           var effQ = st ? st.q : m.effQ;
           var att = st ? st.attempted : m.attempted;
@@ -4686,7 +4878,7 @@ body.yct .yct-submit-sec:hover { background: #0A4634; }
           var sc = st ? st.score : r.score;
           var ac = st ? st.acc : r.accuracy;
           var tm = st ? st.time : r.timeUsed;
-          return '<tr' + (bold ? ' class="total-row"' : '') + '>' +
+          return '<tr' + (bold ? ' class="total-row"' : (worst ? ' class="worst-row"' : '')) + '>' +
             '<td data-label="Section">' + esc(label) + '</td>' +
             '<td data-label="Marks" class="num">' + marks + '</td>' +
             '<td data-label="Questions" class="num">' + effQ + '</td>' +
@@ -4701,9 +4893,12 @@ body.yct .yct-submit-sec:hover { background: #0A4634; }
         };
         var _derivedSecs = derivedSectionsFor(t);
         var _secs = _derivedSecs || getSections(t);
+        var _aWorst = worstSectionOf(t, r);
         var sectionalRowsHtml = _secs.map(function (sec) {
-          return sectionalRow(sec.name, sectionStats(t, r, sec), false);
+          return sectionalRow(sec.name, sectionStats(t, r, sec), false, _aWorst && _aWorst.sec.name === sec.name);
         }).join("") + sectionalRow("Total", null, true);
+        var worstSectionLineHtml = (_aWorst && _secs.length > 1)
+          ? '<p class="worst-line">सबसे ज़्यादा गलती: <b>' + esc(_aWorst.sec.name) + '</b> — <span class="num">' + _aWorst.st.wrong + '</span> गलत · एक्यूरेसी <span class="num">' + _aWorst.st.acc + '%</span></p>' : '';
         var weakChaptersHtml = "";
         if (t.theme === "yct") {
           var weak = yctWeakChapters();
@@ -4721,12 +4916,30 @@ body.yct .yct-submit-sec:hover { background: #0A4634; }
           var _ch = yctChapterOfId(r.testId);
           if (_ch) {
             var _cs = yctChapterStats(_ch.chapter);
+            /* poore subject ke har chapter se kitna aaya + kitni galti —
+               latest attempt per test (yctWeakChapters wala pattern) */
+            var _sub = yctSubjectChapterStats(_ch.kind);
+            var _chRows = _sub.chapters.map(function (b) {
+              var isCur = b.key === _ch.chapter;
+              var isWorst = _sub.worst && _sub.worst.key === b.key;
+              return '<tr' + (isWorst ? ' class="worst-row"' : '') + '><td data-label="Chapter">' + esc(b.label) + (isCur ? ' · <b>यह अध्याय</b>' : '') + '</td>' +
+                '<td data-label="Questions" class="num">' + erFmt(b.questions) + '</td>' +
+                '<td data-label="Attempted" class="num">' + b.attempted + '</td>' +
+                '<td data-label="Correct" class="num">' + b.correct + '</td>' +
+                '<td data-label="Incorrect" class="num">' + b.wrong + '</td>' +
+                '<td data-label="Accuracy" class="num">' + (b.acc == null ? '—' : b.acc + '%') + '</td></tr>';
+            }).join("");
+            var _worstChLine = _sub.worst
+              ? '<p class="worst-line">सबसे ज़्यादा गलती: <b>' + esc(_sub.worst.label) + '</b> — <span class="num">' + _sub.worst.wrong + '</span> गलत · एक्यूरेसी <span class="num">' + (_sub.worst.acc == null ? '—' : _sub.worst.acc + '%') + '</span></p>' : '';
             chapterSummaryHtml = '<section class="tb-card yct-weak"><h3>इस अध्याय का सार (Chapter Summary)</h3>' +
               '<div class="yct-weak-row"><span>' + esc(_cs.label || _ch.subject) + '</span><span><span class="num">' + _cs.tests + '</span> टेस्ट · <span class="num">' + erFmt(_cs.questions) + '</span> सवाल</span></div>' +
               (_cs.attempted
                 ? '<div class="yct-weak-row"><span>तुम्हारी एक्यूरेसी (इस अध्याय में)</span><span><span class="num">' + _cs.correct + '/' + _cs.attempted + '</span> सही · <b class="num">' + _cs.acc + '%</b></span></div>' +
                   '<p class="yct-note">सिर्फ़ आपके अपने attempts से — हर टेस्ट का latest attempt गिना गया है।</p>'
                 : '<p class="yct-note">इस अध्याय में अभी कोई attempt नहीं — टेस्ट देकर आएँ, तुम्हारी एक्यूरेसी यहीं दिखेगी।</p>') +
+              '<h3 style="margin-top:14px;">अध्याय-वार: किस अध्याय से कितना आया</h3>' +
+              '<table class="tb-table resp-table"><thead><tr><th>Chapter</th><th>Questions</th><th>Attempted</th><th>Correct</th><th>Incorrect</th><th>Accuracy</th></tr></thead><tbody>' + _chRows + '</tbody></table>' +
+              _worstChLine +
               '</section>';
           }
         }
@@ -4771,6 +4984,7 @@ body.yct .yct-submit-sec:hover { background: #0A4634; }
             '<table class="tb-table sectional-table resp-table"><thead><tr>' +
               '<th>Section</th><th>Marks</th><th>Questions</th><th>Attempted</th><th>Correct</th><th>Incorrect</th><th>Skipped</th><th>Score</th><th>Accuracy</th><th>Time Taken</th><th>Date</th>' +
             '</tr></thead><tbody>' + sectionalRowsHtml + '</tbody></table>' +
+            worstSectionLineHtml +
             '<div class="stacked-bar" aria-hidden="true">' + seg(r.correct, "#12a150") + seg(r.wrong, "#e23b3b") + seg(r.skipped, "#cbd5e1") + '</div>' +
           '</section>' +
 
@@ -5254,6 +5468,43 @@ body.yct .yct-submit-sec:hover { background: #0A4634; }
         });
         return { label: label, tests: tests, questions: questions, attempted: attempted, correct: correct, acc: attempted ? Math.round(correct / attempted * 100) : null };
       }
+      /* Ek YCT subject (phy/che/bio/com/env) ke saare chapters: har
+         chapter mein kul sawal (CATEGORIES se — "kis chapter se kitna
+         aaya") + user ke latest attempts se attempted/correct/wrong/
+         accuracy. Order wahi jo CATEGORIES mein hai. Worst chapter =
+         sabse zyada galti (wrong max; barabar ho to accuracy min). */
+      function yctSubjectChapterStats(kind) {
+        var order = [], byCh = {};
+        CATEGORIES.forEach(function (c) {
+          var ch = yctChapterOfId(c.id);
+          if (!ch || ch.kind !== kind) return;
+          if (!byCh[ch.chapter]) { byCh[ch.chapter] = { key: ch.chapter, label: yctChapterLabel({ c: c }), tests: 0, questions: 0, attempted: 0, correct: 0 }; order.push(byCh[ch.chapter]); }
+          byCh[ch.chapter].tests++;
+          byCh[ch.chapter].questions += c.questions.length;
+        });
+        var latest = {};
+        attempts.forEach(function (r) {
+          if (!r.testId) return;
+          var ch = yctChapterOfId(r.testId);
+          if (!ch || ch.kind !== kind) return;
+          if (!latest[r.testId] || (r.attemptedAt || 0) > (latest[r.testId].attemptedAt || 0)) latest[r.testId] = r;
+        });
+        Object.keys(latest).forEach(function (tid) {
+          var r = latest[tid];
+          var ch = yctChapterOfId(tid);
+          if (!ch || !byCh[ch.chapter]) return;
+          var b = byCh[ch.chapter];
+          b.attempted += (r.correct + r.wrong);
+          b.correct += r.correct;
+        });
+        var worst = null;
+        order.forEach(function (b) {
+          b.wrong = b.attempted - b.correct;
+          b.acc = b.attempted ? Math.round(b.correct / b.attempted * 100) : null;
+          if (b.wrong > 0 && (!worst || b.wrong > worst.wrong || (b.wrong === worst.wrong && (b.acc || 0) < (worst.acc || 0)))) worst = b;
+        });
+        return { chapters: order, worst: worst };
+      }
       /* derived sections = SECTION_DATA (paper-verified data order).
          PYQ_ANALYSIS.sections ka official order yahan use NAHI hota —
          woh data order se alag hai (CGL/CHSL/Clerk/PO). Sum check +
@@ -5309,7 +5560,7 @@ body.yct .yct-submit-sec:hover { background: #0A4634; }
           '<span>' + (dateLine ? esc(dateLine) + ' · ' : '') + '<span class="num">' + c.questions.length + '</span> सवाल · <span class="num">' + (c.minutes || 10) + '</span> मिनट' + (c.negLabel ? ' · −' + esc(c.negLabel) + ' नेगेटिव' : ' · कोई नेगेटिव नहीं') + '</span>' + brHtml + '</div>' +
           '<button class="btn btn-primary btn-sm" type="button" data-pyq-bank-start="' + c.id + '">शुरू करो</button></div>';
       }
-      function renderPyqBank(examKey, subject, chapter) {
+      function renderPyqBank(examKey, subject, chapter, year) {
         clearLastResult();
         setInstrMode(false);
         setPlayerMode(false);
@@ -5320,6 +5571,9 @@ body.yct .yct-submit-sec:hover { background: #0A4634; }
         var ex = examKey ? pyqBankExam(examKey) : null;
         if (examKey && !ex) { renderPyqBank(); return; }
         var isYct = examKey === "ycthin";
+        /* saal: number ya null; YCT mein saal nahi hota — chapter-wise hi */
+        year = (year != null && !isNaN(parseInt(year, 10))) ? parseInt(year, 10) : null;
+        if (isYct) year = null;
         var subName = subject ? (isYct ? (YCT_SUBJECTS[subject] || subject) : subject) : "";
         var chLabel = "";
         if (isYct && chapter) {
@@ -5331,24 +5585,44 @@ body.yct .yct-submit-sec:hover { background: #0A4634; }
           if (!chLabel) chLabel = chapter;
         }
         var crumb = '<div class="crumb"><button type="button" data-pyq-bank-nav="">प्रश्न बैंक</button>';
-        if (ex) crumb += '<span class="sep">›</span><button type="button" data-pyq-bank-nav="' + ex.key + '">' + esc(ex.title) + '</button>';
-        if (subject) crumb += '<span class="sep">›</span><button type="button" data-pyq-bank-nav="' + ex.key + '|' + subject + '">' + esc(subName) + '</button>';
+        if (ex) crumb += '<span class="sep">›</span><button type="button" data-pyq-bank-nav="' + ex.key + (year ? '||' + year : '') + '">' + esc(ex.title) + '</button>';
+        if (subject) crumb += '<span class="sep">›</span><button type="button" data-pyq-bank-nav="' + ex.key + '|' + subject + (year ? '|' + year : '') + '">' + esc(subName) + '</button>';
         if (chapter) crumb += '<span class="sep">›</span><span aria-current="true">' + esc(chLabel) + '</span>';
+        if (year && !chapter) crumb += '<span class="sep">›</span><span aria-current="true">' + year + ' के पेपर</span>';
         crumb += '</div>';
         var body = "";
         if (!ex) {
-          var examCards = A.exams.filter(function (e) { return pyqBankPapers(e.key).length > 0; }).map(function (e) {
+          var _allY = bankAllYears();
+          var _topCards = A.exams.filter(function (e) { return pyqBankPapers(e.key).length > 0; });
+          if (year) _topCards = _topCards.filter(function (e) { return (bankYearCounts(pyqBankPapers(e.key)).counts[year] || 0) > 0; });
+          var _yTotP = 0, _yTotQ = 0;
+          var examCards = _topCards.map(function (e) {
+            var _ep = pyqBankPapers(e.key);
             var _br = "";
             if (e.key === "ycthin") _br = "";
             else if (e.key === "cds" || e.key === "nda") _br = "अलग-अलग पेपर — हर विषय का अपना पेपर";
             else _br = sectionBreakupText(examSectionsOrdered(e));
+            var _yl = bankYearLine(_ep);
+            var _meta, _yAttr = year ? ' data-pyq-bank-year="' + year + '"' : '';
+            if (year) {
+              var _yn = bankYearCounts(_ep).counts[year] || 0;
+              var _yq = bankYearQuestions(_ep, year);
+              _yTotP += _yn; _yTotQ += _yq;
+              _meta = '<span class="num">' + _yn + '</span> पेपर · <span class="num">' + erFmt(_yq) + '</span> सवाल · ' + year + ' के पेपर';
+            } else {
+              _meta = '<span class="num">' + erFmt(e.papers) + '</span> पेपर · <span class="num">' + erFmt(e.totalQ) + '</span> सवाल · <span class="num">' + esc(e.qpp) + '</span> सवाल/पेपर';
+            }
             return '<div class="pyq-card"><h3>' + esc(e.title) + '</h3>' +
-              '<p class="pyq-meta"><span class="num">' + erFmt(e.papers) + '</span> पेपर · <span class="num">' + erFmt(e.totalQ) + '</span> सवाल · <span class="num">' + esc(e.qpp) + '</span> सवाल/पेपर</p>' +
+              '<p class="pyq-meta">' + _meta + '</p>' +
+              (_yl && !year ? '<p class="pyq-meta">साल: ' + _yl + '</p>' : '') +
               (_br ? '<p class="pyq-meta">सेक्शन: ' + _br + '</p>' : '') +
-              '<div class="pyq-actions"><button class="btn btn-primary btn-sm" type="button" data-pyq-bank-exam="' + e.key + '">विषय देखें</button></div></div>';
+              '<div class="pyq-actions"><button class="btn btn-primary btn-sm" type="button" data-pyq-bank-exam="' + e.key + '"' + _yAttr + '>विषय देखें</button></div></div>';
           }).join("");
-          body = '<div class="pyq-grid">' + examCards + '</div>' +
-            '<p class="pyq-note">कुल <span class="num">' + erFmt(A.papers) + '</span> पेपर · <span class="num">' + erFmt(A.questions) + '</span> सवाल — परीक्षा चुनो, फिर विषय, फिर पेपर।</p>';
+          body = bankYearChipsHtml(_allY.years, _allY.counts, year) +
+            '<div class="pyq-grid">' + examCards + '</div>' +
+            (year
+              ? '<p class="pyq-note">' + year + ' के पेपर — कुल <span class="num">' + _yTotP + '</span> पेपर · <span class="num">' + erFmt(_yTotQ) + '</span> सवाल — परीक्षा चुनो, फिर विषय, फिर पेपर।</p>'
+              : '<p class="pyq-note">कुल <span class="num">' + erFmt(A.papers) + '</span> पेपर · <span class="num">' + erFmt(A.questions) + '</span> सवाल — परीक्षा चुनो, फिर विषय, फिर पेपर।</p>');
         } else if (!subject) {
           if (isYct) {
             body = yctSubjectChapterCounts().map(function (s) {
@@ -5358,16 +5632,20 @@ body.yct .yct-submit-sec:hover { background: #0A4634; }
             }).join("");
             body = '<div class="pyq-grid">' + body + '</div>';
           } else {
+            var _exPapers = pyqBankPapers(examKey);
+            var _exYc = bankYearCounts(_exPapers);
+            var _exList = year ? _exPapers.filter(function (it) { return paperYear(it.c) === year; }) : _exPapers;
             body = examSectionsOrdered(ex).map(function (s) {
               var _suf2 = (BANK_SUBJECT_SUFFIX[examKey] || {})[s[0]];
-              var _n = _suf2 ? pyqBankPapers(examKey).filter(function (it) { return it.c.id.slice(-(_suf2.length + 1)) === "-" + _suf2; }).length : ex.papers;
+              var _n = _suf2 ? _exList.filter(function (it) { return it.c.id.slice(-(_suf2.length + 1)) === "-" + _suf2; }).length : _exList.length;
               var total = s[1] * _n;
               return '<div class="pyq-card"><h3>' + esc(s[0]) + '</h3>' +
                 '<p class="pyq-meta">प्रति पेपर <span class="num">' + erFmt(s[1]) + '</span> सवाल · <span class="num">' + erFmt(_n) + '</span> पेपर · कुल <span class="num">' + erFmt(total) + '</span> सवाल</p>' +
-                '<div class="pyq-actions"><button class="btn btn-primary btn-sm" type="button" data-pyq-bank-subject="' + esc(s[0]) + '">पेपर देखें</button></div></div>';
+                '<div class="pyq-actions"><button class="btn btn-primary btn-sm" type="button" data-pyq-bank-subject="' + esc(s[0]) + '"' + (year ? ' data-pyq-bank-year="' + year + '"' : '') + '>पेपर देखें</button></div></div>';
             }).join("");
-            body = '<div class="pyq-grid">' + body + '</div>' +
-              '<p class="pyq-note">विषय का कुल = प्रति पेपर सवाल × पेपर (परीक्षा पैटर्न के अनुसार)। इस परीक्षा में अध्याय-वार बँटवारा बैंक में नहीं है — सवाल-दर-सवाल टॉपिक गिनती नहीं दिखाई गई है।</p>';
+            body = bankYearChipsHtml(_exYc.years, _exYc.counts, year) +
+              '<div class="pyq-grid">' + body + '</div>' +
+              '<p class="pyq-note">' + (year ? year + ' के पेपर — ' : '') + 'विषय का कुल = प्रति पेपर सवाल × पेपर (परीक्षा पैटर्न के अनुसार)। इस परीक्षा में अध्याय-वार बँटवारा बैंक में नहीं है — सवाल-दर-सवाल टॉपिक गिनती नहीं दिखाई गई है।</p>';
           }
         } else if (isYct && !chapter) {
           var chMap = {};
@@ -5401,11 +5679,25 @@ body.yct .yct-submit-sec:hover { background: #0A4634; }
           var _suf = (BANK_SUBJECT_SUFFIX[examKey] || {})[subject];
           var _subjPapers = _suf ? papers.filter(function (it) { return it.c.id.slice(-(_suf.length + 1)) === "-" + _suf; }) : papers;
           var _singleSubj = !!_suf;
+          var _yc2 = bankYearCounts(_subjPapers);
+          var _list = year ? _subjPapers.filter(function (it) { return paperYear(it.c) === year; }) : _subjPapers;
           if (!_subjPapers.length) {
             body = '<div class="empty-note">इस पेज पर इस परीक्षा के पेपर नहीं हैं — सारे पेपर होम पेज (index.html) पर मिलेंगे।</div>';
+          } else if (!_list.length) {
+            body = bankYearChipsHtml(_yc2.years, _yc2.counts, year) +
+              '<div class="empty-note">इस साल के पेपर इस परीक्षा में नहीं हैं — साल बदलकर देखें।</div>';
           } else {
-            body = (sec ? '<p class="section-sub">' + esc(subject) + ' — प्रति पेपर <span class="num">' + erFmt(sec[1]) + '</span> सवाल · <span class="num">' + erFmt(_singleSubj ? _subjPapers.length : ex.papers) + '</span> पेपर · कुल <span class="num">' + erFmt(sec[1] * (_singleSubj ? _subjPapers.length : ex.papers)) + '</span> सवाल। ' + (_singleSubj ? 'इस विषय के अपने अलग पेपर हैं — नीचे पेपर चुनो।' : 'हर पेपर में सारे विषय होते हैं — नीचे पेपर चुनो।') + '</p>' : '') +
-              '<div class="test-list">' + _subjPapers.map(bankPaperRow).join("") + '</div>';
+            var _nShow = _singleSubj ? _list.length : (year ? _list.length : ex.papers);
+            var _groupedHtml = year
+              ? '<h3 class="bank-year-head">' + year + ' · <span class="num">' + _list.length + '</span> पेपर · <span class="num">' + erFmt(bankYearQuestions(_list)) + '</span> सवाल</h3><div class="test-list">' + _list.map(bankPaperRow).join("") + '</div>'
+              : (_yc2.years.length
+                  ? _yc2.years.map(function (y) {
+                      var _gy = _subjPapers.filter(function (it) { return paperYear(it.c) === y; });
+                      return '<h3 class="bank-year-head">' + y + ' · <span class="num">' + _gy.length + '</span> पेपर · <span class="num">' + erFmt(bankYearQuestions(_gy)) + '</span> सवाल</h3><div class="test-list">' + _gy.map(bankPaperRow).join("") + '</div>';
+                    }).join("")
+                  : '<div class="test-list">' + _list.map(bankPaperRow).join("") + '</div>');
+            body = (sec ? '<p class="section-sub">' + esc(subject) + ' — प्रति पेपर <span class="num">' + erFmt(sec[1]) + '</span> सवाल · <span class="num">' + erFmt(_nShow) + '</span> पेपर · कुल <span class="num">' + erFmt(sec[1] * _nShow) + '</span> सवाल। ' + (_singleSubj ? 'इस विषय के अपने अलग पेपर हैं — नीचे पेपर चुनो।' : 'हर पेपर में सारे विषय होते हैं — नीचे पेपर चुनो।') + '</p>' : '') +
+              bankYearChipsHtml(_yc2.years, _yc2.counts, year) + _groupedHtml;
           }
         }
         app.innerHTML =
@@ -5416,11 +5708,12 @@ body.yct .yct-submit-sec:hover { background: #0A4634; }
           '<p class="section-sub">Analysis में आँकड़े हैं; यहाँ सवालों तक पहुँचो — परीक्षा → विषय → पेपर चुनो। पेपर खोलने पर टेस्ट Google लॉगिन के बाद खुलेगा। सवाल-दर-सवाल टॉपिक गिनती बैंक में नहीं है।</p>' +
           crumb + body + '</div>';
         document.getElementById("pyq-bank-back").addEventListener("click", function () { renderHome(); });
+        function _bankYearAttr(b) { var v = b.getAttribute("data-pyq-bank-year"); return v ? parseInt(v, 10) : null; }
         app.querySelectorAll("[data-pyq-bank-exam]").forEach(function (b) {
-          b.addEventListener("click", function () { renderPyqBank(b.getAttribute("data-pyq-bank-exam")); });
+          b.addEventListener("click", function () { renderPyqBank(b.getAttribute("data-pyq-bank-exam"), undefined, undefined, _bankYearAttr(b)); });
         });
         app.querySelectorAll("[data-pyq-bank-subject]").forEach(function (b) {
-          b.addEventListener("click", function () { renderPyqBank(examKey, b.getAttribute("data-pyq-bank-subject")); });
+          b.addEventListener("click", function () { renderPyqBank(examKey, b.getAttribute("data-pyq-bank-subject"), undefined, _bankYearAttr(b)); });
         });
         app.querySelectorAll("[data-pyq-bank-chapter]").forEach(function (b) {
           b.addEventListener("click", function () { renderPyqBank(examKey, subject, b.getAttribute("data-pyq-bank-chapter")); });
@@ -5433,7 +5726,13 @@ body.yct .yct-submit-sec:hover { background: #0A4634; }
             var v = b.getAttribute("data-pyq-bank-nav") || "";
             if (!v) { renderPyqBank(); return; }
             var parts = v.split("|");
-            renderPyqBank(parts[0], parts[1] || undefined);
+            renderPyqBank(parts[0], parts[1] || undefined, undefined, parts[2] ? parseInt(parts[2], 10) : null);
+          });
+        });
+        app.querySelectorAll("[data-pyq-year-chip]").forEach(function (b) {
+          b.addEventListener("click", function () {
+            var v = b.getAttribute("data-pyq-year-chip");
+            renderPyqBank(examKey, subject, chapter, v ? parseInt(v, 10) : null);
           });
         });
         window.scrollTo(0, 0);
