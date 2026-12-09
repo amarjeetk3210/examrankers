@@ -1420,6 +1420,7 @@ body.yct .yct-jump { display: flex; gap: 8px; flex-wrap: wrap; margin: 18px 0 6p
 body.yct .yct-jump a { border: 1.5px solid #E6E2D8; background: #fff; color: #0E5C43; border-radius: 99px; padding: 9px 16px; font-weight: 700; font-size: 14.5px; text-decoration: none; min-height: 44px; display: inline-flex; align-items: center; }
 body.yct .yct-jump a:hover { background: #E4F0E9; border-color: #0E5C43; }
 body.yct .yct-jump a.active { background: #0E5C43; color: #fff; border-color: #0E5C43; }
+body.yct .yct-chapter-jump a { font-size: 13.5px; padding: 7px 13px; min-height: 38px; }
 body.yct .yct-subject { margin: 26px 0 8px; }
 body.yct .yct-subject-head { background: #0E5C43; color: #fff; border-radius: 12px; padding: 14px 18px; display: flex; gap: 12px; align-items: baseline; justify-content: space-between; flex-wrap: wrap; }
 body.yct .yct-subject-head h2 { margin: 0; font-size: 21px; color: #fff; }
@@ -2234,8 +2235,45 @@ body.yct .yct-submit-sec:hover { background: #0A4634; }
           for (var yi = 0; yi < yl.length; yi++) yl[yi].classList.toggle("active", yl[yi] === yf);
           var ys = document.querySelectorAll("section.yct-subject");
           for (var yj = 0; yj < ys.length; yj++) ys[yj].style.display = (fk === "all" || ys[yj].id === "yct-sub-" + fk) ? "" : "none";
+          var ycNav = document.getElementById("yct-chapter-jump");
+          var allCh = document.querySelectorAll(".yct-chapter");
+          for (var yk = 0; yk < allCh.length; yk++) allCh[yk].style.display = "";
+          if (ycNav) {
+            if (fk === "all") { ycNav.hidden = true; ycNav.innerHTML = ""; }
+            else {
+              var ysec = document.getElementById("yct-sub-" + fk);
+              var ychs = ysec ? ysec.querySelectorAll(".yct-chapter") : [];
+              var yh = '<a href="#" data-yct-chapter="all" class="active">सभी अध्याय</a>';
+              for (var ym = 0; ym < ychs.length; ym++) {
+                var yck = ychs[ym].getAttribute("data-yct-chapter") || "";
+                var ynum = yck.indexOf("-") > 0 ? yck.split("-")[1] : (ym + 1);
+                yh += '<a href="#" data-yct-chapter="' + yck + '">अध्याय ' + ynum + '</a>';
+              }
+              ycNav.innerHTML = yh;
+              ycNav.hidden = false;
+            }
+          }
           var yfirst = fk === "all" ? document.querySelector("section.yct-subject") : document.getElementById("yct-sub-" + fk);
           if (yfirst) yfirst.scrollIntoView({ block: "start" });
+          return;
+        }
+        var yc = t.closest("#yct-chapter-jump a[data-yct-chapter]");
+        if (yc) {
+          e.preventDefault();
+          var ck2 = yc.getAttribute("data-yct-chapter");
+          var cn = yc.closest("#yct-chapter-jump");
+          var cl = cn.querySelectorAll("a[data-yct-chapter]");
+          for (var ci = 0; ci < cl.length; ci++) cl[ci].classList.toggle("active", cl[ci] === yc);
+          var allCh2 = document.querySelectorAll(".yct-chapter");
+          var firstCh = null;
+          for (var cj = 0; cj < allCh2.length; cj++) {
+            var chSec = allCh2[cj].closest("section.yct-subject");
+            if (!chSec || chSec.style.display === "none") { allCh2[cj].style.display = ""; continue; }
+            var show = (ck2 === "all" || allCh2[cj].getAttribute("data-yct-chapter") === ck2);
+            allCh2[cj].style.display = show ? "" : "none";
+            if (show && !firstCh) firstCh = allCh2[cj];
+          }
+          if (firstCh) firstCh.scrollIntoView({ block: "start" });
           return;
         }
       });
@@ -2690,7 +2728,7 @@ body.yct .yct-submit-sec:hover { background: #0A4634; }
               '<div><dt>भाषा / Language</dt><dd>' + seriesLangLabel(items, def.key) + '</dd></div>' +
             '</dl></div>' +
             '</div></section>' +
-            (isYct ? yctSuggestHtml + yctJumpHtml : '') + '<div class="test-list">' + rows + '</div>' +
+            (isYct ? yctSuggestHtml + yctJumpHtml + '<nav class="yct-jump yct-chapter-jump" id="yct-chapter-jump" aria-label="अध्याय चुनें" hidden></nav>' : '') + '<div class="test-list">' + rows + '</div>' +
             '</div>';
         }
 
