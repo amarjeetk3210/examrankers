@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light" />
     <link rel="icon" href="data:," />
-    <title>Amarjeet</title>
+    <title>ExamRank — फ्री मॉक टेस्ट</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Hind:wght@400;500;600;700&family=Archivo:wght@600;700;800&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet" />
@@ -1190,6 +1190,103 @@
       @keyframes tb-spin { to { transform: rotate(360deg); } }
       @media (prefers-reduced-motion: reduce) { .tb-spinner { animation: none; } }
       .tb-loading-btns { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+
+      /* ---------- ExamRank brief: hero / trust / categories / login ---------- */
+      .er-login-btn{appearance:none;border:0;cursor:pointer;background:var(--navy);color:#fff;font:inherit;font-weight:700;font-size:14.5px;border-radius:99px;padding:9px 18px;min-height:42px;display:inline-flex;align-items:center;gap:8px;flex:0 0 auto;white-space:nowrap}
+      .er-login-btn:hover{background:var(--primary-dark)}
+      .er-login-btn svg{width:17px;height:17px;flex:0 0 auto}
+      @media(max-width:760px){.er-login-btn{padding:8px 13px;font-size:13.5px}}
+      .er-hero{background:var(--navy);color:#fff;border-radius:18px;padding:34px 34px 30px;margin-top:4px}
+      .er-hero .er-free-pill{display:inline-block;background:var(--tb-green);color:#fff;font-weight:800;font-size:13px;letter-spacing:.04em;border-radius:99px;padding:4px 13px}
+      .er-hero h1{margin:14px 0 10px;font-size:clamp(26px,4vw,40px);line-height:1.25;font-weight:700;max-width:22ch}
+      .er-hero p{margin:0 0 22px;color:#c9d8ee;font-size:16.5px;max-width:68ch}
+      .er-hero p b{color:#fff}
+      .er-hero-ctas{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:20px}
+      .er-cta-primary{appearance:none;border:0;cursor:pointer;background:var(--tb-cyan);color:#fff;font:inherit;font-weight:700;font-size:16.5px;border-radius:10px;padding:13px 28px;min-height:52px}
+      .er-cta-primary:hover{background:var(--tb-cyan-dark)}
+      .er-cta-secondary{appearance:none;cursor:pointer;background:transparent;color:#fff;border:1.5px solid #5b7ca6;font:inherit;font-weight:700;font-size:16px;border-radius:10px;padding:12px 24px;min-height:52px}
+      .er-cta-secondary:hover{border-color:#fff}
+      .er-hero-search{display:flex;align-items:center;gap:9px;background:#fff;border-radius:99px;padding:0 8px 0 17px;height:50px;max-width:560px}
+      .er-hero-search svg{width:19px;height:19px;color:var(--muted);flex:0 0 auto}
+      .er-hero-search input{flex:1;min-width:0;height:100%;border:0;background:transparent;font:inherit;font-size:15.5px;color:var(--ink);outline:none}
+      .er-trust{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:14px}
+      .er-trust>div{background:#fff;border:1px solid var(--line);border-radius:13px;box-shadow:var(--shadow);padding:15px 16px;text-align:center}
+      .er-trust b{display:block;font-family:"Archivo","Hind",sans-serif;font-size:24px;line-height:1.15;color:var(--navy)}
+      .er-trust b.er-green{color:var(--tb-green)}
+      .er-trust span{display:block;margin-top:3px;color:var(--muted);font-size:13.5px;font-weight:600}
+      @media(max-width:760px){.er-hero{padding:24px 20px 22px}.er-trust{grid-template-columns:1fr 1fr}}
+      .er-sec-head{margin:36px 0 4px}
+      .er-sec-head h2{margin:0;font-family:"Poppins","Hind",sans-serif;font-size:22px;font-weight:700;color:#141a24}
+      .er-sec-head p{margin:4px 0 0;color:var(--muted);font-size:15px;max-width:76ch}
+      .er-cat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:16px}
+      @media(max-width:1100px){.er-cat-grid{grid-template-columns:repeat(2,1fr)}}
+      @media(max-width:520px){.er-cat-grid{grid-template-columns:1fr}}
+      .er-cat-card{appearance:none;text-align:left;cursor:pointer;font:inherit;color:inherit;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:17px;display:flex;flex-direction:column;gap:7px;width:100%}
+      .er-cat-card:hover{border-color:var(--tb-cyan)}
+      .er-cat-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+      .er-cat-ic{width:44px;height:44px;border-radius:50%;background:var(--primary-soft);color:var(--primary);display:flex;align-items:center;justify-content:center}
+      .er-cat-ic svg{width:23px;height:23px}
+      .er-cat-card h3{margin:2px 0 0;font-family:"Poppins","Hind",sans-serif;font-size:17.5px;font-weight:700;color:#141a24}
+      .er-cat-card .er-cat-exams{color:var(--muted);font-size:13.5px;font-weight:600;line-height:1.45}
+      .er-cat-card .er-cat-counts{margin-top:auto;padding-top:9px;border-top:1px solid var(--line);font-size:14px;font-weight:700;color:#334155}
+      .er-cat-card .er-cat-counts b{color:#141a24}
+      .how{grid-template-columns:repeat(4,1fr)}
+      @media(max-width:1000px){.how{grid-template-columns:repeat(2,1fr)}}
+      @media(max-width:520px){.how{grid-template-columns:1fr}}
+      .er-pop-list{display:flex;flex-direction:column;gap:12px;margin-top:16px}
+      .er-pyq-strip{margin-top:14px;background:#fff;border:1px solid var(--line);border-radius:13px;box-shadow:var(--shadow);padding:16px 18px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+      .er-pyq-strip b{font-family:"Poppins","Hind",sans-serif;font-size:16.5px;color:#141a24}
+      .er-pyq-strip span{color:var(--muted);font-size:14.5px;font-weight:600}
+      .er-pyq-strip button{margin-left:auto}
+      .er-why-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:16px}
+      @media(max-width:1000px){.er-why-grid{grid-template-columns:repeat(2,1fr)}}
+      @media(max-width:520px){.er-why-grid{grid-template-columns:1fr}}
+      .er-why{background:#fff;border:1px solid var(--line);border-radius:13px;box-shadow:var(--shadow);padding:18px 16px}
+      .er-why .er-cat-ic{margin-bottom:10px}
+      .er-why b{display:block;font-size:16px;margin-bottom:3px;color:#141a24}
+      .er-why p{margin:0;color:var(--muted);font-size:14.5px}
+      .er-sample{background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:20px;margin-top:16px}
+      .er-sample-tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+      @media(max-width:700px){.er-sample-tiles{grid-template-columns:1fr 1fr}}
+      .er-sample-tiles>div{background:var(--surface-2);border:1px solid var(--line);border-radius:11px;padding:13px;text-align:center}
+      .er-sample-tiles b{display:block;font-family:"Archivo","Hind",sans-serif;font-size:23px;color:var(--navy)}
+      .er-sample-tiles span{color:var(--muted);font-size:13px;font-weight:600}
+      .er-sample table{width:100%;border-collapse:collapse;margin-top:16px;font-size:14.5px}
+      .er-sample th,.er-sample td{border:1px solid var(--line);padding:9px 11px;text-align:left}
+      .er-sample th{background:var(--surface-2);color:#334155}
+      .er-sample .er-sample-note{margin:14px 0 0;color:var(--muted);font-size:14px;font-weight:600}
+      .er-faq{margin-top:16px;display:flex;flex-direction:column;gap:10px}
+      .er-faq details{background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);padding:4px 18px}
+      .er-faq summary{cursor:pointer;font-weight:700;font-size:16px;color:#141a24;padding:13px 0;min-height:44px}
+      .er-faq details p{margin:0 0 15px;color:#42526a;font-size:15px;max-width:78ch}
+      .er-final-cta{margin-top:38px;background:var(--navy);color:#fff;border-radius:16px;padding:28px;text-align:center}
+      .er-final-cta h2{margin:0 0 8px;font-family:"Poppins","Hind",sans-serif;font-size:clamp(20px,3vw,27px)}
+      .er-final-cta p{margin:0 0 20px;color:#c9d8ee}
+      .er-login-card{padding:28px 26px 24px;text-align:center;position:relative}
+      .er-login-card h2{margin:0 0 8px;font-family:"Poppins","Hind",sans-serif;font-size:22px;color:#141a24}
+      .er-login-card p{margin:0 auto 18px;color:var(--muted);font-size:15px;max-width:42ch}
+      .er-google-btn{appearance:none;cursor:pointer;width:100%;min-height:52px;background:#fff;border:1.5px solid #c3ccd9;border-radius:10px;font:inherit;font-weight:700;font-size:16px;color:#1f2a37;display:flex;align-items:center;justify-content:center;gap:11px}
+      .er-google-btn:hover{border-color:var(--primary);background:var(--primary-soft)}
+      .er-google-btn svg{width:21px;height:21px;flex:0 0 auto}
+      .er-login-note{margin:16px 0 0!important;font-size:13px!important;line-height:1.55}
+      .er-login-close{position:absolute;top:10px;right:10px;appearance:none;border:0;background:transparent;cursor:pointer;width:40px;height:40px;border-radius:50%;font-size:19px;color:var(--muted)}
+      .er-login-close:hover{background:var(--surface-2);color:var(--ink)}
+
+      @media(max-width:760px){
+        .top-icons{flex:1 1 auto;flex-wrap:wrap;justify-content:flex-end;min-width:0;max-width:100%}
+        .fs-global-btn .fs-label{display:none}
+        .er-login-btn{padding:7px 11px;font-size:13px;min-height:38px}
+        .top-icon-btn{width:38px;height:38px}
+        .profile-btn{width:38px;height:38px}
+      }
+
+      @media(max-width:760px){
+        .topbar-brand{flex:0 0 auto}
+        .topbar-brand .brand-text b{font-size:17px}
+        .ye-row{flex-wrap:wrap;overflow-x:visible}
+        .ye-arrow{display:none}
+      }
+
 /* ============ YCT Original theme ("Ivory & Forest") — scoped to YCT only ============
    Merge step: <body> par class "yct" tab lagayein jab khula exam/test YCT ka ho
    (test id yct-hin-* ya exam key ycthin), aur hatayein jab YCT se bahar jayein.
@@ -1353,9 +1450,9 @@ body.yct .yct-submit-sec:hover { background: #0A4634; }
   <body>
     <div class="shell" id="shell">
       <aside class="sidebar" id="sidebar" aria-label="मुख्य मेनू">
-        <button class="brand side-brand" id="brand-home" type="button" aria-label="Amarjeet — Home">
+        <button class="brand side-brand" id="brand-home" type="button" aria-label="ExamRank — Home">
           <span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6c-1.8-1.5-4-2-7.5-2v14c3.5 0 5.7.5 7.5 2 1.8-1.5 4-2 7.5-2V4c-3.5 0-5.7.5-7.5 2z"/><path d="M12 6v14"/></svg></span>
-          <span class="brand-text"><b>Amar<em>jeet</em></b><span>सरकारी परीक्षाओं के असली प्रश्न-पत्र</span></span>
+          <span class="brand-text"><b>Exam<em>Rank</em></b><span>सरकारी परीक्षाओं के असली प्रश्न-पत्र</span></span>
         </button>
         <nav id="side-nav" aria-label="साइट नेविगेशन"></nav>
       <nav class="side-group exam-links" aria-label="परीक्षा पेज"><p class="side-label">परीक्षा पेज</p><a class="side-item" style="text-decoration:none" href="index.html"><span>सभी टेस्ट</span></a><a class="side-item" style="text-decoration:none" href="ssc-cgl.html" data-examlink="cgl"><span>SSC CGL Tier 1</span></a><a class="side-item" style="text-decoration:none" href="ssc-chsl.html" data-examlink="chsl"><span>SSC CHSL Tier 1</span></a><a class="side-item" style="text-decoration:none" href="ssc-gd.html" data-examlink="gd"><span>SSC GD Constable</span></a><a class="side-item" style="text-decoration:none" href="ssc-mts.html" data-examlink="mts"><span>SSC MTS</span></a><a class="side-item" style="text-decoration:none" href="rrb-alp.html" data-examlink="alp"><span>RRB ALP CBT-1</span></a><a class="side-item" style="text-decoration:none" href="rrb-ntpc.html" data-examlink="ntpc"><span>RRB NTPC CBT-1</span></a><a class="side-item" style="text-decoration:none" href="rrb-groupd.html" data-examlink="groupd"><span>RRB Group D</span></a><a class="side-item" style="text-decoration:none" href="rrb-je.html" data-examlink="je"><span>RRB JE CBT-1</span></a><a class="side-item" style="text-decoration:none" href="rpf-si.html" data-examlink="rpfsi"><span>RPF SI</span></a><a class="side-item" style="text-decoration:none" href="rrb-technician.html" data-examlink="technician"><span>RRB Technician</span></a><a class="side-item" style="text-decoration:none" href="ibps-clerk.html" data-examlink="ibps"><span>IBPS Clerk Prelims</span></a><a class="side-item" style="text-decoration:none" href="ibps-po.html" data-examlink="ibpspo"><span>IBPS PO</span></a><a class="side-item" style="text-decoration:none" href="cds.html" data-examlink="cds"><span>CDS (Combined Defence Services)</span></a><a class="side-item" style="text-decoration:none" href="nda.html" data-examlink="nda"><span>NDA (National Defence Academy)</span></a><a class="side-item" style="text-decoration:none" href="afcat.html" data-examlink="afcat"><span>AFCAT (Air Force Common Admission Test)</span></a><a class="side-item active" style="text-decoration:none" href="agniveer.html" data-examlink="agniveer" data-current="true"><span>Agniveer Army GD</span></a><a class="side-item" style="text-decoration:none" href="bpsc.html" data-examlink="bpsc"><span>BPSC CCE Prelims</span></a><a class="side-item" style="text-decoration:none" href="yct-hindi.html" data-examlink="ycthin"><span>सामान्य विज्ञान (हिंदी)</span></a><a class="side-item" style="text-decoration:none" href="other.html" data-examlink="other"><span>असली पेपर</span></a></nav>
@@ -1365,9 +1462,9 @@ body.yct .yct-submit-sec:hover { background: #0A4634; }
         <header class="topbar">
           <div class="topbar-in">
             <button class="icon-btn" id="menu-btn" type="button" aria-label="मेनू खोलें" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M4 6.5h16M4 12h16M4 17.5h16"/></svg></button>
-            <button class="brand topbar-brand" id="brand-home-m" type="button" aria-label="Amarjeet — Home">
+            <button class="brand topbar-brand" id="brand-home-m" type="button" aria-label="ExamRank — Home">
               <span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6c-1.8-1.5-4-2-7.5-2v14c3.5 0 5.7.5 7.5 2 1.8-1.5 4-2 7.5-2V4c-3.5 0-5.7.5-7.5 2z"/><path d="M12 6v14"/></svg></span>
-              <span class="brand-text"><b>Amar<em>jeet</em></b></span>
+              <span class="brand-text"><b>Exam<em>Rank</em></b></span>
             </button>
             <div class="header-search">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
@@ -1387,6 +1484,7 @@ body.yct .yct-submit-sec:hover { background: #0A4634; }
                 <button class="top-icon-btn" id="bell-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-label="नोटिफ़िकेशन"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span class="bell-dot" id="bell-dot" hidden></span></button>
                 <div class="dropdown" id="bell-menu" hidden></div>
               </div>
+              <button class="er-login-btn" id="er-login-btn" type="button"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.611 20.083H42V20H24v8h11.303c-1.649 4.657-6.08 8-11.303 8-6.627 0-12-5.373-12-12s5.373-12 12-12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4 12.955 4 4 12.955 4 24s8.955 20 20 20 20-8.955 20-20c0-1.341-.138-2.65-.389-3.917z"/><path fill="#FF3D00" d="m6.306 14.691 6.571 4.819C14.655 15.108 18.961 12 24 12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4 16.318 4 9.656 8.337 6.306 14.691z"/><path fill="#4CAF50" d="M24 44c5.166 0 9.86-1.977 13.409-5.192l-6.19-5.238C29.211 35.091 26.715 36 24 36c-5.202 0-9.619-3.317-11.283-7.946l-6.522 5.025C9.505 39.556 16.227 44 24 44z"/><path fill="#1976D2" d="M43.611 20.083H42V20H24v8h11.303c-.792 2.237-2.231 4.166-4.087 5.571.001-.001.002-.001.003-.002l6.19 5.238C36.971 39.205 44 34 44 24c0-1.341-.138-2.65-.389-3.917z"/></svg><span id="er-login-btn-text">Google से लॉगिन</span></button>
               <div class="profile-wrap">
                 <button class="profile-btn" id="profile-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-label="प्रोफ़ाइल"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c1.4-3.4 4.2-5 7.5-5s6.1 1.6 7.5 5"/></svg></button>
                 <div class="dropdown profile-menu" id="profile-menu" hidden>
@@ -1395,7 +1493,8 @@ body.yct .yct-submit-sec:hover { background: #0A4634; }
                     <div><b>विद्यार्थी</b><span id="profile-stats"></span></div>
                   </div>
                   <button class="menu-item" id="profile-all" type="button">सभी टेस्ट</button>
-                  <button class="menu-item" id="profile-results" type="button">मेरे रिज़ल्ट</button>
+                  <button class="menu-item" id="profile-results" type="button">मेरे रिज़ल्ट (My Tests)</button>
+                  <button class="menu-item" id="profile-auth" type="button">Google से लॉगिन करो</button>
                 </div>
               </div>
             </div>
@@ -1405,6 +1504,16 @@ body.yct .yct-submit-sec:hover { background: #0A4634; }
       </div>
     </div>
 
+
+    <div class="modal-overlay" id="er-login-modal" hidden role="dialog" aria-modal="true" aria-labelledby="er-login-title">
+      <div class="modal-card narrow er-login-card">
+        <button class="er-login-close" id="er-login-close" type="button" aria-label="बंद करें">✕</button>
+        <h2 id="er-login-title">टेस्ट के लिए लॉगिन करो</h2>
+        <p>टेस्ट सिर्फ़ लॉगिन के बाद खुलेगा। Google अकाउंट से लॉगिन करो — सभी टेस्ट अभी 100% फ्री हैं, कोई पेमेंट नहीं।</p>
+        <button class="er-google-btn" id="er-google-btn" type="button"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.611 20.083H42V20H24v8h11.303c-1.649 4.657-6.08 8-11.303 8-6.627 0-12-5.373-12-12s5.373-12 12-12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4 12.955 4 4 12.955 4 24s8.955 20 20 20 20-8.955 20-20c0-1.341-.138-2.65-.389-3.917z"/><path fill="#FF3D00" d="m6.306 14.691 6.571 4.819C14.655 15.108 18.961 12 24 12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4 16.318 4 9.656 8.337 6.306 14.691z"/><path fill="#4CAF50" d="M24 44c5.166 0 9.86-1.977 13.409-5.192l-6.19-5.238C29.211 35.091 26.715 36 24 36c-5.202 0-9.619-3.317-11.283-7.946l-6.522 5.025C9.505 39.556 16.227 44 24 44z"/><path fill="#1976D2" d="M43.611 20.083H42V20H24v8h11.303c-.792 2.237-2.231 4.166-4.087 5.571.001-.001.002-.001.003-.002l6.19 5.238C36.971 39.205 44 34 44 24c0-1.341-.138-2.65-.389-3.917z"/></svg><span>Google से लॉगिन करो</span></button>
+        <p class="er-login-note">यह डिज़ाइन प्रीव्यू है — असली Google अकाउंट अभी नहीं जुड़ा है। इस पेज पर लॉगिन की स्थिति सिर्फ़ इसी सेशन में दिखेगी; कोई पासवर्ड नहीं माँगा या भेजा जाएगा। लाइव वेबसाइट पर यही बटन Google अकाउंट चुनने की स्क्रीन खोलेगा।</p>
+      </div>
+    </div>
     <script>
       /* ================= QUESTION BANK (halka index + on-demand data) =================
          Home page tez khule isliye yahan sirf har test ki pehchan hai —
@@ -1994,7 +2103,8 @@ body.yct .yct-submit-sec:hover { background: #0A4634; }
         if (testSec) testSec.style.display = mode === "search" ? "" : "none";
         if (seriesPage) seriesPage.style.display = mode === "exam" ? "" : "none";
         if (yourExams) yourExams.style.display = mode === "exam" ? "none" : "";
-        if (howWrap) howWrap.style.display = mode === "exam" ? "none" : "";
+        if (howWrap) howWrap.style.display = mode === "series" ? "" : "none";
+        app.querySelectorAll("[data-home-extra]").forEach(function (el) { el.style.display = mode === "series" ? "" : "none"; });
         /* adhure tests (Resume) har mode mein upar dikhen — series page
            ya search mein chhup jaane se Resume milta hi nahi tha */
         if (adhureSec) adhureSec.style.display = "";
@@ -2047,7 +2157,83 @@ body.yct .yct-submit-sec:hover { background: #0A4634; }
         if (focusIt) input.focus();
       }
 
-      (function initShell() {
+/* ================= ExamRank LOGIN GATE (brief) =================
+         Test sirf Google login ke baad khulega. Ye static design
+         preview hai — asli Google account abhi nahi juda, isliye
+         login sthiti sirf is session mein rehti hai (modal mein
+         ye saaf likha hai). Login hote hi wahi chuna hua test
+         aage badhta hai, homepage par wapas nahi phenkta. */
+      var erLoggedIn = false;
+      var erPendingAction = null;
+      function erUpdateAuthUI() {
+        var t = document.getElementById("er-login-btn-text");
+        if (t) t.textContent = erLoggedIn ? "My Tests" : "Google से लॉगिन";
+        var pa = document.getElementById("profile-auth");
+        if (pa) pa.textContent = erLoggedIn ? "लॉगआउट करो" : "Google से लॉगिन करो";
+      }
+      function erOpenLogin() {
+        closeDropdowns(); closeSidebar();
+        var m = document.getElementById("er-login-modal");
+        if (m) { m.hidden = false; var b = document.getElementById("er-google-btn"); if (b) b.focus(); }
+      }
+      function erCloseLogin(clearPending) {
+        var m = document.getElementById("er-login-modal");
+        if (m) m.hidden = true;
+        if (clearPending) erPendingAction = null;
+      }
+      function erRequireLogin(action) {
+        if (erLoggedIn) return true;
+        erPendingAction = action || null;
+        erOpenLogin();
+        return false;
+      }
+      document.getElementById("er-login-btn").addEventListener("click", function () {
+        if (erLoggedIn) { saveProgress(); stopTimer(); session = null; renderAttempts(); }
+        else erOpenLogin();
+      });
+      document.getElementById("profile-auth").addEventListener("click", function () {
+        closeDropdowns();
+        if (erLoggedIn) { erLoggedIn = false; erPendingAction = null; erUpdateAuthUI(); renderHome(); }
+        else erOpenLogin();
+      });
+      document.getElementById("er-google-btn").addEventListener("click", function () {
+        erLoggedIn = true;
+        erUpdateAuthUI();
+        var act = erPendingAction; erPendingAction = null;
+        erCloseLogin(false);
+        if (act) act();
+      });
+      document.getElementById("er-login-close").addEventListener("click", function () { erCloseLogin(true); });
+      document.getElementById("er-login-modal").addEventListener("click", function (e) {
+        if (e.target === this) erCloseLogin(true);
+      });
+      /* hero / footer CTA, category scroll, PYQ strip, hero search */
+      document.addEventListener("click", function (e) {
+        var t = e.target; if (!t || !t.closest) return;
+        if (t.closest("[data-er-start]")) {
+          var go = function () {
+            var el = document.getElementById("popular-tests") || document.getElementById("series-sections");
+            if (el) el.scrollIntoView({ block: "start" });
+          };
+          if (erLoggedIn) go(); else erRequireLogin(go);
+          return;
+        }
+        if (t.closest("[data-er-allpapers]")) { goHomeThen("all-papers"); return; }
+        var sc = t.closest("[data-er-scroll]");
+        if (sc) {
+          var el2 = document.getElementById(sc.getAttribute("data-er-scroll"));
+          if (el2) el2.scrollIntoView({ block: "start" });
+        }
+      });
+      document.addEventListener("input", function (e) {
+        if (e.target && e.target.id === "er-hero-search") {
+          var hs = document.getElementById("header-search");
+          if (hs) { hs.value = e.target.value; hs.dispatchEvent(new Event("input", { bubbles: true })); }
+        }
+      });
+      erUpdateAuthUI();
+
+            (function initShell() {
         var examCounts = {}, catCounts = {}, examTotal = 0;
         CATEGORIES.forEach(function (c) {
           var k = examKeyOf(c.id);
@@ -2091,7 +2277,7 @@ body.yct .yct-submit-sec:hover { background: #0A4634; }
               '<div class="row"><span>कुल टेस्ट</span><b class="num">' + CATEGORIES.length + '</b></div>' +
               '<div class="row"><span>कुल सवाल</span><b class="num">' + totalQuestions() + '</b></div>' +
               '<div class="row"><span>परीक्षाएँ</span><b class="num">' + examTotal + '</b></div>' +
-              '<div class="side-free">सभी टेस्ट बिल्कुल मुफ़्त (FREE)</div>' +
+              '<div class="side-free">अभी 100% फ्री · Google लॉगिन के बाद टेस्ट</div>' +
             '</div>' +
           '</div>';
 
@@ -2561,28 +2747,157 @@ body.yct .yct-submit-sec:hover { background: #0A4634; }
           });
         });
 
+        /* ===== ExamRank brief homepage: hero -> trust -> categories ->
+           how -> popular + PYQ -> series catalogue -> why free ->
+           sample result -> FAQ -> footer CTA. Counts site se gin kar
+           (CATEGORIES / totalQuestions) — invent nahi. ===== */
+        var erTotalTests = CATEGORIES.length;
+        var erTotalQ = totalQuestions();
+        function erCountCat(catKey) {
+          var tn = 0, qn = 0;
+          EXAM_CATALOG.forEach(function (cat) {
+            if (cat.cat !== catKey) return;
+            cat.exams.forEach(function (def) {
+              (byExam[def.key] || []).forEach(function (it) { tn++; qn += it.c.questions.length; });
+            });
+          });
+          return { t: tn, q: qn };
+        }
+        function erCountExam(key) {
+          var tn = 0, qn = 0;
+          (byExam[key] || []).forEach(function (it) { tn++; qn += it.c.questions.length; });
+          return { t: tn, q: qn };
+        }
+        function erFmt(n) { return n.toLocaleString("en-IN"); }
+        var erHeroHtml =
+          '<section class="er-hero" data-home-extra aria-label="ExamRank">' +
+            '<span class="er-free-pill">अभी 100% फ्री</span>' +
+            '<h1>SSC, Railway और Bank के फ्री मॉक टेस्ट — हिंदी + English</h1>' +
+            '<p><b class="num">' + erFmt(erTotalTests) + ' टेस्ट</b> · <b class="num">' + erFmt(erTotalQ) + ' सवाल</b> · पिछले साल के असली पेपर (PYQ) · हर सवाल का विस्तृत हल। टेस्ट देने के लिए Google से लॉगिन करो — लॉगिन के बाद कोई पेमेंट नहीं।</p>' +
+            '<div class="er-hero-ctas">' +
+              '<button class="er-cta-primary" type="button" data-er-start>फ्री टेस्ट शुरू करो</button>' +
+              '<button class="er-cta-secondary" type="button" data-er-allpapers>Previous-Year Papers देखें</button>' +
+            '</div>' +
+            '<div class="er-hero-search">' + searchIc +
+              '<input id="er-hero-search" type="search" autocomplete="off" placeholder="SSC CGL, RRB NTPC, ALP खोजें…" aria-label="टेस्ट खोजें">' +
+            '</div>' +
+          '</section>' +
+          '<section class="er-trust" data-home-extra aria-label="ExamRank के आँकड़े">' +
+            '<div><b class="num">' + erFmt(erTotalTests) + '</b><span>टेस्ट</span></div>' +
+            '<div><b class="num">' + erFmt(erTotalQ) + '</b><span>सवाल</span></div>' +
+            '<div><b class="er-green">100%</b><span>अभी फ्री — कोई पेमेंट नहीं</span></div>' +
+            '<div><b>Google लॉगिन</b><span>लॉगिन के बाद ही टेस्ट खुलेगा</span></div>' +
+          '</section>';
+        var erCatDefs = [
+          { title: "SSC", exams: "CGL · CHSL · GD Constable · MTS", icon: catIcons.ssc, counts: erCountCat("ssc"), attr: 'data-er-scroll="cat-ssc"' },
+          { title: "Railway", exams: "RRB ALP · NTPC · Group D · JE · Technician", icon: catIcons.railway, counts: erCountCat("railway"), attr: 'data-er-scroll="cat-railway"' },
+          { title: "Banking", exams: "IBPS Clerk · IBPS PO", icon: catIcons.banking, counts: erCountCat("banking"), attr: 'data-er-scroll="cat-banking"' },
+          { title: "BPSC", exams: "BPSC CCE Prelims", icon: catIcons.state, counts: erCountCat("state"), attr: 'data-er-scroll="cat-state"' },
+          { title: "Defence", exams: "CDS · NDA · AFCAT · Agniveer", icon: catIcons.defence, counts: erCountCat("defence"), attr: 'data-er-scroll="cat-defence"' },
+          { title: "AFCAT", exams: "Air Force Common Admission Test", icon: (byExam.afcat && byExam.afcat[0] ? byExam.afcat[0].c.icon : catIcons.defence), counts: erCountExam("afcat"), attr: 'data-open-exam="afcat"' },
+          { title: "RPF SI", exams: "Railway Protection Force SI", icon: (byExam.rpfsi && byExam.rpfsi[0] ? byExam.rpfsi[0].c.icon : catIcons.railway), counts: erCountExam("rpfsi"), attr: 'data-open-exam="rpfsi"' },
+          { title: "सभी परीक्षाएँ", exams: "सारे Previous-Year Papers एक जगह", icon: bookIc, counts: { t: erTotalTests, q: erTotalQ }, attr: "data-er-allpapers" }
+        ];
+        var erCatHtml =
+          '<section data-home-extra aria-label="परीक्षा श्रेणियाँ">' +
+            '<div class="er-sec-head"><h2>अपनी परीक्षा चुनो</h2><p>हर श्रेणी के सारे टेस्ट अभी फ्री हैं। कार्ड पर टेस्ट और सवालों की असली गिनती लिखी है।</p></div>' +
+            '<div class="er-cat-grid">' +
+            erCatDefs.filter(function (d) { return d.counts.t > 0; }).map(function (d) {
+              return '<button class="er-cat-card" type="button" ' + d.attr + '>' +
+                '<span class="er-cat-top"><span class="er-cat-ic">' + d.icon + '</span><span class="tag-free">FREE</span></span>' +
+                '<h3>' + esc(d.title) + '</h3><span class="er-cat-exams">' + esc(d.exams) + '</span>' +
+                '<span class="er-cat-counts"><b class="num">' + erFmt(d.counts.t) + '</b> टेस्ट · <b class="num">' + erFmt(d.counts.q) + '</b> सवाल</span>' +
+              '</button>';
+            }).join("") +
+            '</div></section>';
+        var erHowHtml =
+          '<div id="how-wrap" data-home-extra><div class="section-head" id="how-it-works"><span class="sec-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg></span><h2 class="section-title">टेस्ट कैसे काम करता है?</h2><span class="sec-line"></span></div>' +
+          '<div class="how">' +
+            '<div><span class="step-num">1</span><b>परीक्षा / टेस्ट चुनो</b><p>अपनी परीक्षा, साल और शिफ्ट का पेपर चुनो।</p></div>' +
+            '<div><span class="step-num">2</span><b>Google से लॉगिन करो</b><p>टेस्ट सिर्फ़ लॉगिन के बाद खुलेगा — लॉगिन होते ही वही चुना हुआ टेस्ट खुलेगा।</p></div>' +
+            '<div><span class="step-num">3</span><b>असली परीक्षा जैसा टेस्ट दो</b><p>टाइमर, क्वेश्चन पैलेट और Mark for Review के साथ, हिंदी या English में।</p></div>' +
+            '<div><span class="step-num">4</span><b>तुरंत स्कोर + विस्तृत हल</b><p>स्कोर, एक्यूरेसी, सेक्शन-वार एनालिसिस और हर सवाल का चरण-दर-चरण हल।</p></div>' +
+          '</div></div>';
+        var erPopKeys = ["cgl", "alp", "ntpc", "ibpspo", "bpsc", "afcat"];
+        var erPopRows = "";
+        erPopKeys.forEach(function (key) {
+          var items = byExam[key];
+          if (!items || !items.length) return;
+          var def = null;
+          EXAM_CATALOG.forEach(function (cat) { cat.exams.forEach(function (d) { if (d.key === key) def = d; }); });
+          if (def) erPopRows += testRowHtml(items[0], def);
+        });
+        var erPopularHtml =
+          '<section data-home-extra id="popular-tests" aria-label="लोकप्रिय टेस्ट">' +
+            '<div class="er-sec-head"><h2>लोकप्रिय टेस्ट</h2><p>हर कार्ड पर सवाल, अंक, समय, नेगेटिव मार्किंग और भाषा — शुरू करने से पहले सब साफ़।</p></div>' +
+            '<div class="er-pop-list">' + erPopRows + '</div>' +
+            '<div class="er-pyq-strip"><b>Previous-Year Papers</b><span>परीक्षा / साल / शिफ्ट के हिसाब से सारे <span class="num">' + erFmt(erTotalTests) + '</span> पेपर</span>' +
+            '<button class="btn btn-primary btn-sm" type="button" data-er-allpapers>सारे पेपर देखें</button></div>' +
+          '</section>';
+        var erWhyHtml =
+          '<section data-home-extra aria-label="ExamRank क्यों">' +
+            '<div class="er-sec-head"><h2>अभी फ्री, बिना किसी छिपी शर्त के</h2></div>' +
+            '<div class="er-why-grid">' +
+              '<div class="er-why"><span class="er-cat-ic">' + icFile + '</span><b>असली पैटर्न व मार्किंग</b><p>पेपर का असली पैटर्न, समय और नेगेटिव मार्किंग — कार्ड पर ही लिखा है।</p></div>' +
+              '<div class="er-why"><span class="er-cat-ic">' + bookIc + '</span><b>हर सवाल का विस्तृत हल</b><p>सिर्फ़ उत्तर-कुंजी नहीं — चरण-दर-चरण हल, सही उत्तर क्यों सही है।</p></div>' +
+              '<div class="er-why"><span class="er-cat-ic">' + icGlobe + '</span><b>हिंदी + English</b><p>केवल हिंदी, केवल English या दोनों साथ — टेस्ट के बीच में भी बदल सकते हो।</p></div>' +
+              '<div class="er-why"><span class="er-cat-ic">' + checkIc + '</span><b>अभी 100% फ्री</b><p>Google लॉगिन के बाद सारे टेस्ट फ्री — कोई Pass नहीं, कोई पेमेंट नहीं।</p></div>' +
+            '</div></section>';
+        var erSampleHtml =
+          '<section data-home-extra aria-label="रिज़ल्ट का नमूना">' +
+            '<div class="er-sec-head"><h2>रिज़ल्ट ऐसा दिखेगा</h2><p>दावा नहीं, नमूना देखो — स्कोर के साथ सेक्शन-वार एनालिसिस और हर सवाल का हल मिलेगा।</p></div>' +
+            '<div class="er-sample">' +
+              '<div class="er-sample-tiles">' +
+                '<div><b class="num">132.5 / 200</b><span>स्कोर (नमूना)</span></div>' +
+                '<div><b class="num">71%</b><span>एक्यूरेसी</span></div>' +
+                '<div><b class="num">86 / 100</b><span>हल किए सवाल</span></div>' +
+                '<div><b class="num">58 मिनट</b><span>लगा समय</span></div>' +
+              '</div>' +
+              '<table><thead><tr><th>सेक्शन</th><th>हल किए</th><th>सही</th><th>गलत</th><th>एक्यूरेसी</th></tr></thead>' +
+              '<tbody><tr><td>Quant</td><td class="num">22</td><td class="num">15</td><td class="num">7</td><td class="num">68%</td></tr>' +
+              '<tr><td>Reasoning</td><td class="num">24</td><td class="num">19</td><td class="num">5</td><td class="num">79%</td></tr></tbody></table>' +
+              '<p class="er-sample-note">यह सिर्फ़ नमूना है — असली रिज़ल्ट तुम्हारे टेस्ट के बाद बनेगा। यहाँ कोई नकली रैंक, पर्सेंटाइल या टॉपर तुलना नहीं दिखाई जाती।</p>' +
+            '</div></section>';
+        var erFaqHtml =
+          '<section data-home-extra aria-label="आम सवाल">' +
+            '<div class="er-sec-head"><h2>आम सवाल</h2></div><div class="er-faq">' +
+            '<details><summary>क्या सच में फ्री है?</summary><p>हाँ — अभी सभी <span class="num">' + erFmt(erTotalTests) + '</span> टेस्ट और <span class="num">' + erFmt(erTotalQ) + '</span> सवाल बिल्कुल फ्री हैं। कोई Pass नहीं, कोई पेमेंट नहीं।</p></details>' +
+            '<details><summary>Google लॉगिन क्यों ज़रूरी है?</summary><p>टेस्ट सिर्फ़ लॉगिन के बाद खुलेगा, ताकि तुम्हारे टेस्ट और प्रगति एक जगह रहें। अभी यह डिज़ाइन प्रीव्यू है — असली Google अकाउंट लाइव वेबसाइट पर जुड़ेगा, यहाँ लॉगिन सिर्फ़ इसी सेशन में दिखेगा।</p></details>' +
+            '<details><summary>हिंदी में टेस्ट दे सकता हूँ?</summary><p>हाँ — केवल हिंदी, केवल English या दोनों साथ (Bilingual) चुन सकते हो। भाषा Instructions पेज पर चुनो और टेस्ट के बीच में भी बदलो। जिस पेपर का हिंदी संस्करण नहीं है, वहाँ नोट साफ़ लिखा मिलेगा।</p></details>' +
+            '<details><summary>Previous-Year Papers कहाँ से आए?</summary><p>हर कार्ड पर पेपर का प्रकार लिखा है — ORIGINAL PAPER या MEMORY-BASED — साथ में परीक्षा, साल और शिफ्ट। जो पेपर याद से बना है, उसे वैसा ही लिखा गया है, छिपाया नहीं गया।</p></details>' +
+            '<details><summary>अधूरा टेस्ट फिर से मिलेगा?</summary><p>हाँ — बीच में छूटा टेस्ट Adhure Tests में Resume के साथ मिलेगा, बचे हुए समय और जवाबों समेत। प्रगति अभी इसी ब्राउज़र में सेव रहती है।</p></details>' +
+            '</div></section>';
+        var erFinalHtml =
+          '<section class="er-final-cta" data-home-extra>' +
+            '<h2>सभी ' + erFmt(erTotalTests) + ' टेस्ट अभी बिल्कुल फ्री हैं</h2>' +
+            '<p>Google से लॉगिन करो और आज ही पहला टेस्ट दो — कोई पेमेंट नहीं।</p>' +
+            '<button class="er-cta-primary" type="button" data-er-start>फ्री टेस्ट शुरू करो</button>' +
+          '</section>';
+
         app.innerHTML =
           '<div class="view-in tb-home">' +
-          '<section class="your-exams" id="your-exams" aria-label="Your Exams">' +
+          erHeroHtml +
+          adhureHtml +
+          '<p class="search-count num" id="search-count" aria-live="polite"></p>' +
+          erCatHtml +
+          '<section class="your-exams" id="your-exams" data-home-extra aria-label="Your Exams">' +
             '<div class="ye-head"><h2>Your Exams</h2>' +
             '<button class="ye-arrow" type="button" id="ye-next" aria-label="और परीक्षाएँ देखें">' + icArrowR + '</button></div>' +
             '<div class="ye-row" id="ye-row">' + yourExamsHtml + '</div>' +
           '</section>' +
-          adhureHtml +
-          '<p class="search-count num" id="search-count" aria-live="polite"></p>' +
+          erHowHtml +
+          erPopularHtml +
           (openExamKey && openDef ? seriesPageHtml(openDef, openCat, openItems) : '<div id="series-page" style="display:none"></div>') +
           '<div id="series-sections">' + seriesHtml + '</div>' +
           '<div id="test-sections"></div>' +
           '<div class="no-results" id="no-results" hidden><b>कोई टेस्ट नहीं मिला</b><p>खोज थोड़ी बदलकर देखें — सिर्फ़ परीक्षा का नाम (ALP, CGL, NTPC, IBPS) या साल लिखकर फिर कोशिश करें।</p><button class="btn btn-ghost btn-sm" id="no-results-clear" type="button">खोज साफ़ करें</button></div>' +
-
-          '<div id="how-wrap"><div class="section-head" id="how-it-works"><span class="sec-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg></span><h2 class="section-title">टेस्ट कैसे काम करता है?</h2><span class="sec-line"></span></div>' +
-          '<div class="how">' +
-            '<div><span class="step-num">1</span><b>पेपर चुनें</b><p>अपनी परीक्षा, साल और शिफ्ट का असली पेपर चुनकर शुरुआत करें।</p></div>' +
-            '<div><span class="step-num">2</span><b>समय पर सवाल हल करें</b><p>क्वेश्चन पैलेट से किसी भी सवाल पर जाएँ, रिव्यू के लिए मार्क करें।</p></div>' +
-            '<div><span class="step-num">3</span><b>रिज़ल्ट और विस्तृत हल देखें</b><p>स्कोर, एक्यूरेसी और हर सवाल का चरण-दर-चरण हल — सही उत्तर क्यों सही है और बाकी विकल्प क्यों गलत हैं, सब मिलेगा।</p></div>' +
-          '</div></div>' +
-
-          '<footer class="site-foot"><div class="foot-line"><span class="foot-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6c-1.8-1.5-4-2-7.5-2v14c3.5 0 5.7.5 7.5 2 1.8-1.5 4-2 7.5-2V4c-3.5 0-5.7.5-7.5 2z"/><path d="M12 6v14"/></svg></span></div><b>Amarjeet</b> · असली पेपर दो, हर सवाल का विस्तृत हल पढ़ो — सफलता पक्की होगी।</footer>' +
+          erWhyHtml +
+          erSampleHtml +
+          erFaqHtml +
+          erFinalHtml +
+          '<footer class="site-foot" data-home-extra><div class="foot-line"><span class="foot-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6c-1.8-1.5-4-2-7.5-2v14c3.5 0 5.7.5 7.5 2 1.8-1.5 4-2 7.5-2V4c-3.5 0-5.7.5-7.5 2z"/><path d="M12 6v14"/></svg></span></div>' +
+          '<b>ExamRank</b> · असली पेपर दो, हर सवाल का विस्तृत हल पढ़ो।<br>' +
+          'ExamRank किसी सरकारी संस्था (SSC, RRB, IBPS, UPSC, BPSC) से जुड़ा नहीं है। परीक्षा से पहले पैटर्न और मार्किंग आधिकारिक नोटिस से ज़रूर जाँच लो। अभी 100% फ्री — टेस्ट Google लॉगिन के बाद खुलेगा, कोई पेमेंट नहीं लिया जाता।</footer>' +
           '</div>';
 
         app.querySelectorAll("[data-open-exam]").forEach(function (b) {
@@ -2629,6 +2944,7 @@ body.yct .yct-submit-sec:hover { background: #0A4634; }
       /* ================= INSTRUCTIONS ================= */
       var chosenMode = "exam";
       function renderInstructions(testId) {
+        if (!erRequireLogin(function () { renderInstructions(testId); })) return;
         var entry = findCat(testId);
         if (entry && !entryLoaded(entry)) {
           withTestData(testId, function () { renderInstructions(testId); });
@@ -3039,6 +3355,7 @@ body.yct .yct-submit-sec:hover { background: #0A4634; }
 
       var resumeStarting = false;
       function resumeTest(testId) {
+        if (!erRequireLogin(function () { resumeTest(testId); })) return;
         if (resumeStarting) return;
         var entry = findCat(testId);
         if (entry && !entryLoaded(entry) && getProgress(testId)) {
@@ -3063,6 +3380,7 @@ body.yct .yct-submit-sec:hover { background: #0A4634; }
 
       /* purani progress clear karke wahi mode mein fresh test shuru karo */
       function freshStart(testId) {
+        if (!erRequireLogin(function () { freshStart(testId); })) return;
         if (resumeStarting) return;
         var entry = findCat(testId);
         if (entry && !entryLoaded(entry)) {
@@ -4331,6 +4649,7 @@ body.yct .yct-submit-sec:hover { background: #0A4634; }
 
       /* ================= MY RESULTS / ATTEMPTED TESTS ================= */
       function renderAttempts() {
+        if (!erRequireLogin(function () { renderAttempts(); })) return;
         setInstrMode(false);
         setPlayerMode(false);
         applyYctTheme(isYctPage());
