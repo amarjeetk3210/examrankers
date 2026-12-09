@@ -8,32 +8,40 @@
     <title>ExamRank — फ्री मॉक टेस्ट</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Hind:wght@400;500;600;700&family=Archivo:wght@600;700;800&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Hind:wght@400;500;600;700&family=Archivo:wght@600;700;800&family=Poppins:wght@500;600;700&family=Mukta:wght@400;500;600;700;800&family=Tiro+Devanagari+Hindi:ital@0;1&display=swap" rel="stylesheet" />
     <style>
       button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2rem; }
 
       :root {
-        --bg: #f2f5f9;
+        --bg: #f3f5fa;
         --surface: #ffffff;
-        --surface-2: #f4f7fa;
-        --ink: #1f2a37;
-        --muted: #5b6b7f;
-        --line: #e2e8f0;
-        --navy: #123a6d;
-        --primary: #0b6bcb;
-        --primary-dark: #095aa8;
-        --primary-soft: #e8f2fc;
-        --accent: #e8710a;
-        --accent-dark: #c85e06;
-        --accent-soft: #fdeeda;
-        --gold: #f2b705;
-        --gold-soft: #fef3c7;
-        --teal: #0e7c6b;
-        --teal-soft: #dcf2ec;
+        --surface-2: #f6f8fd;
+        --ink: #0d1830;
+        --muted: #55678a;
+        --line: #dde4f2;
+        --navy: #0c1a36;
+        --navy-2: #12264e;
+        --blue: #1e56d8;
+        --blue-soft: #e3ebfd;
+        --primary: #1e56d8;
+        --primary-dark: #123a9e;
+        --primary-soft: #e3ebfd;
+        --accent: #e8930c;
+        --amber: #e8930c;
+        --amber-soft: #fdf0da;
+        --accent-dark: #c77f08;
+        --accent-soft: #fdf0da;
+        --gold: #d9a521;
+        --gold-soft: #fdf0da;
+        --teal: #0a9b7e;
+        --teal-soft: #dcf4ee;
+        --rose: #d6455b;
+        --rose-soft: #fbe3e8;
+        --radius: 22px;
         --maroon: #9b2c4a;
         --maroon-soft: #fbe4ea;
-        --violet: #5b4bc4;
-        --violet-soft: #e9e6fb;
+        --violet: #6d4fd0;
+        --violet-soft: #eae4fb;
         --green: #1a9e4b;
         --green-soft: #e2f4e9;
         --ok: #178a4c;
@@ -44,9 +52,9 @@
         --mark-soft: #fdf0d3;
         --shadow: 0 1px 4px rgba(18, 38, 63, .07);
         --shadow-lg: 0 14px 34px rgba(18, 38, 63, .16);
-        --tb-cyan: #00a9ce;
-        --tb-cyan-dark: #008fb3;
-        --tb-green: #12a150;
+        --tb-cyan: #0a9b7e;
+        --tb-cyan-dark: #087a64;
+        --tb-green: #0a9b7e;
         --header-h: 64px;
       }
       @media (max-width: 760px) { :root { --header-h: 110px; } }
@@ -57,12 +65,12 @@
         margin: 0;
         background: var(--bg);
         color: var(--ink);
-        font-family: "Hind", system-ui, -apple-system, "Segoe UI", sans-serif;
+        font-family: "Mukta", "Hind", system-ui, -apple-system, "Segoe UI", sans-serif;
         font-size: 16px;
         line-height: 1.55;
       }
       .num { font-family: "Archivo", "Hind", sans-serif; font-variant-numeric: tabular-nums; }
-      h1, h2.section-title, .panel h2, .verdict { font-family: "Poppins", "Hind", sans-serif; }
+      h1, h2.section-title, .panel h2, .verdict { font-family: "Tiro Devanagari Hindi", "Poppins", "Hind", serif; }
       button { font-family: inherit; }
       :focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 
@@ -77,7 +85,7 @@
       /* dark left sidebar */
       .sidebar {
         position: sticky; top: 0; height: 100dvh; overflow-y: auto;
-        background: #171a21; color: #fff;
+        background: linear-gradient(180deg, #0c1a36 0%, #12264e 100%); color: #fff;
         padding: 20px 16px 26px;
       }
       .brand {
@@ -87,13 +95,13 @@
       .side-brand { width: 100%; padding: 2px 6px 20px; }
       .brand-mark {
         width: 40px; height: 40px; border-radius: 11px; flex: 0 0 auto;
-        background: linear-gradient(145deg, #19c2e6, var(--tb-cyan));
+        background: linear-gradient(145deg, #1e56d8, #0a9b7e);
         display: flex; align-items: center; justify-content: center; color: #fff;
       }
       .brand-mark svg { width: 23px; height: 23px; }
       .brand-text { line-height: 1.12; }
       .brand-text b { display: block; color: #fff; font-family: "Poppins", "Hind", sans-serif; font-size: 21px; font-weight: 700; letter-spacing: .01em; white-space: nowrap; }
-      .brand-text b em { font-style: normal; color: #2ec5e8; }
+      .brand-text b em { font-style: normal; color: #3ddbb9; }
       .brand-text span { display: block; color: #98a2b5; font-size: 11.5px; font-weight: 600; letter-spacing: .03em; white-space: nowrap; }
       .side-group { margin-bottom: 24px; }
       .side-label { font-family: "Poppins", "Hind", sans-serif; font-size: 11.5px; font-weight: 700; letter-spacing: .12em; color: #7e8798; margin: 0 10px 8px; }
@@ -104,20 +112,20 @@
         padding: 10px 12px; border-radius: 9px; min-height: 44px;
       }
       .side-item svg { width: 20px; height: 20px; color: #a7b0c1; flex: 0 0 auto; }
-      .side-item:hover { background: #222733; color: #fff; }
-      .side-item.active { background: #2c323f; color: #fff; }
-      .side-item.active svg { color: #2ec5e8; }
-      .side-count { margin-left: auto; background: #262c38; border: 1px solid #343c4c; color: #c9d1df; font-size: 12px; font-weight: 700; border-radius: 99px; padding: 1px 8px; flex: 0 0 auto; }
+      .side-item:hover { background: rgba(255,255,255,.08); color: #fff; }
+      .side-item.active { background: rgba(255,255,255,.12); color: #fff; }
+      .side-item.active svg { color: #3ddbb9; }
+      .side-count { margin-left: auto; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.18); color: #c9d1df; font-size: 12px; font-weight: 700; border-radius: 99px; padding: 1px 8px; flex: 0 0 auto; }
       .side-item .chev { margin-left: auto; width: 16px; height: 16px; transition: transform .2s ease; }
       .side-item[aria-expanded="true"] .chev { transform: rotate(180deg); }
       .side-sub { margin: 2px 0 4px 20px; padding-left: 12px; border-left: 1px solid #2b313f; }
       .side-sub[hidden] { display: none; }
       .side-sub .side-item { font-size: 14.5px; min-height: 40px; padding: 8px 10px; }
-      .side-stats { background: #20242f; border: 1px solid #2e3442; border-radius: 12px; padding: 13px 15px; }
+      .side-stats { background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.14); border-radius: 12px; padding: 13px 15px; }
       .side-stats .row { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding: 3px 0; }
       .side-stats .row span { color: #9aa3b5; font-size: 13.5px; font-weight: 600; }
       .side-stats .row b { font-size: 17px; color: #fff; }
-      .side-free { margin-top: 9px; padding-top: 9px; border-top: 1px solid #2e3442; font-size: 13.5px; font-weight: 700; color: #2fd67c; }
+      .side-free { margin-top: 9px; padding-top: 9px; border-top: 1px solid rgba(255,255,255,.14); font-size: 13.5px; font-weight: 700; color: #3ddbb9; }
       .sidebar-scrim { display: none; }
 
       /* white top bar over the content area */
@@ -140,7 +148,7 @@
       .icon-btn svg { width: 22px; height: 22px; }
       .topbar-brand { display: none; flex: 0 0 auto; }
       .topbar-brand .brand-text b { color: #141a24; font-size: 19px; }
-      .topbar-brand .brand-text b em { color: var(--tb-cyan-dark); }
+      .topbar-brand .brand-text b em { color: #0a9b7e; }
 
       .header-search {
         flex: 1 1 auto; max-width: 640px; height: 44px;
@@ -311,7 +319,7 @@
       .cat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px; }
       .cat-card {
         position: relative;
-        background: #fff; border: 1px solid var(--line); border-radius: 13px;
+        background: #fff; border: 1px solid var(--line); border-radius: 18px;
         padding: 15px 16px 14px; box-shadow: var(--shadow);
         display: flex; flex-direction: column; gap: 8px;
         text-align: left; width: 100%; font: inherit; color: inherit; cursor: pointer;
@@ -323,7 +331,7 @@
       .card-ic { width: 38px; height: 38px; border-radius: 10px; background: var(--primary-soft); color: var(--primary); display: flex; align-items: center; justify-content: center; flex: 0 0 auto; }
       .card-ic svg { width: 21px; height: 21px; }
       .card-tags { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
-      .tag-free { background: var(--tb-green); color: #fff; font-size: 11px; font-weight: 800; letter-spacing: .06em; padding: 3px 9px; border-radius: 5px; }
+      .tag-free { background: var(--teal-soft); color: var(--teal); font-size: 11px; font-weight: 800; letter-spacing: .06em; padding: 3px 9px; border-radius: 5px; }
       .tag-type { border: 1.5px solid #bcd8f5; color: var(--primary); font-size: 10.5px; font-weight: 800; letter-spacing: .05em; padding: 2px 8px; border-radius: 5px; }
       .cat-card h3 { margin: 1px 0 0; font-family: "Poppins", "Hind", sans-serif; font-size: 16px; font-weight: 600; line-height: 1.38; color: var(--ink); }
       .card-date { display: flex; align-items: center; gap: 6px; margin: 0; font-size: 13px; font-weight: 600; color: var(--muted); }
@@ -336,8 +344,8 @@
       .card-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; border-top: 1px solid var(--line); padding-top: 11px; margin-top: auto; }
       .card-lang { display: inline-flex; align-items: center; gap: 6px; color: var(--primary); font-size: 13.5px; font-weight: 700; }
       .card-lang svg { width: 15px; height: 15px; flex: 0 0 auto; }
-      .cat-go { display: inline-flex; align-items: center; gap: 7px; background: var(--tb-cyan); color: #fff; font-weight: 700; font-size: 14px; border-radius: 8px; padding: 8px 16px; white-space: nowrap; }
-      .cat-card:hover .cat-go { background: var(--tb-cyan-dark); }
+      .cat-go { display: inline-flex; align-items: center; gap: 7px; background: linear-gradient(135deg, #1e56d8, #123a9e); color: #fff; font-weight: 700; font-size: 14px; border-radius: 10px; padding: 8px 16px; white-space: nowrap; }
+      .cat-card:hover .cat-go { filter: brightness(1.12); }
 
       /* ---------- series cards (lilac band, Testbook pattern) ---------- */
       .series-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; margin-top: 16px; }
@@ -345,18 +353,18 @@
       @media (max-width: 680px) { .series-grid { grid-template-columns: minmax(0, 1fr); } }
       .series-card {
         position: relative;
-        background: #fff; border: 1px solid var(--line); border-radius: 14px;
+        background: #fff; border: 1px solid var(--line); border-radius: 22px;
         padding: 0; overflow: hidden; box-shadow: 0 2px 10px rgba(18, 38, 63, .07);
         display: flex; flex-direction: column;
         text-align: left; width: 100%; font: inherit; color: inherit; cursor: pointer;
         transition: border-color .15s ease, box-shadow .15s ease, transform .15s ease;
       }
-      .series-card:hover { border-color: #b9d9e8; box-shadow: 0 10px 24px rgba(0, 143, 179, .14); transform: translateY(-2px); }
+      .series-card:hover { border-color: var(--primary); box-shadow: 0 10px 24px rgba(30, 86, 216, .14); transform: translateY(-2px); }
       @media (prefers-reduced-motion: reduce) { .series-card { transition: none; } .series-card:hover { transform: none; } }
       .series-band {
         display: flex; align-items: center; justify-content: space-between; gap: 10px;
         padding: 14px 16px;
-        background: linear-gradient(100deg, #e7e3fb 0%, #f2e7fb 55%, #e4effc 100%);
+        background: linear-gradient(100deg, #e3ebfd 0%, #dcf4ee 55%, #e3ebfd 100%);
       }
       .series-badge {
         width: 52px; height: 52px; border-radius: 50%; background: #fff;
@@ -387,12 +395,12 @@
       .series-bullets > span.series-more { font-weight: 700; color: var(--tb-green); }
       .series-bullets > span.series-more::before { display: none; }
       .series-cta {
-        margin: 16px 18px 18px; height: 47px; border-radius: 8px;
-        background: var(--tb-cyan); color: #fff;
+        margin: 16px 18px 18px; height: 47px; border-radius: 14px;
+        background: linear-gradient(135deg, #1e56d8, #123a9e); color: #fff;
         font-weight: 700; font-size: 15.5px;
         display: flex; align-items: center; justify-content: center;
       }
-      .series-card:hover .series-cta { background: var(--tb-cyan-dark); }
+      .series-card:hover .series-cta { filter: brightness(1.12); }
 
       /* ---------- series page (breadcrumb, stats, test list) ---------- */
       .crumb { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; font-size: 14px; font-weight: 600; color: var(--muted); margin-top: 2px; }
@@ -416,7 +424,7 @@
       .series-head h1 { margin: 0 0 10px; font-size: clamp(21px, 2.6vw, 27px); font-weight: 700; line-height: 1.3; color: #141a24; }
       .series-stats { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; font-size: 14.5px; font-weight: 600; color: #42526a; }
       .series-stats b { color: #141a24; }
-      .free-pill { background: var(--tb-green); color: #fff; font-size: 12.5px; font-weight: 800; letter-spacing: .05em; padding: 4px 12px; border-radius: 99px; }
+      .free-pill { background: var(--teal-soft); color: var(--teal); font-size: 12.5px; font-weight: 800; letter-spacing: .05em; padding: 4px 12px; border-radius: 99px; }
       .series-progress { display: inline-flex; align-items: center; gap: 9px; }
       .sp-track { width: 110px; height: 6px; background: #e6ecf3; border-radius: 99px; overflow: hidden; display: inline-block; }
       .sp-track > span { display: block; height: 100%; background: var(--tb-green); border-radius: 99px; }
@@ -431,7 +439,7 @@
       .test-list { margin-top: 18px; display: flex; flex-direction: column; gap: 12px; }
       .test-list .year-divider { margin-top: 8px; }
       .test-row {
-        background: #fff; border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow);
+        background: #fff; border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--shadow);
         padding: 16px 18px; display: flex; align-items: center; gap: 14px 20px; flex-wrap: wrap;
       }
       .test-row-main { flex: 1 1 320px; min-width: 0; }
@@ -444,11 +452,11 @@
       .test-lang { display: inline-flex; align-items: center; gap: 6px; margin-top: 7px; color: #0090c1; font-size: 13.5px; font-weight: 700; }
       .test-lang svg { width: 15px; height: 15px; flex: 0 0 auto; }
       .start-now {
-        appearance: none; border: 0; cursor: pointer; background: var(--tb-cyan); color: #fff;
-        font: inherit; font-weight: 700; font-size: 15px; border-radius: 8px;
+        appearance: none; border: 0; cursor: pointer; background: linear-gradient(135deg, #1e56d8, #123a9e); color: #fff;
+        font: inherit; font-weight: 700; font-size: 15px; border-radius: 12px;
         padding: 11px 26px; min-height: 46px; flex: 0 0 auto;
       }
-      .start-now:hover { background: var(--tb-cyan-dark); }
+      .start-now:hover { filter: brightness(1.12); }
       .test-row .resume-info { margin-top: 9px; }
       .test-row .resume-track { margin-top: 8px; }
       .test-row-actions { display: flex; gap: 8px; flex-wrap: wrap; flex: 0 0 auto; }
@@ -495,7 +503,7 @@
       /* ---------- buttons ---------- */
       .btn {
         appearance: none; border: 0; cursor: pointer; font: inherit; font-weight: 700;
-        border-radius: 9px; padding: 10px 22px; min-height: 46px; font-size: 16px;
+        border-radius: 12px; padding: 10px 22px; min-height: 46px; font-size: 16px;
         display: inline-flex; align-items: center; justify-content: center; gap: 8px;
         text-decoration: none;
       }
@@ -763,20 +771,21 @@
       }
       .attempt-row b { font-size: 16.5px; }
       .attempt-row span { color: var(--muted); font-size: 14.5px; }
-      .empty-note { color: var(--muted); background: #fff; border: 1px dashed var(--line); border-radius: 12px; padding: 22px; text-align: center; margin-top: 16px; }
+      .empty-note { color: var(--muted); background: #fff; border: 1.5px dashed var(--line); border-radius: 18px; padding: 26px 20px; text-align: center; margin-top: 16px; font-weight: 600; }
 
       .how { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-top: 14px; }
-      .how > div { background: #fff; border: 1px solid var(--line); border-radius: 13px; padding: 18px 16px; box-shadow: var(--shadow); }
+      .how > div { background: #fff; border: 1px solid var(--line); border-radius: 22px; padding: 22px; box-shadow: var(--shadow); }
       .how .step-num {
-        width: 36px; height: 36px; border-radius: 50%; background: var(--primary-soft); color: var(--primary);
-        font-family: "Archivo", sans-serif; font-weight: 800; font-size: 16px;
-        display: flex; align-items: center; justify-content: center; margin-bottom: 10px;
+        width: 44px; height: 44px; border-radius: 50%; background: linear-gradient(145deg, #17b890, #0a7a63); color: #fff;
+        font-family: "Archivo", sans-serif; font-weight: 800; font-size: 17px;
+        display: flex; align-items: center; justify-content: center; margin-bottom: 12px;
+        box-shadow: 0 12px 22px -10px rgba(23, 184, 144, .8);
       }
       .how b { display: block; margin-bottom: 3px; font-size: 16px; }
       .how p { margin: 0; color: var(--muted); font-size: 14.5px; }
 
       /* ---------- footer ---------- */
-      .site-foot { margin-top: 44px; text-align: center; color: var(--muted); font-size: 14px; }
+      .site-foot { margin-top: 44px; border-top: 1px solid var(--line); padding-top: 26px; text-align: center; color: var(--muted); font-size: 14px; }
       .site-foot .foot-line { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
       .site-foot .foot-line::before, .site-foot .foot-line::after { content: ""; flex: 1; height: 1.5px; background: var(--line); }
       .site-foot .foot-mark { width: 34px; height: 34px; border-radius: 10px; background: var(--primary); color: #fff; display: inline-flex; align-items: center; justify-content: center; }
@@ -800,7 +809,7 @@
       body.player .wrap { max-width: none; margin: 0; padding: 0; }
       .player-page { background: #fff; min-height: 100dvh; display: flex; flex-direction: column; }
       .tb-topbar {
-        background: #00a9ce; color: #fff; min-height: 60px;
+        background: linear-gradient(135deg, #0c1a36, #14305f); color: #fff; min-height: 60px;
         display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
         padding: 8px 18px;
       }
@@ -1199,37 +1208,88 @@
       .tb-loading-btns { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
 
       /* ---------- ExamRank brief: hero / trust / categories / login ---------- */
-      .er-login-btn{appearance:none;border:0;cursor:pointer;background:var(--navy);color:#fff;font:inherit;font-weight:700;font-size:14.5px;border-radius:99px;padding:9px 18px;min-height:42px;display:inline-flex;align-items:center;gap:8px;flex:0 0 auto;white-space:nowrap}
-      .er-login-btn:hover{background:var(--primary-dark)}
+      .er-login-btn{appearance:none;border:0;cursor:pointer;background:linear-gradient(135deg,#12264e,#1e56d8);color:#fff;font:inherit;font-weight:700;font-size:14.5px;border-radius:99px;padding:9px 18px;min-height:42px;display:inline-flex;align-items:center;gap:8px;flex:0 0 auto;white-space:nowrap;box-shadow:0 10px 22px -12px rgba(30,86,216,.8)}
+      .er-login-btn:hover{filter:brightness(1.14)}
       .er-login-btn svg{width:17px;height:17px;flex:0 0 auto}
       @media(max-width:760px){.er-login-btn{padding:8px 13px;font-size:13.5px}}
-      .er-hero{background:var(--navy);color:#fff;border-radius:18px;padding:34px 34px 30px;margin-top:4px}
-      .er-hero .er-free-pill{display:inline-block;background:var(--tb-green);color:#fff;font-weight:800;font-size:13px;letter-spacing:.04em;border-radius:99px;padding:4px 13px}
-      .er-hero h1{margin:14px 0 10px;font-size:clamp(26px,4vw,40px);line-height:1.25;font-weight:700;max-width:22ch}
+      /* v9: topnav + PYQ bank rows + free banner + FAQ plus-sign (live site) */
+      .topnav{display:flex;gap:2px;align-items:center;flex:0 0 auto}
+      .topnav button{appearance:none;border:0;background:transparent;cursor:pointer;font:inherit;font-size:14px;font-weight:700;color:var(--muted);padding:9px 11px;border-radius:10px;min-height:40px;white-space:nowrap}
+      .topnav button:hover{background:var(--surface-2);color:var(--ink)}
+      @media(max-width:1280px){.topnav{display:none}}
+      .pyq-top-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+      .er-pyq-actions{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+      .er-free-banner{margin-top:20px;background:linear-gradient(120deg,#060f24,#123a5e);color:#fff;border-radius:24px;padding:28px;display:flex;flex-wrap:wrap;align-items:center;gap:18px 28px}
+      .er-free-banner .er-zero{font-size:42px;font-weight:800;line-height:1;color:#3ddbb9}
+      .er-free-banner .er-zero small{display:block;font-size:14px;color:#a9bede;font-weight:700;margin-top:6px}
+      .er-free-banner ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(200px,1fr));gap:10px 28px;flex:1;min-width:260px}
+      @media(max-width:600px){.er-free-banner ul{grid-template-columns:1fr}}
+      .er-free-banner li{padding-left:26px;position:relative;font-weight:700;line-height:1.45}
+      .er-free-banner li::before{content:"✓";position:absolute;left:0;color:#3ddbb9;font-weight:800}
+      .er-sample-tag{display:inline-block;font-size:12px;font-weight:800;color:var(--amber);background:var(--amber-soft);padding:4px 11px;border-radius:99px;margin-bottom:12px}
+      .er-faq summary{display:flex;justify-content:space-between;gap:14px;align-items:center;list-style:none}
+      .er-faq summary::-webkit-details-marker{display:none}
+      .er-faq summary::after{content:"+";font-size:22px;color:var(--teal);flex:none;line-height:1}
+      .er-faq details[open] summary::after{content:"–"}
+      .er-sec-head h2{position:relative;padding-left:16px}
+      .er-sec-head h2::before{content:"";position:absolute;left:0;top:.18em;bottom:.18em;width:5px;border-radius:3px;background:linear-gradient(180deg,var(--teal),var(--gold))}
+      .er-final-cta .er-cta-primary{background:linear-gradient(135deg,#17b890,#0a7a63);color:#fff;box-shadow:0 14px 28px -12px rgba(23,184,144,.9)}
+      .bank-row{display:flex;align-items:center;gap:14px;background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);padding:16px 18px;flex-wrap:wrap}
+      .bank-row-main{flex:1;min-width:220px}
+      .bank-row-main b{display:block;font-family:"Poppins","Hind",sans-serif;font-size:16.5px;font-weight:600;line-height:1.4;color:#141a24}
+      .bank-row-main span{color:var(--muted);font-size:14px;font-weight:600}
+
+      .er-hero{background:linear-gradient(135deg,#08142c 0%,#0c1a36 45%,#14305f 100%);color:#fff;border-radius:0 0 32px 32px;padding:44px 34px 38px;margin-top:4px;position:relative;overflow:hidden;display:grid;grid-template-columns:1.25fr .75fr;gap:28px;align-items:center}
+      .er-hero::before{content:"";position:absolute;width:520px;height:520px;border:70px solid rgba(61,219,185,.07);border-radius:50%;right:-180px;top:-260px;pointer-events:none}
+      .er-hero::after{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.13) 1.2px,transparent 1.3px);background-size:26px 26px;opacity:.35;pointer-events:none}
+      .er-hero>*{position:relative;z-index:1}
+      .er-hero .er-free-pill{display:inline-block;background:rgba(217,165,33,.12);color:#ffd873;border:1px solid rgba(255,216,115,.45);font-weight:800;font-size:13px;letter-spacing:.08em;border-radius:99px;padding:6px 14px}
+      .er-hero h1{margin:14px 0 12px;font-family:"Tiro Devanagari Hindi","Mukta",serif;font-weight:400;font-size:clamp(28px,4.4vw,44px);line-height:1.16;max-width:22ch}
+      .er-hero h1 .er-hero-hl{color:#3ddbb9}
       .er-hero p{margin:0 0 22px;color:#c9d8ee;font-size:16.5px;max-width:68ch}
       .er-hero p b{color:#fff}
-      .er-hero-ctas{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:20px}
-      .er-cta-primary{appearance:none;border:0;cursor:pointer;background:var(--tb-cyan);color:#fff;font:inherit;font-weight:700;font-size:16.5px;border-radius:10px;padding:13px 28px;min-height:52px}
-      .er-cta-primary:hover{background:var(--tb-cyan-dark)}
-      .er-cta-secondary{appearance:none;cursor:pointer;background:transparent;color:#fff;border:1.5px solid #5b7ca6;font:inherit;font-weight:700;font-size:16px;border-radius:10px;padding:12px 24px;min-height:52px}
-      .er-cta-secondary:hover{border-color:#fff}
-      .er-hero-search{display:flex;align-items:center;gap:9px;background:#fff;border-radius:99px;padding:0 8px 0 17px;height:50px;max-width:560px}
+      .er-hero-ctas{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:22px}
+      .er-cta-primary{appearance:none;border:0;cursor:pointer;background:linear-gradient(135deg,#f5b04c,#e8930c);color:#2a1a00;font:inherit;font-weight:800;font-size:16.5px;border-radius:14px;padding:14px 28px;min-height:52px;box-shadow:0 14px 28px -12px rgba(232,147,12,.9)}
+      .er-cta-primary:hover{filter:brightness(1.08)}
+      .er-cta-secondary{appearance:none;cursor:pointer;background:rgba(255,255,255,.06);color:#fff;border:1.5px solid rgba(255,255,255,.45);font:inherit;font-weight:700;font-size:16px;border-radius:14px;padding:12px 24px;min-height:52px}
+      .er-cta-secondary:hover{border-color:#3ddbb9;background:rgba(255,255,255,.12)}
+      .er-hero-search{display:flex;align-items:center;gap:9px;background:#fff;border-radius:18px;padding:0 8px 0 17px;height:52px;max-width:560px;box-shadow:0 14px 34px rgba(0,0,0,.28)}
+      .er-hero-search:focus-within{box-shadow:0 0 0 4px rgba(61,219,185,.45),0 18px 40px rgba(0,0,0,.3)}
       .er-hero-search svg{width:19px;height:19px;color:var(--muted);flex:0 0 auto}
       .er-hero-search input{flex:1;min-width:0;height:100%;border:0;background:transparent;font:inherit;font-size:15.5px;color:var(--ink);outline:none}
-      .er-trust{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:14px}
-      .er-trust>div{background:#fff;border:1px solid var(--line);border-radius:13px;box-shadow:var(--shadow);padding:15px 16px;text-align:center}
+      .er-hero-pop{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px;color:#93a9cf;font-size:14px;font-weight:600}
+      .er-hero-pop button{border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.07);color:#e6efff;border-radius:99px;padding:5px 14px;font-weight:700;font-size:14px;min-height:36px;cursor:pointer}
+      .er-hero-pop button:hover{background:rgba(255,255,255,.16);border-color:#3ddbb9}
+      .er-rank-card{background:linear-gradient(160deg,rgba(255,255,255,.11),rgba(255,255,255,.04));border:1px solid rgba(255,255,255,.18);border-radius:26px;padding:28px;width:min(340px,100%);box-shadow:0 24px 50px rgba(0,0,0,.35)}
+      .er-rank-card h3{margin:0 0 4px;font-size:15px;color:#a9bede;font-weight:700}
+      .er-rank-card .er-rank-big{font-family:"Tiro Devanagari Hindi","Mukta",serif;font-size:34px;font-weight:400;line-height:1.1}
+      .er-rank-card .er-rank-big small{font-size:15px;color:#3ddbb9;font-weight:700;font-family:"Mukta","Hind",sans-serif}
+      .er-rank-bars{display:flex;align-items:flex-end;gap:10px;height:110px;margin-top:18px;border-bottom:2px solid rgba(255,255,255,.18)}
+      .er-rank-bars i{flex:1;border-radius:8px 8px 0 0;background:#2a4a86;display:block}
+      .er-rank-bars i:nth-child(2){background:#3563b5}
+      .er-rank-bars i:nth-child(3){background:#2f8fd0}
+      .er-rank-bars i:nth-child(4){background:#17b890}
+      .er-rank-labels{display:flex;gap:10px;margin-top:8px;color:#8fa5c9;font-size:12px;font-weight:600}
+      .er-rank-labels span{flex:1;text-align:center}
+      .er-rank-foot{display:flex;gap:8px;margin-top:18px;flex-wrap:wrap}
+      .er-rank-foot span{font-size:13px;font-weight:800;color:#bfe9dc;background:rgba(23,184,144,.16);border:1px solid rgba(61,219,185,.35);padding:5px 12px;border-radius:999px}
+      @media(max-width:860px){.er-hero{grid-template-columns:1fr;padding:32px 22px 30px}.er-rank-card{width:100%}}
+      .er-trust{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin-top:26px;background:#fff;border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);padding:20px 8px;text-align:center}
+      .er-trust>div{padding:2px 10px}
+      .er-trust>div+div{border-left:1px solid var(--line)}
       .er-trust b{display:block;font-family:"Archivo","Hind",sans-serif;font-size:24px;line-height:1.15;color:var(--navy)}
-      .er-trust b.er-green{color:var(--tb-green)}
+      .er-trust b.er-green{color:var(--teal)}
       .er-trust span{display:block;margin-top:3px;color:var(--muted);font-size:13.5px;font-weight:600}
-      @media(max-width:760px){.er-hero{padding:24px 20px 22px}.er-trust{grid-template-columns:1fr 1fr}}
+      @media(max-width:760px){.er-hero{padding:24px 20px 22px}}
+      @media(max-width:640px){.er-trust{grid-template-columns:repeat(2,1fr);gap:16px 0}.er-trust>div:nth-child(3){border-left:0}.er-trust b{font-size:21px}}
       .er-sec-head{margin:36px 0 4px}
-      .er-sec-head h2{margin:0;font-family:"Poppins","Hind",sans-serif;font-size:22px;font-weight:700;color:#141a24}
+      .er-sec-head h2{margin:0;font-family:"Tiro Devanagari Hindi","Poppins","Hind",serif;font-size:24px;font-weight:400;color:#141a24}
       .er-sec-head p{margin:4px 0 0;color:var(--muted);font-size:15px;max-width:76ch}
       .er-cat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:16px}
       @media(max-width:1100px){.er-cat-grid{grid-template-columns:repeat(2,1fr)}}
       @media(max-width:520px){.er-cat-grid{grid-template-columns:1fr}}
-      .er-cat-card{appearance:none;text-align:left;cursor:pointer;font:inherit;color:inherit;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:17px;display:flex;flex-direction:column;gap:7px;width:100%}
-      .er-cat-card:hover{border-color:var(--tb-cyan)}
+      .er-cat-card{appearance:none;text-align:left;cursor:pointer;font:inherit;color:inherit;background:#fff;border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);padding:20px;display:flex;flex-direction:column;gap:7px;width:100%}
+      .er-cat-card:hover{border-color:var(--primary)}
       .er-cat-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
       .er-cat-ic{width:44px;height:44px;border-radius:50%;background:var(--primary-soft);color:var(--primary);display:flex;align-items:center;justify-content:center}
       .er-cat-ic svg{width:23px;height:23px}
@@ -1237,11 +1297,11 @@
       .er-cat-card .er-cat-exams{color:var(--muted);font-size:13.5px;font-weight:600;line-height:1.45}
       .er-cat-card .er-cat-counts{margin-top:auto;padding-top:9px;border-top:1px solid var(--line);font-size:14px;font-weight:700;color:#334155}
       .er-cat-card .er-cat-counts b{color:#141a24}
-      .how{grid-template-columns:repeat(4,1fr)}
+      .how{grid-template-columns:repeat(3,1fr)}
       @media(max-width:1000px){.how{grid-template-columns:repeat(2,1fr)}}
       @media(max-width:520px){.how{grid-template-columns:1fr}}
       .er-pop-list{display:flex;flex-direction:column;gap:12px;margin-top:16px}
-      .er-pyq-strip{margin-top:14px;background:#fff;border:1px solid var(--line);border-radius:13px;box-shadow:var(--shadow);padding:16px 18px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+      .er-pyq-strip{margin-top:14px;background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);padding:16px 18px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
       .er-pyq-strip b{font-family:"Poppins","Hind",sans-serif;font-size:16.5px;color:#141a24}
       .er-pyq-strip span{color:var(--muted);font-size:14.5px;font-weight:600}
       .er-pyq-strip button{margin-left:auto}
@@ -1260,17 +1320,17 @@
       .pyq-rep{font-size:13.5px;color:var(--muted);margin:10px 0 0;line-height:1.55}
       .pyq-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
       .pyq-note{color:var(--muted);font-size:13px;line-height:1.6;margin-top:18px}
-      .er-why-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:16px}
+      .er-why-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:20px}
       @media(max-width:1000px){.er-why-grid{grid-template-columns:repeat(2,1fr)}}
       @media(max-width:520px){.er-why-grid{grid-template-columns:1fr}}
-      .er-why{background:#fff;border:1px solid var(--line);border-radius:13px;box-shadow:var(--shadow);padding:18px 16px}
+      .er-why{background:#fff;border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);padding:22px}
       .er-why .er-cat-ic{margin-bottom:10px}
       .er-why b{display:block;font-size:16px;margin-bottom:3px;color:#141a24}
       .er-why p{margin:0;color:var(--muted);font-size:14.5px}
-      .er-sample{background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:20px;margin-top:16px}
+      .er-sample{background:#fff;border:1px solid var(--line);border-radius:24px;box-shadow:var(--shadow);padding:26px;margin-top:20px}
       .er-sample-tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
       @media(max-width:700px){.er-sample-tiles{grid-template-columns:1fr 1fr}}
-      .er-sample-tiles>div{background:var(--surface-2);border:1px solid var(--line);border-radius:11px;padding:13px;text-align:center}
+      .er-sample-tiles>div{background:var(--surface-2);border:1px solid var(--line);border-radius:16px;padding:16px;text-align:center}
       .er-sample-tiles b{display:block;font-family:"Archivo","Hind",sans-serif;font-size:23px;color:var(--navy)}
       .er-sample-tiles span{color:var(--muted);font-size:13px;font-weight:600}
       .er-sample table{width:100%;border-collapse:collapse;margin-top:16px;font-size:14.5px}
@@ -1278,10 +1338,10 @@
       .er-sample th{background:var(--surface-2);color:#334155}
       .er-sample .er-sample-note{margin:14px 0 0;color:var(--muted);font-size:14px;font-weight:600}
       .er-faq{margin-top:16px;display:flex;flex-direction:column;gap:10px}
-      .er-faq details{background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);padding:4px 18px}
+      .er-faq details{background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);padding:4px 20px}
       .er-faq summary{cursor:pointer;font-weight:700;font-size:16px;color:#141a24;padding:13px 0;min-height:44px}
       .er-faq details p{margin:0 0 15px;color:#42526a;font-size:15px;max-width:78ch}
-      .er-final-cta{margin-top:38px;background:var(--navy);color:#fff;border-radius:16px;padding:28px;text-align:center}
+      .er-final-cta{margin-top:42px;background:linear-gradient(120deg,#060f24,#123a5e);color:#fff;border-radius:32px;padding:44px 40px;text-align:center}
       .er-final-cta h2{margin:0 0 8px;font-family:"Poppins","Hind",sans-serif;font-size:clamp(20px,3vw,27px)}
       .er-final-cta p{margin:0 0 20px;color:#c9d8ee}
       .er-login-card{padding:28px 26px 24px;text-align:center;position:relative}
@@ -1475,7 +1535,7 @@ body.yct .yct-submit-sec:hover { background: #0A4634; }
     <div class="shell" id="shell">
       <aside class="sidebar" id="sidebar" aria-label="मुख्य मेनू">
         <button class="brand side-brand" id="brand-home" type="button" aria-label="ExamRank — Home">
-          <span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6c-1.8-1.5-4-2-7.5-2v14c3.5 0 5.7.5 7.5 2 1.8-1.5 4-2 7.5-2V4c-3.5 0-5.7.5-7.5 2z"/><path d="M12 6v14"/></svg></span>
+          <span class="brand-mark"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="4" y="12" width="4.5" height="8" rx="1.2" opacity=".55"/><rect x="9.75" y="8" width="4.5" height="12" rx="1.2" opacity=".8"/><rect x="15.5" y="4" width="4.5" height="16" rx="1.2"/></svg></span>
           <span class="brand-text"><b>Exam<em>Rank</em></b><span>सरकारी परीक्षाओं के असली प्रश्न-पत्र</span></span>
         </button>
         <nav id="side-nav" aria-label="साइट नेविगेशन"></nav>
@@ -1487,9 +1547,10 @@ body.yct .yct-submit-sec:hover { background: #0A4634; }
           <div class="topbar-in">
             <button class="icon-btn" id="menu-btn" type="button" aria-label="मेनू खोलें" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M4 6.5h16M4 12h16M4 17.5h16"/></svg></button>
             <button class="brand topbar-brand" id="brand-home-m" type="button" aria-label="ExamRank — Home">
-              <span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6c-1.8-1.5-4-2-7.5-2v14c3.5 0 5.7.5 7.5 2 1.8-1.5 4-2 7.5-2V4c-3.5 0-5.7.5-7.5 2z"/><path d="M12 6v14"/></svg></span>
+              <span class="brand-mark"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="4" y="12" width="4.5" height="8" rx="1.2" opacity=".55"/><rect x="9.75" y="8" width="4.5" height="12" rx="1.2" opacity=".8"/><rect x="15.5" y="4" width="4.5" height="16" rx="1.2"/></svg></span>
               <span class="brand-text"><b>Exam<em>Rank</em></b></span>
             </button>
+            <nav class="topnav" aria-label="मुख्य"><button type="button" data-er-scroll="series-sections">टेस्ट सीरीज़</button><button type="button" data-pyq-bank>प्रश्न बैंक</button><button type="button" data-pyq-analysis>PYQ Analysis</button></nav>
             <div class="header-search">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
               <input id="header-search" type="search" autocomplete="off" placeholder="टेस्ट खोजें — जैसे ALP 2025, CGL, NTPC, 3 Nov Shift 2…" aria-label="टेस्ट खोजें">
@@ -1944,6 +2005,10 @@ body.yct .yct-submit-sec:hover { background: #0A4634; }
       function esc(s) {
         return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
       }
+      /* erFmt: number formatter — renderPyqAnalysis/renderPyqBank jaise
+         top-level views se bhi chahiye (renderHome ke andar local wala
+         wahan nahi chalta). */
+      function erFmt(n) { return n.toLocaleString("en-IN"); }
       function fmtTime(sec) {
         var m = Math.floor(sec / 60), s = sec % 60;
         return (m < 10 ? "0" : "") + m + ":" + (s < 10 ? "0" : "") + s;
@@ -2268,10 +2333,19 @@ body.yct .yct-submit-sec:hover { background: #0A4634; }
         }
         if (t.closest("[data-er-allpapers]")) { goHomeThen("all-papers"); return; }
         if (t.closest("[data-pyq-analysis]")) { renderPyqAnalysis(); return; }
+        if (t.closest("[data-pyq-bank]")) { renderPyqBank(); return; }
+        var pop = t.closest("[data-er-pop]");
+        if (pop) {
+          var hs = document.getElementById("er-hero-search");
+          if (hs) { hs.value = pop.getAttribute("data-er-pop"); hs.dispatchEvent(new Event("input", { bubbles: true })); }
+          var ser = document.getElementById("series-sections");
+          if (ser && ser.scrollIntoView) ser.scrollIntoView({ block: "start" });
+          return;
+        }
         var sc = t.closest("[data-er-scroll]");
         if (sc) {
           var el2 = document.getElementById(sc.getAttribute("data-er-scroll"));
-          if (el2) el2.scrollIntoView({ block: "start" });
+          if (el2 && el2.scrollIntoView) el2.scrollIntoView({ block: "start" });
         }
         var yf = t.closest(".yct-jump a[data-yct-filter]");
         if (yf) {
@@ -2301,7 +2375,7 @@ body.yct .yct-submit-sec:hover { background: #0A4634; }
             }
           }
           var yfirst = fk === "all" ? document.querySelector("section.yct-subject") : document.getElementById("yct-sub-" + fk);
-          if (yfirst) yfirst.scrollIntoView({ block: "start" });
+          if (yfirst && yfirst.scrollIntoView) yfirst.scrollIntoView({ block: "start" });
           return;
         }
         var yc = t.closest("#yct-chapter-jump a[data-yct-chapter]");
@@ -2320,7 +2394,7 @@ body.yct .yct-submit-sec:hover { background: #0A4634; }
             allCh2[cj].style.display = show ? "" : "none";
             if (show && !firstCh) firstCh = allCh2[cj];
           }
-          if (firstCh) firstCh.scrollIntoView({ block: "start" });
+          if (firstCh && firstCh.scrollIntoView) firstCh.scrollIntoView({ block: "start" });
           return;
         }
       });
@@ -2871,8 +2945,9 @@ body.yct .yct-submit-sec:hover { background: #0A4634; }
         function erFmt(n) { return n.toLocaleString("en-IN"); }
         var erHeroHtml =
           '<section class="er-hero" data-home-extra aria-label="ExamRank">' +
-            '<span class="er-free-pill">अभी 100% फ्री</span>' +
-            '<h1>SSC, Railway और Bank के फ्री मॉक टेस्ट — हिंदी + English</h1>' +
+            '<div class="er-hero-main">' +
+            '<span class="er-free-pill">SSC · रेलवे · डिफेंस — सभी टेस्ट बिल्कुल फ्री</span>' +
+            '<h1>परीक्षा की तैयारी,<br><span class="er-hero-hl">टेस्ट से शुरू करो।</span></h1>' +
             '<p><b class="num">' + erFmt(erTotalTests) + ' टेस्ट</b> · <b class="num">' + erFmt(erTotalQ) + ' सवाल</b> · पिछले साल के असली पेपर (PYQ) · हर सवाल का विस्तृत हल। टेस्ट देने के लिए Google से लॉगिन करो — लॉगिन के बाद कोई पेमेंट नहीं।</p>' +
             '<div class="er-hero-ctas">' +
               '<button class="er-cta-primary" type="button" data-er-start>फ्री टेस्ट शुरू करो</button>' +
@@ -2881,6 +2956,20 @@ body.yct .yct-submit-sec:hover { background: #0A4634; }
             '<div class="er-hero-search">' + searchIc +
               '<input id="er-hero-search" type="search" autocomplete="off" placeholder="SSC CGL, RRB NTPC, ALP खोजें…" aria-label="टेस्ट खोजें">' +
             '</div>' +
+            '<div class="er-hero-pop"><span>लोकप्रिय:</span>' +
+              '<button type="button" data-er-pop="SSC CGL">SSC CGL</button>' +
+              '<button type="button" data-er-pop="RRB NTPC">RRB NTPC</button>' +
+              '<button type="button" data-er-pop="AFCAT">AFCAT</button>' +
+              '<button type="button" data-er-pop="सामान्य विज्ञान">सामान्य विज्ञान</button>' +
+            '</div>' +
+          '</div>' +
+          '<div class="er-hero-art" aria-hidden="true"><div class="er-rank-card">' +
+            '<h3>टेस्ट के बाद ऐसा रिज़ल्ट</h3>' +
+            '<div class="er-rank-big">132.5/200 <small>नमूना</small></div>' +
+            '<div class="er-rank-bars"><i style="height:68%"></i><i style="height:79%"></i><i style="height:71%"></i><i style="height:86%"></i></div>' +
+            '<div class="er-rank-labels"><span>Quant</span><span>Reasoning</span><span>एक्यूरेसी</span><span>हल किए</span></div>' +
+            '<div class="er-rank-foot"><span>स्कोर पहले</span><span>सेक्शन-वार एनालिसिस</span></div>' +
+          '</div></div>' +
           '</section>' +
           '<section class="er-trust" data-home-extra aria-label="ExamRank के आँकड़े">' +
             '<div><b class="num">' + erFmt(erTotalTests) + '</b><span>टेस्ट</span></div>' +
@@ -2913,10 +3002,9 @@ body.yct .yct-submit-sec:hover { background: #0A4634; }
         var erHowHtml =
           '<div id="how-wrap" data-home-extra><div class="section-head" id="how-it-works"><span class="sec-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg></span><h2 class="section-title">टेस्ट कैसे काम करता है?</h2><span class="sec-line"></span></div>' +
           '<div class="how">' +
-            '<div><span class="step-num">1</span><b>परीक्षा / टेस्ट चुनो</b><p>अपनी परीक्षा, साल और शिफ्ट का पेपर चुनो।</p></div>' +
-            '<div><span class="step-num">2</span><b>Google से लॉगिन करो</b><p>टेस्ट सिर्फ़ लॉगिन के बाद खुलेगा — लॉगिन होते ही वही चुना हुआ टेस्ट खुलेगा।</p></div>' +
-            '<div><span class="step-num">3</span><b>असली परीक्षा जैसा टेस्ट दो</b><p>टाइमर, क्वेश्चन पैलेट और Mark for Review के साथ, हिंदी या English में।</p></div>' +
-            '<div><span class="step-num">4</span><b>तुरंत स्कोर + विस्तृत हल</b><p>स्कोर, एक्यूरेसी, सेक्शन-वार एनालिसिस और हर सवाल का चरण-दर-चरण हल।</p></div>' +
+            '<div><span class="step-num">1</span><b>Google से लॉगिन करो</b><p>टेस्ट सिर्फ़ लॉगिन के बाद शुरू होगा — Google अकाउंट से एक क्लिक में लॉगिन करो।</p></div>' +
+            '<div><span class="step-num">2</span><b>सीरीज़ चुनकर टेस्ट शुरू करो</b><p>अपनी परीक्षा की सीरीज़ चुनो — SSC, रेलवे, डिफेंस या सामान्य विज्ञान। कोई पेमेंट नहीं, कोई Pass नहीं।</p></div>' +
+            '<div><span class="step-num">3</span><b>टेस्ट दो, एनालिसिस देखो</b><p>स्कोर, सही-ग़लत, सेक्शन-वार प्रदर्शन और हर सवाल का पूरा हल — एक ही जगह।</p></div>' +
           '</div></div>';
         var erPopKeys = ["cgl", "alp", "ntpc", "ibpspo", "bpsc", "afcat"];
         var erPopRows = "";
@@ -2934,21 +3022,28 @@ body.yct .yct-submit-sec:hover { background: #0A4634; }
             '<div class="er-pyq-strip"><b>Previous-Year Papers</b><span>परीक्षा / साल / शिफ्ट के हिसाब से सारे <span class="num">' + erFmt(erTotalTests) + '</span> पेपर</span>' +
             '<button class="btn btn-primary btn-sm" type="button" data-er-allpapers>सारे पेपर देखें</button></div>' +
             '<div class="er-pyq-strip"><b>PYQ Analysis</b><span>पिछले प्रश्न-पत्रों का विश्लेषण — सेक्शन वेटेज, दोहराए गए सवाल और Mixed Mock</span>' +
-            '<button class="btn btn-primary btn-sm" type="button" data-pyq-analysis>एनालिसिस देखें</button></div>' +
+            '<span class="er-pyq-actions"><button class="btn btn-primary btn-sm" type="button" data-pyq-analysis>एनालिसिस देखें</button><button class="btn btn-ghost btn-sm" type="button" data-pyq-bank>प्रश्न बैंक देखें</button></span></div>' +
           '</section>';
         var erWhyHtml =
           '<section data-home-extra aria-label="ExamRank क्यों">' +
             '<div class="er-sec-head"><h2>अभी फ्री, बिना किसी छिपी शर्त के</h2></div>' +
+            '<div class="er-free-banner"><span class="er-zero">₹0<small>अभी बिल्कुल फ्री</small></span>' +
+              '<ul><li>लॉगिन के बाद सभी <span class="num">' + erFmt(erTotalTests) + '</span> टेस्ट, बिना रोक</li>' +
+              '<li>हर सवाल का पूरा हल — Key Points के साथ</li>' +
+              '<li>सेक्शन-वार एनालिसिस और प्रगति</li>' +
+              '<li>हिंदी + English दोनों मोड</li></ul></div>' +
             '<div class="er-why-grid">' +
               '<div class="er-why"><span class="er-cat-ic">' + icFile + '</span><b>असली पैटर्न व मार्किंग</b><p>पेपर का असली पैटर्न, समय और नेगेटिव मार्किंग — कार्ड पर ही लिखा है।</p></div>' +
               '<div class="er-why"><span class="er-cat-ic">' + bookIc + '</span><b>हर सवाल का विस्तृत हल</b><p>सिर्फ़ उत्तर-कुंजी नहीं — चरण-दर-चरण हल, सही उत्तर क्यों सही है।</p></div>' +
               '<div class="er-why"><span class="er-cat-ic">' + icGlobe + '</span><b>हिंदी + English</b><p>केवल हिंदी, केवल English या दोनों साथ — टेस्ट के बीच में भी बदल सकते हो।</p></div>' +
               '<div class="er-why"><span class="er-cat-ic">' + checkIc + '</span><b>अभी 100% फ्री</b><p>Google लॉगिन के बाद सारे टेस्ट फ्री — कोई Pass नहीं, कोई पेमेंट नहीं।</p></div>' +
+              '<div class="er-why"><span class="er-cat-ic">' + icFile + '</span><b>फुलस्क्रीन टेस्ट</b><p>एक बटन से पूरा टेस्ट फुलस्क्रीन में — बिना ध्यान भटके, असली परीक्षा जैसा माहौल।</p></div>' +
+              '<div class="er-why"><span class="er-cat-ic">' + icClock + '</span><b>Pause और Resume</b><p>टेस्ट बीच में छोड़ना पड़े तो कोई बात नहीं — Resume दबाते ही वही सवाल, वही जवाब और बचा हुआ समय वापस मिलता है।</p></div>' +
             '</div></section>';
         var erSampleHtml =
           '<section data-home-extra aria-label="रिज़ल्ट का नमूना">' +
             '<div class="er-sec-head"><h2>रिज़ल्ट ऐसा दिखेगा</h2><p>दावा नहीं, नमूना देखो — स्कोर के साथ सेक्शन-वार एनालिसिस और हर सवाल का हल मिलेगा।</p></div>' +
-            '<div class="er-sample">' +
+            '<div class="er-sample"><span class="er-sample-tag">उदाहरण</span>' +
               '<div class="er-sample-tiles">' +
                 '<div><b class="num">132.5 / 200</b><span>स्कोर (नमूना)</span></div>' +
                 '<div><b class="num">71%</b><span>एक्यूरेसी</span></div>' +
@@ -4306,7 +4401,9 @@ body.yct .yct-submit-sec:hover { background: #0A4634; }
             '<td data-label="Time Taken" class="num">' + fmtClock(tm) + '</td>' +
             '<td data-label="Date">' + dateShort + '</td></tr>';
         };
-        var sectionalRowsHtml = getSections(t).map(function (sec) {
+        var _derivedSecs = derivedSectionsFor(t);
+        var _secs = _derivedSecs || getSections(t);
+        var sectionalRowsHtml = _secs.map(function (sec) {
           return sectionalRow(sec.name, sectionStats(t, r, sec), false);
         }).join("") + sectionalRow("Total", null, true);
         var weakChaptersHtml = "";
@@ -4320,6 +4417,20 @@ body.yct .yct-submit-sec:hover { background: #0A4634; }
                 ? '<p class="yct-note">आपने टेस्ट दिए हैं, पर किसी अध्याय में अभी 10 सवाल पूरे नहीं हुए — कमज़ोर अध्याय तभी दिखेंगे जब किसी अध्याय में कम से कम 10 सवाल attempt किए हों।</p>'
                 : '<p class="yct-note">अभी कोई attempt नहीं — टेस्ट देकर आएँ, कमज़ोर अध्याय यहीं दिखेंगे।</p>')) +
             '</section>';
+        }
+        var chapterSummaryHtml = "";
+        if (t.theme === "yct") {
+          var _ch = yctChapterOfId(r.testId);
+          if (_ch) {
+            var _cs = yctChapterStats(_ch.chapter);
+            chapterSummaryHtml = '<section class="tb-card yct-weak"><h3>इस अध्याय का सार (Chapter Summary)</h3>' +
+              '<div class="yct-weak-row"><span>' + esc(_cs.label || _ch.subject) + '</span><span><span class="num">' + _cs.tests + '</span> टेस्ट · <span class="num">' + erFmt(_cs.questions) + '</span> सवाल</span></div>' +
+              (_cs.attempted
+                ? '<div class="yct-weak-row"><span>तुम्हारी एक्यूरेसी (इस अध्याय में)</span><span><span class="num">' + _cs.correct + '/' + _cs.attempted + '</span> सही · <b class="num">' + _cs.acc + '%</b></span></div>' +
+                  '<p class="yct-note">सिर्फ़ आपके अपने attempts से — हर टेस्ट का latest attempt गिना गया है।</p>'
+                : '<p class="yct-note">इस अध्याय में अभी कोई attempt नहीं — टेस्ट देकर आएँ, तुम्हारी एक्यूरेसी यहीं दिखेगी।</p>') +
+              '</section>';
+          }
         }
 
         app.innerHTML =
@@ -4365,6 +4476,7 @@ body.yct .yct-submit-sec:hover { background: #0A4634; }
             '<div class="stacked-bar" aria-hidden="true">' + seg(r.correct, "#12a150") + seg(r.wrong, "#e23b3b") + seg(r.skipped, "#cbd5e1") + '</div>' +
           '</section>' +
 
+          chapterSummaryHtml +
           weakChaptersHtml +
           '<section class="tb-card">' +
             '<h2>' + (t.theme === "yct" ? "Marks Distribution" : "Question Distribution") + '</h2>' +
@@ -4757,6 +4869,227 @@ body.yct .yct-submit-sec:hover { background: #0A4634; }
       /* ================= MY RESULTS / ATTEMPTED TESTS ================= */
       /* PYQ Analysis view — pichle papers ki ginti (bank se) + official
          section pattern + Mixed Mock / Most Repeated tests ke button. */
+      /* ================= PYQ QUESTION BANK =================
+         Analysis = आँकड़े (per-exam stats); Bank = सवालों तक पहुँच —
+         Exam → Subject → Papers (और सामान्य विज्ञान (हिंदी) में
+         Exam → Subject → Chapter → Part tests). Chapter data बैंक में
+         सिर्फ सामान्य विज्ञान (हिंदी) के लिए है — दूसरे exams के लिए
+         अध्याय invent नहीं किए जाते, वहाँ Subject → Papers ही दिखता है. */
+      function yctSubjectChapterCounts() {
+        var bySub = {};
+        CATEGORIES.forEach(function (c) {
+          var ch = yctChapterOfId(c.id);
+          if (!ch) return;
+          if (!bySub[ch.kind]) bySub[ch.kind] = { subject: ch.subject, chapters: {}, tests: 0, questions: 0 };
+          bySub[ch.kind].chapters[ch.chapter] = true;
+          bySub[ch.kind].tests++;
+          bySub[ch.kind].questions += c.questions.length;
+        });
+        return ["phy", "che", "bio", "com", "env"].filter(function (k) { return !!bySub[k]; }).map(function (k) {
+          var b = bySub[k];
+          return { kind: k, subject: b.subject, chapters: Object.keys(b.chapters).length, tests: b.tests, questions: b.questions };
+        });
+      }
+      function yctChapterCountsHtml() {
+        var rows = yctSubjectChapterCounts();
+        if (!rows.length) return "";
+        return '<p class="pyq-rep">अध्याय-वार: ' + rows.map(function (s) {
+          return esc(s.subject) + ' ' + s.chapters + ' अध्याय · <span class="num">' + erFmt(s.questions) + '</span> सवाल';
+        }).join(' · ') + '</p>';
+      }
+      /* इस अध्याय के सारे tests (CATEGORIES से) + इस अध्याय में user की
+         accuracy — latest attempt per test (yctWeakChapters वाला pattern) */
+      function yctChapterStats(chapterKey) {
+        var label = "", tests = 0, questions = 0;
+        CATEGORIES.forEach(function (c) {
+          var ch = yctChapterOfId(c.id);
+          if (!ch || ch.chapter !== chapterKey) return;
+          tests++;
+          questions += c.questions.length;
+          if (!label) label = yctChapterLabel({ c: c });
+        });
+        var attempted = 0, correct = 0, latest = {};
+        attempts.forEach(function (r) {
+          if (!r.testId) return;
+          var ch = yctChapterOfId(r.testId);
+          if (!ch || ch.chapter !== chapterKey) return;
+          if (!latest[r.testId] || (r.attemptedAt || 0) > (latest[r.testId].attemptedAt || 0)) latest[r.testId] = r;
+        });
+        Object.keys(latest).forEach(function (tid) {
+          attempted += (latest[tid].correct + latest[tid].wrong);
+          correct += latest[tid].correct;
+        });
+        return { label: label, tests: tests, questions: questions, attempted: attempted, correct: correct, acc: attempted ? Math.round(correct / attempted * 100) : null };
+      }
+      /* RULE (विषय बनाम अध्याय): बड़े multi-subject exams में SUBJECT rows
+         ही दिखती हैं — अध्याय नहीं; sectional/chapterwise family
+         (सामान्य विज्ञान, हिंदी) में अध्याय भी दिखते हैं, क्योंकि
+         अध्याय-वार data बैंक में सिर्फ उसी के लिए है। Derived sections
+         सिर्फ तब, जब PYQ_ANALYSIS के section counts का योग टेस्ट के
+         सवालों की संख्या से EXACTLY मिले — नहीं तो single-row behaviour. */
+      function derivedSectionsFor(t) {
+        if (!t || !t.questions) return null;
+        if (Array.isArray(t.sections) && t.sections.length) return null;
+        if (t.id && t.id.indexOf("-an-") !== -1) return null; // Mixed Mock / Most Repeated: सवाल मिले-जुले होते हैं, section range असली नहीं होगा
+        var key = examKeyOf(t.id);
+        var A = (typeof PYQ_ANALYSIS !== "undefined" && PYQ_ANALYSIS) ? PYQ_ANALYSIS : null;
+        if (!A) return null;
+        var ex = null;
+        A.exams.forEach(function (e) { if (e.key === key) ex = e; });
+        if (!ex || !Array.isArray(ex.sections) || !ex.sections.length) return null;
+        var total = 0;
+        ex.sections.forEach(function (s) { total += s[1]; });
+        if (total !== t.questions.length) return null;
+        var from = 0;
+        return ex.sections.map(function (s) {
+          var sec = { name: s[0], from: from, to: from + s[1] - 1 };
+          from += s[1];
+          return sec;
+        });
+      }
+      function pyqBankExam(key) {
+        var A = (typeof PYQ_ANALYSIS !== "undefined" && PYQ_ANALYSIS) ? PYQ_ANALYSIS : null;
+        if (!A) return null;
+        var ex = null;
+        A.exams.forEach(function (e) { if (e.key === key) ex = e; });
+        return ex;
+      }
+      function pyqBankPapers(key) {
+        var items = [];
+        CATEGORIES.forEach(function (c, i) {
+          if (c.id.indexOf("-an-") !== -1) return; // 21 analysis tests (Mixed Mock / Most Repeated) बैंक में नहीं — बैंक सिर्फ 505 असली पेपरों का है
+          if (examKeyOf(c.id) === key) items.push({ c: c, idx: i, sk: paperSortKey(c) });
+        });
+        items.sort(function (a, b) {
+          return ((a.sk.grp || 0) - (b.sk.grp || 0)) || (b.sk.year - a.sk.year) || (a.sk.date - b.sk.date) || (a.sk.shift - b.sk.shift) || (a.idx - b.idx);
+        });
+        return items;
+      }
+      function bankPaperRow(it) {
+        var c = it.c;
+        var enParts = (c.en || "").split("·");
+        var dateLine = enParts.length > 1 ? enParts.slice(1).join("·").trim() : "";
+        return '<div class="bank-row"><div class="bank-row-main"><b>' + esc(c.name) + '</b>' +
+          '<span>' + (dateLine ? esc(dateLine) + ' · ' : '') + '<span class="num">' + c.questions.length + '</span> सवाल · <span class="num">' + (c.minutes || 10) + '</span> मिनट' + (c.negLabel ? ' · −' + esc(c.negLabel) + ' नेगेटिव' : ' · कोई नेगेटिव नहीं') + '</span></div>' +
+          '<button class="btn btn-primary btn-sm" type="button" data-pyq-bank-start="' + c.id + '">शुरू करो</button></div>';
+      }
+      function renderPyqBank(examKey, subject, chapter) {
+        clearLastResult();
+        setInstrMode(false);
+        setPlayerMode(false);
+        setTabs("home");
+        closeDropdowns(); closeSidebar();
+        var A = (typeof PYQ_ANALYSIS !== "undefined" && PYQ_ANALYSIS) ? PYQ_ANALYSIS : null;
+        if (!A) { renderHome(); return; }
+        var ex = examKey ? pyqBankExam(examKey) : null;
+        if (examKey && !ex) { renderPyqBank(); return; }
+        var isYct = examKey === "ycthin";
+        var subName = subject ? (isYct ? (YCT_SUBJECTS[subject] || subject) : subject) : "";
+        var chLabel = "";
+        if (isYct && chapter) {
+          var _all = pyqBankPapers("ycthin");
+          for (var _i = 0; _i < _all.length; _i++) {
+            var _ch = yctChapterOfId(_all[_i].c.id);
+            if (_ch && _ch.chapter === chapter) { chLabel = yctChapterLabel(_all[_i]); break; }
+          }
+          if (!chLabel) chLabel = chapter;
+        }
+        var crumb = '<div class="crumb"><button type="button" data-pyq-bank-nav="">प्रश्न बैंक</button>';
+        if (ex) crumb += '<span class="sep">›</span><button type="button" data-pyq-bank-nav="' + ex.key + '">' + esc(ex.title) + '</button>';
+        if (subject) crumb += '<span class="sep">›</span><button type="button" data-pyq-bank-nav="' + ex.key + '|' + subject + '">' + esc(subName) + '</button>';
+        if (chapter) crumb += '<span class="sep">›</span><span aria-current="true">' + esc(chLabel) + '</span>';
+        crumb += '</div>';
+        var body = "";
+        if (!ex) {
+          var examCards = A.exams.filter(function (e) { return pyqBankPapers(e.key).length > 0; }).map(function (e) {
+            return '<div class="pyq-card"><h3>' + esc(e.title) + '</h3>' +
+              '<p class="pyq-meta"><span class="num">' + erFmt(e.papers) + '</span> पेपर · <span class="num">' + erFmt(e.totalQ) + '</span> सवाल · <span class="num">' + esc(e.qpp) + '</span> सवाल/पेपर</p>' +
+              '<div class="pyq-actions"><button class="btn btn-primary btn-sm" type="button" data-pyq-bank-exam="' + e.key + '">विषय देखें</button></div></div>';
+          }).join("");
+          body = '<div class="pyq-grid">' + examCards + '</div>' +
+            '<p class="pyq-note">कुल <span class="num">' + erFmt(A.papers) + '</span> पेपर · <span class="num">' + erFmt(A.questions) + '</span> सवाल — परीक्षा चुनो, फिर विषय, फिर पेपर।</p>';
+        } else if (!subject) {
+          if (isYct) {
+            body = yctSubjectChapterCounts().map(function (s) {
+              return '<div class="pyq-card"><h3>' + esc(s.subject) + '</h3>' +
+                '<p class="pyq-meta"><span class="num">' + s.chapters + '</span> अध्याय · <span class="num">' + s.tests + '</span> टेस्ट · <span class="num">' + erFmt(s.questions) + '</span> सवाल</p>' +
+                '<div class="pyq-actions"><button class="btn btn-primary btn-sm" type="button" data-pyq-bank-subject="' + s.kind + '">अध्याय देखें</button></div></div>';
+            }).join("");
+            body = '<div class="pyq-grid">' + body + '</div>';
+          } else {
+            body = ex.sections.map(function (s) {
+              var total = s[1] * ex.papers;
+              return '<div class="pyq-card"><h3>' + esc(s[0]) + '</h3>' +
+                '<p class="pyq-meta">प्रति पेपर <span class="num">' + erFmt(s[1]) + '</span> सवाल · <span class="num">' + erFmt(ex.papers) + '</span> पेपर · कुल <span class="num">' + erFmt(total) + '</span> सवाल</p>' +
+                '<div class="pyq-actions"><button class="btn btn-primary btn-sm" type="button" data-pyq-bank-subject="' + esc(s[0]) + '">पेपर देखें</button></div></div>';
+            }).join("");
+            body = '<div class="pyq-grid">' + body + '</div>' +
+              '<p class="pyq-note">विषय का कुल = प्रति पेपर सवाल × पेपर (परीक्षा पैटर्न के अनुसार)। इस परीक्षा में अध्याय-वार बँटवारा बैंक में नहीं है — सवाल-दर-सवाल टॉपिक गिनती नहीं दिखाई गई है।</p>';
+          }
+        } else if (isYct && !chapter) {
+          var chMap = {};
+          var chOrder = [];
+          pyqBankPapers("ycthin").forEach(function (it) {
+            var ch = yctChapterOfId(it.c.id);
+            if (!ch || ch.kind !== subject) return;
+            if (!chMap[ch.chapter]) { chMap[ch.chapter] = { key: ch.chapter, label: yctChapterLabel(it), tests: 0, questions: 0 }; chOrder.push(chMap[ch.chapter]); }
+            chMap[ch.chapter].tests++;
+            chMap[ch.chapter].questions += it.c.questions.length;
+          });
+          body = chOrder.map(function (ch) {
+            return '<div class="pyq-card"><h3>' + esc(ch.label) + '</h3>' +
+              '<p class="pyq-meta"><span class="num">' + ch.tests + '</span> भाग · <span class="num">' + erFmt(ch.questions) + '</span> सवाल</p>' +
+              '<div class="pyq-actions"><button class="btn btn-primary btn-sm" type="button" data-pyq-bank-chapter="' + ch.key + '">भाग देखें</button></div></div>';
+          }).join("");
+          body = '<div class="pyq-grid">' + body + '</div>';
+        } else if (isYct && chapter) {
+          var parts = pyqBankPapers("ycthin").filter(function (it) {
+            var ch = yctChapterOfId(it.c.id);
+            return ch && ch.chapter === chapter;
+          });
+          body = '<div class="test-list">' + parts.map(bankPaperRow).join("") + '</div>';
+        } else {
+          var sec = null;
+          ex.sections.forEach(function (s) { if (s[0] === subject) sec = s; });
+          var papers = pyqBankPapers(examKey);
+          if (!papers.length) {
+            body = '<div class="empty-note">इस पेज पर इस परीक्षा के पेपर नहीं हैं — सारे पेपर होम पेज (index.html) पर मिलेंगे।</div>';
+          } else {
+            body = (sec ? '<p class="section-sub">' + esc(subject) + ' — प्रति पेपर <span class="num">' + erFmt(sec[1]) + '</span> सवाल · <span class="num">' + erFmt(ex.papers) + '</span> पेपर · कुल <span class="num">' + erFmt(sec[1] * ex.papers) + '</span> सवाल। हर पेपर में सारे विषय होते हैं — नीचे पेपर चुनो।</p>' : '') +
+              '<div class="test-list">' + papers.map(bankPaperRow).join("") + '</div>';
+          }
+        }
+        app.innerHTML =
+          '<div class="view-in">' +
+          '<div class="pyq-top-row"><button class="btn btn-ghost btn-sm" type="button" id="pyq-bank-back">← वापस</button>' +
+          '<button class="btn btn-primary btn-sm" type="button" data-pyq-analysis>एनालिसिस देखें</button></div>' +
+          '<h2 class="section-title" style="margin-top:10px;">प्रश्न बैंक — पिछले साल के पेपर</h2>' +
+          '<p class="section-sub">Analysis में आँकड़े हैं; यहाँ सवालों तक पहुँचो — परीक्षा → विषय → पेपर चुनो। पेपर खोलने पर टेस्ट Google लॉगिन के बाद खुलेगा। सवाल-दर-सवाल टॉपिक गिनती बैंक में नहीं है।</p>' +
+          crumb + body + '</div>';
+        document.getElementById("pyq-bank-back").addEventListener("click", function () { renderHome(); });
+        app.querySelectorAll("[data-pyq-bank-exam]").forEach(function (b) {
+          b.addEventListener("click", function () { renderPyqBank(b.getAttribute("data-pyq-bank-exam")); });
+        });
+        app.querySelectorAll("[data-pyq-bank-subject]").forEach(function (b) {
+          b.addEventListener("click", function () { renderPyqBank(examKey, b.getAttribute("data-pyq-bank-subject")); });
+        });
+        app.querySelectorAll("[data-pyq-bank-chapter]").forEach(function (b) {
+          b.addEventListener("click", function () { renderPyqBank(examKey, subject, b.getAttribute("data-pyq-bank-chapter")); });
+        });
+        app.querySelectorAll("[data-pyq-bank-start]").forEach(function (b) {
+          b.addEventListener("click", function () { renderInstructions(b.getAttribute("data-pyq-bank-start")); });
+        });
+        app.querySelectorAll("[data-pyq-bank-nav]").forEach(function (b) {
+          b.addEventListener("click", function () {
+            var v = b.getAttribute("data-pyq-bank-nav") || "";
+            if (!v) { renderPyqBank(); return; }
+            var parts = v.split("|");
+            renderPyqBank(parts[0], parts[1] || undefined);
+          });
+        });
+        window.scrollTo(0, 0);
+      }
+
       function renderPyqAnalysis() {
         clearLastResult();
         setInstrMode(false);
@@ -4784,12 +5117,14 @@ body.yct .yct-submit-sec:hover { background: #0A4634; }
             '<p class="pyq-meta">' + erFmt(ex.papers) + ' पेपर' + (yrTxt ? ' · ' + yrTxt : '') + ' · ' + esc(ex.qpp) + ' सवाल/पेपर · ' + ex.minutes + ' मिनट · नेगेटिव ' + esc(ex.neg) + '</p>' +
             bars +
             (ex.note ? '<p class="pyq-rep">' + esc(ex.note) + '</p>' : '') +
+            (ex.key === "ycthin" ? yctChapterCountsHtml() : "") +
             '<p class="pyq-rep">2 अलग papers में दोहराए गए सवाल: <b class="num">' + erFmt(ex.repeated || 0) + '</b> · कुल सवाल: <b class="num">' + erFmt(ex.totalQ) + '</b></p>' +
             '<div class="pyq-actions">' + acts + '</div></div>';
         }).join("");
         app.innerHTML =
           '<div class="view-in">' +
-          '<button class="btn btn-ghost btn-sm" type="button" id="pyq-back">← वापस</button>' +
+          '<div class="pyq-top-row"><button class="btn btn-ghost btn-sm" type="button" id="pyq-back">← वापस</button>' +
+          '<button class="btn btn-primary btn-sm" type="button" data-pyq-bank>प्रश्न बैंक देखें</button></div>' +
           '<h2 class="section-title" style="margin-top:10px;">PYQ Analysis — पिछले प्रश्न-पत्रों का विश्लेषण</h2>' +
           '<p class="section-sub">गिनती साइट के अपने ' + erFmt(A.papers) + ' असली पेपरों और ' + erFmt(A.questions) + ' सवालों से की गई है। सेक्शन बँटवारा आधिकारिक परीक्षा पैटर्न के अनुसार है — सवाल-दर-सवाल टॉपिक गिनती बैंक में नहीं है, इसलिए वह नहीं दिखाई गई है।</p>' +
           '<div class="pyq-sum">' +
