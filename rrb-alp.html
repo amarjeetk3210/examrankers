@@ -4698,8 +4698,7 @@ body.yct .yct-submit-sec:hover { background: #0A4634; }
           attemptedAt: Date.now(), attemptNo: attemptNo, rating: s.rating || 0,
           savedQs: {}, helpful: {}, reports: Object.assign({}, s.reports || {}), reattempt: {}
         };
-        attempts.unshift(result);
-        storeAttempts(); /* result save karo, warna reload par Attempted Tests se gayab ho jayega */
+        if (!t.retryOnly) { attempts.unshift(result); storeAttempts(); } /* retry drill history mein save nahi hota — asli attempt ka record saaf rahe; warna reload par Attempted Tests se gayab ho jayega */
         renderResult(result, t);
         session = null;
       }
@@ -4727,6 +4726,32 @@ body.yct .yct-submit-sec:hover { background: #0A4634; }
         var attempted = r.correct + r.wrong;
         var pct = r.max > 0 ? Math.max(0, Math.min(100, Math.round(r.score / r.max * 100))) : 0;
         return { effQ: effQ, attempted: attempted, pct: pct };
+      }
+
+      /* Galat-sawal retry: result/analysis se sirf galat jawab wale
+         sawal dobara — practice-mode drill; nayi history entry nahi
+         banti, asli attempt ka record saaf rehta hai. */
+      function wrongRetryTest(r, t) {
+        var idx = [];
+        t.questions.forEach(function (q, i) {
+          if (q.del) return;
+          if (r.answers && r.answers[i] !== -1 && r.answers[i] !== q.a) idx.push(i);
+        });
+        if (!idx.length) return null;
+        var qs = idx.map(function (i) { return t.questions[i]; });
+        return Object.assign({}, t, {
+          id: t.id + "-wrong",
+          questions: qs,
+          minutes: Math.max(5, qs.length),
+          sections: [{ name: "गलत सवाल", from: 0, to: qs.length - 1 }],
+          name: t.name + " — गलत सवाल",
+          retryOnly: true
+        });
+      }
+      function startWrongRetry(r, t) {
+        var rt = wrongRetryTest(r, t);
+        if (!rt) return;
+        startTest(rt, "practice", null, r.lang || "both");
       }
 
       function renderResult(r, t) {
@@ -4804,6 +4829,7 @@ body.yct .yct-submit-sec:hover { background: #0A4634; }
               '<button class="cyan-btn" id="btn-analysis" type="button">Analysis</button>' +
               '<button class="outline-cyan-btn" id="btn-solutions" type="button">Solutions</button>' +
               '<button class="outline-cyan-btn" id="btn-retry" type="button">Reattempt</button>' +
+              (r.wrong > 0 ? '<button class="outline-cyan-btn" id="btn-wrong-retry" type="button">गलत सवाल फिर से <span class="num">(' + r.wrong + ')</span></button>' : '') +
               '<button class="outline-cyan-btn" id="btn-to-home" type="button">टेस्ट सूची</button>' +
             '</div>' +
           '</section>' +
@@ -4867,6 +4893,8 @@ body.yct .yct-submit-sec:hover { background: #0A4634; }
         document.getElementById("btn-analysis").addEventListener("click", function () { renderAnalysis(r, t); });
         document.getElementById("btn-solutions").addEventListener("click", function () { openSolutions(r, t, 0); });
         document.getElementById("btn-retry").addEventListener("click", function () { renderInstructions(r.testId); });
+        var bwr = document.getElementById("btn-wrong-retry");
+        if (bwr) bwr.addEventListener("click", function () { startWrongRetry(r, t); });
         document.getElementById("btn-to-home").addEventListener("click", renderHome);
         window.scrollTo(0, 0);
       }
@@ -5022,6 +5050,7 @@ body.yct .yct-submit-sec:hover { background: #0A4634; }
             '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:20px;">' +
               '<button class="cyan-btn" id="btn-solutions2" type="button">Solutions</button>' +
               '<button class="outline-cyan-btn" id="btn-retry" type="button">Reattempt</button>' +
+              (r.wrong > 0 ? '<button class="outline-cyan-btn" id="btn-wrong-retry" type="button">गलत सवाल फिर से <span class="num">(' + r.wrong + ')</span></button>' : '') +
               '<button class="outline-cyan-btn" id="btn-attempted" type="button">Attempted Tests</button>' +
             '</div>' +
           '</section>' +
@@ -5031,6 +5060,8 @@ body.yct .yct-submit-sec:hover { background: #0A4634; }
         document.getElementById("btn-solutions").addEventListener("click", function () { openSolutions(r, t, 0); });
         document.getElementById("btn-solutions2").addEventListener("click", function () { openSolutions(r, t, 0); });
         document.getElementById("btn-retry").addEventListener("click", function () { renderInstructions(r.testId); });
+        var bwr2 = document.getElementById("btn-wrong-retry");
+        if (bwr2) bwr2.addEventListener("click", function () { startWrongRetry(r, t); });
         document.getElementById("btn-attempted").addEventListener("click", renderAttempts);
         window.scrollTo(0, 0);
       }
