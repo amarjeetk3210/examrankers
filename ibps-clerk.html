@@ -58,6 +58,13 @@
         --header-h: 64px;
       }
       @media (max-width: 760px) { :root { --header-h: 110px; } }
+      @media print {
+        body { background: #fff !important; }
+        .sidebar, .sidebar-scrim, .topbar, button { display: none !important; }
+        .content-col { margin: 0 !important; }
+        main.wrap#app { margin: 0 !important; padding: 0 !important; }
+        .tb-card { box-shadow: none !important; border: 1px solid #cbd5e1 !important; break-inside: avoid; }
+      }
 
       * { box-sizing: border-box; }
       html { -webkit-text-size-adjust: 100%; }
@@ -5214,7 +5221,7 @@ body.yct .yct-submit-sec:hover { background: #0A4634; }
               '<button class="cyan-btn" id="btn-analysis" type="button">Analysis</button>' +
               '<button class="outline-cyan-btn" id="btn-solutions" type="button">Solutions</button>' +
               '<button class="outline-cyan-btn" id="btn-retry" type="button">Reattempt</button>' +
-              (r.wrong > 0 ? '<button class="outline-cyan-btn" id="btn-wrong-retry" type="button">गलत सवाल फिर से <span class="num">(' + r.wrong + ')</span></button>' : '') + bmResultBtnHtml(t) +
+              (r.wrong > 0 ? '<button class="outline-cyan-btn" id="btn-wrong-retry" type="button">गलत सवाल फिर से <span class="num">(' + r.wrong + ')</span></button>' : '') + bmResultBtnHtml(t) + '<button class="outline-cyan-btn" id="btn-print-result" type="button">🖨️ रिज़ल्ट प्रिंट करें</button>' +
               '<button class="outline-cyan-btn" id="btn-to-home" type="button">टेस्ट सूची</button>' +
             '</div>' +
           '</section>' +
@@ -5283,6 +5290,8 @@ body.yct .yct-submit-sec:hover { background: #0A4634; }
         if (bwr) bwr.addEventListener("click", function () { startWrongRetry(r, t); });
         var bbm = document.getElementById("btn-bm-retry");
         if (bbm) bbm.addEventListener("click", function () { startBookmarkDrill(t.__srcId || t.id); });
+        var bpr = document.getElementById("btn-print-result");
+        if (bpr) bpr.addEventListener("click", function () { window.print(); });
         document.getElementById("btn-to-home").addEventListener("click", renderHome);
         window.scrollTo(0, 0);
       }
@@ -5440,7 +5449,7 @@ body.yct .yct-submit-sec:hover { background: #0A4634; }
             '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:20px;">' +
               '<button class="cyan-btn" id="btn-solutions2" type="button">Solutions</button>' +
               '<button class="outline-cyan-btn" id="btn-retry" type="button">Reattempt</button>' +
-              (r.wrong > 0 ? '<button class="outline-cyan-btn" id="btn-wrong-retry" type="button">गलत सवाल फिर से <span class="num">(' + r.wrong + ')</span></button>' : '') + bmResultBtnHtml(t) +
+              (r.wrong > 0 ? '<button class="outline-cyan-btn" id="btn-wrong-retry" type="button">गलत सवाल फिर से <span class="num">(' + r.wrong + ')</span></button>' : '') + bmResultBtnHtml(t) + '<button class="outline-cyan-btn" id="btn-print-result" type="button">🖨️ रिज़ल्ट प्रिंट करें</button>' +
               '<button class="outline-cyan-btn" id="btn-attempted" type="button">Attempted Tests</button>' +
             '</div>' +
           '</section>' +
@@ -5454,6 +5463,8 @@ body.yct .yct-submit-sec:hover { background: #0A4634; }
         if (bwr2) bwr2.addEventListener("click", function () { startWrongRetry(r, t); });
         var bbm2 = document.getElementById("btn-bm-retry");
         if (bbm2) bbm2.addEventListener("click", function () { startBookmarkDrill(t.__srcId || t.id); });
+        var bpr2 = document.getElementById("btn-print-result");
+        if (bpr2) bpr2.addEventListener("click", function () { window.print(); });
         document.getElementById("btn-attempted").addEventListener("click", renderAttempts);
         window.scrollTo(0, 0);
       }
