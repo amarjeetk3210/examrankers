@@ -1345,8 +1345,10 @@
       .er-cat-ic svg{width:23px;height:23px}
       .er-cat-card h3{margin:2px 0 0;font-family:"Poppins","Hind",sans-serif;font-size:17.5px;font-weight:700;color:#141a24}
       .er-cat-card .er-cat-exams{color:var(--muted);font-size:13.5px;font-weight:600;line-height:1.45}
-      .er-cat-card .er-cat-counts{margin-top:auto;padding-top:9px;border-top:1px solid var(--line);font-size:14px;font-weight:700;color:#334155}
-      .er-cat-card .er-cat-counts b{color:#141a24}
+      .er-cat-card .er-cat-counts{margin-top:auto;padding-top:9px;border-top:1px solid var(--line);font-size:14px;font-weight:700;color:#334155;display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px}
+.er-cat-card .er-cat-counts b{color:#141a24}
+      .er-cat-card .er-bm-pill{margin-left:auto;display:inline-flex;align-items:center;gap:4px;background:#fff7e6;border:1px solid #f2c94c;color:#7a5b00;border-radius:999px;padding:2px 9px;font:700 12px "Hind",sans-serif;white-space:nowrap}
+      .er-cat-card .er-bm-pill svg{width:13px;height:13px}
       .how{grid-template-columns:repeat(3,1fr)}
       @media(max-width:1000px){.how{grid-template-columns:repeat(2,1fr)}}
       @media(max-width:520px){.how{grid-template-columns:1fr}}
@@ -3179,6 +3181,30 @@ body.yct .yct-submit-sec:hover { background: #0A4634; }
           (byExam[key] || []).forEach(function (it) { tn++; qn += it.c.questions.length; });
           return { t: tn, q: qn };
         }
+        /* home category card par bookmark pill: is category/exam ke
+           papers mein bookmark kiye gaye sawalon ki ginti — sirf user
+           ke apne browser ka data (bmLoad), koi dusre student ka data
+           nahi. 0 ho to pill dikhta hi nahi. */
+        function bmCountKeys(keys) {
+          var m = bmLoad(), n = 0;
+          keys.forEach(function (k) {
+            (byExam[k] || []).forEach(function (it) { var a = m[it.c.id]; if (a) n += a.length; });
+          });
+          return n;
+        }
+        function bmCountCat(catKey) {
+          var keys = [];
+          EXAM_CATALOG.forEach(function (cat) {
+            if (cat.cat !== catKey) return;
+            cat.exams.forEach(function (def) { keys.push(def.key); });
+          });
+          return bmCountKeys(keys);
+        }
+        function bmTotal() {
+          var m = bmLoad(), n = 0;
+          Object.keys(m).forEach(function (k) { n += (m[k] || []).length; });
+          return n;
+        }
         function erFmt(n) { return n.toLocaleString("en-IN"); }
         var erHeroHtml =
           '<section class="er-hero" data-home-extra aria-label="ExamRank">' +
@@ -3215,14 +3241,14 @@ body.yct .yct-submit-sec:hover { background: #0A4634; }
             '<div><b>Google लॉगिन</b><span>लॉगिन के बाद ही टेस्ट खुलेगा</span></div>' +
           '</section>';
         var erCatDefs = [
-          { title: "SSC", exams: "CGL · CHSL · GD Constable · MTS", icon: catIcons.ssc, counts: erCountCat("ssc"), attr: 'data-er-scroll="cat-ssc"' },
-          { title: "Railway", exams: "RRB ALP · NTPC · Group D · JE · Technician", icon: catIcons.railway, counts: erCountCat("railway"), attr: 'data-er-scroll="cat-railway"' },
-          { title: "Banking", exams: "IBPS Clerk · IBPS PO", icon: catIcons.banking, counts: erCountCat("banking"), attr: 'data-er-scroll="cat-banking"' },
-          { title: "BPSC", exams: "BPSC CCE Prelims", icon: catIcons.state, counts: erCountCat("state"), attr: 'data-er-scroll="cat-state"' },
-          { title: "Defence", exams: "CDS · NDA · AFCAT · Agniveer", icon: catIcons.defence, counts: erCountCat("defence"), attr: 'data-er-scroll="cat-defence"' },
-          { title: "AFCAT", exams: "Air Force Common Admission Test", icon: (byExam.afcat && byExam.afcat[0] ? byExam.afcat[0].c.icon : catIcons.defence), counts: erCountExam("afcat"), attr: 'data-open-exam="afcat"' },
-          { title: "RPF SI", exams: "Railway Protection Force SI", icon: (byExam.rpfsi && byExam.rpfsi[0] ? byExam.rpfsi[0].c.icon : catIcons.railway), counts: erCountExam("rpfsi"), attr: 'data-open-exam="rpfsi"' },
-          { title: "सभी परीक्षाएँ", exams: "सारे Previous-Year Papers एक जगह", icon: bookIc, counts: { t: erTotalTests, q: erTotalQ }, attr: "data-er-allpapers" }
+          { title: "SSC", exams: "CGL · CHSL · GD Constable · MTS", icon: catIcons.ssc, counts: erCountCat("ssc"), bm: bmCountCat("ssc"), attr: 'data-er-scroll="cat-ssc"' },
+          { title: "Railway", exams: "RRB ALP · NTPC · Group D · JE · Technician", icon: catIcons.railway, counts: erCountCat("railway"), bm: bmCountCat("railway"), attr: 'data-er-scroll="cat-railway"' },
+          { title: "Banking", exams: "IBPS Clerk · IBPS PO", icon: catIcons.banking, counts: erCountCat("banking"), bm: bmCountCat("banking"), attr: 'data-er-scroll="cat-banking"' },
+          { title: "BPSC", exams: "BPSC CCE Prelims", icon: catIcons.state, counts: erCountCat("state"), bm: bmCountCat("state"), attr: 'data-er-scroll="cat-state"' },
+          { title: "Defence", exams: "CDS · NDA · AFCAT · Agniveer", icon: catIcons.defence, counts: erCountCat("defence"), bm: bmCountCat("defence"), attr: 'data-er-scroll="cat-defence"' },
+          { title: "AFCAT", exams: "Air Force Common Admission Test", icon: (byExam.afcat && byExam.afcat[0] ? byExam.afcat[0].c.icon : catIcons.defence), counts: erCountExam("afcat"), bm: bmCountKeys(["afcat"]), attr: 'data-open-exam="afcat"' },
+          { title: "RPF SI", exams: "Railway Protection Force SI", icon: (byExam.rpfsi && byExam.rpfsi[0] ? byExam.rpfsi[0].c.icon : catIcons.railway), counts: erCountExam("rpfsi"), bm: bmCountKeys(["rpfsi"]), attr: 'data-open-exam="rpfsi"' },
+          { title: "सभी परीक्षाएँ", exams: "सारे Previous-Year Papers एक जगह", icon: bookIc, counts: { t: erTotalTests, q: erTotalQ }, bm: bmTotal(), attr: "data-er-allpapers" }
         ];
         var erCatHtml =
           '<section data-home-extra aria-label="परीक्षा श्रेणियाँ">' +
@@ -3232,7 +3258,7 @@ body.yct .yct-submit-sec:hover { background: #0A4634; }
               return '<button class="er-cat-card" type="button" ' + d.attr + '>' +
                 '<span class="er-cat-top"><span class="er-cat-ic">' + d.icon + '</span><span class="tag-free">FREE</span></span>' +
                 '<h3>' + esc(d.title) + '</h3><span class="er-cat-exams">' + esc(d.exams) + '</span>' +
-                '<span class="er-cat-counts"><b class="num">' + erFmt(d.counts.t) + '</b> टेस्ट · <b class="num">' + erFmt(d.counts.q) + '</b> सवाल</span>' +
+                '<span class="er-cat-counts"><b class="num">' + erFmt(d.counts.t) + '</b> टेस्ट · <b class="num">' + erFmt(d.counts.q) + '</b> सवाल' + (d.bm ? '<span class="er-bm-pill">' + TB_ICONS.bookmark + '<span class="num">' + d.bm + '</span> बुकमार्क</span>' : '') + '</span>' +
               '</button>';
             }).join("") +
             '</div></section>';
