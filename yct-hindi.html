@@ -3361,6 +3361,7 @@ body.yct .yct-submit-sec:hover { background: #0A4634; }
           '<div class="view-in tb-home">' +
           erHeroHtml +
           (openExamKey ? "" : dailyQuizHtml()) +
+          (openExamKey ? "" : bookmarksHtml()) +
           adhureHtml +
           '<p class="search-count num" id="search-count" aria-live="polite"></p>' +
           erCatHtml +
@@ -3925,6 +3926,10 @@ body.yct .yct-submit-sec:hover { background: #0A4634; }
         if (t.closest("#btn-pause")) { pauseTest(); return; }
         var dq = t.closest("[data-daily]");
         if (dq && !dq.disabled) { startDailyQuiz(); return; }
+        var bd = t.closest("[data-bm-drill]");
+        if (bd && !bd.disabled) { startBookmarkDrill(bd.getAttribute("data-bm-drill")); return; }
+        var bc = t.closest("[data-bm-clear]");
+        if (bc && !bc.disabled) { bmClearPaper(bc.getAttribute("data-bm-clear")); return; }
         var sb = t.closest("[data-start]");
         if (sb && !sb.disabled) { renderInstructions(sb.getAttribute("data-start")); return; }
         var rb = t.closest("[data-resume]");
@@ -4481,6 +4486,7 @@ body.yct .yct-submit-sec:hover { background: #0A4634; }
           : '<span class="meta-pill pill-ok">Marks +' + fmtMark(t.marksEach) + '</span>' +
             '<span class="meta-pill pill-bad">Marks \u2212' + fmtMark(negVal) + '</span>';
 
+        var _bk = bmKey(t, i), _bkOn = bmHas(_bk.pid, _bk.qi);
         var leftHtml;
         if (s.view === "qpaper") {
           leftHtml = qpaperPlainHtml(t, lang);
@@ -4495,6 +4501,7 @@ body.yct .yct-submit-sec:hover { background: #0A4634; }
               '<span class="q-tools">' +
                 '<button class="tool-btn" id="btn-pause" type="button">' + TB_ICONS.pause + 'Pause</button>' +
                 '<button class="tool-btn' + (s.marked[i] ? ' is-on' : '') + '" id="btn-mark" type="button">' + TB_ICONS.flag + (s.marked[i] ? 'Marked for Review' : 'Mark for Review') + '</button>' +
+                '<button class="tool-btn' + (_bkOn ? ' is-on' : '') + '" id="btn-bookmark" type="button">' + TB_ICONS.bookmark + (_bkOn ? 'बुकमार्क ✓' : 'बुकमार्क') + '</button>' +
                 '<button class="tool-btn" id="btn-mark-next" type="button">Mark for Review &amp; Next</button>' +
                 '<button class="tool-text-btn" id="btn-clear" type="button">' + TB_ICONS.cross + 'Clear Response</button>' +
                 '<button class="tool-text-btn" id="btn-report-test" type="button">' + TB_ICONS.flag + ((s.reports && s.reports[i]) ? 'Reported' : 'Report') + '</button>' +
@@ -4674,6 +4681,12 @@ body.yct .yct-submit-sec:hover { background: #0A4634; }
         if (markBtn) markBtn.addEventListener("click", function () {
           s.marked[s.current] = !s.marked[s.current]; renderQuestion(true);
         });
+        var bmBtn = document.getElementById("btn-bookmark");
+        if (bmBtn) bmBtn.addEventListener("click", function () {
+          var k = bmKey(t, s.current);
+          bmToggle(k.pid, k.qi);
+          renderQuestion(true);
+        });
         var markNextBtn = document.getElementById("btn-mark-next");
         if (markNextBtn) markNextBtn.addEventListener("click", function () {
           s.marked[s.current] = true;
@@ -4786,13 +4799,16 @@ body.yct .yct-submit-sec:hover { background: #0A4634; }
         });
         if (!idx.length) return null;
         var qs = idx.map(function (i) { return t.questions[i]; });
+        var orig = idx.map(function (i) { return (t.__origIdx ? t.__origIdx[i] : i); });
         return Object.assign({}, t, {
           id: t.id + "-wrong",
           questions: qs,
           minutes: Math.max(5, qs.length),
           sections: [{ name: "गलत सवाल", from: 0, to: qs.length - 1 }],
           name: t.name + " — गलत सवाल",
-          retryOnly: true
+          retryOnly: true,
+          __srcId: (t.__srcId || t.id),
+          __origIdx: orig
         });
       }
       function startWrongRetry(r, t) {
@@ -4806,6 +4822,85 @@ body.yct .yct-submit-sec:hover { background: #0A4634; }
          verified जवाब वाले सवाल (del/unv बाहर)। Practice-mode drill
          है — Attempted Tests history में नहीं जाता (retryOnly); आज का
          नतीजा + स्ट्रीक सिर्फ़ तुम्हारे ब्राउज़र (localStorage) में। */
+      /* Mere Bookmark: test ya Solutions me bookmark kiya sawal
+         localStorage "erBookmarks" me {paperId: [questionIndex...]}
+         sahejta hai — sirf isi browser me, dusre students ka koi
+         data nahi. Home par "Mere Bookmark" card se kisi bhi paper
+         ke bookmark kiye sawalon ki practice drill chalti hai
+         (retryOnly — history me nahi jati). Drill ke andar bookmark
+         toggle sahi paper par lage, isliye drill test me
+         __srcId/__origIdx rehte hain. */
+      function bmLoad() {
+        try { var s = JSON.parse(localStorage.getItem("erBookmarks") || "null"); return (s && typeof s === "object") ? s : {}; } catch (e) { return {}; }
+      }
+      function bmSave(m) { try { localStorage.setItem("erBookmarks", JSON.stringify(m)); } catch (e) {} }
+      function bmKey(t, i) {
+        return { pid: (t && t.__srcId) || (t && t.id) || "", qi: (t && t.__origIdx) ? t.__origIdx[i] : i };
+      }
+      function bmHas(pid, qi) {
+        if (!pid) return false;
+        var m = bmLoad();
+        return !!(m[pid] && m[pid].indexOf(qi) !== -1);
+      }
+      function bmToggle(pid, qi) {
+        if (!pid) return false;
+        var m = bmLoad();
+        var a = m[pid] || [];
+        var j = a.indexOf(qi);
+        if (j === -1) { a.push(qi); a.sort(function (x, y) { return x - y; }); m[pid] = a; }
+        else { a.splice(j, 1); if (a.length) m[pid] = a; else delete m[pid]; }
+        bmSave(m);
+        return j === -1;
+      }
+      function bookmarksHtml() {
+        var m = bmLoad();
+        var ids = Object.keys(m).filter(function (pid) { return m[pid] && m[pid].length; });
+        if (!ids.length) return "";
+        var total = 0;
+        ids.forEach(function (pid) { total += m[pid].length; });
+        var rows = ids.map(function (pid) {
+          var cat = findCat(pid);
+          var nums = m[pid].map(function (qi) { return qi + 1; }).join(", ");
+          return '<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;padding:10px 0;border-top:1px solid var(--line);">' +
+            '<div style="min-width:200px;flex:1;"><b>' + esc(cat ? cat.name : pid) + '</b><br><span style="color:var(--muted);"><span class="num">' + m[pid].length + '</span> सवाल · प्रश्न <span class="num">' + esc(nums) + '</span></span></div>' +
+            '<div style="display:flex;gap:8px;flex-wrap:wrap;"><button class="btn btn-primary" type="button" data-bm-drill="' + esc(pid) + '">फिर से करें</button>' +
+            '<button class="outline-cyan-btn" type="button" data-bm-clear="' + esc(pid) + '">हटाएँ</button></div></div>';
+        }).join("");
+        return '<section class="tb-card" id="er-bookmarks-card" aria-label="मेरे बुकमार्क">' +
+          '<h2>मेरे बुकमार्क — <span class="num">' + total + '</span> सवाल</h2>' +
+          '<p>टेस्ट या Solutions में बुकमार्क किए सवाल यहाँ मिलेंगे — जब चाहो सिर्फ़ इन्हीं सवालों की प्रैक्टिस कर सकते हो। बुकमार्क सिर्फ़ तुम्हारे ब्राउज़र में सहेजा जाता है।</p>' +
+          rows + '</section>';
+      }
+      function bmClearPaper(pid) {
+        var m = bmLoad();
+        delete m[pid];
+        bmSave(m);
+        renderHome();
+      }
+      function startBookmarkDrill(pid) {
+        if (!erRequireLogin(function () { startBookmarkDrill(pid); })) return;
+        var idx = (bmLoad()[pid] || []).slice().sort(function (a, b) { return a - b; });
+        if (!idx.length) { renderHome(); return; }
+        withTestData(pid, function () {
+          var src = getTest(pid);
+          if (!src || !src.questions) { renderHome(); return; }
+          var valid = idx.filter(function (qi) { return qi >= 0 && qi < src.questions.length; });
+          if (!valid.length) { renderHome(); return; }
+          var qs = valid.map(function (qi) { return src.questions[qi]; });
+          var bt = Object.assign({}, src, {
+            id: pid + "-bm",
+            questions: qs,
+            minutes: Math.max(5, qs.length),
+            sections: [{ name: "बुकमार्क", from: 0, to: qs.length - 1 }],
+            name: src.name + " — बुकमार्क",
+            retryOnly: true,
+            __srcId: pid,
+            __origIdx: valid
+          });
+          startTest(bt, "practice", null, "both");
+        });
+      }
+
       function dailyQuizKey(d) {
         var y = d.getFullYear(), m = d.getMonth() + 1, dd = d.getDate();
         return y + "-" + (m < 10 ? "0" : "") + m + "-" + (dd < 10 ? "0" : "") + dd;
@@ -4864,7 +4959,9 @@ body.yct .yct-submit-sec:hover { background: #0A4634; }
           retryOnly: true,
           dailyKey: pick.key,
           sourceName: src.name,
-          __opts: opts
+          __opts: opts,
+          __srcId: pick.paperId,
+          __origIdx: idx
         });
       }
       function dailyQuizState() {
@@ -5435,6 +5532,7 @@ body.yct .yct-submit-sec:hover { background: #0A4634; }
             '<span class="num">' + (pi + 1) + '</span></button>';
         }).join("");
 
+        var _bk2 = bmKey(t, i), _bk2On = bmHas(_bk2.pid, _bk2.qi);
         var leftHtml;
         if (solState.view === "qpaper") {
           leftHtml = qpaperPlainHtml(t, lang);
@@ -5444,7 +5542,7 @@ body.yct .yct-submit-sec:hover { background: #0A4634; }
               '<span class="q-no">Question No.<span class="num">' + (i + 1) + '</span> ' + statePill +
                 '<span class="meta-pill pill-time">' + TB_ICONS.clock + 'You: <span class="num">' + fmtTime(qTime) + '</span></span> ' + marksPill + '</span>' +
               '<span class="q-tools">' +
-                '<button class="tool-btn' + (r.savedQs[i] ? ' is-on' : '') + '" id="btn-save-q" type="button">' + TB_ICONS.bookmark + (r.savedQs[i] ? 'Saved' : 'Save') + '</button>' +
+                '<button class="tool-btn' + (_bk2On ? ' is-on' : '') + '" id="btn-save-q" type="button">' + TB_ICONS.bookmark + (_bk2On ? 'Saved' : 'Save') + '</button>' +
                 '<button class="tool-btn" id="btn-report-q" type="button">' + TB_ICONS.flag + (r.reports[i] ? 'Reported' : 'Report') + '</button>' +
               '</span>' +
             '</div>' +
@@ -5589,7 +5687,9 @@ body.yct .yct-submit-sec:hover { background: #0A4634; }
         });
         var saveBtn = document.getElementById("btn-save-q");
         if (saveBtn) saveBtn.addEventListener("click", function () {
-          r.savedQs[i] = !r.savedQs[i]; storeAttempts(); renderSolutions(r, t, true);
+          var k = bmKey(t, i);
+          var on = bmToggle(k.pid, k.qi);
+          r.savedQs[i] = on; storeAttempts(); renderSolutions(r, t, true);
         });
         var reportBtn = document.getElementById("btn-report-q");
         if (reportBtn) reportBtn.addEventListener("click", function () {
