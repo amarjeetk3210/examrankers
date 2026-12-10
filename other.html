@@ -448,13 +448,13 @@
       .sections-info dl { margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px 18px; }
       .sections-info dt { font-size: 12.5px; font-weight: 700; color: var(--muted); letter-spacing: .02em; }
       .sections-info dd { margin: 1px 0 0; font-weight: 700; color: #1f2a37; font-size: 14.5px; }
-      .test-list { margin-top: 18px; display: flex; flex-direction: column; gap: 12px; }
+      .test-list { margin-top: 18px; display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
       .test-list .year-divider { margin-top: 8px; }
       .test-row {
         background: #fff; border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--shadow);
-        padding: 16px 18px; display: flex; align-items: center; gap: 14px 20px; flex-wrap: wrap;
+        padding: 16px 18px; display: flex; flex-direction: column; align-items: stretch; gap: 10px;
       }
-      .test-row-main { flex: 1 1 320px; min-width: 0; }
+      .test-row-main { flex: none; min-width: 0; }
       .test-row h3 { margin: 0; font-family: "Poppins", "Hind", sans-serif; font-size: 16.5px; font-weight: 600; line-height: 1.4; color: #141a24; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
       .test-meta { margin: 5px 0 0; color: #52637a; font-size: 14px; font-weight: 600; display: flex; flex-wrap: wrap; gap: 3px 8px; }
       .test-meta b { color: #1f2a37; }
@@ -466,12 +466,13 @@
       .start-now {
         appearance: none; border: 0; cursor: pointer; background: linear-gradient(135deg, #1e56d8, #123a9e); color: #fff;
         font: inherit; font-weight: 700; font-size: 15px; border-radius: 12px;
-        padding: 11px 26px; min-height: 46px; flex: 0 0 auto;
+        padding: 11px 26px; min-height: 46px; width: 100%;
       }
       .start-now:hover { filter: brightness(1.12); }
       .test-row .resume-info { margin-top: 9px; }
       .test-row .resume-track { margin-top: 8px; }
-      .test-row-actions { display: flex; gap: 8px; flex-wrap: wrap; flex: 0 0 auto; }
+      .test-row-actions { display: flex; gap: 8px; flex-wrap: wrap; width: 100%; }
+      .test-row-actions .btn { flex: 1; }
       @media (max-width: 560px) {
         .series-head { padding: 16px; }
         .series-head-ic { width: 46px; height: 46px; }
@@ -1257,10 +1258,12 @@
       .er-sec-head h2{position:relative;padding-left:16px}
       .er-sec-head h2::before{content:"";position:absolute;left:0;top:.18em;bottom:.18em;width:5px;border-radius:3px;background:linear-gradient(180deg,var(--teal),var(--gold))}
       .er-final-cta .er-cta-primary{background:linear-gradient(135deg,#17b890,#0a7a63);color:#fff;box-shadow:0 14px 28px -12px rgba(23,184,144,.9)}
-      .bank-row{display:flex;align-items:center;gap:14px;background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);padding:16px 18px;flex-wrap:wrap}
-      .bank-row-main{flex:1;min-width:220px}
+      .bank-row{display:flex;flex-direction:column;align-items:stretch;gap:10px;background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);padding:16px 18px}
+      .bank-row-main{flex:none;min-width:0}
       .bank-row-main b{display:block;font-family:"Poppins","Hind",sans-serif;font-size:16.5px;font-weight:600;line-height:1.4;color:#141a24}
       .bank-row-main span{color:var(--muted);font-size:14px;font-weight:600}
+      .bank-row-main>span{display:block;margin-top:4px}
+      .bank-row .btn{width:100%}
       /* section-wise split (9 Dec 2026): palette per-section + breakup lines */
       .sec-breakup{display:block;margin-top:6px;color:var(--muted);font-size:13.5px;font-weight:600;line-height:1.5}
       .sec-breakup b{color:var(--ink)}
@@ -4278,6 +4281,89 @@ html{scroll-behavior:smooth}
          purana "Test". getSections fallback nahi badla. */
       var MIXED_EXAM_KEYS = ["ntpc", "alp", "technician", "je", "groupd"];
       function singleSectionLabel(t) { var k = t ? examKeyOf(t.id) : ""; return (MIXED_EXAM_KEYS.indexOf(k) !== -1) ? "मिश्रित" : "Test"; }
+      /* Drill ke sawalon ke asal section (source paper ke verified
+         sections + __origIdx): drill ke andar section pills/palette/
+         progress aur result/analysis ki section table ke liye. Sirf
+         tab jab source paper verified multi-section ho aur drill ke
+         sawal asal kram mein hon (wrong-retry / bookmark — sorted);
+         range contiguous honi chahiye, nahi to single section fallback.
+         Shuffled drill (daily quiz) mein range nahi ban sakta — wahan
+         single section hi rehta hai, result table ke liye neeche wala
+         origIdx mapping hai. srcFrom/srcTo: bookmark button ke liye
+         source-paper wali range (drill coordinates se gin-ti galat
+         hoti). */
+      function drillSectionsFor(src, origIdx, singleName) {
+        var single = [{ name: singleName, from: 0, to: origIdx.length - 1 }];
+        if (!src || !origIdx || !origIdx.length) return single;
+        var secs = getSections(src);
+        if (!secs || secs.length < 2) return single;
+        var out = [];
+        secs.forEach(function (sec) {
+          var from = -1, to = -1, n = 0;
+          origIdx.forEach(function (orig, i) {
+            if (orig >= sec.from && orig <= sec.to) { if (from < 0) from = i; to = i; n++; }
+          });
+          if (from >= 0 && n === (to - from + 1)) out.push({ name: sec.name, from: from, to: to, srcFrom: sec.from, srcTo: sec.to });
+        });
+        if (out.length < 2) return single;
+        return out;
+      }
+      /* Shuffled drill (daily quiz) ke sawalon ka asal section: drill
+         position -> __origIdx -> source paper ke verified sections.
+         Sirf tab jab source paper verified multi-section ho aur drill
+         ki apni sections single hon (main table pehle se ho to null —
+         duplicate table nahi). */
+      function origIdxSectionRows(t, r) {
+        if (!t || !t.__origIdx || !t.__srcId) return null;
+        if (getSections(t).length > 1) return null;
+        var src = getTest(t.__srcId);
+        if (!src || !src.questions) return null;
+        var secs = getSections(src);
+        if (!secs || secs.length < 2) return null;
+        var rows = secs.map(function (sec) { return { sec: sec, st: { q: 0, attempted: 0, correct: 0, wrong: 0, skipped: 0, score: 0, acc: 0, time: 0 } }; });
+        var any = false;
+        t.__origIdx.forEach(function (orig, i) {
+          var q = t.questions[i];
+          if (!q || q.del) return;
+          var k = -1;
+          for (var j = 0; j < secs.length; j++) { if (orig >= secs[j].from && orig <= secs[j].to) { k = j; break; } }
+          if (k < 0) return;
+          any = true;
+          var st = rows[k].st;
+          st.q++;
+          if (r.qTimes && r.qTimes[i]) st.time += r.qTimes[i];
+          var a = (r.answers && typeof r.answers[i] === "number") ? r.answers[i] : -1;
+          if (a === -1) { st.skipped++; return; }
+          st.attempted++;
+          if (a === q.a) { st.correct++; st.score += t.marksEach; }
+          else { st.wrong++; if (r.mode === "exam") st.score -= (q.neg != null ? q.neg : t.negEach); }
+        });
+        if (!any) return null;
+        rows = rows.filter(function (x) { return x.st.q > 0; });
+        if (rows.length < 2) return null;
+        rows.forEach(function (x) { x.st.score = Math.round(x.st.score * 100) / 100; x.st.acc = x.st.attempted ? Math.round(x.st.correct / x.st.attempted * 100) : 0; });
+        return rows;
+      }
+      function origSectionTableHtml(t, r) {
+        var rows = origIdxSectionRows(t, r);
+        if (!rows) return "";
+        var worst = null;
+        rows.forEach(function (x) { if (x.st.wrong > 0 && (!worst || x.st.wrong > worst.st.wrong || (x.st.wrong === worst.st.wrong && x.st.acc < worst.st.acc))) worst = x; });
+        var trs = rows.map(function (x) {
+          return '<tr' + (worst && x.sec.name === worst.sec.name ? ' class="worst-row"' : '') + '><td data-label="Section">' + esc(x.sec.name) + '</td>' +
+            '<td data-label="Questions" class="num">' + x.st.q + '</td>' +
+            '<td data-label="Attempted" class="num">' + x.st.attempted + '</td>' +
+            '<td data-label="Correct" class="num">' + x.st.correct + '</td>' +
+            '<td data-label="Incorrect" class="num">' + x.st.wrong + '</td>' +
+            '<td data-label="Score" class="num">' + x.st.score + '</td>' +
+            '<td data-label="Accuracy" class="num">' + x.st.acc + '%</td>' +
+            '<td data-label="Time" class="num">' + fmtClock(x.st.time) + '</td></tr>';
+        }).join("");
+        return '<section class="tb-card"><h2>सेक्शन-वार स्कोर — मूल पेपर के अनुसार</h2>' +
+          '<table class="tb-table resp-table"><thead><tr><th>Section</th><th>Questions</th><th>Attempted</th><th>Correct</th><th>Incorrect</th><th>Score</th><th>Accuracy</th><th>Time</th></tr></thead><tbody>' + trs + '</tbody></table>' +
+          (worst ? '<p class="worst-line">सबसे ज़्यादा गलती: <b>' + esc(worst.sec.name) + '</b> — <span class="num">' + worst.st.wrong + '</span> गलत · एक्यूरेसी <span class="num">' + worst.st.acc + '%</span></p>' + bmWorstSectionBtnHtml(t, worst) : '') +
+          '<p class="yct-note">इस क्विज़/ड्रिल के सवाल मूल पेपर के अलग-अलग सेक्शन से आए थे — हर सवाल का सेक्शन मूल पेपर के असली बँटवारे से लिया गया है।</p></section>';
+      }
       function sectionIndexOf(t, qi) { var secs = getSections(t); for (var k = 0; k < secs.length; k++) { if (qi >= secs[k].from && qi <= secs[k].to) return k; } return 0; }
       /* ek section ke andar ke attempt ke aankde (finishTest jaisi scoring) */
       function sectionStats(t, r, sec) {
@@ -4953,7 +5039,7 @@ html{scroll-behavior:smooth}
           id: t.id + "-wrong",
           questions: qs,
           minutes: Math.max(5, qs.length),
-          sections: [{ name: "गलत सवाल", from: 0, to: qs.length - 1 }],
+          sections: drillSectionsFor(t, orig, "गलत सवाल"),
           name: t.name + " — गलत सवाल",
           retryOnly: true,
           __srcId: (t.__srcId || t.id),
@@ -5076,6 +5162,23 @@ html{scroll-behavior:smooth}
         if (!n) return "";
         return '<button class="bm-badge" type="button" data-bm-drill="' + esc(c.id) + '" title="बुकमार्क किए सवालों की प्रैक्टिस करें">' + TB_ICONS.bookmark + '<span><span class="num">' + n + '</span> बुकमार्क</span></button>';
       }
+      /* "मेरे बुकमार्क" card mein ek paper ke bookmark section-wise
+         ginti — sirf verified multi-section paper mein (index entry ki
+         sparse questions array ki length se verify hota hai, paper load
+         kiye bina). Mixed/single-section paper mein khaali. */
+      function bmPaperSecCountsHtml(cat, arr) {
+        if (!cat || !arr || !arr.length) return "";
+        var secs = getSections(cat);
+        if (!secs || secs.length < 2) return "";
+        var parts = [];
+        secs.forEach(function (sec) {
+          var n = 0;
+          arr.forEach(function (qi) { if (qi >= sec.from && qi <= sec.to) n++; });
+          if (n) parts.push(esc(sec.name) + ' <span class="num">' + n + '</span>');
+        });
+        if (!parts.length) return "";
+        return '<br><span style="color:var(--muted);">सेक्शन: ' + parts.join(' · ') + '</span>';
+      }
       function bookmarksHtml() {
         var m = bmLoad();
         var ids = Object.keys(m).filter(function (pid) { return m[pid] && m[pid].length; });
@@ -5086,7 +5189,7 @@ html{scroll-behavior:smooth}
           var cat = findCat(pid);
           var nums = m[pid].map(function (qi) { return qi + 1; }).join(", ");
           return '<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;padding:10px 0;border-top:1px solid var(--line);">' +
-            '<div style="min-width:200px;flex:1;"><b>' + esc(cat ? cat.name : pid) + '</b><br><span style="color:var(--muted);"><span class="num">' + m[pid].length + '</span> सवाल · प्रश्न <span class="num">' + esc(nums) + '</span></span></div>' +
+            '<div style="min-width:200px;flex:1;"><b>' + esc(cat ? cat.name : pid) + '</b><br><span style="color:var(--muted);"><span class="num">' + m[pid].length + '</span> सवाल · प्रश्न <span class="num">' + esc(nums) + '</span></span>' + bmPaperSecCountsHtml(cat, m[pid]) + '</div>' +
             '<div style="display:flex;gap:8px;flex-wrap:wrap;"><button class="btn btn-primary" type="button" data-bm-drill="' + esc(pid) + '">फिर से करें</button>' +
             '<button class="outline-cyan-btn" type="button" data-bm-clear="' + esc(pid) + '">हटाएँ</button></div></div>';
         }).join("");
@@ -5115,7 +5218,7 @@ html{scroll-behavior:smooth}
             id: pid + "-bm",
             questions: qs,
             minutes: Math.max(5, qs.length),
-            sections: [{ name: "बुकमार्क", from: 0, to: qs.length - 1 }],
+            sections: drillSectionsFor(src, valid, "बुकमार्क"),
             name: src.name + " — बुकमार्क",
             retryOnly: true,
             __srcId: pid,
@@ -5133,7 +5236,12 @@ html{scroll-behavior:smooth}
          naam bhi toote nahi. */
       function bmCountInPaperSection(pid, sec) {
         var arr = (bmLoad()[pid] || []), n = 0;
-        arr.forEach(function (qi) { if (qi >= sec.from && qi <= sec.to) n++; });
+        /* drill sections mein from/to drill coordinates hote hain —
+           bookmark gin-ti ke liye source-paper wali range (srcFrom/
+           srcTo) chahiye; aam sections mein wahi from/to hain. */
+        var from = (sec.srcFrom != null ? sec.srcFrom : sec.from);
+        var to = (sec.srcTo != null ? sec.srcTo : sec.to);
+        arr.forEach(function (qi) { if (qi >= from && qi <= to) n++; });
         return n;
       }
       function bmWorstSectionBtnHtml(t, worst) {
@@ -5453,6 +5561,7 @@ html{scroll-behavior:smooth}
             (_rWorst ? '<p class="worst-line">सबसे ज़्यादा गलती: <b>' + esc(_rWorst.sec.name) + '</b> — <span class="num">' + _rWorst.st.wrong + '</span> गलत · एक्यूरेसी <span class="num">' + _rWorst.st.acc + '%</span></p>' + bmWorstSectionBtnHtml(t, _rWorst) : '') +
             '</section>';
         }
+        if (!resultSectionHtml) resultSectionHtml = origSectionTableHtml(t, r);
         /* YCT: is attempt ka chapter + is subject mein ab tak sabse zyada
            galti wala chapter (attempts se; chapter data asli hai — ek
            part test ke saare sawal ek hi chapter ke hote hain) */
@@ -5697,6 +5806,7 @@ html{scroll-behavior:smooth}
             '<div class="stacked-bar" aria-hidden="true">' + seg(r.correct, "#12a150") + seg(r.wrong, "#e23b3b") + seg(r.skipped, "#cbd5e1") + '</div>' +
           '</section>' +
 
+          origSectionTableHtml(t, r) +
           chapterSummaryHtml +
           weakChaptersHtml +
           '<section class="tb-card">' +
@@ -6272,7 +6382,7 @@ html{scroll-behavior:smooth}
           var btot = 0;
           bl.forEach(function (s) { btot += s[1]; });
           if (bl.length && btot === c.questions.length) {
-            brHtml = '<span class="sec-breakup">सेक्शन: ' + sectionBreakupText(bl) + '</span>';
+            brHtml = '<span class="sec-breakup">सेक्शन: ' + sectionBreakupText(bl) + (MIXED_EXAM_KEYS.indexOf(examKeyOf(c.id)) !== -1 ? ' · सवाल मिले-जुले क्रम में' : '') + '</span>';
           }
         }
         return '<div class="bank-row"><div class="bank-row-main"><b>' + esc(c.name) + '</b>' +
@@ -6320,7 +6430,7 @@ html{scroll-behavior:smooth}
             var _br = "";
             if (e.key === "ycthin") _br = "";
             else if (e.key === "cds" || e.key === "nda") _br = "अलग-अलग पेपर — हर विषय का अपना पेपर";
-            else _br = sectionBreakupText(examSectionsOrdered(e));
+            else _br = sectionBreakupText(examSectionsOrdered(e)) + (MIXED_EXAM_KEYS.indexOf(e.key) !== -1 ? " · सवाल मिले-जुले क्रम में" : (e.key === "afcat" ? " · क्रम पेपर के अनुसार बदलता है" : ""));
             var _yl = bankYearLine(_ep);
             var _meta, _yAttr = year ? ' data-pyq-bank-year="' + year + '"' : '';
             if (year) {
@@ -6415,7 +6525,7 @@ html{scroll-behavior:smooth}
                       return '<h3 class="bank-year-head">' + y + ' · <span class="num">' + _gy.length + '</span> पेपर · <span class="num">' + erFmt(bankYearQuestions(_gy)) + '</span> सवाल</h3><div class="test-list">' + _gy.map(bankPaperRow).join("") + '</div>';
                     }).join("")
                   : '<div class="test-list">' + _list.map(bankPaperRow).join("") + '</div>');
-            body = (sec ? '<p class="section-sub">' + esc(subject) + ' — प्रति पेपर <span class="num">' + erFmt(sec[1]) + '</span> सवाल · <span class="num">' + erFmt(_nShow) + '</span> पेपर · कुल <span class="num">' + erFmt(sec[1] * _nShow) + '</span> सवाल। ' + (_singleSubj ? 'इस विषय के अपने अलग पेपर हैं — नीचे पेपर चुनो।' : 'हर पेपर में सारे विषय होते हैं — नीचे पेपर चुनो।') + '</p>' + secTestBtnHtml(examKey, subject, sec) : '') +
+            body = (sec ? '<p class="section-sub">' + esc(subject) + ' — प्रति पेपर <span class="num">' + erFmt(sec[1]) + '</span> सवाल · <span class="num">' + erFmt(_nShow) + '</span> पेपर · कुल <span class="num">' + erFmt(sec[1] * _nShow) + '</span> सवाल। ' + (_singleSubj ? 'इस विषय के अपने अलग पेपर हैं — नीचे पेपर चुनो।' : 'हर पेपर में सारे विषय होते हैं — ' + (MIXED_EXAM_KEYS.indexOf(examKey) !== -1 ? 'सवाल मिले-जुले क्रम में हैं, ' : (examKey === "afcat" ? 'क्रम और गिनती पेपर के अनुसार बदल सकती है, ' : '')) + 'नीचे पेपर चुनो।') + '</p>' + secTestBtnHtml(examKey, subject, sec) : '') +
               bankYearChipsHtml(_yc2.years, _yc2.counts, year) + _groupedHtml;
           }
         }
