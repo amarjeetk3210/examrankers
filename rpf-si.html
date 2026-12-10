@@ -668,6 +668,7 @@
         border: 1px solid var(--line); border-radius: 9px; padding: 5px 12px;
       }
       .timer.low { background: var(--bad-soft); color: var(--bad); border-color: var(--bad); }
+      .timer.warn { background: #fef3c7; color: #92400e; border-color: #f59e0b; }
       .progress-track { height: 7px; background: var(--surface-2); border-radius: 99px; overflow: hidden; margin-top: 10px; border: 1px solid var(--line); }
       .progress-fill { height: 100%; background: var(--primary); width: 0%; transition: width .25s ease; }
 
@@ -874,6 +875,10 @@
       .q-timer svg { width: 19px; height: 19px; color: #42526a; }
       .q-timer.low { color: var(--bad); }
       .q-timer.low svg { color: var(--bad); }
+      .q-timer.warn { color: #b45309; }
+      .q-timer.warn svg { color: #b45309; }
+      .time-warn-banner { display: flex; align-items: center; gap: 10px; background: #fef3c7; border: 1px solid #f59e0b; color: #92400e; border-radius: 10px; padding: 9px 12px; font-weight: 700; font-size: 14.5px; margin-bottom: 14px; }
+      .time-warn-banner button { margin-left: auto; background: none; border: 0; font-size: 16px; line-height: 1; cursor: pointer; color: #92400e; padding: 4px 8px; }
       .q-head-meta { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; }
       .q-per-timer { display: inline-flex; align-items: center; gap: 6px; font-weight: 800; font-size: 15px; color: #42526a; }
       .q-per-timer svg { width: 17px; height: 17px; }
@@ -1495,6 +1500,7 @@ body.yct .q-area { background: #fff; border-right: 1px solid #E6E2D8; }
 body.yct .q-no { color: #1B2A22; }
 body.yct .q-timer, body.yct .timer { background: #E4F0E9; color: #0E5C43; padding: 6px 12px; border-radius: 99px; }
 body.yct .q-timer.low, body.yct .timer.low { background: #FDECEA; color: #B42318; border-color: #B42318; }
+body.yct .q-timer.warn, body.yct .timer.warn { background: #FEF3C7; color: #92400E; border-color: #F59E0B; }
 body.yct .q-per-timer { color: #68786D; }
 
 /* --- palette (live classes: .pal-tile + .st-* states, .leg-shape legend) --- */
@@ -3777,7 +3783,11 @@ body.yct .yct-submit-sec:hover { background: #0A4634; }
           var qel = document.getElementById("q-time-val");
           if (qel) qel.textContent = fmtTime(session.qTimes[session.current] || 0);
           var tbox = document.getElementById("timer-box");
-          if (tbox) tbox.classList.toggle("low", session.timeLeft <= 60);
+          if (tbox) { tbox.classList.toggle("warn", session.timeLeft <= 300 && session.timeLeft > 60 && session.test && session.test.minutes * 60 > 300); tbox.classList.toggle("low", session.timeLeft <= 60); }
+          /* 5 minute bache: ek baar banner dikhao (shabd + rang, sirf rang
+             nahi). Sirf lambe test par — kul samay 5 minute se zyada ho.
+             Resume par bacha time 5 minute se kam ho to bhi dikhe. */
+          if (!session.warnShown && !session.warnDismissed && session.timeLeft <= 300 && session.timeLeft > 0 && session.test && session.test.minutes * 60 > 300) { session.warnShown = true; renderQuestion(true); }
           if (session.timeLeft <= 0) { finishTest(true); }
           /* har second localStorage likhne se phone par tap atak sakta
              hai; jawab/navigation/pause/pagehide par turant save hota
@@ -4535,7 +4545,7 @@ body.yct .yct-submit-sec:hover { background: #0A4634; }
               '<span class="q-head-meta">' + marksPillsHtml +
                 '<span class="q-per-timer num" title="Is sawal par laga samay / Time on this question">' + TB_ICONS.clock + '<span id="q-time-val">' + fmtTime(s.qTimes[i] || 0) + '</span></span>' +
               '</span>' +
-              '<span class="q-timer num' + (s.timeLeft <= 60 ? ' low' : '') + '" id="timer-box">' + TB_ICONS.clock + 'Time Left: <span id="timer-val">' + fmtHMS(s.timeLeft) + '</span></span>' +
+              '<span class="q-timer num' + (s.timeLeft <= 60 ? ' low' : (s.timeLeft <= 300 && t.minutes * 60 > 300 ? ' warn' : '')) + '" id="timer-box">' + TB_ICONS.clock + 'Time Left: <span id="timer-val">' + fmtHMS(s.timeLeft) + '</span></span>' +
               '<span class="q-tools">' +
                 '<button class="tool-btn" id="btn-pause" type="button">' + TB_ICONS.pause + 'Pause</button>' +
                 '<button class="tool-btn' + (s.marked[i] ? ' is-on' : '') + '" id="btn-mark" type="button">' + TB_ICONS.flag + (s.marked[i] ? 'Marked for Review' : 'Mark for Review') + '</button>' +
@@ -4545,6 +4555,7 @@ body.yct .yct-submit-sec:hover { background: #0A4634; }
                 '<button class="tool-text-btn" id="btn-report-test" type="button">' + TB_ICONS.flag + ((s.reports && s.reports[i]) ? 'Reported' : 'Report') + '</button>' +
               '</span>' +
             '</div>' +
+            (s.warnShown && !s.warnDismissed ? '<div class="time-warn-banner" id="time-warn-banner" role="alert">⏰ सिर्फ 5 मिनट बचे हैं — बचे हुए सवाल जल्दी पूरे करें।<button type="button" id="time-warn-close" aria-label="बंद करें">✕</button></div>' : '') +
             (q.del ? '<p class="lang-note">' + delBadge(q) + (q.unv ? '। इस सवाल का उत्तर किसी भी स्रोत से सत्यापित नहीं हो सका, इसलिए यह स्कोरिंग से बाहर है — जवाब दें या छोड़ें, अंक नहीं मिलेगा।' : '। यह सवाल ' + (q.delBy || "BPSC") + ' की official key में निरस्त घोषित है, इसलिए यह स्कोरिंग से बाहर है — जवाब दें या छोड़ें, अंक नहीं मिलेगा।') + '</p>' : '') +
             bodyHtml + fbHtml;
         }
@@ -4726,6 +4737,8 @@ body.yct .yct-submit-sec:hover { background: #0A4634; }
           bmToggle(k.pid, k.qi);
           renderQuestion(true);
         });
+        var warnCloseBtn = document.getElementById("time-warn-close");
+        if (warnCloseBtn) warnCloseBtn.addEventListener("click", function () { s.warnDismissed = true; var b = document.getElementById("time-warn-banner"); if (b) b.remove(); });
         var markNextBtn = document.getElementById("btn-mark-next");
         if (markNextBtn) markNextBtn.addEventListener("click", function () {
           s.marked[s.current] = true;
