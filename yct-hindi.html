@@ -589,6 +589,12 @@
       .instr-avatar svg { width: 22px; height: 22px; }
       .instr-progress { height: 3px; background: #e3f2f8; position: sticky; top: 62px; z-index: 39; }
       .instr-progress > span { display: block; height: 100%; width: 0; background: var(--tb-cyan); }
+      /* test screen: patli sticky progress bar — kitne sawal jawab de diye
+         (mobile best practice: thin ~4px sticky bar, screen space nahi khata).
+         top: var(--header-h) se site topbar ke neeche chipakti hai. */
+      .q-prog { height: 4px; background: #e3f2f8; position: sticky; top: var(--header-h); z-index: 39; }
+      .q-prog > span { display: block; height: 100%; width: 0%; background: var(--tb-cyan); transition: width .25s ease; }
+      @media (prefers-reduced-motion: reduce) { .q-prog > span { transition: none; } }
       .instr-col { width: 100%; max-width: 1000px; margin: 0 auto; padding: 28px 22px 44px; flex: 1; }
       .instr-title { margin: 0; font-size: clamp(22px, 3vw, 29px); font-weight: 700; line-height: 1.32; color: #141a24; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
       .instr-sub { margin: 6px 0 0; color: var(--muted); font-size: 15px; font-weight: 600; }
@@ -817,7 +823,7 @@
       }
       .tb-back {
         appearance: none; border: 0; background: transparent; color: #fff; cursor: pointer;
-        width: 38px; height: 38px; border-radius: 50%; flex: 0 0 auto;
+        width: 44px; height: 44px; border-radius: 50%; flex: 0 0 auto;
         display: flex; align-items: center; justify-content: center;
       }
       .tb-back:hover { background: rgba(255,255,255,.18); }
@@ -965,7 +971,7 @@
       .pal-grid2 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 9px; }
       .pal-tile {
         appearance: none; cursor: pointer; font: inherit; font-weight: 700; font-size: 15px;
-        height: 41px; position: relative; display: flex; align-items: center; justify-content: center;
+        height: 44px; position: relative; display: flex; align-items: center; justify-content: center;
         border: 1.5px solid transparent; background: #fff; color: #1f2937; padding: 0;
       }
       .st-answered { background: #12a150; color: #fff; border-radius: 21px 21px 4px 4px; }
@@ -4391,6 +4397,8 @@ body.yct .yct-submit-sec:hover { background: #0A4634; }
           return "notVisited";
         }
         t.questions.forEach(function (_, pi) { counts[palState(pi)]++; });
+        var ansCount = counts.answered + counts.markedAnswered;
+        var ansPct = t.questions.length ? Math.round(ansCount / t.questions.length * 100) : 0;
         var stateCls = {
           answered: "st-answered", marked: "st-marked", markedAnswered: "st-marked-answered",
           notAnswered: "st-not-answered", notVisited: "st-not-visited"
@@ -4517,6 +4525,7 @@ body.yct .yct-submit-sec:hover { background: #0A4634; }
         app.innerHTML =
           '<div class="player-page">' +
           playerTopbarHtml(t, s.rating, s.mode === "practice" ? "प्रैक्टिस मोड" : "एग्ज़ाम मोड") +
+          '<div class="q-prog" role="progressbar" aria-label="Answered ' + ansCount + ' of ' + t.questions.length + ' questions" aria-valuemin="0" aria-valuemax="' + t.questions.length + '" aria-valuenow="' + ansCount + '" title="Answered ' + ansCount + '/' + t.questions.length + '"><span style="width:' + ansPct + '%"></span></div>' +
           sectionsStripHtml(lang, t.langLock, s.filter, [
             ["all", "Filter: All"], ["answered", "Filter: Answered"], ["not-answered", "Filter: Not Answered"],
             ["marked", "Filter: Marked"], ["not-visited", "Filter: Not Visited"]
