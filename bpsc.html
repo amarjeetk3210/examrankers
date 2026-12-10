@@ -2165,18 +2165,46 @@ body.yct .yct-submit-sec:hover { background: #0A4634; }
       var EXAM_CATALOG = [{"cat":"state","title":"State Exams","sub":"राज्य लोक सेवा आयोग की परीक्षाएँ — BPSC CCE Prelims के असली प्रश्न-पत्र।","exams":[{"key":"bpsc","title":"BPSC CCE Prelims","alias":"bpsc bihar बिहार"}]}];;
 
       var MONTHS = { Jan: 1, Feb: 2, Mar: 3, Apr: 4, May: 5, Jun: 6, Jul: 7, Aug: 8, Sep: 9, Oct: 10, Nov: 11, Dec: 12 };
+      /* ---------- FILE-WISE ORDER (10 Dec 2026) ----------
+         Ek hi kram har jagah — exam ke andar: saal naya pehle, phir
+         taarikh nayi pehle, phir Shift 1, 2, 3. Pehle har paper ki
+         `date` alag-alag encoding mein likhi thi (-MMDD, +MMDD,
+         10000-MMDD, kram-sankhya), isliye wahi comparator kuch exams
+         mein naya-pehle aur kuch mein purana-pehle dikhata tha. Ab
+         `date` hamesha paper ke naam/text wali asli taarikh se -MMDD
+         banti hai; explicit sortKey se sirf grp/label (Prelims/Mains
+         jaisi asli grouping) liye jate hain. YCT (chapter/part) aur
+         -an- Analysis tests ke apne niyam neeche alag se hain. */
       function paperSortKey(c) {
-        if (c.sortKey) return c.sortKey;
-        /* saal hamesha paper ke naam wala exam-cycle saal (jaise ALP 2025 ke
-           paper Feb 2026 mein hue the — naam ka 2025 hi sahi saal hai);
-           taarikh (mahina-din) aur shift en wali date line se */
+        if (c.sortKey) {
+          var base = c.sortKey;
+          /* Analysis tests (Mixed Mock / Most Repeated): date order se
+             bahar — apna alag "Analysis टेस्ट" group, sabse aakhir mein */
+          if (c.id && c.id.indexOf("-an-") !== -1) {
+            return { grp: 99, year: 0, date: 0, shift: 0, label: "Analysis टेस्ट" };
+          }
+          /* YCT: chapter (grp) -> part (shift) ka order pehle se sahi hai */
+          if (c.id && c.id.indexOf("yct-hin-") === 0) return base;
+          var parsed = paperDateFromText(c);
+          if (parsed && parsed.date) {
+            return { grp: base.grp || 0, year: base.year || 0, date: parsed.date, shift: (parsed.shift != null ? parsed.shift : (base.shift || 0)), label: base.label || "" };
+          }
+          return base;
+        }
+        return paperDateFromText(c);
+      }
+      /* paper ki asli taarikh naam/en text se: saal = naam wala exam-cycle
+         saal (ALP 2025 ke paper Feb 2026 mein hue — naam ka 2025 hi saal
+         hai); date = -MMDD (ascending sort = nayi taarikh pehle); shift =
+         "Shift N" se. Taarikh na mile to date 0. */
+      function paperDateFromText(c) {
         var nameYear = (c.name || "").match(/(19|20)\d\d/);
         var s = (c.en || "") + " | " + (c.name || "");
         var dm = s.match(/(\d{1,2})\s+(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\s+(\d{4})/);
         var sm = s.match(/Shift\s*(\d+)/i);
         return {
           year: nameYear ? parseInt(nameYear[0], 10) : (dm ? parseInt(dm[3], 10) : 0),
-          date: dm ? (MONTHS[dm[2]] * 100 + parseInt(dm[1], 10)) : 0,
+          date: dm ? -(MONTHS[dm[2]] * 100 + parseInt(dm[1], 10)) : 0,
           shift: sm ? parseInt(sm[1], 10) : 0
         };
       }
