@@ -1600,7 +1600,51 @@ body.yct .yct-submit-sec:hover { background: #0A4634; }
   body.yct .section-pill { padding: 6px 14px; }
 }
 
-    </style>
+
+/* ---------- decoration polish (10 Dec 2026): hero glow, card lift, button polish — CSS only ---------- */
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}}
+::selection{background:#cfe8ff}
+.er-hero{background:radial-gradient(640px 320px at 88% -12%,rgba(61,219,185,.20),transparent 62%),radial-gradient(520px 300px at -8% 108%,rgba(217,165,33,.14),transparent 60%),linear-gradient(135deg,#08142c 0%,#0c1a36 45%,#14305f 100%);box-shadow:0 22px 44px -22px rgba(12,26,54,.55)}
+.er-hero .er-free-pill{box-shadow:0 0 0 3px rgba(217,165,33,.10),0 6px 18px -6px rgba(217,165,33,.55)}
+.er-hero h1{text-shadow:0 2px 18px rgba(0,0,0,.35)}
+.er-cta-primary{transition:transform .15s ease,filter .15s ease,box-shadow .15s ease}
+.er-cta-primary:hover{filter:brightness(1.08);transform:translateY(-2px);box-shadow:0 20px 34px -12px rgba(232,147,12,.9)}
+.er-cta-secondary{transition:transform .15s ease,border-color .15s ease,background .15s ease}
+.er-cta-secondary:hover{border-color:#3ddbb9;background:rgba(255,255,255,.12);transform:translateY(-2px)}
+.er-rank-card{box-shadow:0 24px 50px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.14)}
+.er-rank-bars i{background:linear-gradient(180deg,#3b6bc4,#2a4a86)}
+.er-rank-bars i:nth-child(2){background:linear-gradient(180deg,#4a86e0,#3563b5)}
+.er-rank-bars i:nth-child(3){background:linear-gradient(180deg,#41a8e8,#2f8fd0)}
+.er-rank-bars i:nth-child(4){background:linear-gradient(180deg,#2fd3a8,#17b890)}
+.er-trust>div{transition:background .15s ease;border-radius:14px}
+.er-trust>div:hover{background:var(--surface-2)}
+.er-cat-card{transition:border-color .15s ease,box-shadow .15s ease,transform .15s ease}
+.er-cat-card:hover{border-color:var(--primary);box-shadow:0 14px 30px rgba(30,86,216,.16);transform:translateY(-3px)}
+.er-cat-ic{transition:transform .15s ease}
+.er-cat-card:hover .er-cat-ic{transform:scale(1.07)}
+.er-sec-card{transition:border-color .15s ease,box-shadow .15s ease,transform .15s ease}
+.er-sec-card:hover{border-color:var(--primary);box-shadow:0 12px 26px rgba(30,86,216,.14);transform:translateY(-3px)}
+.er-why{transition:border-color .15s ease,box-shadow .15s ease,transform .15s ease}
+.er-why:hover{border-color:var(--primary);box-shadow:0 12px 26px rgba(30,86,216,.14);transform:translateY(-3px)}
+.pyq-card{transition:border-color .15s ease,box-shadow .15s ease,transform .15s ease}
+.pyq-card:hover{border-color:var(--primary);box-shadow:0 12px 26px rgba(30,86,216,.14);transform:translateY(-3px)}
+.bank-row{transition:border-color .15s ease,box-shadow .15s ease,transform .15s ease}
+.bank-row:hover{border-color:var(--primary);box-shadow:0 10px 24px rgba(30,86,216,.13);transform:translateY(-2px)}
+.test-row{transition:border-color .15s ease,box-shadow .15s ease,transform .15s ease}
+.test-row:hover{border-color:var(--primary);box-shadow:0 10px 24px rgba(30,86,216,.13);transform:translateY(-2px)}
+.cyan-btn,.outline-cyan-btn,.foot-btn{transition:transform .15s ease,background .15s ease,border-color .15s ease,box-shadow .15s ease}
+.cyan-btn:hover,.foot-next:hover{transform:translateY(-1px);box-shadow:0 8px 18px -8px rgba(10,155,126,.55)}
+.outline-cyan-btn:hover{transform:translateY(-1px)}
+.foot-submit:hover{transform:translateY(-1px)}
+.er-free-banner{box-shadow:0 18px 38px -18px rgba(6,15,36,.6),inset 0 1px 0 rgba(255,255,255,.08)}
+.er-final-cta{background:radial-gradient(560px 260px at 50% -20%,rgba(61,219,185,.22),transparent 65%),linear-gradient(120deg,#060f24,#123a5e);box-shadow:0 22px 44px -20px rgba(6,15,36,.55)}
+.topbar{box-shadow:0 2px 12px rgba(18,38,63,.07)}
+@media (prefers-reduced-motion: reduce){.er-cta-primary,.er-cta-secondary,.er-cat-card,.er-sec-card,.er-why,.pyq-card,.bank-row,.test-row,.cyan-btn,.outline-cyan-btn,.foot-btn{transition:none}.er-cat-card:hover,.er-sec-card:hover,.er-why:hover,.pyq-card:hover,.bank-row:hover,.test-row:hover,.cyan-btn:hover,.outline-cyan-btn:hover,.foot-btn:hover{transform:none}}
+          .sec-test-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:2px 0 14px}
+      .sec-test-row .btn{box-shadow:0 6px 16px rgba(30,86,216,.22)}
+      .sec-test-note{color:var(--muted);font-size:13.5px;font-weight:600}
+</style>
     <script src="https://accounts.google.com/gsi/client" async defer></script>
   </head>
   <body>
@@ -2849,7 +2893,14 @@ body.yct .yct-submit-sec:hover { background: #0A4634; }
            ek hi order/count (testBreakupFor). */
         function testSectionLineHtml(c) {
           var b = testBreakupFor(c);
-          return b ? '<span class="test-sections">सेक्शन: ' + b + '</span>' : "";
+          if (!b) return "";
+          /* mixed paper (NTPC/ALP/Technician/JE/Group D): pattern counts
+             hain, section-order nahi — note ke saath dikhao, taaki user
+             section-wise kram ki ummeed na kare. Verified exams aur
+             CDS/NDA (alag paper) mein note nahi. */
+          var _k = examKeyOf(c.id);
+          var _note = (_k && !SECTION_DATA[_k] && _k !== "cds" && _k !== "nda") ? " · सवाल मिले-जुले क्रम में" : "";
+          return '<span class="test-sections">सेक्शन: ' + b + _note + '</span>';
         }
         function seriesBreakupLineHtml(key) {
           if (key === "ycthin") return "";
@@ -4224,6 +4275,11 @@ body.yct .yct-submit-sec:hover { background: #0A4634; }
         return '<p class="attempt-sec-line">सेक्शन: ' + parts.join(' · ') + '</p>';
       }
       function getSections(t) { if (t && Array.isArray(t.sections) && t.sections.length) return t.sections; var d = derivedSectionsFor(t); if (d) return d; return [{ name: "Test", from: 0, to: (t ? t.questions.length - 1 : 0) }]; }
+      /* single-section paper ka label: mixed exams (NTPC/ALP/Technician/
+         JE/Group D) mein "मिश्रित" — sawal mile-jule hain; baaki mein
+         purana "Test". getSections fallback nahi badla. */
+      var MIXED_EXAM_KEYS = ["ntpc", "alp", "technician", "je", "groupd"];
+      function singleSectionLabel(t) { var k = t ? examKeyOf(t.id) : ""; return (MIXED_EXAM_KEYS.indexOf(k) !== -1) ? "मिश्रित" : "Test"; }
       function sectionIndexOf(t, qi) { var secs = getSections(t); for (var k = 0; k < secs.length; k++) { if (qi >= secs[k].from && qi <= secs[k].to) return k; } return 0; }
       /* ek section ke andar ke attempt ke aankde (finishTest jaisi scoring) */
       function sectionStats(t, r, sec) {
@@ -4549,7 +4605,7 @@ body.yct .yct-submit-sec:hover { background: #0A4634; }
               '<td data-label="Not Visited" class="num">' + notVisited + '</td></tr>';
           }
           if (getSections(t).length <= 1 && !t.sections) {
-            submitRowsHtml = rowHtml("Test", t.questions.length, answeredTotal, counts.notAnswered + counts.marked, markedTotal, counts.notVisited, false);
+            submitRowsHtml = rowHtml(singleSectionLabel(t), t.questions.length, answeredTotal, counts.notAnswered + counts.marked, markedTotal, counts.notVisited, false);
             return;
           }
           var rows = "";
@@ -5114,6 +5170,62 @@ body.yct .yct-submit-sec:hover { background: #0A4634; }
             __origIdx: valid
           });
           startTest(bt, "practice", null, "both");
+        });
+      }
+      /* सेक्शन टेस्ट (sectional practice): bank mein section khulne par
+         us section ke sawalon ka chhota abhyaas test — Testbook/CAT
+         series jaisi sectional practice, sirf verified sections par.
+         Paper: us exam ka pehla (naveenatam) paper jiske sawal pattern
+         se EXACTLY milte hon (IBPS PO Mains 110/155Q bahar — Prelims
+         paper chuna jata hai). Drill practice-mode hai (retryOnly) —
+         history mein nahi jata; drill ke andar ek hi section dikhta
+         hai. BPSC (ek section) / mixed / AFCAT / CDS-NDA / YCT /
+         mocks mein button dikhta hi nahi. */
+      function secTestBtnHtml(examKey, secName, sec) {
+        var list = SECTION_DATA[examKey];
+        if (!list || list.length < 2 || !sec) return "";
+        var ok = false;
+        list.forEach(function (s) { if (s[0] === secName) ok = true; });
+        if (!ok) return "";
+        return '<div class="sec-test-row"><button class="btn btn-primary" type="button" data-sec-test="' + examKey + '|' + esc(secName).replace(/"/g, "&quot;") + '">▶ ' + esc(secName) + ' सेक्शन टेस्ट दो — <span class="num">' + erFmt(sec[1]) + '</span> सवाल</button>' +
+          '<span class="sec-test-note">असली पेपर के इसी सेक्शन के सवाल — सिर्फ अभ्यास, रिज़ल्ट history में नहीं जाएगा।</span></div>';
+      }
+      function startSectionTest(examKey, secName) {
+        if (!erRequireLogin(function () { startSectionTest(examKey, secName); })) return;
+        var list = SECTION_DATA[examKey];
+        if (!list || list.length < 2) return;
+        var secCount = 0, total = 0;
+        list.forEach(function (s) { total += s[1]; if (s[0] === secName) secCount = s[1]; });
+        if (!secCount) return;
+        var pick = null;
+        pyqBankPapers(examKey).forEach(function (it) {
+          if (pick) return;
+          if (it.c.questions && it.c.questions.length === total) pick = it.c;
+        });
+        if (!pick) { renderHome(); return; }
+        withTestData(pick.id, function () {
+          var src = getTest(pick.id);
+          if (!src || !src.questions) { renderHome(); return; }
+          var secs = verifiedSectionsFor(src);
+          if (!secs) { renderHome(); return; }
+          var sec = null;
+          secs.forEach(function (s) { if (s.name === secName) sec = s; });
+          if (!sec) { renderHome(); return; }
+          var idx = [];
+          for (var i = sec.from; i <= sec.to && i < src.questions.length; i++) { if (src.questions[i] && !src.questions[i].del) idx.push(i); }
+          if (!idx.length) { renderHome(); return; }
+          var qs = idx.map(function (i) { return src.questions[i]; });
+          var st = Object.assign({}, src, {
+            id: pick.id + "-sec",
+            questions: qs,
+            minutes: Math.max(5, qs.length),
+            sections: [{ name: secName, from: 0, to: qs.length - 1 }],
+            name: src.name + " — " + secName + " सेक्शन टेस्ट",
+            retryOnly: true,
+            __srcId: pick.id,
+            __origIdx: idx
+          });
+          startTest(st, "practice", null, "both");
         });
       }
       /* कमज़ोर अध्याय के बुकमार्क: YCT Result/Analysis par "सबसे ज़्यादा
@@ -6305,7 +6417,7 @@ body.yct .yct-submit-sec:hover { background: #0A4634; }
                       return '<h3 class="bank-year-head">' + y + ' · <span class="num">' + _gy.length + '</span> पेपर · <span class="num">' + erFmt(bankYearQuestions(_gy)) + '</span> सवाल</h3><div class="test-list">' + _gy.map(bankPaperRow).join("") + '</div>';
                     }).join("")
                   : '<div class="test-list">' + _list.map(bankPaperRow).join("") + '</div>');
-            body = (sec ? '<p class="section-sub">' + esc(subject) + ' — प्रति पेपर <span class="num">' + erFmt(sec[1]) + '</span> सवाल · <span class="num">' + erFmt(_nShow) + '</span> पेपर · कुल <span class="num">' + erFmt(sec[1] * _nShow) + '</span> सवाल। ' + (_singleSubj ? 'इस विषय के अपने अलग पेपर हैं — नीचे पेपर चुनो।' : 'हर पेपर में सारे विषय होते हैं — नीचे पेपर चुनो।') + '</p>' : '') +
+            body = (sec ? '<p class="section-sub">' + esc(subject) + ' — प्रति पेपर <span class="num">' + erFmt(sec[1]) + '</span> सवाल · <span class="num">' + erFmt(_nShow) + '</span> पेपर · कुल <span class="num">' + erFmt(sec[1] * _nShow) + '</span> सवाल। ' + (_singleSubj ? 'इस विषय के अपने अलग पेपर हैं — नीचे पेपर चुनो।' : 'हर पेपर में सारे विषय होते हैं — नीचे पेपर चुनो।') + '</p>' + secTestBtnHtml(examKey, subject, sec) : '') +
               bankYearChipsHtml(_yc2.years, _yc2.counts, year) + _groupedHtml;
           }
         }
@@ -6323,6 +6435,13 @@ body.yct .yct-submit-sec:hover { background: #0A4634; }
         });
         app.querySelectorAll("[data-pyq-bank-subject]").forEach(function (b) {
           b.addEventListener("click", function () { renderPyqBank(examKey, b.getAttribute("data-pyq-bank-subject"), undefined, _bankYearAttr(b)); });
+        });
+        app.querySelectorAll("[data-sec-test]").forEach(function (b) {
+          b.addEventListener("click", function () {
+            var v = b.getAttribute("data-sec-test") || "";
+            var p = v.split("|");
+            if (p.length === 2) startSectionTest(p[0], p[1]);
+          });
         });
         app.querySelectorAll("[data-pyq-bank-chapter]").forEach(function (b) {
           b.addEventListener("click", function () { renderPyqBank(examKey, subject, b.getAttribute("data-pyq-bank-chapter")); });
