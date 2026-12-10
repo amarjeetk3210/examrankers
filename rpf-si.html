@@ -334,6 +334,7 @@
       .tag-free { background: var(--teal-soft); color: var(--teal); font-size: 11px; font-weight: 800; letter-spacing: .06em; padding: 3px 9px; border-radius: 5px; }
       .bm-badge{display:inline-flex;align-items:center;gap:5px;margin:8px 0 0;background:#fff7e6;border:1px solid #f2c94c;color:#7a5b00;border-radius:999px;padding:4px 11px;font:600 13px "Hind",sans-serif;cursor:pointer}
       .bm-badge svg{width:14px;height:14px}
+      #btn-bm-retry svg{width:15px;height:15px}
       .tag-type { border: 1.5px solid #bcd8f5; color: var(--primary); font-size: 10.5px; font-weight: 800; letter-spacing: .05em; padding: 2px 8px; border-radius: 5px; }
       .cat-card h3 { margin: 1px 0 0; font-family: "Poppins", "Hind", sans-serif; font-size: 16px; font-weight: 600; line-height: 1.38; color: var(--ink); }
       .card-date { display: flex; align-items: center; gap: 6px; margin: 0; font-size: 13px; font-weight: 600; color: var(--muted); }
@@ -4854,6 +4855,18 @@ body.yct .yct-submit-sec:hover { background: #0A4634; }
         if (!rt) return;
         startTest(rt, "practice", null, r.lang || "both");
       }
+      /* Result screen par bookmark drill: is paper ke bookmark kiye
+         sawal dobara — "गलत सवाल फिर से" ke bagal me shortcut. Drill
+         wahi hai jo Home ke "Mere Bookmark" card se chalti hai
+         (retryOnly — history me nahi jati). __srcId se drill ke result
+         par bhi asal paper ki ginti milti hai. 0 bookmark ho to button
+         dikhta hi nahi. */
+      function bmResultBtnHtml(t) {
+        var pid = (t && t.__srcId) || (t && t.id) || "";
+        var n = pid ? ((bmLoad()[pid] || []).length) : 0;
+        if (!n) return "";
+        return '<button class="outline-cyan-btn" id="btn-bm-retry" type="button">' + TB_ICONS.bookmark + ' बुकमार्क वाले सवाल फिर से <span class="num">(' + n + ')</span></button>';
+      }
       /* आज का क्विज़: रोज़ 10 सवाल, 10 मिनट — तारीख से तय सेट, हर दिन
          नया; वही तारीख सबके लिए वही सवाल। सवाल असली पेपर्स से, इसी पेज
          के पेपरों में से एक पेपर (seeded) से चुने जाते हैं; सिर्फ़
@@ -5188,7 +5201,7 @@ body.yct .yct-submit-sec:hover { background: #0A4634; }
               '<button class="cyan-btn" id="btn-analysis" type="button">Analysis</button>' +
               '<button class="outline-cyan-btn" id="btn-solutions" type="button">Solutions</button>' +
               '<button class="outline-cyan-btn" id="btn-retry" type="button">Reattempt</button>' +
-              (r.wrong > 0 ? '<button class="outline-cyan-btn" id="btn-wrong-retry" type="button">गलत सवाल फिर से <span class="num">(' + r.wrong + ')</span></button>' : '') +
+              (r.wrong > 0 ? '<button class="outline-cyan-btn" id="btn-wrong-retry" type="button">गलत सवाल फिर से <span class="num">(' + r.wrong + ')</span></button>' : '') + bmResultBtnHtml(t) +
               '<button class="outline-cyan-btn" id="btn-to-home" type="button">टेस्ट सूची</button>' +
             '</div>' +
           '</section>' +
@@ -5255,6 +5268,8 @@ body.yct .yct-submit-sec:hover { background: #0A4634; }
         document.getElementById("btn-retry").addEventListener("click", function () { renderInstructions(r.testId); });
         var bwr = document.getElementById("btn-wrong-retry");
         if (bwr) bwr.addEventListener("click", function () { startWrongRetry(r, t); });
+        var bbm = document.getElementById("btn-bm-retry");
+        if (bbm) bbm.addEventListener("click", function () { startBookmarkDrill(t.__srcId || t.id); });
         document.getElementById("btn-to-home").addEventListener("click", renderHome);
         window.scrollTo(0, 0);
       }
@@ -5412,7 +5427,7 @@ body.yct .yct-submit-sec:hover { background: #0A4634; }
             '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:20px;">' +
               '<button class="cyan-btn" id="btn-solutions2" type="button">Solutions</button>' +
               '<button class="outline-cyan-btn" id="btn-retry" type="button">Reattempt</button>' +
-              (r.wrong > 0 ? '<button class="outline-cyan-btn" id="btn-wrong-retry" type="button">गलत सवाल फिर से <span class="num">(' + r.wrong + ')</span></button>' : '') +
+              (r.wrong > 0 ? '<button class="outline-cyan-btn" id="btn-wrong-retry" type="button">गलत सवाल फिर से <span class="num">(' + r.wrong + ')</span></button>' : '') + bmResultBtnHtml(t) +
               '<button class="outline-cyan-btn" id="btn-attempted" type="button">Attempted Tests</button>' +
             '</div>' +
           '</section>' +
@@ -5424,6 +5439,8 @@ body.yct .yct-submit-sec:hover { background: #0A4634; }
         document.getElementById("btn-retry").addEventListener("click", function () { renderInstructions(r.testId); });
         var bwr2 = document.getElementById("btn-wrong-retry");
         if (bwr2) bwr2.addEventListener("click", function () { startWrongRetry(r, t); });
+        var bbm2 = document.getElementById("btn-bm-retry");
+        if (bbm2) bbm2.addEventListener("click", function () { startBookmarkDrill(t.__srcId || t.id); });
         document.getElementById("btn-attempted").addEventListener("click", renderAttempts);
         window.scrollTo(0, 0);
       }
