@@ -1069,6 +1069,10 @@
       .tb-table th { background: var(--tb-cyan); color: #fff; text-align: left; padding: 10px 12px; font-weight: 700; line-height: 1.35; }
       .tb-table td { border: 1px solid #e2e8f0; padding: 10px 12px; color: #26344a; font-weight: 600; overflow-wrap: anywhere; }
       .tb-table tr.total-row td { font-weight: 800; color: #111827; background: #f7fafc; }
+      .submit-jump { appearance: none; background: none; border: 0; padding: 2px 6px; margin: -2px -6px; cursor: pointer; font: inherit; font-weight: 800; color: var(--tb-cyan-dark); text-decoration: underline; text-underline-offset: 2px; border-radius: 6px; }
+      .submit-jump:hover { background: #e6f7fb; }
+      .submit-jump:focus-visible { outline: 2px solid var(--tb-cyan-dark); outline-offset: 1px; }
+      .submit-jump-hint { margin: 0 0 10px; font-size: 13.5px; font-weight: 600; color: var(--muted); }
       .declare-box { display: flex; gap: 12px; align-items: flex-start; margin-top: 16px; font-size: 15px; color: #26344a; line-height: 1.6; cursor: pointer; }
       .declare-box input { width: 21px; height: 21px; flex: 0 0 auto; margin-top: 3px; accent-color: var(--tb-cyan-dark); cursor: pointer; }
       .declare-lang-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 6px; }
@@ -4724,38 +4728,46 @@ html{scroll-behavior:smooth}
         var answeredTotal = counts.answered + counts.markedAnswered;
         var markedTotal = counts.marked + counts.markedAnswered;
         /* submit/pause modal: sections[] ho to har section ki row + Total, warna purani ek "Test" row */
-        var submitRowsHtml;
+        var submitRowsHtml, pauseRowsHtml;
         (function () {
-          function rowHtml(label, total, answered, notAnswered, marked, notVisited, bold) {
+          var JUMP_LBL = { notAnswered: "बिना जवाब वाले सवाल पर जाएँ", marked: "रिव्यू के लिए मार्क किए सवाल पर जाएँ", notVisited: "न देखे गए सवाल पर जाएँ" };
+          function jumpCell(n, secIdx, status, clickable) {
+            if (!clickable || n <= 0) return n;
+            return '<button class="submit-jump num" type="button" data-jump-sec="' + secIdx + '" data-jump-status="' + status + '" aria-label="' + JUMP_LBL[status] + '">' + n + '</button>';
+          }
+          function rowHtml(label, total, answered, notAnswered, marked, notVisited, bold, secIdx, clickable) {
             return '<tr' + (bold ? ' class="total-row"' : '') + '>' +
               '<td data-label="Section">' + esc(label) + '</td>' +
               '<td data-label="No. of questions" class="num">' + total + '</td>' +
               '<td data-label="Answered" class="num">' + answered + '</td>' +
-              '<td data-label="Not Answered" class="num">' + notAnswered + '</td>' +
-              '<td data-label="Marked for Review" class="num">' + marked + '</td>' +
-              '<td data-label="Not Visited" class="num">' + notVisited + '</td></tr>';
+              '<td data-label="Not Answered" class="num">' + jumpCell(notAnswered, secIdx, "notAnswered", clickable) + '</td>' +
+              '<td data-label="Marked for Review" class="num">' + jumpCell(marked, secIdx, "marked", clickable) + '</td>' +
+              '<td data-label="Not Visited" class="num">' + jumpCell(notVisited, secIdx, "notVisited", clickable) + '</td></tr>';
           }
-          if (getSections(t).length <= 1 && !t.sections) {
-            submitRowsHtml = rowHtml(singleSectionLabel(t), t.questions.length, answeredTotal, counts.notAnswered + counts.marked, markedTotal, counts.notVisited, false);
-            return;
-          }
-          var rows = "";
-          var tot = { total: 0, answered: 0, notAnswered: 0, marked: 0, notVisited: 0 };
-          getSections(t).forEach(function (sec) {
-            var c = { total: 0, answered: 0, notAnswered: 0, marked: 0, notVisited: 0 };
-            for (var pi = sec.from; pi <= sec.to && pi < t.questions.length; pi++) {
-              var st = palState(pi);
-              c.total++;
-              if (st === "answered" || st === "markedAnswered") c.answered++;
-              if (st === "notAnswered" || st === "marked") c.notAnswered++;
-              if (st === "marked" || st === "markedAnswered") c.marked++;
-              if (st === "notVisited") c.notVisited++;
+          function buildRows(clickable) {
+            if (getSections(t).length <= 1 && !t.sections) {
+              return rowHtml(singleSectionLabel(t), t.questions.length, answeredTotal, counts.notAnswered + counts.marked, markedTotal, counts.notVisited, false, -1, clickable);
             }
-            rows += rowHtml(sec.name, c.total, c.answered, c.notAnswered, c.marked, c.notVisited, false);
-            tot.total += c.total; tot.answered += c.answered; tot.notAnswered += c.notAnswered; tot.marked += c.marked; tot.notVisited += c.notVisited;
-          });
-          rows += rowHtml("Total", tot.total, tot.answered, tot.notAnswered, tot.marked, tot.notVisited, true);
-          submitRowsHtml = rows;
+            var rows = "";
+            var tot = { total: 0, answered: 0, notAnswered: 0, marked: 0, notVisited: 0 };
+            getSections(t).forEach(function (sec, k) {
+              var c = { total: 0, answered: 0, notAnswered: 0, marked: 0, notVisited: 0 };
+              for (var pi = sec.from; pi <= sec.to && pi < t.questions.length; pi++) {
+                var st = palState(pi);
+                c.total++;
+                if (st === "answered" || st === "markedAnswered") c.answered++;
+                if (st === "notAnswered" || st === "marked") c.notAnswered++;
+                if (st === "marked" || st === "markedAnswered") c.marked++;
+                if (st === "notVisited") c.notVisited++;
+              }
+              rows += rowHtml(sec.name, c.total, c.answered, c.notAnswered, c.marked, c.notVisited, false, k, clickable);
+              tot.total += c.total; tot.answered += c.answered; tot.notAnswered += c.notAnswered; tot.marked += c.marked; tot.notVisited += c.notVisited;
+            });
+            rows += rowHtml("Total", tot.total, tot.answered, tot.notAnswered, tot.marked, tot.notVisited, true, -1, clickable);
+            return rows;
+          }
+          submitRowsHtml = buildRows(true);
+          pauseRowsHtml = buildRows(false);
         })();
         function fmtMark(n) { return String(Math.round(n * 100) / 100); }
         var negVal = q.neg != null ? q.neg : t.negEach;
@@ -4826,6 +4838,7 @@ html{scroll-behavior:smooth}
             '<div class="modal-card">' +
               '<h2 class="modal-title">Submit your test</h2>' +
               '<div class="modal-body">' +
+                '<p class="submit-jump-hint">किसी संख्या पर क्लिक करें — उस तरह के पहले सवाल पर सीधे जाएँ।</p>' +
                 '<table class="tb-table resp-table"><thead><tr>' +
                   '<th>Section</th><th>No. of questions</th><th>Answered</th><th>Not Answered</th><th>Marked for Review</th><th>Not Visited</th>' +
                 '</tr></thead><tbody>' + submitRowsHtml + '</tbody></table>' +
@@ -4872,7 +4885,7 @@ html{scroll-behavior:smooth}
               '<div class="modal-body">' +
                 '<table class="tb-table resp-table"><thead><tr>' +
                   '<th>Section</th><th>No. of questions</th><th>Answered</th><th>Not Answered</th><th>Marked for Review</th><th>Not Visited</th>' +
-                '</tr></thead><tbody>' + submitRowsHtml + '</tbody></table>' +
+                '</tr></thead><tbody>' + pauseRowsHtml + '</tbody></table>' +
                 '<div class="modal-actions">' +
                   '<button class="outline-cyan-btn" id="btn-pause-tests" type="button">Tests</button>' +
                   '<button class="cyan-btn" id="btn-resume" type="button">Resume Test</button>' +
@@ -5000,6 +5013,31 @@ html{scroll-behavior:smooth}
           document.getElementById("submit-modal").hidden = true;
         });
         document.getElementById("btn-submit-final").addEventListener("click", function () { finishTest(false); });
+        /* submit summary jump (11 Dec 2026): modal ki kisi count par click —
+           us section ke us status wale pehle sawal par seedha jao. 0 wali
+           count button nahi hoti, isliye dead click nahi. */
+        document.getElementById("submit-modal").querySelectorAll("[data-jump-status]").forEach(function (b) {
+          b.addEventListener("click", function () {
+            var secIdx = parseInt(b.getAttribute("data-jump-sec"), 10);
+            var status = b.getAttribute("data-jump-status");
+            var secs = getSections(t);
+            var from = 0, to = t.questions.length - 1;
+            if (secIdx >= 0 && secs[secIdx]) { from = secs[secIdx].from; to = secs[secIdx].to; }
+            function jumpMatch(st) {
+              if (status === "notAnswered") return st === "notAnswered" || st === "marked";
+              if (status === "marked") return st === "marked" || st === "markedAnswered";
+              if (status === "notVisited") return st === "notVisited";
+              return false;
+            }
+            for (var pi = from; pi <= to && pi < t.questions.length; pi++) {
+              if (jumpMatch(palState(pi))) {
+                document.getElementById("submit-modal").hidden = true;
+                s.current = pi; s.view = "q"; renderQuestion();
+                return;
+              }
+            }
+          });
+        });
         saveProgress();
         if (keepScroll) window.scrollTo(0, scrollY); else window.scrollTo(0, 0);
       }
