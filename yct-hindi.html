@@ -342,6 +342,7 @@
       .bm-badge{display:inline-flex;align-items:center;gap:5px;margin:8px 0 0;background:#fff7e6;border:1px solid #f2c94c;color:#7a5b00;border-radius:999px;padding:4px 11px;font:600 13px "Hind",sans-serif;cursor:pointer}
       .bm-badge svg{width:14px;height:14px}
       [data-bm-sec-drill] svg{width:15px;height:15px}
+      [data-bm-ch-drill] svg{width:15px;height:15px}
       #btn-bm-retry svg{width:15px;height:15px}
       .tag-type { border: 1.5px solid #bcd8f5; color: var(--primary); font-size: 10.5px; font-weight: 800; letter-spacing: .05em; padding: 2px 8px; border-radius: 5px; }
       .cat-card h3 { margin: 1px 0 0; font-family: "Poppins", "Hind", sans-serif; font-size: 16px; font-weight: 600; line-height: 1.38; color: var(--ink); }
@@ -3985,6 +3986,8 @@ body.yct .yct-submit-sec:hover { background: #0A4634; }
         if (bd && !bd.disabled) { startBookmarkDrill(bd.getAttribute("data-bm-drill")); return; }
         var bds = t.closest("[data-bm-sec-drill]");
         if (bds && !bds.disabled) { startBookmarkDrillSection(bds.getAttribute("data-bm-sec-drill"), decodeURIComponent(bds.getAttribute("data-bm-sec") || "")); return; }
+        var bch = t.closest("[data-bm-ch-drill]");
+        if (bch && !bch.disabled) { startBookmarkDrillChapter(bch.getAttribute("data-bm-ch-drill")); return; }
         var bc = t.closest("[data-bm-clear]");
         if (bc && !bc.disabled) { bmClearPaper(bc.getAttribute("data-bm-clear")); return; }
         var sb = t.closest("[data-start]");
@@ -4864,7 +4867,7 @@ body.yct .yct-submit-sec:hover { background: #0A4634; }
         if (!idx.length) return null;
         var qs = idx.map(function (i) { return t.questions[i]; });
         var orig = idx.map(function (i) { return (t.__origIdx ? t.__origIdx[i] : i); });
-        return Object.assign({}, t, {
+        var rt = Object.assign({}, t, {
           id: t.id + "-wrong",
           questions: qs,
           minutes: Math.max(5, qs.length),
@@ -4874,6 +4877,8 @@ body.yct .yct-submit-sec:hover { background: #0A4634; }
           __srcId: (t.__srcId || t.id),
           __origIdx: orig
         });
+        if (t.__srcIds) rt.__srcIds = idx.map(function (i) { return t.__srcIds[i]; });
+        return rt;
       }
       function startWrongRetry(r, t) {
         var rt = wrongRetryTest(r, t);
@@ -4911,6 +4916,7 @@ body.yct .yct-submit-sec:hover { background: #0A4634; }
       }
       function bmSave(m) { try { localStorage.setItem("erBookmarks", JSON.stringify(m)); } catch (e) {} }
       function bmKey(t, i) {
+        if (t && t.__srcIds && t.__srcIds[i]) return { pid: t.__srcIds[i], qi: (t.__origIdx ? t.__origIdx[i] : i) };
         return { pid: (t && t.__srcId) || (t && t.id) || "", qi: (t && t.__origIdx) ? t.__origIdx[i] : i };
       }
       function bmHas(pid, qi) {
@@ -5081,6 +5087,72 @@ body.yct .yct-submit-sec:hover { background: #0A4634; }
           });
           startTest(bt, "practice", null, "both");
         });
+      }
+      /* कमज़ोर अध्याय के बुकमार्क: YCT Result/Analysis par "सबसे ज़्यादा
+         गलती" wale अध्याय के bookmark kiye sawalon ki seedhi drill.
+         Ek अध्याय ke kai भाग (part tests) hote hain — drill un sab
+         papers ke bookmark jodti hai (retryOnly — history me nahi
+         jati). Bookmark toggle sahi paper par lage, isliye drill test
+         me __srcIds (har sawal ka asal paper) + __origIdx rehte hain;
+         bmKey __srcIds ko pehle dekhta hai. Us अध्याय me 0 bookmark
+         ho to button dikhta hi nahi. */
+      function bmCountInYctChapter(chapterKey) {
+        var m = bmLoad(), n = 0;
+        CATEGORIES.forEach(function (c) {
+          var ch = yctChapterOfId(c.id);
+          if (!ch || ch.chapter !== chapterKey) return;
+          n += (m[c.id] || []).length;
+        });
+        return n;
+      }
+      function bmWorstChapterBtnHtml(worst) {
+        if (!worst || !worst.key) return "";
+        var n = bmCountInYctChapter(worst.key);
+        if (!n) return "";
+        return '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px;">' +
+          '<button class="outline-cyan-btn" type="button" data-bm-ch-drill="' + esc(worst.key) + '">' + TB_ICONS.bookmark + ' ' + esc(worst.label) + ' के बुकमार्क फिर से <span class="num">(' + n + ')</span></button></div>';
+      }
+      function startBookmarkDrillChapter(chapterKey) {
+        if (!erRequireLogin(function () { startBookmarkDrillChapter(chapterKey); })) return;
+        var m = bmLoad(), pairs = [];
+        CATEGORIES.forEach(function (c) {
+          var ch = yctChapterOfId(c.id);
+          if (!ch || ch.chapter !== chapterKey) return;
+          var arr = (m[c.id] || []).slice().sort(function (a, b) { return a - b; });
+          if (arr.length) pairs.push({ pid: c.id, idx: arr });
+        });
+        if (!pairs.length) { renderHome(); return; }
+        var label = "";
+        pairs.forEach(function (p) { var t0 = getTest(p.pid); if (t0 && !label) label = yctChapterLabel({ c: { name: t0.name } }); });
+        var pids = pairs.map(function (p) { return p.pid; });
+        var step = 0;
+        (function loadNext() {
+          if (step >= pids.length) {
+            var qs = [], srcIds = [], origIdx = [], src0 = null;
+            pairs.forEach(function (p) {
+              var src = getTest(p.pid);
+              if (!src || !src.questions) return;
+              if (!src0) src0 = src;
+              p.idx.forEach(function (qi) {
+                if (qi >= 0 && qi < src.questions.length) { qs.push(src.questions[qi]); srcIds.push(p.pid); origIdx.push(qi); }
+              });
+            });
+            if (!qs.length || !src0) { renderHome(); return; }
+            var bt = Object.assign({}, src0, {
+              id: "yct-" + chapterKey + "-bm",
+              questions: qs,
+              minutes: Math.max(5, qs.length),
+              sections: [{ name: "बुकमार्क · " + label, from: 0, to: qs.length - 1 }],
+              name: label + " — बुकमार्क",
+              retryOnly: true,
+              __srcIds: srcIds,
+              __origIdx: origIdx
+            });
+            startTest(bt, "practice", null, "both");
+            return;
+          }
+          ensureTestData(pids[step], function (ok) { if (!ok) { renderHome(); return; } step++; loadNext(); });
+        })();
       }
 
       function dailyQuizKey(d) {
@@ -5253,10 +5325,10 @@ body.yct .yct-submit-sec:hover { background: #0A4634; }
             var _rst = sectionStats(t, r, { from: 0, to: t.questions.length - 1 });
             var _rSub = yctSubjectChapterStats(_rch.kind);
             var _rWorstCh = _rSub.worst;
-            if (!_rWorstCh && _rst.wrong > 0) _rWorstCh = { label: yctChapterLabel({ c: { name: t.name } }), wrong: _rst.wrong, acc: _rst.acc };
+            if (!_rWorstCh && _rst.wrong > 0) _rWorstCh = { key: _rch.chapter, label: yctChapterLabel({ c: { name: t.name } }), wrong: _rst.wrong, acc: _rst.acc };
             resultChapterHtml = '<section class="tb-card yct-weak"><h3>अध्याय-वार स्कोर</h3>' +
               '<div class="yct-weak-row"><span>' + esc(yctChapterLabel({ c: { name: t.name } })) + '</span><span><span class="num">' + _rst.attempted + '/' + _rst.q + '</span> attempt · सही <span class="num">' + _rst.correct + '</span> · <b class="num">' + _rst.wrong + '</b> गलत · एक्यूरेसी <span class="num">' + _rst.acc + '%</span></span></div>' +
-              (_rWorstCh ? '<p class="worst-line">इस विषय में अब तक सबसे ज़्यादा गलती: <b>' + esc(_rWorstCh.label) + '</b> — <span class="num">' + _rWorstCh.wrong + '</span> गलत · एक्यूरेसी <span class="num">' + (_rWorstCh.acc == null ? '—' : _rWorstCh.acc + '%') + '</span></p>' : '<p class="yct-note">इस विषय में अभी कोई attempt नहीं — टेस्ट देकर आएँ।</p>') +
+              (_rWorstCh ? '<p class="worst-line">इस विषय में अब तक सबसे ज़्यादा गलती: <b>' + esc(_rWorstCh.label) + '</b> — <span class="num">' + _rWorstCh.wrong + '</span> गलत · एक्यूरेसी <span class="num">' + (_rWorstCh.acc == null ? '—' : _rWorstCh.acc + '%') + '</span></p>' + bmWorstChapterBtnHtml(_rWorstCh) : '<p class="yct-note">इस विषय में अभी कोई attempt नहीं — टेस्ट देकर आएँ।</p>') +
               '</section>';
           }
         }
@@ -5428,7 +5500,7 @@ body.yct .yct-submit-sec:hover { background: #0A4634; }
                 '<td data-label="Accuracy" class="num">' + (b.acc == null ? '—' : b.acc + '%') + '</td></tr>';
             }).join("");
             var _worstChLine = _sub.worst
-              ? '<p class="worst-line">सबसे ज़्यादा गलती: <b>' + esc(_sub.worst.label) + '</b> — <span class="num">' + _sub.worst.wrong + '</span> गलत · एक्यूरेसी <span class="num">' + (_sub.worst.acc == null ? '—' : _sub.worst.acc + '%') + '</span></p>' : '';
+              ? '<p class="worst-line">सबसे ज़्यादा गलती: <b>' + esc(_sub.worst.label) + '</b> — <span class="num">' + _sub.worst.wrong + '</span> गलत · एक्यूरेसी <span class="num">' + (_sub.worst.acc == null ? '—' : _sub.worst.acc + '%') + '</span></p>' + bmWorstChapterBtnHtml(_sub.worst) : '';
             chapterSummaryHtml = '<section class="tb-card yct-weak"><h3>इस अध्याय का सार (Chapter Summary)</h3>' +
               '<div class="yct-weak-row"><span>' + esc(_cs.label || _ch.subject) + '</span><span><span class="num">' + _cs.tests + '</span> टेस्ट · <span class="num">' + erFmt(_cs.questions) + '</span> सवाल</span></div>' +
               (_cs.attempted
