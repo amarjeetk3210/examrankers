@@ -4332,7 +4332,7 @@ body.yct .yct-submit-sec:hover { background: #0A4634; }
         });
         var rows = Object.keys(byCh).map(function (k) {
           var b = byCh[k];
-          return { label: b.label, attempted: b.attempted, acc: b.attempted ? Math.round(b.correct / b.attempted * 100) : 0 };
+          return { key: k, label: b.label, attempted: b.attempted, acc: b.attempted ? Math.round(b.correct / b.attempted * 100) : 0 };
         }).filter(function (x) { return x.attempted >= 10; });
         rows.sort(function (a, b) { return a.acc - b.acc || b.attempted - a.attempted; });
         return rows.slice(0, 3);
@@ -5500,7 +5500,7 @@ body.yct .yct-submit-sec:hover { background: #0A4634; }
           var weak = yctWeakChapters();
           weakChaptersHtml = '<section class="tb-card yct-weak"><h3>कमज़ोर अध्याय (Weak Chapters)</h3>' +
             (weak.length
-              ? weak.map(function (w) { return '<div class="yct-weak-row"><span>' + esc(w.label) + '</span><span><span class="num">' + w.attempted + '</span> सवाल · <b class="num">' + w.acc + '%</b></span></div>'; }).join("") +
+              ? weak.map(function (w) { return '<div class="yct-weak-row"><span>' + esc(w.label) + '</span><span><span class="num">' + w.attempted + '</span> सवाल · <b class="num">' + w.acc + '%</b></span></div>' + bmWorstChapterBtnHtml(w); }).join("") +
                 '<p class="yct-note">सिर्फ़ आपके अपने attempts से — कम से कम 10 सवाल वाले अध्याय।</p>'
               : (yctHasAttempts()
                 ? '<p class="yct-note">आपने टेस्ट दिए हैं, पर किसी अध्याय में अभी 10 सवाल पूरे नहीं हुए — कमज़ोर अध्याय तभी दिखेंगे जब किसी अध्याय में कम से कम 10 सवाल attempt किए हों।</p>'
