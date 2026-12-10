@@ -332,6 +332,8 @@
       .card-ic svg { width: 21px; height: 21px; }
       .card-tags { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
       .tag-free { background: var(--teal-soft); color: var(--teal); font-size: 11px; font-weight: 800; letter-spacing: .06em; padding: 3px 9px; border-radius: 5px; }
+      .bm-badge{display:inline-flex;align-items:center;gap:5px;margin:8px 0 0;background:#fff7e6;border:1px solid #f2c94c;color:#7a5b00;border-radius:999px;padding:4px 11px;font:600 13px "Hind",sans-serif;cursor:pointer}
+      .bm-badge svg{width:14px;height:14px}
       .tag-type { border: 1.5px solid #bcd8f5; color: var(--primary); font-size: 10.5px; font-weight: 800; letter-spacing: .05em; padding: 2px 8px; border-radius: 5px; }
       .cat-card h3 { margin: 1px 0 0; font-family: "Poppins", "Hind", sans-serif; font-size: 16px; font-weight: 600; line-height: 1.38; color: var(--ink); }
       .card-date { display: flex; align-items: center; gap: 6px; margin: 0; font-size: 13px; font-weight: 600; color: var(--muted); }
@@ -2934,7 +2936,7 @@ body.yct .yct-submit-sec:hover { background: #0A4634; }
             '<h3>' + esc(c.name) + ' <span class="tag-free">FREE</span><span class="tag-type">' + (/similar/i.test(c.en || "") ? "MEMORY-BASED" : "ORIGINAL PAPER") + '</span></h3>' +
             '<p class="test-meta">' + meta + '</p>' +
             '<span class="test-lang">' + icTranslate + (c.enOnly ? 'English only' : (c.hiOnly ? 'Hindi only' : 'Hindi + English · Bilingual')) + '</span>' +
-            testSectionLineHtml(c);
+            testSectionLineHtml(c) + bmBadgeHtml(c);
           if (prog) {
             var pctDone = prog.total ? Math.round(prog.answered / prog.total * 100) : 0;
             return '<article class="test-row"' + yctAttrs + '>' + main +
@@ -4142,6 +4144,7 @@ body.yct .yct-submit-sec:hover { background: #0A4634; }
         var attempted = 0, correct = 0, wrong = 0, skipped = 0, score = 0, time = 0, effQ = 0;
         for (var i = sec.from; i <= sec.to && i < t.questions.length; i++) {
           var q = t.questions[i];
+          if (!q) continue; /* unloaded paper: questions sparse array hai */
           if (q.del) continue;
           effQ++;
           if (r.qTimes && r.qTimes[i]) time += r.qTimes[i];
@@ -4851,6 +4854,14 @@ body.yct .yct-submit-sec:hover { background: #0A4634; }
         else { a.splice(j, 1); if (a.length) m[pid] = a; else delete m[pid]; }
         bmSave(m);
         return j === -1;
+      }
+      /* series page test card par bookmark badge: is paper ke
+         bookmark kiye sawalon ki ginti; dabane par wahi bookmark
+         drill khulti hai (data-bm-drill delegation). */
+      function bmBadgeHtml(c) {
+        var n = c && c.id ? (bmLoad()[c.id] || []).length : 0;
+        if (!n) return "";
+        return '<button class="bm-badge" type="button" data-bm-drill="' + esc(c.id) + '" title="बुकमार्क किए सवालों की प्रैक्टिस करें">' + TB_ICONS.bookmark + '<span><span class="num">' + n + '</span> बुकमार्क</span></button>';
       }
       function bookmarksHtml() {
         var m = bmLoad();
@@ -6181,6 +6192,7 @@ body.yct .yct-submit-sec:hover { background: #0A4634; }
               '<span class="bar-track" style="display:block;"><span class="bar-fill" style="width:' + pct + '%;background:var(--tb-cyan)"></span></span>' +
               '<p class="attempted-date">सही: <span class="num">' + r.correct + '</span> · गलत: <span class="num">' + r.wrong + '</span> · Accuracy: <span class="num">' + r.accuracy + '%</span> · समय: <span class="num">' + fmtClock(r.timeUsed) + '</span></p>' +
               attemptSectionLineHtml(r, t) +
+              maxTimeLineHtml(t, r) +
             '</div>' +
             '<div class="attempted-actions">' +
               '<button class="outline-cyan-btn" type="button" data-att-reattempt="' + ri + '">Reattempt</button>' +
