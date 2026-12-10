@@ -1349,6 +1349,8 @@
 .er-cat-card .er-cat-counts b{color:#141a24}
       .er-cat-card .er-bm-pill{margin-left:auto;display:inline-flex;align-items:center;gap:4px;background:#fff7e6;border:1px solid #f2c94c;color:#7a5b00;border-radius:999px;padding:2px 9px;font:700 12px "Hind",sans-serif;white-space:nowrap}
       .er-cat-card .er-bm-pill svg{width:13px;height:13px}
+      .er-sec-chip .er-bm-pill{display:inline-flex;align-items:center;gap:3px;background:#fff7e6;border:1px solid #f2c94c;color:#7a5b00;border-radius:999px;padding:1px 7px;font:700 11.5px "Hind",sans-serif;white-space:nowrap;margin-left:5px;vertical-align:1px}
+      .er-sec-chip .er-bm-pill svg{width:12px;height:12px}
       .how{grid-template-columns:repeat(3,1fr)}
       @media(max-width:1000px){.how{grid-template-columns:repeat(2,1fr)}}
       @media(max-width:520px){.how{grid-template-columns:1fr}}
@@ -3301,14 +3303,14 @@ body.yct .yct-submit-sec:hover { background: #0A4634; }
             EXAM_CATALOG.forEach(function (cat) { cat.exams.forEach(function (d) { if (d.key === key) def = d; }); });
             if (!def) return;
             var chips = SECTION_DATA[key].map(function (s) {
-              return '<button class="er-sec-chip" type="button" data-er-sec="' + key + '|' + escAttr(s[0]) + '">' + esc(s[0]) + ' · <span class="num">' + erFmt(s[1]) + '</span>/पेपर</button>';
+              return '<button class="er-sec-chip" type="button" data-er-sec="' + key + '|' + escAttr(s[0]) + '">' + esc(s[0]) + ' · <span class="num">' + erFmt(s[1]) + '</span>/पेपर' + bmSecPillHtml(bmCountInSection(items, s[0])) + '</button>';
             }).join("");
             cards += '<div class="er-sec-card"><h3>' + esc(def.title) + '</h3><p><span class="num">' + items.length + '</span> पेपर · सेक्शन चुनो, उस सेक्शन के पेपर खुलेंगे</p><div class="er-sec-chips">' + chips + '</div></div>';
           });
           var yctItems = byExam.ycthin;
           if (yctItems && yctItems.length) {
             var yctChips = yctSubjectChapterCounts().map(function (s) {
-              return '<button class="er-sec-chip" type="button" data-er-sec="ycthin|' + s.kind + '">' + esc(s.subject) + ' · <span class="num">' + s.tests + '</span> टेस्ट</button>';
+              return '<button class="er-sec-chip" type="button" data-er-sec="ycthin|' + s.kind + '">' + esc(s.subject) + ' · <span class="num">' + s.tests + '</span> टेस्ट' + bmSecPillHtml(bmCountYctSubject(yctItems, s.kind)) + '</button>';
             }).join("");
             cards += '<div class="er-sec-card"><h3>सामान्य विज्ञान (हिंदी)</h3><p><span class="num">' + yctItems.length + '</span> टेस्ट · विषय चुनो, उसके अध्याय खुलेंगे</p><div class="er-sec-chips">' + yctChips + '</div></div>';
           }
@@ -3319,7 +3321,7 @@ body.yct .yct-submit-sec:hover { background: #0A4634; }
             EXAM_CATALOG.forEach(function (cat) { cat.exams.forEach(function (d) { if (d.key === key) def = d; }); });
             if (!def) return;
             var chips = examSectionsOrdered(pyqBankExam(key)).map(function (s) {
-              return '<button class="er-sec-chip" type="button" data-er-sec="' + key + '|' + escAttr(s[0]) + '">' + esc(s[0]) + ' · <span class="num">' + erFmt(s[1]) + '</span> सवाल</button>';
+              return '<button class="er-sec-chip" type="button" data-er-sec="' + key + '|' + escAttr(s[0]) + '">' + esc(s[0]) + ' · <span class="num">' + erFmt(s[1]) + '</span> सवाल' + bmSecPillHtml(bmCountPaperSubject(items, s[0])) + '</button>';
             }).join("");
             cards += '<div class="er-sec-card"><h3>' + esc(def.title) + '</h3><p>हर विषय का अपना अलग पेपर — विषय चुनो, उसके पेपर खुलेंगे</p><div class="er-sec-chips">' + chips + '</div></div>';
           });
@@ -4893,6 +4895,58 @@ body.yct .yct-submit-sec:hover { background: #0A4634; }
       /* series page test card par bookmark badge: is paper ke
          bookmark kiye sawalon ki ginti; dabane par wahi bookmark
          drill khulti hai (data-bm-drill delegation). */
+
+        /* section chip par bookmark pill: is section ke andar bookmark
+           kiye sawalon ki ginti — sirf user ke apne browser ka data
+           (bmLoad), koi dusre student ka data nahi. SECTION_DATA exams
+           mein sirf un papers se gin-ti jinki section range verified
+           hai (getSections se 2+ sections milein); range na mile to
+           gin-ti nahi — kam ginna, galat ginne se behtar. YCT mein
+           subject kind se, CDS/NDA mein paper ke subject se. 0 ho to
+           pill dikhta hi nahi. */
+        function bmSecPillHtml(n) {
+          if (!n) return "";
+          return '<span class="er-bm-pill">' + TB_ICONS.bookmark + '<span class="num">' + n + '</span> बुकमार्क</span>';
+        }
+        function bmCountInSection(items, secName) {
+          var m = bmLoad(), n = 0;
+          (items || []).forEach(function (it) {
+            var t = it.c || it;
+            var arr = m[t.id];
+            if (!arr || !arr.length) return;
+            var secs = getSections(t);
+            if (!secs || !secs.length) return;
+            if (secs.length === 1 && secs[0].name === "Test") return; // section pata nahi (mixed paper) — gin-ti nahi
+            var sec = null;
+            secs.forEach(function (s) { if (s.name === secName) sec = s; });
+            if (!sec) return;
+            arr.forEach(function (qi) { if (qi >= sec.from && qi <= sec.to) n++; });
+          });
+          return n;
+        }
+        function bmCountYctSubject(items, kind) {
+          var m = bmLoad(), n = 0;
+          (items || []).forEach(function (it) {
+            var t = it.c || it;
+            var arr = m[t.id];
+            if (!arr || !arr.length) return;
+            var ch = yctChapterOfId(t.id);
+            if (!ch || ch.kind !== kind) return;
+            n += arr.length;
+          });
+          return n;
+        }
+        function bmCountPaperSubject(items, subj) {
+          var m = bmLoad(), n = 0;
+          (items || []).forEach(function (it) {
+            var t = it.c || it;
+            var arr = m[t.id];
+            if (!arr || !arr.length) return;
+            if (paperSubjectName(t.id) !== subj) return;
+            n += arr.length;
+          });
+          return n;
+        }
       function bmBadgeHtml(c) {
         var n = c && c.id ? (bmLoad()[c.id] || []).length : 0;
         if (!n) return "";
