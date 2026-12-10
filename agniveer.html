@@ -940,6 +940,15 @@
       .tool-btn:hover { border-color: var(--tb-cyan); color: var(--tb-cyan-dark); }
       .tool-btn svg { width: 17px; height: 17px; flex: 0 0 auto; }
       .tool-btn.is-on { background: #e6f7fb; border-color: var(--tb-cyan); color: var(--tb-cyan-dark); }
+      .tool-btn:disabled { opacity: .45; cursor: default; }
+      .font-btn { font-weight: 800; padding-left: 9px; padding-right: 9px; }
+      /* Question font size (A- / A+): 0 chhota, 1 samanya, 2 bada — test screen */
+      .player-page[data-qfont="0"] .q-text { font-size: 17px; }
+      .player-page[data-qfont="0"] .opt, .player-page[data-qfont="0"] .opt-row { font-size: 15px; }
+      .player-page[data-qfont="0"] .q-en-inline, .player-page[data-qfont="0"] .q-en, .player-page[data-qfont="0"] .opt-en-inline { font-size: 14.5px; }
+      .player-page[data-qfont="2"] .q-text { font-size: 22px; }
+      .player-page[data-qfont="2"] .opt, .player-page[data-qfont="2"] .opt-row { font-size: 18.5px; }
+      .player-page[data-qfont="2"] .q-en-inline, .player-page[data-qfont="2"] .q-en, .player-page[data-qfont="2"] .opt-en-inline { font-size: 18px; }
       .tool-text-btn {
         appearance: none; border: 0; background: transparent; cursor: pointer; font: inherit;
         font-weight: 700; font-size: 14.5px; color: #42526a; padding: 8px 8px; min-height: 42px;
@@ -3652,6 +3661,7 @@ html{scroll-behavior:smooth}
                   '<li>टेस्ट के दौरान page refresh या browser back न करें। फिर भी अधूरा टेस्ट home page से resume कर सकते हैं — progress इसी browser में save रहता है।</li>' +
                   '<li>Next / Previous बटन से सवालों के बीच जाएँ; क्वेश्चन पैलेट से किसी भी सवाल पर सीधे जा सकते हैं।</li>' +
                   '<li>कीबोर्ड से भी टेस्ट दे सकते हैं — <b>1–5</b> या <b>A–E</b> से विकल्प चुनें, <b>←</b>/<b>→</b> या <b>P</b>/<b>N</b> से सवाल बदलें, <b>M</b> से रिव्यू के लिए मार्क करें, <b>X</b> से जवाब हटाएँ।</li>' +
+                  '<li>सवाल का अक्षर छोटा-बड़ा करना हो तो टेस्ट स्क्रीन पर <b>A-</b> / <b>A+</b> बटन या कीबोर्ड पर <b>+</b> / <b>-</b> दबाएँ — आपकी पसंद इसी browser में save रहती है।</li>' +
                   '<li>संदेह वाले सवाल को “रिव्यू के लिए मार्क” करके बाद में देख सकते हैं।</li>' +
                   (t.langLock
                     ? '<li>' + (t.langLock === "hi" ? 'इस संस्करण में सवाल केवल हिंदी में दिखेंगे (आकृति-आधारित सवाल English में हो सकते हैं)।' : 'इस संस्करण में सभी सवाल केवल English में ही दिखेंगे।') + '</li>'
@@ -4111,7 +4121,7 @@ html{scroll-behavior:smooth}
 
       /* Keyboard shortcuts — test screen (CBT-style): 1-5 / A-E option,
          ArrowRight/N agla sawal, ArrowLeft/P pichhla sawal, M mark for
-         review, X/Backspace clear response. Sirf test chal raha ho, q view ho,
+         review, X/Backspace clear response, +/- font size. Sirf test chal raha ho, q view ho,
          koi modal khula na ho aur focus kisi input me na ho tabhi. */
       document.addEventListener("keydown", function (e) {
         if (!session || session.finished || session.paused) return;
@@ -4150,6 +4160,8 @@ html{scroll-behavior:smooth}
           if (s.mode === "practice") s.checked[i] = false;
           renderQuestion(true);
         }
+        if (k === "+" || k === "=") { qFontStep(1); return; }
+        if (k === "-" || k === "_") { qFontStep(-1); return; }
       });
 
       /* ================= PLAYER SHARED (test + solutions) ================= */
@@ -4794,6 +4806,8 @@ html{scroll-behavior:smooth}
                 '<button class="tool-btn' + (_bkOn ? ' is-on' : '') + '" id="btn-bookmark" type="button">' + TB_ICONS.bookmark + (_bkOn ? 'बुकमार्क ✓' : 'बुकमार्क') + '</button>' +
                 '<button class="tool-btn" id="btn-mark-next" type="button">Mark for Review &amp; Next</button>' +
                 '<button class="tool-text-btn" id="btn-clear" type="button">' + TB_ICONS.cross + 'Clear Response</button>' +
+                '<button class="tool-btn font-btn" id="btn-font-dec" type="button" title="अक्षर छोटा करें" aria-label="अक्षर छोटा करें">A-</button>' +
+                '<button class="tool-btn font-btn" id="btn-font-inc" type="button" title="अक्षर बड़ा करें" aria-label="अक्षर बड़ा करें">A+</button>' +
                 '<button class="tool-text-btn" id="btn-report-test" type="button">' + TB_ICONS.flag + ((s.reports && s.reports[i]) ? 'Reported' : 'Report') + '</button>' +
               '</span>' +
             '</div>' +
@@ -4803,7 +4817,7 @@ html{scroll-behavior:smooth}
         }
 
         app.innerHTML =
-          '<div class="player-page">' +
+          '<div class="player-page" data-qfont="' + qFontGet() + '">' +
           playerTopbarHtml(t, s.rating, s.mode === "practice" ? "प्रैक्टिस मोड" : "एग्ज़ाम मोड") +
           '<div class="q-prog" role="progressbar" aria-label="Answered ' + ansCount + ' of ' + t.questions.length + ' questions" aria-valuemin="0" aria-valuemax="' + t.questions.length + '" aria-valuenow="' + ansCount + '" title="Answered ' + ansCount + '/' + t.questions.length + '"><span style="width:' + ansPct + '%"></span></div>' +
           sectionsStripHtml(lang, t.langLock, s.filter, [
@@ -4831,7 +4845,7 @@ html{scroll-behavior:smooth}
             '<span class="footer-time">Total Time Left: <b class="num" id="footer-time-val">' + fmtClock(s.timeLeft) + '</b></span>' +
             '<button class="foot-btn foot-light" id="btn-qpaper" type="button">Question Paper</button>' +
             '<button class="foot-btn foot-submit" id="btn-submit-side" type="button">Submit Test</button>' +
-            '<span class="kbd-hint">कीबोर्ड: <kbd>1</kbd>–<kbd>5</kbd> विकल्प · <kbd>←</kbd> पिछला · <kbd>→</kbd> अगला · <kbd>M</kbd> रिव्यू के लिए मार्क · <kbd>X</kbd> जवाब हटाएँ</span>' +
+            '<span class="kbd-hint">कीबोर्ड: <kbd>1</kbd>–<kbd>5</kbd> विकल्प · <kbd>←</kbd> पिछला · <kbd>→</kbd> अगला · <kbd>M</kbd> रिव्यू के लिए मार्क · <kbd>X</kbd> जवाब हटाएँ · <kbd>+</kbd>/<kbd>-</kbd> अक्षर छोटा-बड़ा</span>' +
           '</footer>' +
 
           '<div class="modal-overlay" id="submit-modal" hidden role="dialog" aria-modal="true" aria-label="Submit your test">' +
@@ -4995,6 +5009,11 @@ html{scroll-behavior:smooth}
           if (s.mode === "practice") s.checked[s.current] = false;
           renderQuestion(true);
         });
+        var fontDecBtn = document.getElementById("btn-font-dec");
+        if (fontDecBtn) fontDecBtn.addEventListener("click", function () { qFontStep(-1); });
+        var fontIncBtn = document.getElementById("btn-font-inc");
+        if (fontIncBtn) fontIncBtn.addEventListener("click", function () { qFontStep(1); });
+        qFontApply(qFontGet());
         document.getElementById("btn-prev").addEventListener("click", function () {
           if (s.current > 0) { s.current--; s.view = "q"; renderQuestion(); }
         });
@@ -5169,6 +5188,18 @@ html{scroll-behavior:smooth}
         try { var s = JSON.parse(localStorage.getItem("erBookmarks") || "null"); return (s && typeof s === "object") ? s : {}; } catch (e) { return {}; }
       }
       function bmSave(m) { try { localStorage.setItem("erBookmarks", JSON.stringify(m)); } catch (e) {} }
+      /* Question font size: 0 chhota / 1 samanya / 2 bada — erQFont me save,
+         test screen par A- / A+ button ya + / - key se badle. */
+      function qFontGet() { try { var v = parseInt(localStorage.getItem("erQFont"), 10); return (v === 0 || v === 1 || v === 2) ? v : 1; } catch (e) { return 1; } }
+      function qFontSet(v) { v = Math.max(0, Math.min(2, v)); try { localStorage.setItem("erQFont", String(v)); } catch (e) {} return v; }
+      function qFontApply(v) {
+        var pp = document.querySelector(".player-page");
+        if (pp) pp.setAttribute("data-qfont", String(v));
+        var d = document.getElementById("btn-font-dec"), u = document.getElementById("btn-font-inc");
+        if (d) d.disabled = (v <= 0);
+        if (u) u.disabled = (v >= 2);
+      }
+      function qFontStep(d) { qFontApply(qFontSet(qFontGet() + d)); }
       function bmKey(t, i) {
         if (t && t.__srcIds && t.__srcIds[i]) return { pid: t.__srcIds[i], qi: (t.__origIdx ? t.__origIdx[i] : i) };
         return { pid: (t && t.__srcId) || (t && t.id) || "", qi: (t && t.__origIdx) ? t.__origIdx[i] : i };
