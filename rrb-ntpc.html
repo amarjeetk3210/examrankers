@@ -6400,6 +6400,33 @@ html{scroll-behavior:auto}
         var co = t.closest("[data-custom-open]");
         if (co && !co.disabled) { renderCustomBuilder(); return; }
         if (t.closest("[data-custom-back]")) { renderHome(); return; }
+        var qso = t.closest("[data-qs-open-page]");
+        if (qso && !qso.disabled) { renderQSearch(); return; }
+        if (t.closest("[data-qs-back]")) { renderHome(); return; }
+        var qst = t.closest("[data-qs-open]");
+        if (qst && !qst.disabled) {
+          renderInstructions(qst.getAttribute("data-qs-open")); return;
+        }
+        var qsa = t.closest("[data-qs-ans]");
+        if (qsa && !qsa.disabled) {
+          var qp = String(qsa.getAttribute("data-qs-ans")).split(":");
+          var qRow = qsa.closest(".er-qs-row");
+          var qBox = qRow ? qRow.querySelector(".er-qs-sol") : null;
+          if (qBox && !qBox.hidden) {
+            qBox.hidden = true; qsa.textContent = "जवाब देखो"; return;
+          }
+          qsa.disabled = true; qsa.textContent = "खुल रहा है…";
+          ensureTestData(qp[0], function (ok) {
+            qsa.disabled = false;
+            var cat = ok ? findCat(qp[0]) : null;
+            var qq = cat && cat.questions ? cat.questions[+qp[1]] : null;
+            if (!qq || !qBox) { qsa.textContent = "जवाब देखो"; return; }
+            qBox.innerHTML = detailedSolHtml(qq, false, qq.ee);
+            qBox.hidden = false;
+            qsa.textContent = "जवाब छिपाओ";
+          });
+          return;
+        }
         var plo = t.closest("[data-plan-open]");
         if (plo && !plo.disabled) { renderPlan(); return; }
         if (t.closest("[data-plan-back]")) { renderHome(); return; }
@@ -9173,7 +9200,8 @@ html{scroll-behavior:auto}
           '<h2>अपना टेस्ट खुद बनाओ</h2>' +
           '<p>परीक्षा या विषय चुनो, सवाल और समय तय करो — टेस्ट तुम्हारे हिसाब से बनेगा।</p>' +
           '<p style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-primary" type="button" data-custom-open>टेस्ट बनाओ</button>' +
-          '<button class="btn btn-ghost" type="button" data-plan-open>अध्ययन योजना</button></p>' +
+          '<button class="btn btn-ghost" type="button" data-plan-open>अध्ययन योजना</button>' +
+          '<button class="btn btn-ghost" type="button" data-qs-open-page>सवाल खोजो</button></p>' +
           '</section>';
       }
       function customChip(group, value, label, on) {
@@ -10118,6 +10146,153 @@ html{scroll-behavior:auto}
           '<p><button class="btn btn-ghost" type="button" data-plan-back>' +
           "← वापस जाएँ</button></p>" + body + "</div>";
         window.scrollTo(0, 0);
+      }
+      /* सवाल खोज (11 Dec 2026): परीक्षा चुनो, शब्द लिखो — उस परीक्षा
+         के सभी टेस्टों के सवालों में खोज। सूची assets/qs/<exam>.js से
+         सिर्फ़ चुनी परीक्षा की आती है, पेज हल्का रहता है। */
+      var ER_QSEARCH = 1;
+      var erQsState = { exam: "cgl", q: "", loading: {}, failed: {} };
+      function qsIndex(exam) { return window["__ER_QS_" + exam] || null; }
+      function qsLoad(exam, cb) {
+        if (qsIndex(exam)) { cb(true); return; }
+        if (erQsState.loading[exam]) {
+          erQsState.loading[exam].push(cb); return;
+        }
+        erQsState.loading[exam] = [cb];
+        var s = document.createElement("script");
+        s.src = "assets/qs/" + exam + ".js";
+        s.onload = function () {
+          var q = erQsState.loading[exam] || [];
+          delete erQsState.loading[exam];
+          q.forEach(function (f) { f(!!qsIndex(exam)); });
+        };
+        s.onerror = function () {
+          var q = erQsState.loading[exam] || [];
+          delete erQsState.loading[exam];
+          erQsState.failed[exam] = 1;
+          q.forEach(function (f) { f(false); });
+        };
+        document.head.appendChild(s);
+      }
+      function qsHighlight(text, terms) {
+        var out = esc(text);
+        terms.forEach(function (term) {
+          if (!term) return;
+          var low = out.toLowerCase(), at = low.indexOf(term);
+          if (at < 0) return;
+          out = out.slice(0, at) + "<mark>" +
+            out.slice(at, at + term.length) + "</mark>" +
+            out.slice(at + term.length);
+        });
+        return out;
+      }
+      function qsResultsHtml() {
+        var exam = erQsState.exam, idx = qsIndex(exam);
+        if (!idx) {
+          return erQsState.failed[exam]
+            ? "<p>सवाल सूची नहीं खुली। फिर कोशिश करो।</p>"
+            : "<p>सवाल सूची खुल रही है, थोड़ा इंतज़ार करो…</p>";
+        }
+        var terms = erQsState.q.toLowerCase().split(/\s+/)
+          .filter(function (w) { return w.length >= 2; });
+        if (!terms.length) {
+          return "<p>ऊपर शब्द लिखो — इस परीक्षा के <b class=\"num\">" +
+            erFmt(idx.n) + "</b> सवालों में खोज होगी।</p>";
+        }
+        var hits = [];
+        for (var i = 0; i < idx.rows.length; i++) {
+          var r = idx.rows[i];
+          var hay = (r[2] + " " + r[3]).toLowerCase(), ok = true;
+          for (var j = 0; j < terms.length; j++) {
+            if (hay.indexOf(terms[j]) < 0) { ok = false; break; }
+          }
+          if (ok) hits.push(r);
+        }
+        if (!hits.length) {
+          return "<p>कोई सवाल नहीं मिला। दूसरा शब्द लिखकर देखो।</p>";
+        }
+        var shown = hits.slice(0, 50);
+        var html = "<p><b class=\"num\">" + erFmt(hits.length) +
+          "</b> सवाल मिले" +
+          (hits.length > shown.length
+            ? " — पहले <b class=\"num\">" + shown.length + "</b> दिख रहे हैं, शब्द और लिखकर खोज छोटी करो"
+            : "") + "।</p>";
+        html += shown.map(function (r) {
+          var testId = idx.tests[r[0]];
+          var cat = findCat(testId);
+          var qText = qsHighlight(r[2], terms);
+          if (r[3] && r[3] !== r[2]) {
+            qText += ' <span class="lang-slash" aria-hidden="true">/</span> ' +
+              '<span lang="en">' + qsHighlight(r[3], terms) + "</span>";
+          }
+          return '<div class="er-qs-row" style="padding:12px 0;' +
+            'border-bottom:1px solid var(--line)">' +
+            "<p style=\"margin:0 0 6px\">" + qText + "</p>" +
+            '<p style="margin:0 0 8px"><b>' +
+            esc(cat ? cat.name : testId) + '</b> · सवाल <span class="num">' +
+            (r[1] + 1) + "</span></p>" +
+            '<span style="display:flex;gap:6px;flex-wrap:wrap">' +
+            '<button type="button" class="btn btn-primary" data-qs-ans="' +
+            esc(testId).replace(/"/g, "&quot;") + ":" + r[1] +
+            '">जवाब देखो</button>' +
+            '<button type="button" class="btn btn-ghost" data-qs-open="' +
+            esc(testId).replace(/"/g, "&quot;") +
+            '">टेस्ट खोलो</button></span>' +
+            '<div class="er-qs-sol" hidden></div></div>';
+        }).join("");
+        return html;
+      }
+      function qsPaintResults() {
+        var box = document.getElementById("er-qs-results");
+        if (box) box.innerHTML = qsResultsHtml();
+      }
+      function renderQSearch() {
+        if (!erRequireLogin(function () { renderQSearch(); })) return;
+        var exams = customExamList();
+        if (!exams.some(function (e) { return e.key === erQsState.exam; }) &&
+            exams.length) erQsState.exam = exams[0].key;
+        var opts = exams.map(function (e) {
+          return '<option value="' + esc(e.key) + '"' +
+            (e.key === erQsState.exam ? " selected" : "") + ">" +
+            esc(e.title) + " · " + erFmt(e.qs) + " सवाल</option>";
+        }).join("");
+        app.innerHTML =
+          '<div class="wrap" style="max-width:820px;margin:0 auto;padding:16px">' +
+          '<p><button class="btn btn-ghost" type="button" data-qs-back>' +
+          "← वापस जाएँ</button></p>" +
+          '<section class="tb-card" aria-label="सवाल खोजो">' +
+          "<h2>सवाल खोजो</h2>" +
+          "<p>परीक्षा चुनो और शब्द लिखो — उस परीक्षा के सभी टेस्टों के " +
+          "सवालों में खोज होगी, हिंदी या English दोनों में।</p>" +
+          '<p><label>परीक्षा<br><select id="er-qs-exam" ' +
+          'style="max-width:100%;padding:8px">' + opts + "</select></label></p>" +
+          '<p><input id="er-qs-input" type="search" value="' +
+          esc(erQsState.q).replace(/"/g, "&quot;") + '" ' +
+          'placeholder="शब्द लिखो — जैसे: प्रकाश संश्लेषण / photosynthesis" ' +
+          'aria-label="सवाल खोजने का शब्द" ' +
+          'style="width:100%;box-sizing:border-box;padding:10px"></p>' +
+          '<div id="er-qs-results"></div>' +
+          "</section></div>";
+        window.scrollTo(0, 0);
+        qsPaintResults();
+        qsLoad(erQsState.exam, function () { qsPaintResults(); });
+        var sel = document.getElementById("er-qs-exam");
+        if (sel) sel.addEventListener("change", function () {
+          erQsState.exam = sel.value;
+          delete erQsState.failed[sel.value];
+          qsPaintResults();
+          qsLoad(sel.value, function () { qsPaintResults(); });
+        });
+        var inp = document.getElementById("er-qs-input");
+        if (inp) {
+          var timer = null;
+          inp.addEventListener("input", function () {
+            erQsState.q = inp.value;
+            clearTimeout(timer);
+            timer = setTimeout(qsPaintResults, 200);
+          });
+          inp.focus();
+        }
       }
       function renderResult(r, t) {
         saveLastResult(r);
