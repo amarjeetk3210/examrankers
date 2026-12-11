@@ -4930,6 +4930,66 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
           '<p class="yct-note">' + lines.join("<br>") +
           " सिर्फ़ आपके इस attempt के आँकड़े हैं।</p></section>";
       }
+      /* gati banam sateekta (11 Dec 2026): jawab diye sawalon ko samay
+         ke beech-wale ank (median) se tez/dheeme me baant kar dono ki
+         sateekta — apne hi qTimes se. */
+      var ER_SPEED = 1;
+      function speedHtml(r, t) {
+        if (!r || !t || !Array.isArray(t.questions) || !Array.isArray(r.qTimes)) return "";
+        var rows = [];
+        t.questions.forEach(function (q, i) {
+          if (q.del) return;
+          var a = (r.answers && typeof r.answers[i] === "number") ? r.answers[i] : -1;
+          var qt = (typeof r.qTimes[i] === "number" && r.qTimes[i] > 0) ? r.qTimes[i] : 0;
+          if (a === -1 || qt <= 0) return;
+          rows.push({ qt: qt, ok: a === q.a });
+        });
+        if (rows.length < 10) return "";
+        var times = rows.map(function (x) { return x.qt; }).sort(function (a, b) { return a - b; });
+        var med = times[Math.floor(times.length / 2)];
+        var fast = rows.filter(function (x) { return x.qt <= med; });
+        var slow = rows.filter(function (x) { return x.qt > med; });
+        if (fast.length < 3 || slow.length < 3) return "";
+        function stat(list) {
+          var ok = list.filter(function (x) { return x.ok; }).length;
+          var sum = list.reduce(function (s, x) { return s + x.qt; }, 0);
+          return { n: list.length, ok: ok, acc: Math.round(ok / list.length * 100),
+                   avg: Math.round(sum / list.length) };
+        }
+        var f = stat(fast), s = stat(slow);
+        var veryFastWrong = rows.filter(function (x) { return x.qt <= 10 && !x.ok; }).length;
+        var verySlowOk = rows.filter(function (x) { return x.qt >= med * 2 && x.ok; }).length;
+        function rowHtml(label, st) {
+          var col = st.acc < 50 ? "#e23b3b" : (st.acc < 75 ? "#f2b705" : "#12a150");
+          return '<div class="half-q"><span class="half-lbl" style="flex-basis:150px">' + label +
+            '</span><span class="half-track"><span class="half-fill" style="display:block;width:' +
+            st.acc + '%;background:' + col + '"></span></span>' +
+            '<span class="half-val num">' + st.ok + "/" + st.n + " सही · " + st.acc +
+            "% · औसत " + st.avg + " सेकंड</span></div>";
+        }
+        var lines = [];
+        if (f.acc + 15 <= s.acc)
+          lines.push("⚠️ तेज़ जवाबों की सटीकता धीमे जवाबों से <b class=\"num\">" + (s.acc - f.acc) +
+            "</b> अंक कम है — जल्दी में अंदाज़ा लग रहा है; हर सवाल को थोड़ा और पढ़कर जवाब दें, अंक बढ़ेंगे।");
+        else if (s.acc + 15 <= f.acc)
+          lines.push("⚠️ धीमे जवाबों की सटीकता तेज़ जवाबों से <b class=\"num\">" + (f.acc - s.acc) +
+            "</b> अंक कम है — ज़्यादा देर सोचने से फ़ायदा नहीं हो रहा; अटके सवाल को छोड़कर आगे बढ़ें, अंत में लौटें।");
+        else if (f.acc >= 80 && s.acc >= 80)
+          lines.push("गति और सटीकता दोनों मज़बूत हैं — यही संतुलन असली परीक्षा में रखना है।");
+        else if (f.acc < 50 && s.acc < 50)
+          lines.push("दोनों तरफ़ सटीकता कम है — पहले धीरे-धीरे सही करना सीखें, गति अपने आप आएगी।");
+        else
+          lines.push("गति और सटीकता का संतुलन ठीक है — किसी एक तरफ़ बड़ी कमज़ोरी नहीं दिख रही।");
+        if (veryFastWrong >= 3)
+          lines.push("<b class=\"num\">" + veryFastWrong + "</b> सवाल <b class=\"num\">10</b> सेकंड के अंदर गलत हुए — ये पढ़े बिना लगाए अंदाज़े लगते हैं; इतनी जल्दी जवाब देने से बचें।");
+        if (verySlowOk >= 3)
+          lines.push("<b class=\"num\">" + verySlowOk + "</b> सवाल बहुत देर लगाकर सही हुए — इनके छोटे तरीके (shortcut) सीखने से समय बचेगा।");
+        return '<section class="tb-card"><h2>गति बनाम सटीकता — तेज़ जवाब और धीमे जवाब</h2>' +
+          rowHtml('तेज़ जवाब (<span class="num">' + med + "</span> सेकंड तक)", f) +
+          rowHtml('धीमे जवाब (<span class="num">' + med + "</span> सेकंड से ज़्यादा)", s) +
+          '<p class="yct-note">' + lines.join("<br>") +
+          " सिर्फ़ आपके इस attempt के आँकड़े हैं।</p></section>";
+      }
       function ansChangeHtml(r, t) {
         if (!Array.isArray(r.firstAns) || !Array.isArray(r.changes)) return "";
         var changed = 0, gain = 0, loss = 0, totalChanges = 0;
@@ -8142,6 +8202,7 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
           halfHtml(r, t) +
           timeSplitHtml(r, t) +
           progressHtml(r, t) +
+          speedHtml(r, t) +
           ansChangeHtml(r, t) +
           slowestHtml(t, r) +
           origSectionTableHtml(t, r) +
