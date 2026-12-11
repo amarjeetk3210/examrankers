@@ -4829,6 +4829,73 @@ html{scroll-behavior:auto}
           '<p class="yct-note">' + lines.join("<br>") +
           " सिर्फ़ आपके इस attempt के आँकड़े हैं।</p></section>";
       }
+      /* lagataar sahi-galat ki lay (11 Dec 2026): sawal-kram me sabse
+         lambi sahi/galat ladi aur galat ladi ke baad wapsi — apne hi
+         answers se. Chhoda sawal ladi tod deta hai. */
+      var ER_STREAK = 1;
+      function streakHtml(r, t) {
+        if (!r || !t || !Array.isArray(t.questions)) return "";
+        var total = 0, att = 0, correct = 0, wrong = 0;
+        var bestC = { len: 0, from: 0, to: 0 }, bestW = { len: 0, from: 0, to: 0 };
+        var curKind = 0, curLen = 0, curFrom = 0;
+        var wrongRuns2 = 0, recoveries = 0, pendingWrongRun = 0;
+        function closeRun(endIdx) {
+          if (curKind === 1 && curLen > bestC.len)
+            bestC = { len: curLen, from: curFrom, to: endIdx };
+          if (curKind === -1) {
+            if (curLen > bestW.len)
+              bestW = { len: curLen, from: curFrom, to: endIdx };
+            if (curLen >= 2) { wrongRuns2++; pendingWrongRun = curLen; }
+          }
+        }
+        t.questions.forEach(function (q, i) {
+          if (!q || q.del) return;
+          total++;
+          var a = (r.answers && typeof r.answers[i] === "number") ? r.answers[i] : -1;
+          if (a === -1) { closeRun(i - 1); curKind = 0; curLen = 0; pendingWrongRun = 0; return; }
+          att++;
+          var kind = (a === q.a) ? 1 : -1;
+          if (kind === 1) correct++; else wrong++;
+          if (kind === curKind) { curLen++; }
+          else {
+            closeRun(i - 1);
+            if (kind === 1 && pendingWrongRun >= 2) recoveries++;
+            pendingWrongRun = 0;
+            curKind = kind; curLen = 1; curFrom = i;
+          }
+        });
+        closeRun(t.questions.length - 1);
+        if (total < 20 || att < 10) return "";
+        if (bestC.len < 3 && bestW.len < 3) return "";
+        function bar(lbl, len, from, to, col) {
+          var pct = att > 0 ? Math.round(len / att * 100) : 0;
+          return '<div class="half-q"><span class="half-lbl" style="flex-basis:150px">' + lbl +
+            '</span><span class="half-track"><span class="half-fill" style="display:block;width:' +
+            Math.max(pct, 4) + '%;background:' + col + '"></span></span>' +
+            '<span class="half-val num">' + len + " सवाल (सवाल " + (from + 1) + "–" + (to + 1) + ")</span></div>";
+        }
+        var rows = "";
+        if (bestC.len > 0) rows += bar("सबसे लंबी सही लड़ी", bestC.len, bestC.from, bestC.to, "#12a150");
+        if (bestW.len > 0) rows += bar("सबसे लंबी गलत लड़ी", bestW.len, bestW.from, bestW.to, "#e23b3b");
+        var lines = [];
+        lines.push("जवाब दिए <b class=\"num\">" + att + "</b> सवालों में सही <b class=\"num\">" +
+          correct + "</b>, गलत <b class=\"num\">" + wrong + "</b> — सवालों के क्रम में लड़ी गिनी गई है, छोड़ा सवाल लड़ी तोड़ देता है।");
+        if (bestW.len >= 4)
+          lines.push("⚠️ सवाल <b class=\"num\">" + (bestW.from + 1) + "–" + (bestW.to + 1) +
+            "</b> में लगातार <b class=\"num\">" + bestW.len +
+            "</b> गलत हुए — यहीं लय टूटी। दो गलत लगातार हों तो अगला आसान सवाल चुनकर लय वापस लाएँ, कठिन सवाल पर अटके न रहें।");
+        else if (bestW.len <= 2 && bestC.len >= 5)
+          lines.push("गलत लड़ी छोटी रही और सही लड़ी लंबी — लय पूरे पेपर में बनी रही, यही आदत बनाए रखें।");
+        if (wrongRuns2 >= 1)
+          lines.push("<b class=\"num\">" + wrongRuns2 + "</b> बार दो या ज़्यादा गलत लगातार हुए, उनमें से <b class=\"num\">" +
+            recoveries + "</b> बार अगले ही जवाब से सही की वापसी हुई" +
+            (recoveries >= wrongRuns2 ? " — वापसी की आदत मज़बूत है।" : " — गलत के बाद तुरंत वापसी का अभ्यास करें।"));
+        if (bestC.len < 3 && att >= 15)
+          lines.push("सही की लंबी लड़ी बनी ही नहीं — शुरुआत में आसान सवाल पहले चुनें ताकि लय बने, फिर कठिन सवालों पर जाएँ।");
+        return '<section class="tb-card"><h2>लगातार सही-गलत की लय</h2>' + rows +
+          '<p class="yct-note">' + lines.join("<br>") +
+          " सिर्फ़ आपके इस attempt के आँकड़े हैं।</p></section>";
+      }
       function ansChangeHtml(r, t) {
         if (!Array.isArray(r.firstAns) || !Array.isArray(r.changes)) return "";
         var changed = 0, gain = 0, loss = 0, totalChanges = 0;
@@ -8043,6 +8110,7 @@ html{scroll-behavior:auto}
           progressHtml(r, t) +
           speedHtml(r, t) +
           skippedHtml(r, t) +
+          streakHtml(r, t) +
           ansChangeHtml(r, t) +
           slowestHtml(t, r) +
           origSectionTableHtml(t, r) +
