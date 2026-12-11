@@ -6771,6 +6771,329 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
         v.byCat[v.q.cat].total++;
         if (ok) v.byCat[v.q.cat].ok++;
       }
+      /* विज्ञान अभ्यास (12 Dec 2026): सारे सवाल यहीं लिखे हैं,
+         हर सवाल के साथ हिंदी में व्याख्या भी यहीं है।
+         हर सवाल: [star, sawaal, sahi, galat1, galat2, galat3, vyakhya]
+         star: 0 aasan, 1 madhyam, 2 kathin */
+      var ER_SCI = 1;
+      var ER_SCI_CATS = ["भौतिकी", "रसायन विज्ञान", "जीव विज्ञान", "मानव शरीर", "पर्यावरण", "अंतरिक्ष और तकनीक", "मिश्रित"];
+      var ER_SCI_LEVELS = ["आसान", "मध्यम", "कठिन"];
+      var ER_SCI_BANK = {
+              "भौतिकी": [
+                      [0, "बल का SI मात्रक क्या है?", "न्यूटन", "जूल", "वाट", "पास्कल", "बल का SI मात्रक न्यूटन है; जूल कार्य का और वाट शक्ति का मात्रक है।"],
+                      [0, "निर्वात में प्रकाश की चाल लगभग कितनी है?", "3 × 10⁸ मीटर/सेकंड", "3 × 10⁶ मीटर/सेकंड", "1500 मीटर/सेकंड", "340 मीटर/सेकंड", "निर्वात में प्रकाश की चाल लगभग 3 × 10⁸ मीटर प्रति सेकंड होती है।"],
+                      [0, "सामान्य दाब पर पानी कितने तापमान पर उबलता है?", "100°C", "90°C", "80°C", "120°C", "सामान्य वायुमंडलीय दाब पर पानी 100°C पर उबलता है।"],
+                      [0, "विद्युत धारा का मात्रक क्या है?", "ऐम्पियर", "वोल्ट", "ओम", "वाट", "विद्युत धारा ऐम्पियर में मापी जाती है; वोल्ट विभवांतर का मात्रक है।"],
+                      [1, "कार्य का SI मात्रक क्या है?", "जूल", "न्यूटन", "पास्कल", "ऐम्पियर", "कार्य और ऊर्जा दोनों का SI मात्रक जूल है।"],
+                      [1, "ध्वनि किसमें संचरित नहीं होती?", "निर्वात", "हवा", "पानी", "लोहा", "ध्वनि को माध्यम चाहिए, इसलिए निर्वात में ध्वनि संचरित नहीं होती।"],
+                      [1, "ओम के नियम का सही रूप कौन-सा है?", "V = IR", "V = I/R", "V = R/I", "V = I + R", "ओम के नियम के अनुसार विभवांतर V = धारा I × प्रतिरोध R होता है।"],
+                      [1, "आवर्धक काँच में कौन-सा लेंस उपयोग होता है?", "उत्तल लेंस", "अवतल लेंस", "समतल दर्पण", "उत्तल दर्पण", "आवर्धक काँच उत्तल लेंस होता है, जो वस्तु का बड़ा प्रतिबिंब बनाता है।"],
+                      [2, "पृथ्वी से पलायन वेग लगभग कितना है?", "11.2 किमी/सेकंड", "7.9 किमी/सेकंड", "9.8 किमी/सेकंड", "3 किमी/सेकंड", "पृथ्वी का पलायन वेग लगभग 11.2 किलोमीटर प्रति सेकंड है।"],
+                      [2, "दाब का SI मात्रक क्या है?", "पास्कल", "न्यूटन", "जूल", "वाट", "दाब का SI मात्रक पास्कल है, जो एक न्यूटन प्रति वर्ग मीटर के बराबर है।"],
+                      [2, "श्रेणीक्रम में जुड़े प्रतिरोधों का तुल्य प्रतिरोध कैसा होता है?", "सभी प्रतिरोधों के योग के बराबर", "सबसे छोटे प्रतिरोध के बराबर", "हमेशा शून्य", "प्रतिरोधों के गुणनफल के बराबर", "श्रेणीक्रम में तुल्य प्रतिरोध सभी प्रतिरोधों के योग के बराबर होता है।"],
+                      [2, "प्रकाश के अपवर्तन का नियम किसके नाम से जाना जाता है?", "स्नेल", "न्यूटन", "हाइगेन्स", "फैराडे", "अपवर्तन का नियम स्नेल के नियम के नाम से जाना जाता है।"]
+              ],
+              "रसायन विज्ञान": [
+                      [0, "पानी का रासायनिक सूत्र क्या है?", "H₂O", "CO₂", "O₂", "H₂O₂", "पानी का सूत्र H₂O है — दो हाइड्रोजन और एक ऑक्सीजन परमाणु।"],
+                      [0, "अम्लीय विलयन का pH मान कितना होता है?", "7 से कम", "7", "7 से अधिक", "हमेशा 14", "अम्लीय विलयन का pH 7 से कम, उदासीन का 7 और क्षारीय का 7 से अधिक होता है।"],
+                      [0, "सोने का रासायनिक प्रतीक क्या है?", "Au", "Ag", "Fe", "Pb", "सोने का प्रतीक Au है; Ag चाँदी का प्रतीक है।"],
+                      [0, "साँस छोड़ने में कौन-सी गैस अधिक निकलती है?", "कार्बन डाइऑक्साइड", "ऑक्सीजन", "नाइट्रोजन", "हाइड्रोजन", "साँस छोड़ने में कार्बन डाइऑक्साइड की मात्रा बढ़ जाती है।"],
+                      [1, "साधारण नमक का रासायनिक नाम क्या है?", "सोडियम क्लोराइड", "सोडियम कार्बोनेट", "पोटैशियम क्लोराइड", "कैल्शियम क्लोराइड", "साधारण नमक सोडियम क्लोराइड (NaCl) है।"],
+                      [1, "अम्ल और क्षार की अभिक्रिया से क्या बनता है?", "लवण और पानी", "केवल गैस", "केवल धातु", "केवल ऑक्सीजन", "अम्ल + क्षार → लवण + पानी, इसे उदासीनीकरण कहते हैं।"],
+                      [1, "इलेक्ट्रॉन पर कौन-सा आवेश होता है?", "ऋणात्मक", "धनात्मक", "कोई आवेश नहीं", "दोनों", "इलेक्ट्रॉन पर ऋणात्मक आवेश होता है; प्रोटॉन पर धनात्मक।"],
+                      [1, "आवर्त सारणी का प्रारंभिक रूप किसने दिया था?", "मेंदलीव", "डाल्टन", "बोहर", "रदरफोर्ड", "मेंदलीव ने तत्वों को परमाणु द्रव्यमान के क्रम में रखकर आवर्त सारणी दी थी।"],
+                      [2, "एक मोल में कणों की संख्या लगभग कितनी होती है?", "6.022 × 10²³", "6.022 × 10²²", "3 × 10⁸", "1.6 × 10⁻¹⁹", "एक मोल में लगभग 6.022 × 10²³ कण होते हैं, इसे अवोगाद्रो संख्या कहते हैं।"],
+                      [2, "ऑक्सीकरण में पदार्थ क्या करता है?", "इलेक्ट्रॉन त्यागता है", "इलेक्ट्रॉन ग्रहण करता है", "प्रोटॉन त्यागता है", "न्यूट्रॉन ग्रहण करता है", "इलेक्ट्रॉन त्यागना ऑक्सीकरण और इलेक्ट्रॉन ग्रहण करना अपचयन है।"],
+                      [2, "जल की कठोरता मुख्यतः किन आयनों से होती है?", "कैल्शियम और मैग्नीशियम", "सोडियम और पोटैशियम", "लोहा और ताँबा", "जस्ता और सीसा", "कैल्शियम और मैग्नीशियम के लवण जल को कठोर बनाते हैं।"],
+                      [2, "सिरके में कौन-सा अम्ल होता है?", "ऐसीटिक अम्ल", "साइट्रिक अम्ल", "लैक्टिक अम्ल", "टार्टरिक अम्ल", "सिरके में ऐसीटिक अम्ल होता है; नींबू में साइट्रिक अम्ल होता है।"]
+              ],
+              "जीव विज्ञान": [
+                      [0, "जीवन की मूलभूत इकाई क्या है?", "कोशिका", "ऊतक", "अंग", "परमाणु", "कोशिका सभी जीवों की संरचनात्मक और क्रियात्मक इकाई है।"],
+                      [0, "प्रकाश संश्लेषण में पौधे कौन-सी गैस छोड़ते हैं?", "ऑक्सीजन", "कार्बन डाइऑक्साइड", "नाइट्रोजन", "हाइड्रोजन", "प्रकाश संश्लेषण में पौधे कार्बन डाइऑक्साइड लेकर ऑक्सीजन छोड़ते हैं।"],
+                      [0, "आनुवंशिक जानकारी मुख्यतः किसमें होती है?", "DNA", "प्रोटीन", "वसा", "शर्करा", "DNA में आनुवंशिक जानकारी संचित रहती है।"],
+                      [0, "पत्तियों का हरा रंग किससे होता है?", "क्लोरोफिल", "हीमोग्लोबिन", "मेलानिन", "कैरोटीन", "क्लोरोफिल नामक वर्णक पत्तियों को हरा रंग देता है।"],
+                      [1, "कोशिका का ऊर्जा-घर किसे कहते हैं?", "माइटोकॉन्ड्रिया", "राइबोसोम", "केंद्रक", "गॉल्जी काय", "माइटोकॉन्ड्रिया में ऊर्जा (ATP) बनती है, इसलिए इसे ऊर्जा-घर कहते हैं।"],
+                      [1, "प्रोटीन का निर्माण मुख्यतः कहाँ होता है?", "राइबोसोम", "लाइसोसोम", "रिक्तिका", "क्लोरोप्लास्ट", "राइबोसोम प्रोटीन संश्लेषण का स्थल है।"],
+                      [1, "कौन-सा रक्त समूह सार्वभौमिक दाता कहलाता है?", "O ऋणात्मक", "AB धनात्मक", "A धनात्मक", "B ऋणात्मक", "O ऋणात्मक रक्त लगभग सभी को दिया जा सकता है, इसलिए यह सार्वभौमिक दाता है।"],
+                      [1, "इंसुलिन किस ग्रंथि से स्रावित होता है?", "अग्न्याशय", "यकृत", "थायरॉइड", "अधिवृक्क", "इंसुलिन अग्न्याशय की बीटा कोशिकाओं से स्रावित होता है।"],
+                      [2, "आनुवंशिकी का जनक किसे माना जाता है?", "ग्रेगर मेंडल", "चार्ल्स डार्विन", "लुई पाश्चर", "रॉबर्ट हुक", "मटर के प्रयोगों के कारण ग्रेगर मेंडल को आनुवंशिकी का जनक माना जाता है।"],
+                      [2, "मानव कोशिका में सामान्यतः कितने गुणसूत्र होते हैं?", "46", "23", "44", "48", "मानव की कायिक कोशिका में 46 गुणसूत्र (23 जोड़े) होते हैं।"],
+                      [2, "कोशिका की आत्मघाती थैली किसे कहते हैं?", "लाइसोसोम", "राइबोसोम", "केंद्रक", "माइटोकॉन्ड्रिया", "लाइसोसोम में पाचक एंजाइम होते हैं, इसलिए इसे आत्मघाती थैली कहते हैं।"],
+                      [2, "कोशिका में ऊर्जा की मुद्रा किसे कहते हैं?", "ATP", "DNA", "RNA", "ग्लूकोज़", "ATP कोशिका में ऊर्जा का मुख्य वाहक है, इसलिए इसे ऊर्जा की मुद्रा कहते हैं।"]
+              ],
+              "मानव शरीर": [
+                      [0, "मानव हृदय में कितने कक्ष होते हैं?", "4", "2", "3", "5", "मानव हृदय में चार कक्ष होते हैं — दो अलिंद और दो निलय।"],
+                      [0, "मानव शरीर की सबसे लंबी हड्डी कौन-सी है?", "फीमर (जाँघ की हड्डी)", "ह्यूमरस", "टिबिया", "रीढ़ की हड्डी", "जाँघ की हड्डी फीमर शरीर की सबसे लंबी और मजबूत हड्डी है।"],
+                      [0, "रक्त का लाल रंग किससे होता है?", "हीमोग्लोबिन", "प्लाज़्मा", "श्वेत रक्त कोशिका", "बिंबाणु", "लाल रक्त कोशिकाओं में मौजूद हीमोग्लोबिन रक्त को लाल रंग देता है।"],
+                      [0, "श्वसन का मुख्य अंग कौन-सा है?", "फेफड़े", "यकृत", "गुर्दा", "प्लीहा", "फेफड़ों में ऑक्सीजन और कार्बन डाइऑक्साइड का विनिमय होता है।"],
+                      [1, "कौन-सा रक्त समूह सार्वभौमिक ग्राही कहलाता है?", "AB धनात्मक", "O ऋणात्मक", "A ऋणात्मक", "B धनात्मक", "AB धनात्मक व्यक्ति सभी समूहों का रक्त ले सकता है।"],
+                      [1, "हड्डियों के लिए सूर्य के प्रकाश से कौन-सा विटामिन बनता है?", "विटामिन D", "विटामिन A", "विटामिन C", "विटामिन K", "त्वचा में सूर्य के प्रकाश से विटामिन D बनता है, जो हड्डियों के लिए ज़रूरी है।"],
+                      [1, "मानव शरीर का सामान्य तापमान लगभग कितना है?", "37°C", "35°C", "39°C", "40°C", "मानव शरीर का सामान्य तापमान लगभग 37°C होता है।"],
+                      [1, "रक्त को छानकर मूत्र बनाने का काम कौन करता है?", "गुर्दा", "यकृत", "हृदय", "फेफड़े", "गुर्दे रक्त को छानकर अपशिष्ट पदार्थ मूत्र के रूप में बाहर निकालते हैं।"],
+                      [2, "वयस्क मानव शरीर में कुल कितनी हड्डियाँ होती हैं?", "206", "306", "106", "256", "वयस्क मानव शरीर में 206 हड्डियाँ होती हैं।"],
+                      [2, "शरीर की सबसे छोटी हड्डी कौन-सी है?", "स्टेपीज़ (कान में)", "फीमर", "पसली", "उँगली की हड्डी", "कान में स्थित स्टेपीज़ शरीर की सबसे छोटी हड्डी है।"],
+                      [2, "सामान्य रक्तचाप लगभग कितना माना जाता है?", "120/80 mmHg", "140/90 mmHg", "100/60 mmHg", "160/100 mmHg", "सामान्य रक्तचाप लगभग 120/80 mmHg माना जाता है।"],
+                      [2, "सोचने-समझने का मुख्य भाग मस्तिष्क का कौन-सा हिस्सा है?", "सेरिब्रम (प्रमस्तिष्क)", "सेरिबेलम", "मेडुला", "पॉन्स", "सेरिब्रम सोच, स्मृति और निर्णय का मुख्य केंद्र है।"]
+              ],
+              "पर्यावरण": [
+                      [0, "ओज़ोन परत हमें किससे बचाती है?", "पराबैंगनी किरणों से", "दृश्य प्रकाश से", "ध्वनि से", "वर्षा से", "ओज़ोन परत सूर्य की हानिकारक पराबैंगनी किरणों को रोकती है।"],
+                      [0, "मुख्य ग्रीनहाउस गैस कौन-सी है?", "कार्बन डाइऑक्साइड", "ऑक्सीजन", "नाइट्रोजन", "आर्गन", "कार्बन डाइऑक्साइड प्रमुख ग्रीनहाउस गैस है जो पृथ्वी को गर्म करती है।"],
+                      [0, "पेड़ मुख्यतः कौन-सी गैस छोड़ते हैं?", "ऑक्सीजन", "कार्बन डाइऑक्साइड", "मीथेन", "ओज़ोन", "प्रकाश संश्लेषण में पेड़ ऑक्सीजन छोड़ते हैं।"],
+                      [0, "जल चक्र में वाष्प का द्रव बनना क्या कहलाता है?", "संघनन", "वाष्पन", "अवक्षेपण", "संग्रह", "जलवाष्प के ठंडा होकर बूंद बनने को संघनन कहते हैं।"],
+                      [1, "अम्ल वर्षा मुख्यतः किन गैसों से होती है?", "सल्फर डाइऑक्साइड और नाइट्रोजन ऑक्साइड", "ऑक्सीजन और नाइट्रोजन", "कार्बन डाइऑक्साइड और मीथेन", "हीलियम और आर्गन", "सल्फर डाइऑक्साइड और नाइट्रोजन ऑक्साइड वर्षा जल को अम्लीय बनाते हैं।"],
+                      [1, "पश्चिमी घाट किसके लिए प्रसिद्ध है?", "जैव विविधता हॉटस्पॉट", "रेगिस्तान", "हिमनद", "ज्वालामुखी", "पश्चिमी घाट विश्व के प्रमुख जैव विविधता हॉटस्पॉट में से एक है।"],
+                      [1, "ओज़ोन परत के क्षय के लिए मुख्य ज़िम्मेदार गैस कौन-सी है?", "CFC", "ऑक्सीजन", "नाइट्रोजन", "हाइड्रोजन", "क्लोरोफ्लोरोकार्बन (CFC) ओज़ोन परत को नुकसान पहुँचाती है।"],
+                      [1, "इनमें से नवीकरणीय ऊर्जा स्रोत कौन-सा है?", "सौर ऊर्जा", "कोयला", "पेट्रोल", "प्राकृतिक गैस", "सौर ऊर्जा नवीकरणीय है, जबकि कोयला और पेट्रोल सीमित हैं।"],
+                      [2, "क्योटो प्रोटोकॉल किससे संबंधित है?", "ग्रीनहाउस गैसों में कमी", "ओज़ोन संरक्षण", "वन संरक्षण", "समुद्री प्रदूषण", "क्योटो प्रोटोकॉल ग्रीनहाउस गैसों के उत्सर्जन में कमी से संबंधित है।"],
+                      [2, "जल प्रदूषण मापने में BOD क्या दर्शाता है?", "जैव रासायनिक ऑक्सीजन माँग", "जैविक ऑक्सीजन भंडार", "मूल ऑक्सीजन घनत्व", "जैव ऑक्सीजन वितरण", "BOD यानी जैव रासायनिक ऑक्सीजन माँग, अधिक BOD अधिक प्रदूषण दर्शाता है।"],
+                      [2, "झील में पोषक तत्व बढ़ने से शैवाल फैलना क्या कहलाता है?", "यूट्रोफिकेशन", "संघनन", "अपक्षय", "वाष्पन", "पोषक तत्वों की अधिकता से शैवाल बढ़ने को यूट्रोफिकेशन कहते हैं।"],
+                      [2, "रामसर स्थल किससे संबंधित हैं?", "आर्द्रभूमि", "पर्वत", "रेगिस्तान", "वन", "रामसर स्थल अंतरराष्ट्रीय महत्व की आर्द्रभूमियाँ होती हैं।"]
+              ],
+              "अंतरिक्ष और तकनीक": [
+                      [0, "सूर्य क्या है?", "एक तारा", "एक ग्रह", "एक उपग्रह", "एक धूमकेतु", "सूर्य हमारे सौर मंडल का केंद्रीय तारा है।"],
+                      [0, "चंद्रमा क्या है?", "पृथ्वी का प्राकृतिक उपग्रह", "एक ग्रह", "एक तारा", "एक क्षुद्रग्रह", "चंद्रमा पृथ्वी का एकमात्र प्राकृतिक उपग्रह है।"],
+                      [0, "ISRO का मुख्यालय कहाँ है?", "बेंगलुरु", "दिल्ली", "हैदराबाद", "चेन्नई", "भारतीय अंतरिक्ष अनुसंधान संगठन (ISRO) का मुख्यालय बेंगलुरु में है।"],
+                      [0, "सूर्य से दूरी के क्रम में पृथ्वी कौन-सा ग्रह है?", "तीसरा", "दूसरा", "चौथा", "पाँचवाँ", "बुध और शुक्र के बाद पृथ्वी सूर्य से तीसरा ग्रह है।"],
+                      [1, "लाल ग्रह किसे कहते हैं?", "मंगल", "शुक्र", "बृहस्पति", "शनि", "मंगल की सतह पर आयरन ऑक्साइड के कारण वह लाल दिखता है।"],
+                      [1, "चंद्रयान-3 चंद्रमा पर किस वर्ष उतरा?", "2023", "2019", "2021", "2024", "चंद्रयान-3 का विक्रम लैंडर 23 अगस्त 2023 को चंद्रमा के दक्षिणी ध्रुव क्षेत्र में उतरा।"],
+                      [1, "प्रकाश वर्ष किसका मात्रक है?", "दूरी", "समय", "चाल", "ऊर्जा", "प्रकाश वर्ष दूरी का मात्रक है — प्रकाश द्वारा एक वर्ष में तय दूरी।"],
+                      [1, "GPS किस पर आधारित है?", "उपग्रहों पर", "रेडियो तरंगों के टावर पर", "चुंबकीय कंपास पर", "सोनार पर", "GPS उपग्रहों से मिले संकेतों से स्थान बताता है।"],
+                      [2, "चंद्रमा पर गुरुत्व पृथ्वी की तुलना में लगभग कितना है?", "छठा भाग", "आधा", "बराबर", "दोगुना", "चंद्रमा का गुरुत्व पृथ्वी के गुरुत्व का लगभग छठा भाग है।"],
+                      [2, "अंतरराष्ट्रीय अंतरिक्ष स्टेशन किस कक्षा में है?", "निम्न पृथ्वी कक्षा", "भूस्थिर कक्षा", "चंद्र कक्षा", "ध्रुवीय कक्षा", "अंतरराष्ट्रीय अंतरिक्ष स्टेशन निम्न पृथ्वी कक्षा में परिक्रमा करता है।"],
+                      [2, "ब्लैक होल की सीमा को क्या कहते हैं?", "घटना क्षितिज", "वायुमंडल", "कक्षा", "परिधि", "घटना क्षितिज वह सीमा है जिसके भीतर से प्रकाश भी बाहर नहीं आ सकता।"],
+                      [2, "आदित्य-L1 मिशन किसका अध्ययन करता है?", "सूर्य", "चंद्रमा", "मंगल", "शुक्र", "आदित्य-L1 सूर्य और सौर हवा का अध्ययन करने का मिशन है।"]
+              ]
+      };
+      var erSciView = { cat: "मिश्रित", level: "आसान", dur: 120,
+        running: false, finished: false, q: null, picked: -1, lastKey: "",
+        score: 0, wrong: 0, skipped: 0, byCat: {}, startedAt: 0,
+        endsAt: 0, timer: null, saved: false, secs: 0 };
+      function erSciLoad(key, fallback) {
+        try {
+          var s = JSON.parse(localStorage.getItem(key) || "null");
+          if (s && typeof s === "object") return s;
+        } catch (e) {}
+        return fallback;
+      }
+      function erSciSave(key, value) {
+        try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) {}
+      }
+      function erSciPick(list) {
+        return list[Math.floor(Math.random() * list.length)];
+      }
+      function erSciShuffle(list) {
+        var a = list.slice();
+        for (var i = a.length - 1; i > 0; i--) {
+          var j = Math.floor(Math.random() * (i + 1));
+          var t = a[i]; a[i] = a[j]; a[j] = t;
+        }
+        return a;
+      }
+      function erSciNewQuestion() {
+        var v = erSciView;
+        var cat = v.cat === "मिश्रित"
+          ? erSciPick(ER_SCI_CATS.slice(0, 6)) : v.cat;
+        var lvl = ER_SCI_LEVELS.indexOf(v.level);
+        var pool = ER_SCI_BANK[cat].filter(function (it) {
+          return it[0] === lvl;
+        });
+        var item = erSciPick(pool);
+        var guard = 0;
+        while (pool.length > 1 && cat + "|" + item[1] === v.lastKey &&
+               guard++ < 10) item = erSciPick(pool);
+        v.lastKey = cat + "|" + item[1];
+        var opts = erSciShuffle([item[2], item[3], item[4], item[5]]);
+        v.q = { cat: cat, q: item[1], opts: opts,
+          ans: opts.indexOf(item[2]), why: item[6] };
+        v.picked = -1;
+      }
+      function sciCardHtml() {
+        var hist = erSciLoad("erSciHist", []);
+        var line = hist.length
+          ? '<p><b><span class="num">' + hist.length + '</span> अभ्यास पूरे</b>' +
+            ' · पिछला स्कोर <span class="num">' + hist[0].score +
+            "</span> सही · शुद्धता <span class=\"num\">" + hist[0].acc + "%</span></p>"
+          : "<p>भौतिकी, रसायन विज्ञान, जीव विज्ञान, मानव शरीर, पर्यावरण, अंतरिक्ष और तकनीक — हर सवाल के साथ हिंदी में व्याख्या।</p>";
+        return '<section class="tb-card" id="er-sci-card" aria-label="विज्ञान अभ्यास">' +
+          "<h2>विज्ञान अभ्यास (Science)</h2>" + line +
+          '<p><button class="btn btn-primary" type="button" data-sci-open>विज्ञान अभ्यास खोलो</button></p>' +
+          "</section>";
+      }
+      function erSciChip(group, value, label, active) {
+        return '<button type="button" class="er-sf-chip' + (active ? " active" : "") +
+          '" data-sci-chip="' + group + ":" + value + '" aria-pressed="' +
+          (active ? "true" : "false") + '">' + label + "</button>";
+      }
+      function erSciTimeText(sec) {
+        var m = Math.floor(sec / 60), s = sec % 60;
+        return m + ":" + (s < 10 ? "0" : "") + s;
+      }
+      function erSciStopTimer() {
+        if (erSciView.timer) {
+          clearInterval(erSciView.timer);
+          erSciView.timer = null;
+        }
+      }
+      function erSciAnswered() {
+        var v = erSciView;
+        return v.score + v.wrong + v.skipped;
+      }
+      function erSciAcc() {
+        var v = erSciView, done = v.score + v.wrong;
+        return done ? Math.round(v.score * 100 / done) : 0;
+      }
+      function erSciFinish() {
+        var v = erSciView;
+        if (!v.running) return;
+        v.running = false;
+        v.finished = true;
+        erSciStopTimer();
+        v.secs = Math.max(1, Math.round((Date.now() - v.startedAt) / 1000));
+        if (v.dur) v.secs = Math.min(v.dur, v.secs);
+        if (!v.saved && erSciAnswered() > 0) {
+          v.saved = true;
+          var all = erSciLoad("erSciBest", {});
+          var key = v.cat + "|" + v.level + "|" + v.dur;
+          if (!all[key] || v.score > all[key].score)
+            all[key] = { score: v.score, acc: erSciAcc() };
+          erSciSave("erSciBest", all);
+          var hist = erSciLoad("erSciHist", []);
+          hist.unshift({ cat: v.cat, level: v.level, dur: v.dur,
+            score: v.score, wrong: v.wrong, skipped: v.skipped,
+            acc: erSciAcc() });
+          erSciSave("erSciHist", hist.slice(0, 20));
+        }
+        renderSci(true);
+      }
+      function renderSci(keepScroll) {
+        if (!erRequireLogin(function () { renderSci(); })) return;
+        clearLastResult();
+        setPlayerMode(false);
+        setInstrMode(false);
+        var y = keepScroll ? window.scrollY : 0;
+        var v = erSciView;
+        var head = '<p><button class="btn btn-ghost" type="button" data-sci-back>← वापस जाएँ</button></p>' +
+          '<section class="tb-card" aria-label="विज्ञान अभ्यास">' +
+          "<h2>विज्ञान अभ्यास (Science)</h2>";
+        var body = "";
+        if (v.running && v.q) {
+          var left = v.dur
+            ? Math.max(0, Math.ceil((v.endsAt - Date.now()) / 1000)) : 0;
+          var opts = v.q.opts.map(function (o, i) {
+            var cls = "btn btn-ghost er-reason-opt";
+            var mark = "";
+            if (v.picked !== -1 && i === v.q.ans) { cls += " right"; mark = " ✓"; }
+            else if (v.picked === i) { cls += " wrong"; mark = " ✗"; }
+            return '<button type="button" class="' + cls +
+              '" data-sci-opt="' + i + '"' +
+              (v.picked !== -1 ? " disabled" : "") + ">" +
+              esc(o) + mark + "</button>";
+          }).join("");
+          body = '<div class="er-reason-stat">' +
+            "<span>" + esc(v.q.cat) + " · " + esc(v.level) + "</span>" +
+            (v.dur ? '<span>समय: <b class="num" id="er-sci-time">' +
+              erSciTimeText(left) + "</b></span>" : "") +
+            '<span>सही: <b class="num">' + v.score + "</b></span>" +
+            '<span>गलत: <b class="num">' + v.wrong + "</b></span>" +
+            '<span>छोड़े: <b class="num">' + v.skipped + "</b></span></div>" +
+            '<p class="er-reason-q">' + esc(v.q.q) + "</p>" +
+            '<div class="er-reason-opts">' + opts + "</div>" +
+            (v.picked === -1
+              ? '<p><button class="btn btn-ghost" type="button" data-sci-skip>सवाल छोड़ो</button> ' +
+                '<button class="btn btn-ghost" type="button" data-sci-stop>अभ्यास बंद करो</button></p>'
+              : "<p><b>" + (v.picked === v.q.ans
+                  ? "सही जवाब ✓"
+                  : (v.picked === -2 ? "सवाल छोड़ा — सही जवाब ऊपर हरे रंग में है"
+                                     : "गलत — सही जवाब ऊपर हरे रंग में है")) +
+                "</b></p>" +
+                '<div class="er-reason-why"><b>व्याख्या:</b> ' + esc(v.q.why) + "</div>" +
+                '<p><button class="btn btn-primary" type="button" data-sci-next>अगला सवाल</button> ' +
+                '<button class="btn btn-ghost" type="button" data-sci-stop>अभ्यास बंद करो</button></p>');
+        } else {
+          var all = erSciLoad("erSciBest", {});
+          var best = all[v.cat + "|" + v.level + "|" + v.dur] || null;
+          var hist = erSciLoad("erSciHist", []);
+          var catChips = ER_SCI_CATS.map(function (c) {
+            return erSciChip("cat", c, esc(c), v.cat === c);
+          }).join("");
+          var levelChips = ER_SCI_LEVELS.map(function (c) {
+            return erSciChip("level", c, esc(c), v.level === c);
+          }).join("");
+          var durChips = [[60, "1 मिनट"], [120, "2 मिनट"], [300, "5 मिनट"],
+            [0, "बिना समय"]].map(function (d) {
+              return erSciChip("dur", d[0], d[1], v.dur === d[0]);
+            }).join("");
+          var perMin = v.secs
+            ? Math.round(v.score * 600 / v.secs) / 10 : 0;
+          var breakdown = "";
+          if (v.finished) {
+            var rows = Object.keys(v.byCat).map(function (c) {
+              var b = v.byCat[c];
+              return "<li>" + esc(c) + ' — सही <span class="num">' + b.ok +
+                '</span> / कुल <span class="num">' + b.total + "</span></li>";
+            }).join("");
+            if (rows) breakdown = "<h3>विषय के अनुसार</h3>" +
+              '<ul class="er-reason-hist">' + rows + "</ul>";
+          }
+          body = (v.finished
+            ? "<p><b>अभ्यास पूरा ✓</b></p>" +
+              '<div class="er-reason-stat">' +
+              '<span>सही: <b class="num">' + v.score + "</b></span>" +
+              '<span>गलत: <b class="num">' + v.wrong + "</b></span>" +
+              '<span>छोड़े: <b class="num">' + v.skipped + "</b></span>" +
+              '<span>शुद्धता: <b class="num">' + erSciAcc() + "%</b></span>" +
+              '<span>सही प्रति मिनट: <b class="num">' + perMin + "</b></span></div>" +
+              breakdown
+            : "<p>विषय, स्तर और समय चुनकर अभ्यास शुरू करो। हर सवाल के बाद हिंदी में व्याख्या मिलेगी।</p>") +
+            (best
+              ? '<p>इस चुनाव में सर्वश्रेष्ठ: <b><span class="num">' + best.score +
+                " सही</span></b> · शुद्धता <span class=\"num\">" + best.acc + "%</span></p>"
+              : "") +
+            '<div class="er-sf-row">' + catChips + "</div>" +
+            '<div class="er-sf-row">' + levelChips + "</div>" +
+            '<div class="er-sf-row">' + durChips + "</div>" +
+            '<p><button class="btn btn-primary" type="button" data-sci-start>' +
+            (v.finished ? "फिर से शुरू करो" : "अभ्यास शुरू करो") + "</button></p>" +
+            (hist.length
+              ? "<h3>पिछले अभ्यास</h3><ul class=\"er-reason-hist\">" +
+                hist.slice(0, 5).map(function (h) {
+                  return "<li>" + esc(h.cat) + " · " + esc(h.level) +
+                    ' · सही <span class="num">' + h.score + "</span>" +
+                    ' · शुद्धता <span class="num">' + h.acc + "%</span></li>";
+                }).join("") + "</ul>"
+              : "");
+        }
+        app.innerHTML = '<div class="wrap" style="max-width:980px;margin:0 auto;padding:16px">' +
+          head + body + "</section></div>";
+        window.scrollTo(0, y);
+        erSciStopTimer();
+        if (v.running && v.dur) {
+          v.timer = setInterval(function () {
+            var left = Math.max(0,
+              Math.ceil((v.endsAt - Date.now()) / 1000));
+            var el = document.getElementById("er-sci-time");
+            if (el) el.textContent = erSciTimeText(left);
+            if (left <= 0) erSciFinish();
+          }, 500);
+        }
+      }
+      function erSciStart() {
+        var v = erSciView;
+        v.running = true;
+        v.finished = false;
+        v.score = 0; v.wrong = 0; v.skipped = 0; v.byCat = {};
+        v.saved = false; v.secs = 0; v.lastKey = "";
+        v.startedAt = Date.now();
+        v.endsAt = Date.now() + v.dur * 1000;
+        erSciNewQuestion();
+        renderSci();
+      }
+      function erSciRecord(ok) {
+        var v = erSciView;
+        if (!v.byCat[v.q.cat]) v.byCat[v.q.cat] = { ok: 0, total: 0 };
+        v.byCat[v.q.cat].total++;
+        if (ok) v.byCat[v.q.cat].ok++;
+      }
       function applyHomeSearch() {
         var input = document.getElementById("header-search");
         var clearBtn = document.getElementById("header-search-clear");
@@ -6905,7 +7228,7 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
          pehle ka data leak nahi hota. */
       var ER_PERSONAL_KEYS = ["test-book-attempts-v1", "test-book-progress-v1",
         "erBookmarks", "erMistakes", "erGoal", "erFocus", "erDaily",
-        "erNightMode", "erQFont", "erCustomCfg", "erSyllabus", "erPlan", "erNotesDone", "erVocabDone", "erDrillBest", "erDrillHist", "erTypeBest", "erTypeHist", "erReasonBest", "erReasonHist", "erMathBest", "erMathHist", "erGramBest", "erGramHist", "erCompBest", "erCompHist", "erGkBest", "erGkHist"];
+        "erNightMode", "erQFont", "erCustomCfg", "erSyllabus", "erPlan", "erNotesDone", "erVocabDone", "erDrillBest", "erDrillHist", "erTypeBest", "erTypeHist", "erReasonBest", "erReasonHist", "erMathBest", "erMathHist", "erGramBest", "erGramHist", "erCompBest", "erCompHist", "erGkBest", "erGkHist", "erSciBest", "erSciHist"];
       /* Pragati ki prati (11 Dec 2026): saari pragati sirf isi browser
          me hai — ek file me sahej lo, dusre device par wapas la lo.
          Profile/email prati me nahi jata. */
@@ -8056,6 +8379,7 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
           (openExamKey ? "" : grammarCardHtml()) +
           (openExamKey ? "" : compCardHtml()) +
           (openExamKey ? "" : gkCardHtml()) +
+          (openExamKey ? "" : sciCardHtml()) +
           (openExamKey ? "" : dailyQuizHtml()) +
           (openExamKey ? "" : mistakesHtml()) +
           (openExamKey ? "" : bookmarksHtml()) +
@@ -10625,6 +10949,50 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
             erTypeView.typed = "";
             erTypeBuildText();
             renderTyping(true);
+          }
+          return;
+        }
+        var sro = t.closest("[data-sci-open]");
+        if (sro && !sro.disabled) { renderSci(); return; }
+        if (t.closest("[data-sci-back]")) {
+          erSciStopTimer();
+          erSciView.running = false;
+          renderHome();
+          return;
+        }
+        if (t.closest("[data-sci-start]")) { erSciStart(); return; }
+        if (t.closest("[data-sci-stop]")) { erSciFinish(); return; }
+        if (t.closest("[data-sci-next]") && erSciView.running) {
+          erSciNewQuestion();
+          renderSci(true);
+          return;
+        }
+        if (t.closest("[data-sci-skip]") && erSciView.running &&
+            erSciView.picked === -1) {
+          erSciView.picked = -2;
+          erSciView.skipped++;
+          erSciRecord(false);
+          renderSci(true);
+          return;
+        }
+        var sop = t.closest("[data-sci-opt]");
+        if (sop && erSciView.running && erSciView.picked === -1) {
+          var si = +sop.getAttribute("data-sci-opt");
+          erSciView.picked = si;
+          if (si === erSciView.q.ans) erSciView.score++;
+          else erSciView.wrong++;
+          erSciRecord(si === erSciView.q.ans);
+          renderSci(true);
+          return;
+        }
+        var sch = t.closest("[data-sci-chip]");
+        if (sch && !erSciView.running) {
+          var sp = (sch.getAttribute("data-sci-chip") || "").split(":");
+          if (sp.length >= 2) {
+            var sv = sp.slice(1).join(":");
+            erSciView[sp[0]] = sp[0] === "dur" ? +sv : sv;
+            erSciView.finished = false;
+            renderSci(true);
           }
           return;
         }
