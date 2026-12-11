@@ -184,6 +184,18 @@
       .header-search input::placeholder { color: var(--muted); }
       .search-clear { appearance: none; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: inherit; font-size: 13px; font-weight: 700; border-radius: 99px; padding: 4px 11px; min-height: 32px; cursor: pointer; flex: 0 0 auto; }
       .search-clear:hover { border-color: var(--bad); color: var(--bad); }
+      .er-sf { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 12px 14px; margin: 0 0 16px; box-shadow: var(--shadow); }
+      .er-sf[hidden] { display: none; }
+      .er-sf-row { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; padding: 5px 0; }
+      .er-sf-row + .er-sf-row { border-top: 1px dashed var(--line); }
+      .er-sf-label { font-weight: 800; font-size: 13.5px; color: var(--muted); min-width: 52px; }
+      .er-sf-chip { appearance: none; border: 1.5px solid var(--line); background: var(--surface); color: var(--ink); font: inherit; font-size: 13.5px; font-weight: 700; border-radius: 99px; padding: 6px 13px; min-height: 36px; cursor: pointer; }
+      .er-sf-chip small { color: var(--muted); font-weight: 700; margin-left: 4px; }
+      .er-sf-chip:hover { border-color: var(--tb-cyan); }
+      .er-sf-chip.active { background: var(--tb-cyan); border-color: var(--tb-cyan); color: #fff; }
+      .er-sf-chip.active small { color: #e0f7ff; }
+      .er-sf-clear { margin-left: auto; border-color: var(--bad); color: var(--bad); }
+      @media (max-width: 560px) { .er-sf { padding: 10px; } .er-sf-label { min-width: 100%; } .er-sf-chip { min-height: 40px; } .er-sf-clear { margin-left: 0; } }
 
       .top-icons { margin-left: auto; display: flex; align-items: center; gap: 6px; flex: 0 0 auto; }
       .lang-wrap, .bell-wrap, .profile-wrap { position: relative; flex: 0 0 auto; }
@@ -2803,6 +2815,61 @@ html{scroll-behavior:auto}
       var openExamKey = null;
       var showAllPapers = false;
       var ensureTestSections = null; // renderHome bharta hai — saare paper cards sirf zaroorat par bante hain
+      /* खोज छँटाई (11 Dec 2026): साल, स्थिति, भाषा, प्रकार और क्रम —
+         सब असली डेटा से; स्थिति अपने attempts/progress से। */
+      var ER_SF = 1;
+      var erSf = { year: "all", status: "all", lang: "all", type: "all", sort: "default" };
+      function erSfActive() {
+        return erSf.year !== "all" || erSf.status !== "all" ||
+          erSf.lang !== "all" || erSf.type !== "all" || erSf.sort !== "default";
+      }
+      function erSfReset() {
+        erSf = { year: "all", status: "all", lang: "all", type: "all", sort: "default" };
+        erSfSync();
+      }
+      function erSfSync() {
+        document.querySelectorAll("[data-sf]").forEach(function (b) {
+          var p = (b.getAttribute("data-sf") || "").split(":");
+          var on = erSf[p[0]] === p[1];
+          b.classList.toggle("active", on);
+          b.setAttribute("aria-pressed", on ? "true" : "false");
+        });
+        var clr = document.querySelector("[data-sf-clear]");
+        if (clr) clr.hidden = !erSfActive();
+      }
+      function erSfChip(group, value, label) {
+        return '<button type="button" class="er-sf-chip" data-sf="' + group + ":" + value +
+          '" aria-pressed="false">' + label + "</button>";
+      }
+      function erSfBarHtml() {
+        var counts = {};
+        CATEGORIES.forEach(function (c) {
+          var y = paperYear(c);
+          if (y) counts[y] = (counts[y] || 0) + 1;
+        });
+        var years = Object.keys(counts).sort(function (a, b) { return b - a; });
+        return '<section class="er-sf" id="er-sf" aria-label="टेस्ट छाँटो" hidden>' +
+          '<div class="er-sf-row"><span class="er-sf-label">साल</span>' +
+            erSfChip("year", "all", "सभी साल") +
+            years.map(function (y) {
+              return erSfChip("year", y, '<span class="num">' + y + '</span><small class="num">' + counts[y] + "</small>");
+            }).join("") + "</div>" +
+          '<div class="er-sf-row"><span class="er-sf-label">स्थिति</span>' +
+            erSfChip("status", "all", "सभी") + erSfChip("status", "todo", "बाकी") +
+            erSfChip("status", "done", "किए हुए") + erSfChip("status", "resume", "अधूरे") + "</div>" +
+          '<div class="er-sf-row"><span class="er-sf-label">भाषा</span>' +
+            erSfChip("lang", "all", "सभी") + erSfChip("lang", "both", "हिंदी + English") +
+            erSfChip("lang", "hi", "केवल हिंदी") + erSfChip("lang", "en", "English only") + "</div>" +
+          '<div class="er-sf-row"><span class="er-sf-label">प्रकार</span>' +
+            erSfChip("type", "all", "सभी") + erSfChip("type", "original", "ORIGINAL PAPER") +
+            erSfChip("type", "memory", "MEMORY-BASED") +
+            '<button type="button" class="er-sf-chip er-sf-clear" data-sf-clear hidden>छँटाई साफ़ करें</button></div>' +
+          '<div class="er-sf-row"><span class="er-sf-label">क्रम</span>' +
+            erSfChip("sort", "default", "सामान्य क्रम") + erSfChip("sort", "year-desc", "नया साल पहले") +
+            erSfChip("sort", "year-asc", "पुराना साल पहले") + erSfChip("sort", "q-asc", "कम सवाल") +
+            erSfChip("sort", "q-desc", "ज़्यादा सवाल") + erSfChip("sort", "min-asc", "कम समय") + "</div>" +
+          "</section>";
+      }
       function applyHomeSearch() {
         var input = document.getElementById("header-search");
         var clearBtn = document.getElementById("header-search-clear");
@@ -2810,7 +2877,7 @@ html{scroll-behavior:auto}
         var q = input.value.trim().toLowerCase();
         if (clearBtn) clearBtn.hidden = !q;
         if (!document.getElementById("test-sections")) return;
-        var mode = q ? "search" : (openExamKey ? "exam" : (showAllPapers ? "search" : "series"));
+        var mode = (q || erSfActive()) ? "search" : (openExamKey ? "exam" : (showAllPapers ? "search" : "series"));
         if (mode === "search" && ensureTestSections) ensureTestSections();
         var seriesSec = document.getElementById("series-sections");
         var testSec = document.getElementById("test-sections");
@@ -2825,6 +2892,9 @@ html{scroll-behavior:auto}
         /* adhure tests (Resume) har mode mein upar dikhen — series page
            ya search mein chhup jaane se Resume milta hi nahi tha */
         if (adhureSec) adhureSec.style.display = "";
+        var sfBar = document.getElementById("er-sf");
+        if (sfBar) sfBar.hidden = mode !== "search";
+        erSfSync();
         var tokens = q ? q.split(/\s+/) : [];
         var visible = 0;
         if (mode === "search") {
@@ -2837,6 +2907,12 @@ html{scroll-behavior:auto}
             for (var i = 0; i < tokens.length; i++) {
               if (hay.indexOf(tokens[i]) === -1) { show = false; break; }
             }
+            if (show && erSf.year !== "all" && card.getAttribute("data-sf-year") !== erSf.year) show = false;
+            if (show && erSf.lang !== "all" && card.getAttribute("data-sf-lang") !== erSf.lang) show = false;
+            if (show && erSf.type !== "all" && card.getAttribute("data-sf-type") !== erSf.type) show = false;
+            if (show && erSf.status === "done" && card.getAttribute("data-sf-done") !== "1") show = false;
+            if (show && erSf.status === "todo" && card.getAttribute("data-sf-done") === "1") show = false;
+            if (show && erSf.status === "resume" && card.getAttribute("data-sf-resume") !== "1") show = false;
             card.style.display = show ? "" : "none";
             if (show) {
               visible++;
@@ -2847,8 +2923,23 @@ html{scroll-behavior:auto}
               if (sec && secSeen.indexOf(sec) === -1) secSeen.push(sec);
             }
           });
+          app.querySelectorAll("#test-sections .cat-grid").forEach(function (grid) {
+            var cards = Array.prototype.slice.call(grid.querySelectorAll(".cat-card[data-search]"));
+            cards.sort(function (a, b) {
+              var ya = +a.getAttribute("data-sf-year") || 0, yb = +b.getAttribute("data-sf-year") || 0;
+              var qa = +a.getAttribute("data-sf-q") || 0, qb = +b.getAttribute("data-sf-q") || 0;
+              var ma = +a.getAttribute("data-sf-min") || 0, mb = +b.getAttribute("data-sf-min") || 0;
+              if (erSf.sort === "year-desc" && ya !== yb) return yb - ya;
+              if (erSf.sort === "year-asc" && ya !== yb) return (ya || 9999) - (yb || 9999);
+              if (erSf.sort === "q-asc" && qa !== qb) return qa - qb;
+              if (erSf.sort === "q-desc" && qa !== qb) return qb - qa;
+              if (erSf.sort === "min-asc" && ma !== mb) return ma - mb;
+              return (+a.getAttribute("data-sf-idx") || 0) - (+b.getAttribute("data-sf-idx") || 0);
+            });
+            cards.forEach(function (c) { grid.appendChild(c); });
+          });
           app.querySelectorAll("#test-sections .year-divider").forEach(function (d) {
-            d.style.display = ygSeen[d.getAttribute("data-yg")] ? "" : "none";
+            d.style.display = (erSf.sort === "default" && ygSeen[d.getAttribute("data-yg")]) ? "" : "none";
           });
           app.querySelectorAll("#test-sections .exam-block").forEach(function (blk) {
             blk.style.display = blkSeen.indexOf(blk) >= 0 ? "" : "none";
@@ -2858,12 +2949,13 @@ html{scroll-behavior:auto}
           });
         }
         var noResults = document.getElementById("no-results");
-        if (noResults) noResults.hidden = !(q && visible === 0);
+        if (noResults) noResults.hidden = !((q || erSfActive()) && visible === 0);
         var searchCount = document.getElementById("search-count");
         if (searchCount) {
           searchCount.textContent = q
             ? ("\u201c" + input.value.trim() + "\u201d के लिए " + visible + " टेस्ट मिले")
-            : (mode === "search" ? ("सभी Previous Year Papers — " + visible + " टेस्ट") : "");
+            : (erSfActive() ? ("छँटाई के बाद " + visible + " टेस्ट मिले")
+              : (mode === "search" ? ("सभी Previous Year Papers — " + visible + " टेस्ट") : ""));
         }
       }
       function clearHomeSearch(focusIt) {
@@ -2874,6 +2966,7 @@ html{scroll-behavior:auto}
            hero mein purana text dikhta rehta hai (header alag input hai). */
         var _hs = document.getElementById("er-hero-search");
         if (_hs) _hs.value = "";
+        erSfReset();
         applyHomeSearch();
         if (focusIt) input.focus();
       }
@@ -3533,6 +3626,12 @@ html{scroll-behavior:auto}
           var secText = testBreakupFor(c).replace(/<[^>]+>/g, " ");
           var hay = (c.name + " " + (c.en || "") + " " + def.title + " " + (def.alias || "") + " " + catTitle + " " + secText).toLowerCase();
           var yg = def.key + "-" + (item.sk.grp || 0) + "-" + item.sk.year;
+          var sfAttrs = ' data-sf-year="' + paperYear(c) + '" data-sf-lang="' +
+            (c.enOnly ? "en" : (c.hiOnly ? "hi" : "both")) + '" data-sf-type="' +
+            (/similar/i.test(c.en || "") ? "memory" : "original") + '" data-sf-done="' +
+            (attempts.some(function (r) { return r.testId === c.id; }) ? "1" : "0") +
+            '" data-sf-resume="' + (prog ? "1" : "0") + '" data-sf-q="' + c.questions.length +
+            '" data-sf-min="' + (c.minutes || 10) + '" data-sf-idx="' + item.idx + '"';
           var cardBody =
             '<span class="card-top"><span class="card-ic">' + c.icon + '</span><span class="card-tags"><span class="tag-type">' + (/similar/i.test(c.en || "") ? "MEMORY-BASED" : "ORIGINAL PAPER") + '</span><span class="tag-free">FREE</span></span></span>' +
             '<h3>' + esc(c.name) + '</h3>' +
@@ -3540,7 +3639,7 @@ html{scroll-behavior:auto}
             '<span class="card-meta2"><span>' + icFile + '<span class="num">' + c.questions.length + '</span> सवाल</span><span>' + icClock + '<span class="num">' + (c.minutes || 10) + '</span> मिनट</span><span>' + icAward + '<span class="num">' + (Math.round(effQuestions(c) * (c.marksEach || 1) * 100) / 100) + '</span> अंक</span>' + (c.negLabel ? '<span class="neg">−' + esc(c.negLabel) + ' नेगेटिव</span>' : '<span class="neg-none">कोई नेगेटिव नहीं</span>') + '</span>' + testSectionLineHtml(c);
           if (prog) {
             var pctDone = prog.total ? Math.round(prog.answered / prog.total * 100) : 0;
-            return '<article class="cat-card has-resume" data-yg="' + yg + '" data-search="' + escAttr(hay) + '">' +
+            return '<article class="cat-card has-resume" data-yg="' + yg + '" data-search="' + escAttr(hay) + '"' + sfAttrs + '>' +
               cardBody +
               '<p class="resume-info"><span class="num">' + prog.answered + '/' + prog.total + '</span> सवाल, <span class="num">' + fmtTime(prog.timeLeft) + '</span> बचा · ' + (prog.mode === "practice" ? "Practice mode" : "Exam mode") + '</p>' +
               '<span class="resume-track" aria-hidden="true"><span style="width:' + pctDone + '%"></span></span>' +
@@ -3550,7 +3649,7 @@ html{scroll-behavior:auto}
                 
               '</span></article>';
           }
-          return '<article class="cat-card" data-yg="' + yg + '" data-search="' + escAttr(hay) + '">' +
+          return '<article class="cat-card" data-yg="' + yg + '" data-search="' + escAttr(hay) + '"' + sfAttrs + '>' +
             '<button class="cat-card-main" type="button" data-start="' + c.id + '">' + cardBody +
             '<span class="card-foot"><span class="card-lang">' + icGlobe + (c.enOnly ? 'English only' : (c.hiOnly ? 'केवल हिंदी' : 'हिंदी + English · Bilingual')) + '</span><span class="cat-go"><span>Start Test</span><span aria-hidden="true">→</span></span></span></button>' +
             '</article>';
@@ -4034,6 +4133,7 @@ html{scroll-behavior:auto}
           erHeroHtml +
           adhureHtml +
           '<p class="search-count num" id="search-count" aria-live="polite"></p>' +
+          erSfBarHtml() +
           erCatHtml +
           (openExamKey && openDef ? seriesPageHtml(openDef, openCat, openItems) : '<div id="series-page" style="display:none"></div>') +
           erPillHtml +
@@ -4098,6 +4198,16 @@ html{scroll-behavior:auto}
 
         /* header search ka filter (applyHomeSearch shell code mein hai) */
         document.getElementById("no-results-clear").addEventListener("click", function () { clearHomeSearch(true); });
+        app.querySelectorAll("[data-sf]").forEach(function (b) {
+          b.addEventListener("click", function () {
+            var p = (b.getAttribute("data-sf") || "").split(":");
+            if (p.length === 2) { erSf[p[0]] = p[1]; applyHomeSearch(); }
+          });
+        });
+        var sfClearBtn = app.querySelector("[data-sf-clear]");
+        if (sfClearBtn) sfClearBtn.addEventListener("click", function () {
+          erSfReset(); applyHomeSearch();
+        });
         applyHomeSearch();
 
         window.scrollTo(0, 0);
