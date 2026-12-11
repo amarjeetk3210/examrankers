@@ -184,6 +184,23 @@
       .header-search input::placeholder { color: var(--muted); }
       .search-clear { appearance: none; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: inherit; font-size: 13px; font-weight: 700; border-radius: 99px; padding: 4px 11px; min-height: 32px; cursor: pointer; flex: 0 0 auto; }
       .search-clear:hover { border-color: var(--bad); color: var(--bad); }
+      .er-reason-q { font-size: clamp(19px, 3.2vw, 25px); line-height: 1.65;
+        font-weight: 700; margin: 14px 0; word-break: break-word; }
+      .er-reason-opts { display: grid; gap: 10px;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        margin: 12px 0; }
+      .er-reason-opt { min-height: 52px; font-size: 18px; font-weight: 700;
+        text-align: center; }
+      .er-reason-opt.right { background: #e6f4ea; border-color: #1a7f37;
+        color: #14532d; }
+      .er-reason-opt.wrong { background: #fde8e8; border-color: var(--bad);
+        color: #7f1d1d; }
+      .er-reason-why { background: var(--surface, #f6f8fc);
+        border-left: 4px solid #1a7f37; border-radius: 8px;
+        padding: 10px 14px; line-height: 1.75; margin: 12px 0; }
+      .er-reason-stat { display: flex; flex-wrap: wrap; gap: 8px 18px;
+        margin: 10px 0; }
+      .er-reason-hist { margin: 8px 0; padding-left: 20px; line-height: 1.7; }
       .er-type-passage { font-size: clamp(18px, 3.4vw, 24px); line-height: 1.9;
         letter-spacing: .2px; margin: 12px 0; word-break: break-word; }
       .er-type-passage .ok { color: #1a7f37; }
@@ -3856,6 +3873,525 @@ html{scroll-behavior:auto}
         v.endsAt = Date.now() + v.dur * 1000;
         renderTyping();
       }
+      /* तर्कशक्ति अभ्यास (12 Dec 2026): सारे सवाल यहीं बनते हैं,
+         हर सवाल के साथ हल की व्याख्या भी यहीं बनती है। */
+      var ER_REASON = 1;
+      var ER_REASON_CATS = ["संख्या श्रृंखला", "वर्ण श्रृंखला",
+        "कोडिंग-डिकोडिंग", "दिशा ज्ञान", "विषम चुनो", "क्रम और स्थान",
+        "मिश्रित"];
+      var ER_REASON_LEVELS = ["आसान", "मध्यम", "कठिन"];
+      var erReasonView = { cat: "मिश्रित", level: "आसान", dur: 120,
+        running: false, finished: false, q: null, picked: -1,
+        score: 0, wrong: 0, skipped: 0, byCat: {}, startedAt: 0,
+        endsAt: 0, timer: null, saved: false, secs: 0 };
+      function erReasonLoad(key, fallback) {
+        try {
+          var s = JSON.parse(localStorage.getItem(key) || "null");
+          if (s && typeof s === "object") return s;
+        } catch (e) {}
+        return fallback;
+      }
+      function erReasonSave(key, value) {
+        try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) {}
+      }
+      function erReasonRnd(lo, hi) {
+        return lo + Math.floor(Math.random() * (hi - lo + 1));
+      }
+      function erReasonPick(list) {
+        return list[Math.floor(Math.random() * list.length)];
+      }
+      function erReasonShuffle(list) {
+        var a = list.slice();
+        for (var i = a.length - 1; i > 0; i--) {
+          var j = Math.floor(Math.random() * (i + 1));
+          var t = a[i]; a[i] = a[j]; a[j] = t;
+        }
+        return a;
+      }
+      function erReasonOpts(correct, wrongs) {
+        var seen = {}, out = [String(correct)];
+        seen[String(correct)] = 1;
+        for (var i = 0; i < wrongs.length && out.length < 4; i++) {
+          var w = String(wrongs[i]);
+          if (!seen[w]) { seen[w] = 1; out.push(w); }
+        }
+        var k = 2;
+        while (out.length < 4) {
+          var extra = String(correct) + " (" + k + ")";
+          if (!seen[extra]) { seen[extra] = 1; out.push(extra); }
+          k++;
+        }
+        return erReasonShuffle(out);
+      }
+      function erReasonNumOpts(ans, spread) {
+        var s = spread || Math.max(2, Math.round(Math.abs(ans) * 0.12));
+        return erReasonOpts(ans, [ans + s, ans - s, ans + 2 * s,
+          ans - 2 * s, ans + 1, ans - 1, ans + 10, ans - 10]
+          .filter(function (n) { return n >= 0; }));
+      }
+      function erReasonMake(cat, q, opts, correct, why) {
+        return { cat: cat, q: q, opts: opts,
+          ans: opts.indexOf(String(correct)), why: why };
+      }
+      function erReasonNumSeries(level) {
+        var cat = "संख्या श्रृंखला", terms = [], ans, why, i;
+        var kind = erReasonRnd(0, level === "आसान" ? 1 : 4);
+        if (kind === 0) {
+          var a = erReasonRnd(2, level === "कठिन" ? 90 : 40);
+          var d = erReasonRnd(2, level === "आसान" ? 9 : 17) *
+            (Math.random() < 0.25 && a > 60 ? -1 : 1);
+          for (i = 0; i < 5; i++) terms.push(a + i * d);
+          ans = a + 5 * d;
+          why = "हर पद में " + (d > 0 ? d + " जुड़ता" : (-d) + " घटता") +
+            " है: " + terms.join(", ") + ", इसलिए अगला पद " +
+            terms[4] + (d > 0 ? " + " + d : " − " + (-d)) + " = " + ans + "।";
+        } else if (kind === 1) {
+          var a1 = erReasonRnd(2, 9), r = level === "कठिन" ? 3 : 2;
+          var v = a1;
+          for (i = 0; i < 5; i++) { terms.push(v); v *= r; }
+          ans = v;
+          why = "हर पद पिछले पद का " + r + " गुना है, इसलिए अगला पद " +
+            terms[4] + " × " + r + " = " + ans + "।";
+        } else if (kind === 2) {
+          var a2 = erReasonRnd(1, 20), d0 = erReasonRnd(2, 8);
+          var step = erReasonRnd(1, 4), cur = a2, diff = d0, diffs = [];
+          terms.push(cur);
+          for (i = 0; i < 4; i++) {
+            diffs.push(diff); cur += diff; terms.push(cur); diff += step;
+          }
+          ans = cur + diff;
+          why = "अंतर हर बार " + step + " बढ़ता है: अंतर " +
+            diffs.join(", ") + ", फिर " + diff + "। इसलिए अगला पद " +
+            cur + " + " + diff + " = " + ans + "।";
+        } else if (kind === 3) {
+          var n = erReasonRnd(2, level === "कठिन" ? 14 : 9);
+          var c = erReasonRnd(0, 3);
+          for (i = 0; i < 5; i++) terms.push((n + i) * (n + i) + c);
+          ans = (n + 5) * (n + 5) + c;
+          why = "पद वर्ग संख्याएँ हैं" + (c ? " (हर में " + c + " जुड़ा है)" : "") +
+            ": " + n + "², " + (n + 1) + "², " + (n + 2) + "² … इसलिए अगला पद " +
+            (n + 5) + "²" + (c ? " + " + c : "") + " = " + ans + "।";
+        } else {
+          var a4 = erReasonRnd(1, 8), k = erReasonRnd(2, 3);
+          var c4 = erReasonRnd(1, 9), v4 = a4;
+          for (i = 0; i < 5; i++) { terms.push(v4); v4 = v4 * k + c4; }
+          ans = v4;
+          why = "हर पद = पिछला पद × " + k + " + " + c4 +
+            ", इसलिए अगला पद " + terms[4] + " × " + k + " + " + c4 +
+            " = " + ans + "।";
+        }
+        return erReasonMake(cat,
+          "श्रृंखला का अगला पद क्या है?  " + terms.join(", ") + ", ?",
+          erReasonNumOpts(ans), ans, why);
+      }
+      function erReasonLetterSeries(level) {
+        var cat = "वर्ण श्रृंखला", terms = [], i;
+        var step = erReasonRnd(2, level === "आसान" ? 3 : 5);
+        var grow = level !== "आसान" && Math.random() < 0.5;
+        var pos = erReasonRnd(0, 8), diffs = [];
+        for (i = 0; i < 5; i++) {
+          terms.push(String.fromCharCode(65 + (pos % 26)));
+          diffs.push(step + (grow ? i : 0));
+          pos += step + (grow ? i : 0);
+        }
+        var ansPos = pos % 26;
+        var ans = String.fromCharCode(65 + ansPos);
+        var wrongs = [1, -1, 2, -2, 3].map(function (o) {
+          return String.fromCharCode(65 + ((ansPos + o + 26) % 26));
+        });
+        var why = grow
+          ? "वर्णों के बीच का अंतर हर बार 1 बढ़ता है: " +
+            diffs.slice(0, 4).join(", ") + ", फिर " + diffs[4] +
+            "। इसलिए अगला वर्ण " + ans + " है।"
+          : "हर वर्ण पिछले वर्ण से " + step +
+            " स्थान आगे है, इसलिए अगला वर्ण " + ans + " है।";
+        return erReasonMake(cat,
+          "वर्ण श्रृंखला का अगला वर्ण क्या है?  " + terms.join(", ") + ", ?",
+          erReasonOpts(ans, wrongs), ans, why);
+      }
+      function erReasonCoding(level) {
+        var cat = "कोडिंग-डिकोडिंग";
+        var words = ["TRAIN", "PAPER", "WATER", "LIGHT", "HOUSE", "TABLE",
+          "RIVER", "PLANT", "CHAIR", "BOOKS", "INDIA", "DELHI", "MANGO",
+          "TIGER", "HORSE", "APPLE", "SCHOOL", "MARKET", "GARDEN", "BRIDGE"];
+        var pair = erReasonShuffle(words);
+        var w1 = pair[0], w2 = pair[1];
+        var kind = erReasonRnd(0, level === "आसान" ? 1 : 3);
+        function shift(word, k) {
+          return word.split("").map(function (ch) {
+            return String.fromCharCode(65 + ((ch.charCodeAt(0) - 65 + k + 26) % 26));
+          }).join("");
+        }
+        function opposite(word) {
+          return word.split("").map(function (ch) {
+            return String.fromCharCode(65 + (25 - (ch.charCodeAt(0) - 65)));
+          }).join("");
+        }
+        function posSum(word) {
+          return word.split("").reduce(function (s, ch) {
+            return s + (ch.charCodeAt(0) - 64);
+          }, 0);
+        }
+        if (kind === 3) {
+          var s1 = posSum(w1), s2 = posSum(w2);
+          return erReasonMake(cat,
+            "किसी कूट भाषा में " + w1 + " = " + s1 + " लिखा जाता है। उसी भाषा में " +
+            w2 + " = ?",
+            erReasonNumOpts(s2, 4), s2,
+            "कोड वर्णों के स्थानों का योग है (A = 1, B = 2, …)। " + w2 +
+            " के वर्णों के स्थान जोड़ने पर " + s2 + " मिलता है।");
+        }
+        var code1, code2, why;
+        if (kind === 2) {
+          code1 = opposite(w1); code2 = opposite(w2);
+          why = "हर वर्ण का विपरीत वर्ण लिखा गया है (A ↔ Z, B ↔ Y, …), इसलिए " +
+            w2 + " का कोड " + code2 + " है।";
+        } else {
+          var k = erReasonRnd(1, level === "कठिन" ? 5 : 3) *
+            (kind === 1 ? -1 : 1);
+          code1 = shift(w1, k); code2 = shift(w2, k);
+          why = "हर वर्ण " + Math.abs(k) + " स्थान " +
+            (k > 0 ? "आगे" : "पीछे") + " खिसका है, इसलिए " + w2 +
+            " का कोड " + code2 + " है।";
+        }
+        var wrongs = [shift(code2, 1), shift(code2, -1), opposite(w2),
+          shift(w2, 2), shift(w2, -2)];
+        return erReasonMake(cat,
+          "किसी कूट भाषा में " + w1 + " को " + code1 +
+          " लिखा जाता है। उसी भाषा में " + w2 + " को क्या लिखा जाएगा?",
+          erReasonOpts(code2, wrongs), code2, why);
+      }
+      function erReasonDirection(level) {
+        var cat = "दिशा ज्ञान";
+        var dirs = ["उत्तर", "पूर्व", "दक्षिण", "पश्चिम"];
+        var kind = erReasonRnd(0, 2);
+        if (kind === 0) {
+          var start = erReasonRnd(0, 3), face = start, moves = [];
+          var turns = erReasonRnd(2, level === "आसान" ? 3 : 4);
+          for (var i = 0; i < turns; i++) {
+            var right = Math.random() < 0.5;
+            moves.push(right ? "दाएँ" : "बाएँ");
+            face = (face + (right ? 1 : 3)) % 4;
+          }
+          return erReasonMake(cat,
+            "एक व्यक्ति " + dirs[start] + " की ओर मुख करके खड़ा है। वह क्रम से " +
+            moves.join(", फिर ") + " मुड़ता है। अब उसका मुख किस दिशा में है?",
+            erReasonOpts(dirs[face], dirs), dirs[face],
+            "दाएँ मुड़ने से दिशा घड़ी की सुई की ओर और बाएँ मुड़ने से उलटी ओर बदलती है। क्रम से चलने पर अंत में मुख " +
+            dirs[face] + " की ओर रहता है।");
+        }
+        if (kind === 1) {
+          var triple = erReasonPick([[3, 4, 5], [6, 8, 10], [5, 12, 13],
+            [9, 12, 15], [8, 15, 17], [12, 16, 20]]);
+          var x = triple[0], y = triple[1], dist = triple[2];
+          var d1 = erReasonPick([0, 2]), d2 = (d1 + 1) % 4;
+          return erReasonMake(cat,
+            "एक व्यक्ति प्रारंभिक स्थान से " + x + " मीटर " + dirs[d1] +
+            " और फिर " + y + " मीटर " + dirs[d2] +
+            " चलता है। प्रारंभिक स्थान से उसकी सीधी दूरी कितने मीटर है?",
+            erReasonNumOpts(dist, 2), dist,
+            "दोनों चालें समकोण बनाती हैं, इसलिए सीधी दूरी = √(" + x + "² + " +
+            y + "²) = √" + (x * x + y * y) + " = " + dist + " मीटर।");
+        }
+        var vert = erReasonPick([0, 2]), horiz = erReasonPick([1, 3]);
+        var first = erReasonRnd(6, 15), side = erReasonRnd(3, 12);
+        var back = erReasonRnd(1, first - 1);
+        var left = first - back;
+        var ansDir = dirs[vert] + "-" + dirs[horiz];
+        var diag = ["उत्तर-पूर्व", "दक्षिण-पूर्व", "उत्तर-पश्चिम", "दक्षिण-पश्चिम"];
+        return erReasonMake(cat,
+          "एक व्यक्ति " + first + " मीटर " + dirs[vert] + ", फिर " + side +
+          " मीटर " + dirs[horiz] + " और फिर " + back +
+          " मीटर " + dirs[(vert + 2) % 4] +
+          " चलता है। प्रारंभिक स्थान से वह किस दिशा में है?",
+          erReasonOpts(ansDir, diag),
+          ansDir,
+          dirs[vert] + " की चाल विपरीत चाल से " + left + " मीटर अधिक है और " +
+          dirs[horiz] + " की चाल " + side +
+          " मीटर है, इसलिए व्यक्ति प्रारंभिक स्थान से " + ansDir + " में है।");
+      }
+      function erReasonOdd(level) {
+        var cat = "विषम चुनो";
+        var kind = erReasonRnd(0, level === "आसान" ? 2 : 4);
+        var items, odd, why;
+        if (kind === 0) {
+          var even = Math.random() < 0.5, base = erReasonRnd(2, 30) * 2;
+          items = [base, base + 2, base + 6];
+          odd = base + erReasonPick([1, 3, 5, 7]);
+          if (!even) { items = items.map(function (n) { return n + 1; }); odd = base; }
+          why = even
+            ? "तीन संख्याएँ सम हैं, केवल " + odd + " विषम है।"
+            : "तीन संख्याएँ विषम हैं, केवल " + odd + " सम है।";
+        } else if (kind === 1) {
+          var k = erReasonPick([3, 4, 5, 6, 7, 9]);
+          var m = erReasonRnd(2, 9);
+          items = [k * m, k * (m + 2), k * (m + 5)];
+          odd = k * (m + 3) + erReasonPick([1, 2]);
+          why = "तीन संख्याएँ " + k + " के गुणज हैं, " + odd + " नहीं है।";
+        } else if (kind === 2) {
+          var groups = [
+            ["आम", "केला", "सेब", "अंगूर", "आलू", "सब्ज़ी"],
+            ["गुलाब", "गेंदा", "कमल", "चमेली", "आम", "फल"],
+            ["लोहा", "ताँबा", "चाँदी", "सोना", "लकड़ी", "धातु"],
+            ["गंगा", "यमुना", "गोदावरी", "नर्मदा", "हिमालय", "नदी"],
+            ["बृहस्पति", "मंगल", "शुक्र", "शनि", "सूर्य", "ग्रह"],
+            ["दिल्ली", "पटना", "लखनऊ", "जयपुर", "गंगा", "शहर"]];
+          var g = erReasonPick(groups);
+          items = erReasonShuffle(g.slice(0, 4)).slice(0, 3);
+          odd = g[4];
+          why = "तीन नाम " + g[5] + " के हैं, " + odd + " उनसे अलग है।";
+        } else if (kind === 3) {
+          var n = erReasonRnd(3, 12);
+          items = [n * n, (n + 2) * (n + 2), (n + 4) * (n + 4)];
+          odd = (n + 3) * (n + 3) + erReasonPick([1, 2, 3]);
+          why = "तीन संख्याएँ पूर्ण वर्ग हैं, " + odd + " पूर्ण वर्ग नहीं है।";
+        } else {
+          var primes = erReasonShuffle([2, 3, 5, 7, 11, 13, 17, 19, 23, 29]);
+          items = primes.slice(0, 3);
+          odd = erReasonPick([4, 6, 8, 9, 10, 12, 14, 15, 16, 18, 20, 21]);
+          why = "तीन संख्याएँ अभाज्य हैं, " + odd + " भाज्य संख्या है।";
+        }
+        var all = erReasonShuffle(items.concat([odd]));
+        return erReasonMake(cat,
+          "इनमें से विषम (अलग) कौन-सा है?  " + all.join(", "),
+          erReasonOpts(odd, items), odd, why);
+      }
+      function erReasonRanking(level) {
+        var cat = "क्रम और स्थान";
+        var names = erReasonShuffle(["राम", "श्याम", "मोहन", "सीता", "गीता", "अर्जुन"]);
+        var kind = erReasonRnd(0, level === "आसान" ? 1 : 2);
+        if (kind === 0) {
+          var left = erReasonRnd(3, 25), right = erReasonRnd(3, 25);
+          var total = left + right - 1;
+          return erReasonMake(cat,
+            "किसी पंक्ति में " + names[0] + " बाएँ से " + left +
+            "वें और दाएँ से " + right + "वें स्थान पर है। पंक्ति में कुल कितने व्यक्ति हैं?",
+            erReasonNumOpts(total, 2), total,
+            "कुल व्यक्ति = बाएँ से स्थान + दाएँ से स्थान − 1 = " + left +
+            " + " + right + " − 1 = " + total + "।");
+        }
+        if (kind === 1) {
+          var total2 = erReasonRnd(15, 45);
+          var left2 = erReasonRnd(2, total2 - 2);
+          var right2 = total2 - left2 + 1;
+          return erReasonMake(cat,
+            total2 + " व्यक्तियों की पंक्ति में " + names[0] + " बाएँ से " +
+            left2 + "वें स्थान पर है। दाएँ से उसका स्थान कौन-सा है?",
+            erReasonNumOpts(right2, 2), right2,
+            "दाएँ से स्थान = कुल − बाएँ से स्थान + 1 = " + total2 + " − " +
+            left2 + " + 1 = " + right2 + "।");
+        }
+        var total3 = erReasonRnd(20, 50);
+        var aPos = erReasonRnd(2, 8);
+        var bRight = erReasonRnd(2, 8);
+        var between = total3 - aPos - bRight;
+        return erReasonMake(cat,
+          total3 + " व्यक्तियों की पंक्ति में " + names[0] + " बाएँ से " +
+          aPos + "वें और " + names[1] + " दाएँ से " + bRight +
+          "वें स्थान पर है। दोनों के बीच कितने व्यक्ति हैं?",
+          erReasonNumOpts(between, 2), between,
+          "बीच के व्यक्ति = कुल − " + aPos + " − " + bRight + " = " +
+          total3 + " − " + aPos + " − " + bRight + " = " + between + "।");
+      }
+      function erReasonNewQuestion() {
+        var v = erReasonView;
+        var cat = v.cat === "मिश्रित"
+          ? erReasonPick(ER_REASON_CATS.slice(0, 6)) : v.cat;
+        if (cat === "संख्या श्रृंखला") v.q = erReasonNumSeries(v.level);
+        else if (cat === "वर्ण श्रृंखला") v.q = erReasonLetterSeries(v.level);
+        else if (cat === "कोडिंग-डिकोडिंग") v.q = erReasonCoding(v.level);
+        else if (cat === "दिशा ज्ञान") v.q = erReasonDirection(v.level);
+        else if (cat === "विषम चुनो") v.q = erReasonOdd(v.level);
+        else v.q = erReasonRanking(v.level);
+        v.picked = -1;
+      }
+      function reasoningCardHtml() {
+        var hist = erReasonLoad("erReasonHist", []);
+        var line = hist.length
+          ? '<p><b><span class="num">' + hist.length + '</span> अभ्यास पूरे</b>' +
+            ' · पिछला स्कोर <span class="num">' + hist[0].score +
+            "</span> सही · शुद्धता <span class=\"num\">" + hist[0].acc + "%</span></p>"
+          : "<p>श्रृंखला, कोडिंग, दिशा, विषम और क्रम — हर सवाल के साथ हल की व्याख्या।</p>";
+        return '<section class="tb-card" id="er-reason-card" aria-label="तर्कशक्ति अभ्यास">' +
+          "<h2>तर्कशक्ति अभ्यास (Reasoning)</h2>" + line +
+          '<p><button class="btn btn-primary" type="button" data-reason-open>तर्कशक्ति अभ्यास खोलो</button></p>' +
+          "</section>";
+      }
+      function erReasonChip(group, value, label, active) {
+        return '<button type="button" class="er-sf-chip' + (active ? " active" : "") +
+          '" data-reason-chip="' + group + ":" + value + '" aria-pressed="' +
+          (active ? "true" : "false") + '">' + label + "</button>";
+      }
+      function erReasonTimeText(sec) {
+        var m = Math.floor(sec / 60), s = sec % 60;
+        return m + ":" + (s < 10 ? "0" : "") + s;
+      }
+      function erReasonStopTimer() {
+        if (erReasonView.timer) {
+          clearInterval(erReasonView.timer);
+          erReasonView.timer = null;
+        }
+      }
+      function erReasonAnswered() {
+        var v = erReasonView;
+        return v.score + v.wrong + v.skipped;
+      }
+      function erReasonAcc() {
+        var v = erReasonView, done = v.score + v.wrong;
+        return done ? Math.round(v.score * 100 / done) : 0;
+      }
+      function erReasonFinish() {
+        var v = erReasonView;
+        if (!v.running) return;
+        v.running = false;
+        v.finished = true;
+        erReasonStopTimer();
+        v.secs = Math.max(1, Math.round((Date.now() - v.startedAt) / 1000));
+        if (v.dur) v.secs = Math.min(v.dur, v.secs);
+        if (!v.saved && erReasonAnswered() > 0) {
+          v.saved = true;
+          var all = erReasonLoad("erReasonBest", {});
+          var key = v.cat + "|" + v.level + "|" + v.dur;
+          if (!all[key] || v.score > all[key].score)
+            all[key] = { score: v.score, acc: erReasonAcc() };
+          erReasonSave("erReasonBest", all);
+          var hist = erReasonLoad("erReasonHist", []);
+          hist.unshift({ cat: v.cat, level: v.level, dur: v.dur,
+            score: v.score, wrong: v.wrong, skipped: v.skipped,
+            acc: erReasonAcc() });
+          erReasonSave("erReasonHist", hist.slice(0, 20));
+        }
+        renderReasoning(true);
+      }
+      function renderReasoning(keepScroll) {
+        if (!erRequireLogin(function () { renderReasoning(); })) return;
+        clearLastResult();
+        setPlayerMode(false);
+        setInstrMode(false);
+        var y = keepScroll ? window.scrollY : 0;
+        var v = erReasonView;
+        var head = '<p><button class="btn btn-ghost" type="button" data-reason-back>← वापस जाएँ</button></p>' +
+          '<section class="tb-card" aria-label="तर्कशक्ति अभ्यास">' +
+          "<h2>तर्कशक्ति अभ्यास (Reasoning)</h2>";
+        var body = "";
+        if (v.running && v.q) {
+          var left = v.dur
+            ? Math.max(0, Math.ceil((v.endsAt - Date.now()) / 1000)) : 0;
+          var opts = v.q.opts.map(function (o, i) {
+            var cls = "btn btn-ghost er-reason-opt";
+            var mark = "";
+            if (v.picked !== -1 && i === v.q.ans) { cls += " right"; mark = " ✓"; }
+            else if (v.picked === i) { cls += " wrong"; mark = " ✗"; }
+            return '<button type="button" class="' + cls +
+              '" data-reason-opt="' + i + '"' +
+              (v.picked !== -1 ? " disabled" : "") + ">" +
+              esc(o) + mark + "</button>";
+          }).join("");
+          body = '<div class="er-reason-stat">' +
+            "<span>" + esc(v.q.cat) + " · " + esc(v.level) + "</span>" +
+            (v.dur ? '<span>समय: <b class="num" id="er-reason-time">' +
+              erReasonTimeText(left) + "</b></span>" : "") +
+            '<span>सही: <b class="num">' + v.score + "</b></span>" +
+            '<span>गलत: <b class="num">' + v.wrong + "</b></span>" +
+            '<span>छोड़े: <b class="num">' + v.skipped + "</b></span></div>" +
+            '<p class="er-reason-q">' + esc(v.q.q) + "</p>" +
+            '<div class="er-reason-opts">' + opts + "</div>" +
+            (v.picked === -1
+              ? '<p><button class="btn btn-ghost" type="button" data-reason-skip>सवाल छोड़ो</button> ' +
+                '<button class="btn btn-ghost" type="button" data-reason-stop>अभ्यास बंद करो</button></p>'
+              : "<p><b>" + (v.picked === v.q.ans
+                  ? "सही जवाब ✓"
+                  : (v.picked === -2 ? "सवाल छोड़ा — सही जवाब ऊपर हरे रंग में है"
+                                     : "गलत — सही जवाब ऊपर हरे रंग में है")) +
+                "</b></p>" +
+                '<div class="er-reason-why"><b>हल:</b> ' + esc(v.q.why) + "</div>" +
+                '<p><button class="btn btn-primary" type="button" data-reason-next>अगला सवाल</button> ' +
+                '<button class="btn btn-ghost" type="button" data-reason-stop>अभ्यास बंद करो</button></p>');
+        } else {
+          var all = erReasonLoad("erReasonBest", {});
+          var best = all[v.cat + "|" + v.level + "|" + v.dur] || null;
+          var hist = erReasonLoad("erReasonHist", []);
+          var catChips = ER_REASON_CATS.map(function (c) {
+            return erReasonChip("cat", c, esc(c), v.cat === c);
+          }).join("");
+          var levelChips = ER_REASON_LEVELS.map(function (c) {
+            return erReasonChip("level", c, esc(c), v.level === c);
+          }).join("");
+          var durChips = [[60, "1 मिनट"], [120, "2 मिनट"], [300, "5 मिनट"],
+            [0, "बिना समय"]].map(function (d) {
+              return erReasonChip("dur", d[0], d[1], v.dur === d[0]);
+            }).join("");
+          var perMin = v.secs
+            ? Math.round(v.score * 600 / v.secs) / 10 : 0;
+          var breakdown = "";
+          if (v.finished) {
+            var rows = Object.keys(v.byCat).map(function (c) {
+              var b = v.byCat[c];
+              return "<li>" + esc(c) + ' — सही <span class="num">' + b.ok +
+                '</span> / कुल <span class="num">' + b.total + "</span></li>";
+            }).join("");
+            if (rows) breakdown = "<h3>विषय के अनुसार</h3>" +
+              '<ul class="er-reason-hist">' + rows + "</ul>";
+          }
+          body = (v.finished
+            ? "<p><b>अभ्यास पूरा ✓</b></p>" +
+              '<div class="er-reason-stat">' +
+              '<span>सही: <b class="num">' + v.score + "</b></span>" +
+              '<span>गलत: <b class="num">' + v.wrong + "</b></span>" +
+              '<span>छोड़े: <b class="num">' + v.skipped + "</b></span>" +
+              '<span>शुद्धता: <b class="num">' + erReasonAcc() + "%</b></span>" +
+              '<span>सही प्रति मिनट: <b class="num">' + perMin + "</b></span></div>" +
+              breakdown
+            : "<p>विषय, स्तर और समय चुनकर अभ्यास शुरू करो। हर सवाल के बाद हल की व्याख्या मिलेगी।</p>") +
+            (best
+              ? '<p>इस चुनाव में सर्वश्रेष्ठ: <b><span class="num">' + best.score +
+                " सही</span></b> · शुद्धता <span class=\"num\">" + best.acc + "%</span></p>"
+              : "") +
+            '<div class="er-sf-row">' + catChips + "</div>" +
+            '<div class="er-sf-row">' + levelChips + "</div>" +
+            '<div class="er-sf-row">' + durChips + "</div>" +
+            '<p><button class="btn btn-primary" type="button" data-reason-start>' +
+            (v.finished ? "फिर से शुरू करो" : "अभ्यास शुरू करो") + "</button></p>" +
+            (hist.length
+              ? "<h3>पिछले अभ्यास</h3><ul class=\"er-reason-hist\">" +
+                hist.slice(0, 5).map(function (h) {
+                  return "<li>" + esc(h.cat) + " · " + esc(h.level) +
+                    ' · सही <span class="num">' + h.score + "</span>" +
+                    ' · शुद्धता <span class="num">' + h.acc + "%</span></li>";
+                }).join("") + "</ul>"
+              : "");
+        }
+        app.innerHTML = '<div class="wrap" style="max-width:980px;margin:0 auto;padding:16px">' +
+          head + body + "</section></div>";
+        window.scrollTo(0, y);
+        erReasonStopTimer();
+        if (v.running && v.dur) {
+          v.timer = setInterval(function () {
+            var left = Math.max(0,
+              Math.ceil((v.endsAt - Date.now()) / 1000));
+            var el = document.getElementById("er-reason-time");
+            if (el) el.textContent = erReasonTimeText(left);
+            if (left <= 0) erReasonFinish();
+          }, 500);
+        }
+      }
+      function erReasonStart() {
+        var v = erReasonView;
+        v.running = true;
+        v.finished = false;
+        v.score = 0; v.wrong = 0; v.skipped = 0; v.byCat = {};
+        v.saved = false; v.secs = 0;
+        v.startedAt = Date.now();
+        v.endsAt = Date.now() + v.dur * 1000;
+        erReasonNewQuestion();
+        renderReasoning();
+      }
+      function erReasonRecord(ok) {
+        var v = erReasonView;
+        if (!v.byCat[v.q.cat]) v.byCat[v.q.cat] = { ok: 0, total: 0 };
+        v.byCat[v.q.cat].total++;
+        if (ok) v.byCat[v.q.cat].ok++;
+      }
       function applyHomeSearch() {
         var input = document.getElementById("header-search");
         var clearBtn = document.getElementById("header-search-clear");
@@ -3990,7 +4526,7 @@ html{scroll-behavior:auto}
          pehle ka data leak nahi hota. */
       var ER_PERSONAL_KEYS = ["test-book-attempts-v1", "test-book-progress-v1",
         "erBookmarks", "erMistakes", "erGoal", "erFocus", "erDaily",
-        "erNightMode", "erQFont", "erCustomCfg", "erSyllabus", "erPlan", "erNotesDone", "erVocabDone", "erDrillBest", "erDrillHist", "erTypeBest", "erTypeHist"];
+        "erNightMode", "erQFont", "erCustomCfg", "erSyllabus", "erPlan", "erNotesDone", "erVocabDone", "erDrillBest", "erDrillHist", "erTypeBest", "erTypeHist", "erReasonBest", "erReasonHist"];
       /* Pragati ki prati (11 Dec 2026): saari pragati sirf isi browser
          me hai — ek file me sahej lo, dusre device par wapas la lo.
          Profile/email prati me nahi jata. */
@@ -5136,6 +5672,7 @@ html{scroll-behavior:auto}
           (openExamKey ? "" : vocabCardHtml()) +
           (openExamKey ? "" : drillCardHtml()) +
           (openExamKey ? "" : typingCardHtml()) +
+          (openExamKey ? "" : reasoningCardHtml()) +
           (openExamKey ? "" : dailyQuizHtml()) +
           (openExamKey ? "" : mistakesHtml()) +
           (openExamKey ? "" : bookmarksHtml()) +
@@ -7705,6 +8242,50 @@ html{scroll-behavior:auto}
             erTypeView.typed = "";
             erTypeBuildText();
             renderTyping(true);
+          }
+          return;
+        }
+        var reo = t.closest("[data-reason-open]");
+        if (reo && !reo.disabled) { renderReasoning(); return; }
+        if (t.closest("[data-reason-back]")) {
+          erReasonStopTimer();
+          erReasonView.running = false;
+          renderHome();
+          return;
+        }
+        if (t.closest("[data-reason-start]")) { erReasonStart(); return; }
+        if (t.closest("[data-reason-stop]")) { erReasonFinish(); return; }
+        if (t.closest("[data-reason-next]") && erReasonView.running) {
+          erReasonNewQuestion();
+          renderReasoning(true);
+          return;
+        }
+        if (t.closest("[data-reason-skip]") && erReasonView.running &&
+            erReasonView.picked === -1) {
+          erReasonView.picked = -2;
+          erReasonView.skipped++;
+          erReasonRecord(false);
+          renderReasoning(true);
+          return;
+        }
+        var rop = t.closest("[data-reason-opt]");
+        if (rop && erReasonView.running && erReasonView.picked === -1) {
+          var ri = +rop.getAttribute("data-reason-opt");
+          erReasonView.picked = ri;
+          if (ri === erReasonView.q.ans) erReasonView.score++;
+          else erReasonView.wrong++;
+          erReasonRecord(ri === erReasonView.q.ans);
+          renderReasoning(true);
+          return;
+        }
+        var rch = t.closest("[data-reason-chip]");
+        if (rch && !erReasonView.running) {
+          var rp = (rch.getAttribute("data-reason-chip") || "").split(":");
+          if (rp.length >= 2) {
+            var rv = rp.slice(1).join(":");
+            erReasonView[rp[0]] = rp[0] === "dur" ? +rv : rv;
+            erReasonView.finished = false;
+            renderReasoning(true);
           }
           return;
         }
