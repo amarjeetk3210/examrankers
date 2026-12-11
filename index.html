@@ -1843,6 +1843,53 @@ html{scroll-behavior:smooth}
 .tb-home .how{grid-template-columns:1fr}
 .tb-home .series-card h3{min-height:0}
 }
+
+/* design-polish-20261211 — design research polish: elevation, states,
+   focus, Devanagari readability. Visual only; hero/logo untouched. */
+html{-webkit-tap-highlight-color:transparent;scroll-behavior:smooth}
+img,video{max-width:100%}
+:focus-visible{outline:2px solid var(--primary);outline-offset:2px;border-radius:6px}
+.btn{transition:transform .16s ease,box-shadow .16s ease,background .16s ease,border-color .16s ease,filter .16s ease}
+.btn:hover{transform:translateY(-1px)}
+.btn:active{transform:translateY(0);filter:brightness(.97)}
+.btn-primary{background:linear-gradient(180deg,#2563eb,var(--primary));box-shadow:0 6px 16px rgba(30,86,216,.22)}
+.btn-primary:hover{box-shadow:0 10px 22px rgba(30,86,216,.28)}
+.btn-ghost:hover{border-color:#b9c9ee;background:var(--surface-2)}
+.series-card,.cat-card,.er-cat-card,.pyq-card,.tb-card,.attempted-card,.mode-card,.donut-card{transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}
+.series-card:hover,.cat-card:hover,.er-cat-card:hover,.pyq-card:hover,.tb-card:hover,.attempted-card:hover,.mode-card:hover{transform:translateY(-3px);box-shadow:0 14px 30px rgba(18,38,63,.13);border-color:#c3d2f2}
+.series-card:active,.cat-card:active,.er-cat-card:active,.pyq-card:active,.tb-card:active{transform:translateY(-1px)}
+.er-sec-chip,.er-year-chip,.bank-year-chip,.section-pill{transition:background .15s ease,border-color .15s ease,color .15s ease,transform .15s ease}
+.er-sec-chip:hover,.er-year-chip:hover,.bank-year-chip:hover{border-color:var(--primary);color:var(--primary);transform:translateY(-1px)}
+.q-text{line-height:1.65}
+.opt{line-height:1.6;transition:border-color .15s ease,background .15s ease,box-shadow .15s ease,transform .12s ease}
+.opt:hover{border-color:var(--primary);background:var(--surface-2)}
+.opt:active{transform:scale(.995)}
+.opt.sel{box-shadow:inset 0 0 0 1px var(--primary),0 4px 14px rgba(30,86,216,.12)}
+.opt .letter{transition:background .15s ease,border-color .15s ease,color .15s ease}
+.player-page[data-night="1"] .opt:hover{background:#1d2735}
+.pal-btn,.pal-tile{transition:transform .13s ease,border-color .13s ease,box-shadow .13s ease}
+.pal-btn:hover,.pal-tile:hover{border-color:var(--primary);transform:translateY(-1px);box-shadow:0 4px 10px rgba(18,38,63,.12)}
+.sol-body{line-height:1.78}
+.sol-steps{line-height:1.75}
+table tbody tr{transition:background .13s ease}
+table tbody tr:hover{background:var(--surface-2)}
+th{letter-spacing:.02em}
+td{line-height:1.55}
+.topbar{background:rgba(255,255,255,.92);backdrop-filter:saturate(1.4) blur(10px);-webkit-backdrop-filter:saturate(1.4) blur(10px)}
+.modal-card{border-radius:20px;box-shadow:0 24px 60px rgba(12,26,54,.28)}
+.side-item{transition:background .15s ease,color .15s ease,transform .15s ease}
+.side-item:hover{transform:translateX(2px)}
+a{transition:color .14s ease}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-thumb{background:#c3ccd9;border-radius:99px;border:2px solid transparent;background-clip:padding-box}
+::-webkit-scrollbar-thumb:hover{background:#9fb0c9;border:2px solid transparent;background-clip:padding-box}
+::-webkit-scrollbar-track{background:transparent}
+@media (prefers-reduced-motion:reduce){
+html{scroll-behavior:auto}
+.btn,.series-card,.cat-card,.er-cat-card,.pyq-card,.tb-card,.attempted-card,.mode-card,.donut-card,.opt,.pal-btn,.pal-tile,.side-item,.er-sec-chip,.er-year-chip,.bank-year-chip{transition:none}
+.btn:hover,.series-card:hover,.cat-card:hover,.er-cat-card:hover,.pyq-card:hover,.tb-card:hover,.attempted-card:hover,.mode-card:hover,.pal-btn:hover,.pal-tile:hover,.side-item:hover{transform:none}
+}
+@media print{.topbar{backdrop-filter:none;-webkit-backdrop-filter:none}}
 </style>
     <script src="https://accounts.google.com/gsi/client" async defer></script>
   </head>
