@@ -1056,6 +1056,21 @@
       .opt-row.right .radio, .opt-row.wrong .radio { border-color: #fff; background: transparent; }
       .opt-row:disabled { cursor: default; opacity: 1; }
       .opt-row.re-chosen { outline: 3px solid #123a6d; outline-offset: 1px; }
+      /* option eliminator: galat option kaato (✕), kata = line-through + halka */
+      .opt-wrap { display: flex; gap: 8px; align-items: stretch; }
+      .opt-wrap .opt-row { flex: 1 1 auto; width: auto; min-width: 0; }
+      .elim-btn { flex: 0 0 auto; width: 44px; min-height: 44px; border: 1px solid #e8edf3;
+        border-radius: 7px; background: #fff; color: #94a3b8; font: inherit; font-size: 15px;
+        cursor: pointer; }
+      .elim-btn:hover { border-color: #c3ccd9; color: #64748b; }
+      .elim-btn.is-on { background: #fef2f2; border-color: #fca5a5; color: #dc2626; font-weight: 800; }
+      .opt-row.elim { opacity: .45; }
+      .opt-row.elim .opt-text { text-decoration: line-through; }
+      .elim-hint { margin: 8px 2px 0; font-size: 12.5px; color: #94a3b8; }
+      .player-page[data-night="1"] .elim-btn { background: #1f2937; border-color: #3a4556; color: #9aa7b8; }
+      .player-page[data-night="1"] .elim-btn.is-on { background: #3b1d1d; border-color: #7f1d1d; color: #fca5a5; }
+      body.yct .elim-btn { border: 1.5px solid #E6E2D8; border-radius: 14px; }
+      body.yct .elim-btn.is-on { background: #FDF0EF; border-color: #E5A49E; color: #B42318; }
       .palette-rail {
         border-left: 1px solid var(--line); background: #fff;
         position: sticky; top: 0; max-height: calc(100dvh - 70px); overflow-y: auto;
@@ -2126,7 +2141,7 @@ html{scroll-behavior:smooth}
           visited: (s.visited || []).slice(), qTimes: (s.qTimes || []).slice(),
           current: s.current, lang: s.lang || "both",
           rating: s.rating || 0, view: s.view || "q", filter: s.filter || "all",
-          reports: s.reports || {},
+          reports: s.reports || {}, elim: s.elim || {},
           timeLeft: Math.max(0, s.timeLeft), elapsed: s.elapsed || 0,
           total: t.questions.length, updatedAt: Date.now()
         };
@@ -2175,6 +2190,21 @@ html{scroll-behavior:smooth}
           timeLeft: timeLeft,
           elapsed: typeof raw.elapsed === "number" && raw.elapsed > 0 ? Math.floor(raw.elapsed) : 0,
           reports: (raw.reports && typeof raw.reports === "object" && !Array.isArray(raw.reports)) ? raw.reports : {},
+          elim: (function () {
+            var out = {};
+            if (raw.elim && typeof raw.elim === "object" && !Array.isArray(raw.elim)) {
+              Object.keys(raw.elim).forEach(function (k) {
+                var qi = parseInt(k, 10);
+                if (!(qi >= 0 && qi < n) || !Array.isArray(raw.elim[k])) return;
+                var _q = t.questions[qi], _m = (_q && _q.o) ? _q.o.length : (parseInt(t.__opts[qi], 10) || 4);
+                var list = raw.elim[k].filter(function (oi) {
+                  return typeof oi === "number" && oi >= 0 && oi < _m;
+                });
+                if (list.length) out[qi] = list;
+              });
+            }
+            return out;
+          })(),
           total: n, answered: answered,
           updatedAt: typeof raw.updatedAt === "number" ? raw.updatedAt : 0
         };
@@ -3941,7 +3971,8 @@ html{scroll-behavior:smooth}
           view: resume && resume.view ? resume.view : "q",
           filter: resume && resume.filter ? resume.filter : "all",
           rating: resume && resume.rating ? resume.rating : 0,
-          reports: resume && resume.reports ? Object.assign({}, resume.reports) : {}
+          reports: resume && resume.reports ? Object.assign({}, resume.reports) : {},
+          elim: resume && resume.elim ? JSON.parse(JSON.stringify(resume.elim)) : {}
         };
         saveProgress();
         renderQuestion();
@@ -4723,18 +4754,25 @@ html{scroll-behavior:smooth}
         var enList = enOpts || q.o;
 
         function optsList(list, enBilingual) {
+          var elimList = (s.elim && s.elim[i]) || [];
           return '<div class="opt-rows">' + list.map(function (opt, oi) {
             var cls = "opt-row", inner = '<span class="dot"></span>';
+            var isElim = elimList.indexOf(oi) >= 0 && !practiceLocked;
+            if (isElim) cls += " elim";
             if (s.answers[i] === oi && !practiceLocked) cls += " sel";
             if (practiceLocked && !q.del) {
               if (oi === q.a) { cls += " right"; inner = TB_ICONS.tick; }
               else if (s.answers[i] === oi) { cls += " wrong"; inner = TB_ICONS.cross; }
             }
-            return '<button class="' + cls + '" data-opt="' + oi + '" type="button" aria-pressed="' + (s.answers[i] === oi) + '"' + (practiceLocked ? " disabled" : "") + '>' +
+            var row = '<button class="' + cls + '" data-opt="' + oi + '" type="button" aria-pressed="' + (s.answers[i] === oi) + '"' + (practiceLocked ? " disabled" : "") + '>' +
               '<span class="radio" aria-hidden="true">' + inner + '</span>' +
               '<span class="opt-letter num">' + letters[oi] + '</span>' +
               '<span class="opt-text">' + (enBilingual ? bilingualHtml(opt, enBilingual[oi], "opt-en-inline") : esc(opt)) + '</span></button>';
-          }).join("") + '</div>';
+            if (practiceLocked) return row;
+            return '<div class="opt-wrap">' + row +
+              '<button class="elim-btn' + (isElim ? " is-on" : "") + '" data-elim="' + oi + '" type="button" aria-pressed="' + isElim + '" aria-label="विकल्प ' + letters[oi] + (isElim ? ' वापस लाएँ' : ' काटें') + '" title="' + (isElim ? 'कटा विकल्प वापस लाएँ' : 'यह विकल्प गलत है — काट दें') + '">✕</button></div>';
+          }).join("") + '</div>' +
+            (practiceLocked ? "" : '<p class="elim-hint">गलत लगने वाले विकल्प के बगल ✕ दबाकर उसे काट सकते हैं — कटा विकल्प जवाब नहीं बनता।</p>');
         }
 
         var bodyHtml = "";
@@ -5069,7 +5107,28 @@ html{scroll-behavior:smooth}
           b.addEventListener("click", function () {
             var oi = parseInt(b.getAttribute("data-opt"), 10);
             s.answers[s.current] = oi;
+            if (s.elim && s.elim[s.current]) {
+              s.elim[s.current] = s.elim[s.current].filter(function (x) { return x !== oi; });
+              if (!s.elim[s.current].length) delete s.elim[s.current];
+            }
             if (s.mode === "practice") s.checked[s.current] = true;
+            renderQuestion(true);
+          });
+        });
+        app.querySelectorAll("[data-elim]").forEach(function (b) {
+          b.addEventListener("click", function () {
+            var oi = parseInt(b.getAttribute("data-elim"), 10);
+            s.elim = s.elim || {};
+            var list = s.elim[s.current] || (s.elim[s.current] = []);
+            var at = list.indexOf(oi);
+            if (at >= 0) {
+              list.splice(at, 1);
+              if (!list.length) delete s.elim[s.current];
+            } else {
+              list.push(oi);
+              if (s.answers[s.current] === oi) s.answers[s.current] = -1;
+            }
+            saveProgress();
             renderQuestion(true);
           });
         });
@@ -5116,6 +5175,7 @@ html{scroll-behavior:smooth}
         var clearBtn = document.getElementById("btn-clear");
         if (clearBtn) clearBtn.addEventListener("click", function () {
           s.answers[s.current] = -1;
+          if (s.elim) delete s.elim[s.current];
           if (s.mode === "practice") s.checked[s.current] = false;
           renderQuestion(true);
         });
