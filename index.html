@@ -4990,6 +4990,67 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
           '<p class="yct-note">' + lines.join("<br>") +
           " सिर्फ़ आपके इस attempt के आँकड़े हैं।</p></section>";
       }
+      /* chhode hue sawalon ka hisab (11 Dec 2026): dekhkar chhode vs
+         dekhe hi nahi, un par gaya samay, section-wise chhute sawal —
+         apne hi answers/qTimes se. */
+      var ER_SKIPPED = 1;
+      function skippedHtml(r, t) {
+        if (!r || !t || !Array.isArray(t.questions)) return "";
+        var total = 0, att = 0, seenSkip = 0, unseen = 0, skipTime = 0;
+        t.questions.forEach(function (q, i) {
+          if (!q || q.del) return;
+          total++;
+          var a = (r.answers && typeof r.answers[i] === "number") ? r.answers[i] : -1;
+          if (a !== -1) { att++; return; }
+          var qt = (Array.isArray(r.qTimes) && typeof r.qTimes[i] === "number" && r.qTimes[i] > 0) ? r.qTimes[i] : 0;
+          if (qt > 0) { seenSkip++; skipTime += qt; } else unseen++;
+        });
+        var skipped = seenSkip + unseen;
+        if (total < 20 || att < 5 || skipped < 3) return "";
+        var marks = (typeof t.marksEach === "number" && t.marksEach > 0) ? t.marksEach : 1;
+        function fm(n) { return String(Math.round(n * 100) / 100); }
+        var skipPct = Math.round(skipped / total * 100);
+        var avgSkip = seenSkip > 0 ? Math.round(skipTime / seenSkip) : 0;
+        var rows = "";
+        var secs = (typeof getSections === "function") ? getSections(t) : [];
+        var worstSec = null;
+        if (secs && secs.length >= 2) {
+          secs.forEach(function (sec) {
+            var st = sectionStats(t, r, sec);
+            if (!st || st.q <= 0) return;
+            var pct = Math.round(st.skipped / st.q * 100);
+            if (!worstSec || st.skipped > worstSec.skipped)
+              worstSec = { name: sec.name, skipped: st.skipped, q: st.q, pct: pct };
+            var col = pct >= 40 ? "#e23b3b" : (pct >= 20 ? "#f2b705" : "#12a150");
+            rows += '<div class="half-q"><span class="half-lbl" style="flex-basis:150px">' +
+              esc(sec.name) + '</span><span class="half-track"><span class="half-fill" style="display:block;width:' +
+              pct + '%;background:' + col + '"></span></span>' +
+              '<span class="half-val num">' + st.skipped + "/" + st.q + " छोड़े · " + pct + "%</span></div>";
+          });
+        }
+        var lines = [];
+        lines.push("कुल <b class=\"num\">" + total + "</b> सवालों में से <b class=\"num\">" + skipped +
+          "</b> छोड़े (<b class=\"num\">" + skipPct + "%</b>) — देखकर छोड़े <b class=\"num\">" + seenSkip +
+          "</b>, देखे ही नहीं <b class=\"num\">" + unseen + "</b>।");
+        if (seenSkip > 0)
+          lines.push("देखकर छोड़े सवालों पर कुल <b class=\"num\">" + skipTime +
+            "</b> सेकंड गए (औसत <b class=\"num\">" + avgSkip + "</b> सेकंड प्रति सवाल)।");
+        if (unseen >= 3)
+          lines.push("⚠️ <b class=\"num\">" + unseen + "</b> सवाल देखे ही नहीं गए — समय की योजना ऐसी रखें कि हर सवाल कम से कम एक बार दिखे; आसान सवाल अंत में छूट जाते हैं।");
+        if (avgSkip >= 60 && seenSkip >= 3)
+          lines.push("⚠️ छोड़े सवालों पर औसत <b class=\"num\">" + avgSkip + "</b> सेकंड अटके रहे — अटका सवाल जल्दी छोड़कर आगे बढ़ें, समय बचे तो अंत में लौटें।");
+        if (worstSec && worstSec.skipped >= 3 && worstSec.pct >= 30)
+          lines.push("सबसे ज़्यादा सवाल <b>" + esc(worstSec.name) + "</b> में छूटे (<b class=\"num\">" +
+            worstSec.skipped + "/" + worstSec.q + "</b>) — इस हिस्से की तैयारी और गति दोनों पर ध्यान दें।");
+        if (skipPct >= 30)
+          lines.push("छोड़े सवाल <b class=\"num\">" + skipPct + "%</b> हैं — अगर इनमें से आधे भी सही होते तो लगभग <b class=\"num\">+" +
+            fm(Math.floor(skipped / 2) * marks) + "</b> अंक और मिलते; attempt बढ़ाना सबसे बड़ा फ़ायदा देगा।");
+        else if (skipPct <= 10)
+          lines.push("छोड़े सवाल कम हैं — attempt की आदत अच्छी है, अब सटीकता पर ध्यान दें।");
+        return '<section class="tb-card"><h2>छोड़े हुए सवालों का हिसाब</h2>' + rows +
+          '<p class="yct-note">' + lines.join("<br>") +
+          " सिर्फ़ आपके इस attempt के आँकड़े हैं।</p></section>";
+      }
       function ansChangeHtml(r, t) {
         if (!Array.isArray(r.firstAns) || !Array.isArray(r.changes)) return "";
         var changed = 0, gain = 0, loss = 0, totalChanges = 0;
@@ -8203,6 +8264,7 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
           timeSplitHtml(r, t) +
           progressHtml(r, t) +
           speedHtml(r, t) +
+          skippedHtml(r, t) +
           ansChangeHtml(r, t) +
           slowestHtml(t, r) +
           origSectionTableHtml(t, r) +
