@@ -1302,8 +1302,15 @@
       .sol-correct-line { font-weight: 800; color: #111827; margin: 0 0 14px; font-size: 16.5px; overflow-wrap: anywhere; }
       .sol-subhead { display: flex; align-items: center; gap: 9px; font-family: "Poppins","Hind",sans-serif; font-weight: 700; font-size: 17px; color: #141a24; margin: 18px 0 8px; }
       .sol-subhead svg { width: 20px; height: 20px; color: #d97706; }
-      .key-points { margin: 0; padding-left: 24px; }
-      .key-points > li { margin-bottom: 7px; overflow-wrap: anywhere; }
+      /* erSolDetailed: numbered step-by-step Key Points + alag
+         Additional Information box; mobile par overflow nahi */
+      .key-points { margin: 0; padding-left: 6px; list-style: none; counter-reset: solstep; line-height: 1.75; }
+      .key-points > li { margin-bottom: 9px; overflow-wrap: anywhere; position: relative; padding-left: 36px; counter-increment: solstep; }
+      .key-points > li::before { content: counter(solstep); position: absolute; left: 0; top: 2px; width: 24px; height: 24px; border-radius: 50%; background: #e6f7fb; color: var(--tb-cyan-dark); font-size: 13px; font-weight: 800; display: flex; align-items: center; justify-content: center; }
+      .sol-extra { margin-top: 16px; background: #fffaf0; border: 1px solid #f3e2b8; border-radius: 12px; padding: 4px 16px 12px; }
+      .sol-extra .sol-subhead { margin-top: 12px; }
+      .sol-extra .key-points > li::before { background: #fdeec9; color: #92600a; }
+      @media (max-width: 640px) { .sol-body { font-size: 15.5px; } .key-points > li { padding-left: 32px; } }
       .key-points ul { list-style-type: circle; padding-left: 22px; margin-top: 5px; }
       .key-points ul li { margin-bottom: 5px; }
       .helpful-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 26px; padding-top: 18px; border-top: 1px solid #edf1f6; font-weight: 700; color: #334155; }
@@ -2694,18 +2701,39 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
         raw.split(/\s*→\s*/).forEach(function (part) {
           part.split(/\s*;\s*/).forEach(function (seg) {
             seg.split(/।\s*/).forEach(function (s) {
-              s = s.trim();
-              if (s) steps.push(s);
+              /* English solution ke vakya bhi alag step banein;
+                 dashamlav (2.5) par nahi tootta */
+              s.split(/\.\s+(?=[A-Z(])/).forEach(function (t) {
+                t = t.trim().replace(/\.$/, "");
+                if (t) steps.push(t);
+              });
             });
           });
         });
         return steps;
       }
+      /* erSolDetailed: "अतिरिक्त जानकारी:" / "Additional Information:"
+         wala hissa Key Points se alag section mein dikhta hai */
+      function solPartsOf(eText) {
+        var raw = String(eText || "").trim();
+        var m = raw.match(/(?:^|[।.;]\s*)(अतिरिक्त जानकारी|Additional Information|Additional info)\s*[:：]\s*/i);
+        if (!m) return { main: raw, extra: "" };
+        var idx = raw.indexOf(m[0]);
+        return { main: raw.slice(0, idx).trim(), extra: raw.slice(idx + m[0].length).trim() };
+      }
+      function solExtraHtml(extraText, lang) {
+        var steps = solStepsOf(extraText).filter(function (s) { return s.trim(); });
+        if (!steps.length) return "";
+        var head = lang === "en" ? "Additional Information" : "अतिरिक्त जानकारी (Additional Information)";
+        return '<div class="sol-extra"><h3 class="sol-subhead">' + head + '</h3>' +
+          '<ul class="key-points">' + steps.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join("") + '</ul></div>';
+      }
 
       function detailedSolHtml(q, hideAns) {
         var letters = ["A", "B", "C", "D", "E"];
         var opts = q.o || [];
-        var steps = solStepsOf(q.e);
+        var solParts = solPartsOf(q.e);
+        var steps = solStepsOf(solParts.main);
         var isCalc = /=/.test(q.e || "") && /[0-9]/.test(q.e || "");
         var html = '<div class="sol">';
         if (!hideAns && !q.del) {
@@ -2723,6 +2751,7 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
         if (fm && isCalc) {
           html += '<div class="sol-note"><b>मुख्य गणना / नियम:</b> ' + esc(fm[0].trim()) + '</div>';
         }
+        html += solExtraHtml(solParts.extra, "hi");
         html += '<div class="sol-note"><b>याद रखें:</b> परीक्षा में पहले स्वयं हल करें, फिर यह विस्तृत हल पढ़कर अपनी विधि से मिलाएँ — जहाँ गलती हुई हो, वही चरण दोबारा अभ्यास करें।</div>';
         html += '</div>';
         return html;
@@ -7423,8 +7452,9 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
         /* Solution Testbook format mein: 'The correct answer is...'
            line, phir bahut detailed Key Points; galat ya chhoote
            sawal par Mistake Points bhi. Koi extra section nahi. */
-        var steps = solStepsOf(q.e);
-        if (!steps.length) steps = [String(q.e || "")];
+        var solParts = solPartsOf(q.e);
+        var steps = solStepsOf(solParts.main);
+        if (!steps.length) steps = [String(solParts.main || q.e || "")];
         var isCalc = /=/.test(q.e || "") && /[0-9]/.test(q.e || "");
         var correctLine = "";
         if (!q.del) {
@@ -7438,7 +7468,14 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
         }
         var fm = String(q.e || "").match(/[^।;]*=[^।;]*/);
         if (fm && isCalc) keyPoints += '<li><b>मुख्य गणना / नियम:</b> ' + esc(fm[0].trim()) + '</li>';
-        if (enExp && lang !== "hi" && !sameLangText(q.e, enExp)) keyPoints += '<li><span class="en-chip">EN</span><b>Solution:</b> ' + esc(enExp) + '</li>';
+        var enSolBlock = "";
+        if (enExp && lang !== "hi" && !sameLangText(q.e, enExp)) {
+          var enParts = solPartsOf(enExp);
+          var enSteps = solStepsOf(enParts.main).filter(function (s) { return s.trim(); });
+          if (enSteps.length) enSolBlock = '<h3 class="sol-subhead"><span class="en-chip">EN</span>Key Points</h3>' +
+            '<ul class="key-points">' + enSteps.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join("") + '</ul>' +
+            solExtraHtml(enParts.extra, "en");
+        }
         keyPoints += '<li><b>याद रखें:</b> परीक्षा में पहले स्वयं हल करें, फिर यह विस्तृत हल पढ़कर अपनी विधि से मिलाएँ — जहाँ गलती हुई हो, वही चरण दोबारा अभ्यास करें।</li>';
         if (state === "ok" && qTime > 0 && t.minutes > 0 && t.questions.length && qTime > 2 * (t.minutes * 60 / t.questions.length)) {
           keyPoints += '<li>यह सही हुआ, पर इसमें <b class="num">' + fmtTime(qTime) + '</b> लगे — औसत बजट लगभग <b class="num">' + fmtTime(Math.round(t.minutes * 60 / t.questions.length)) + '</b> प्रति सवाल है। ऐसे सवालों को समय-सीमा के साथ दोहराएँ, ताकि परीक्षा में समय बचे।</li>';
@@ -7472,18 +7509,23 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
           /* bilingual tests: English solution (ee) bhi dikhao —
              en mode mein sirf English, both mein Hindi ke baad EN block */
           var enSolHtml = "";
+          var yExtra = solExtraHtml(solParts.extra, "hi");
           if (enExp && lang === "en") {
-            var eSteps = solStepsOf(enExp).filter(function (st) { return String(st || "").trim(); }).map(function (st) { return '<li>' + esc(st) + '</li>'; }).join("");
-            if (eSteps) ySteps = eSteps;
+            var eParts = solPartsOf(enExp);
+            var eSteps = solStepsOf(eParts.main).filter(function (st) { return String(st || "").trim(); }).map(function (st) { return '<li>' + esc(st) + '</li>'; }).join("");
+            if (eSteps) { ySteps = eSteps; yExtra = solExtraHtml(eParts.extra, "en"); }
           } else if (enExp && lang !== "hi" && !sameLangText(q.e, enExp)) {
-            enSolHtml = '<h3 class="sol-subhead"><span class="en-chip">EN</span>Solution</h3>' +
-              '<ul class="key-points"><li>' + esc(enExp) + '</li></ul>';
+            var enParts2 = solPartsOf(enExp);
+            var enSteps2 = solStepsOf(enParts2.main).filter(function (s) { return s.trim(); });
+            if (enSteps2.length) enSolHtml = '<h3 class="sol-subhead"><span class="en-chip">EN</span>Key Points</h3>' +
+              '<ul class="key-points">' + enSteps2.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join("") + '</ul>' +
+              solExtraHtml(enParts2.extra, "en");
           }
           return '<div class="sol-tabs"><span class="sol-tab" aria-current="page">Solution</span></div>' +
             '<div class="sol-body">' +
             (correctLine ? '<p class="sol-correct-line">' + correctLine + '</p>' : '') +
-            '<h3 class="sol-subhead">' + TB_ICONS.key + 'Solution</h3>' +
-            '<ul class="key-points">' + ySteps + '</ul>' + enSolHtml +
+            '<h3 class="sol-subhead">' + TB_ICONS.key + 'Key Points</h3>' +
+            '<ul class="key-points">' + ySteps + '</ul>' + yExtra + enSolHtml +
             (qTime > 0 ? '<p class="yct-note">इस सवाल पर <span class="num">' + fmtTime(qTime) + '</span> लगे' + ((t.minutes > 0 && t.questions.length && qTime > 2 * (t.minutes * 60 / t.questions.length)) ? ' — औसत बजट से ज़्यादा समय' : '') + '।</p>' : '') +
             '<div class="helpful-row"><span>Was the solution helpful?</span>' +
               '<button class="helpful-btn' + (helpfulVal === "yes" ? ' is-on' : '') + '" id="helpful-yes" type="button" aria-pressed="' + (helpfulVal === "yes") + '">Yes</button>' +
@@ -7497,6 +7539,7 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
             (correctLine ? '<p class="sol-correct-line">' + correctLine + '</p>' : '') +
             '<h3 class="sol-subhead">' + TB_ICONS.key + 'Key Points</h3>' +
             '<ul class="key-points">' + keyPoints + '</ul>' +
+            solExtraHtml(solParts.extra, "hi") + enSolBlock +
             (mistakePoints
               ? '<h3 class="sol-subhead mistake">' + TB_ICONS.alert + 'Mistake Points</h3>' +
                 '<ul class="key-points">' + mistakePoints + '</ul>'
