@@ -6176,6 +6176,9 @@ html{scroll-behavior:smooth}
         if (fm && isCalc) keyPoints += '<li><b>मुख्य गणना / नियम:</b> ' + esc(fm[0].trim()) + '</li>';
         if (enExp && lang !== "hi") keyPoints += '<li><span class="en-chip">EN</span><b>Solution:</b> ' + esc(enExp) + '</li>';
         keyPoints += '<li><b>याद रखें:</b> परीक्षा में पहले स्वयं हल करें, फिर यह विस्तृत हल पढ़कर अपनी विधि से मिलाएँ — जहाँ गलती हुई हो, वही चरण दोबारा अभ्यास करें।</li>';
+        if (state === "ok" && qTime > 0 && t.minutes > 0 && t.questions.length && qTime > 2 * (t.minutes * 60 / t.questions.length)) {
+          keyPoints += '<li>यह सही हुआ, पर इसमें <b class="num">' + fmtTime(qTime) + '</b> लगे — औसत बजट लगभग <b class="num">' + fmtTime(Math.round(t.minutes * 60 / t.questions.length)) + '</b> प्रति सवाल है। ऐसे सवालों को समय-सीमा के साथ दोहराएँ, ताकि परीक्षा में समय बचे।</li>';
+        }
 
         var mistakePoints = "";
         if (state === "bad") {
@@ -6207,7 +6210,7 @@ html{scroll-behavior:smooth}
             (correctLine ? '<p class="sol-correct-line">' + correctLine + '</p>' : '') +
             '<h3 class="sol-subhead">' + TB_ICONS.key + 'Solution</h3>' +
             '<ul class="key-points">' + ySteps + '</ul>' +
-            (qTime > 0 ? '<p class="yct-note">इस सवाल पर <span class="num">' + fmtTime(qTime) + '</span> लगे।</p>' : '') +
+            (qTime > 0 ? '<p class="yct-note">इस सवाल पर <span class="num">' + fmtTime(qTime) + '</span> लगे' + ((t.minutes > 0 && t.questions.length && qTime > 2 * (t.minutes * 60 / t.questions.length)) ? ' — औसत बजट से ज़्यादा समय' : '') + '।</p>' : '') +
             '<div class="helpful-row"><span>Was the solution helpful?</span>' +
               '<button class="helpful-btn' + (helpfulVal === "yes" ? ' is-on' : '') + '" id="helpful-yes" type="button" aria-pressed="' + (helpfulVal === "yes") + '">Yes</button>' +
               '<button class="helpful-btn' + (helpfulVal === "no" ? ' is-on' : '') + '" id="helpful-no" type="button" aria-pressed="' + (helpfulVal === "no") + '">No</button>' +
@@ -6253,6 +6256,30 @@ html{scroll-behavior:smooth}
           if (solState.filter === "saved") return !!(r.savedQs && r.savedQs[pi]);
           return true;
         }
+        /* फ़िल्टर-आधारित Solutions नेविगेशन — फ़िल्टर लगने पर Previous/Next
+           सिर्फ़ फ़िल्टर से मेल खाने वाले सवालों पर जाते हैं; section पर
+           क्लिक करने पर उस section का पहला मेल खाता सवाल खुलता है। */
+        function solMatchList() {
+          var list = [];
+          for (var pi = 0; pi < t.questions.length; pi++) {
+            if (solFilterMatch(qState(pi), pi)) list.push(pi);
+          }
+          return list;
+        }
+        function solStepFiltered(dir) {
+          var list = solMatchList(), prev = null;
+          for (var k = 0; k < list.length; k++) {
+            if (dir > 0 && list[k] > i) return list[k];
+            if (dir < 0 && list[k] < i) prev = list[k];
+          }
+          return dir < 0 ? prev : null;
+        }
+        function solFirstMatchInSection(sec) {
+          for (var pi = sec.from; pi <= sec.to && pi < t.questions.length; pi++) {
+            if (solFilterMatch(qState(pi), pi)) return pi;
+          }
+          return null;
+        }
         var _solSecs = getSections(t);
         var _solCur = sectionIndexOf(t, i);
         var _solRange = _solSecs[_solCur] || { from: 0, to: t.questions.length - 1 };
@@ -6287,6 +6314,13 @@ html{scroll-behavior:smooth}
             '<span class="num">' + (pi + 1) + '</span></button>';
         }).join("");
 
+        var solMatch = solMatchList();
+        var solMatchPos = solMatch.indexOf(i) + 1;
+        var solFilterLabel = { correct: "सही", incorrect: "गलत", unattempted: "छूटे", saved: "Saved" }[solState.filter] || "";
+        var solFilterPill = "";
+        if (solState.filter !== "all" && solFilterLabel) {
+          solFilterPill = '<span class="meta-pill">फ़िल्टर: ' + solFilterLabel + ' · <span class="num">' + (solMatchPos > 0 ? solMatchPos + " / " + solMatch.length : solMatch.length + " सवाल") + '</span></span> ';
+        }
         var _bk2 = bmKey(t, i), _bk2On = bmHas(_bk2.pid, _bk2.qi);
         var leftHtml;
         if (solState.view === "qpaper") {
@@ -6294,7 +6328,7 @@ html{scroll-behavior:smooth}
         } else {
           leftHtml =
             '<div class="q-head-row">' +
-              '<span class="q-no">Question No.<span class="num">' + (i + 1) + '</span> ' + statePill +
+              '<span class="q-no">Question No.<span class="num">' + (i + 1) + '</span> ' + statePill + solFilterPill +
                 '<span class="meta-pill pill-time">' + TB_ICONS.clock + 'You: <span class="num">' + fmtTime(qTime) + '</span></span> ' + marksPill + '</span>' +
               '<span class="q-tools">' +
                 '<button class="tool-btn' + (_bk2On ? ' is-on' : '') + '" id="btn-save-q" type="button">' + TB_ICONS.bookmark + (_bk2On ? 'Saved' : 'Save') + '</button>' +
@@ -6326,6 +6360,7 @@ html{scroll-behavior:smooth}
           '<td data-label="Incorrect" class="num">' + r.wrong + '</td>' +
           '<td data-label="Unattempted" class="num">' + r.skipped + '</td>' +
           '<td data-label="Total Marks" class="num">' + r.score + ' / ' + r.max + '</td></tr>';
+        var solPrevIdx = solStepFiltered(-1), solNextIdx = solStepFiltered(1);
         app.innerHTML =
           '<div class="player-page">' +
           playerTopbarHtml(t, r.rating, "Solutions") +
@@ -6355,8 +6390,8 @@ html{scroll-behavior:smooth}
           '</div>' +
           (solState.reattemptOn ? '<div class="reattempt-strip">Re-attempt mode is ON, Click on question number to re-attempt any question</div>' : '') +
           '<footer class="player-footer">' +
-            '<button class="foot-btn foot-prev" id="sol-prev" type="button"' + (i === 0 ? " disabled" : "") + '>Previous</button>' +
-            '<button class="foot-btn foot-next" id="sol-next" type="button"' + (i === t.questions.length - 1 ? " disabled" : "") + '>Next</button>' +
+            '<button class="foot-btn foot-prev" id="sol-prev" type="button"' + (solPrevIdx == null ? " disabled" : "") + '>Previous</button>' +
+            '<button class="foot-btn foot-next" id="sol-next" type="button"' + (solNextIdx == null ? " disabled" : "") + '>Next</button>' +
             '<span class="footer-time"><span class="toggle-wrap">Re-attempt Questions' +
               '<button class="toggle-btn" id="reattempt-toggle" type="button" role="switch" aria-checked="' + solState.reattemptOn + '" aria-label="Re-attempt Questions"></button></span></span>' +
             '<button class="foot-btn foot-light" id="sol-qpaper" type="button">Question Paper</button>' +
@@ -6412,7 +6447,13 @@ html{scroll-behavior:smooth}
         var langSel = document.getElementById("player-lang");
         if (langSel) langSel.addEventListener("change", function () { r.lang = langSel.value; storeAttempts(); renderSolutions(r, t, true); });
         var filterSel = document.getElementById("player-filter");
-        if (filterSel) filterSel.addEventListener("change", function () { solState.filter = filterSel.value; renderSolutions(r, t, true); });
+        if (filterSel) filterSel.addEventListener("change", function () {
+          solState.filter = filterSel.value;
+          var _fl = solMatchList();
+          if (_fl.length && _fl.indexOf(solState.idx) < 0) solState.idx = _fl[0];
+          solState.view = "q";
+          renderSolutions(r, t, true);
+        });
         app.querySelectorAll("[data-pal]").forEach(function (b) {
           b.addEventListener("click", function () {
             solState.idx = parseInt(b.getAttribute("data-pal"), 10);
@@ -6423,13 +6464,21 @@ html{scroll-behavior:smooth}
         app.querySelectorAll("[data-sol-sec]").forEach(function (b) {
           b.addEventListener("click", function () {
             var secs = getSections(t), k = parseInt(b.getAttribute("data-sol-sec"), 10) || 0;
-            if (secs[k]) { solState.idx = secs[k].from; solState.view = "q"; renderSolutions(r, t); }
+            if (secs[k]) {
+              var _fm = solFirstMatchInSection(secs[k]);
+              solState.idx = (_fm != null ? _fm : secs[k].from);
+              solState.view = "q"; renderSolutions(r, t);
+            }
           });
         });
         app.querySelectorAll("[data-sec]").forEach(function (b) {
           b.addEventListener("click", function () {
             var secs = getSections(t), k = parseInt(b.getAttribute("data-sec"), 10) || 0;
-            if (secs[k]) { solState.idx = secs[k].from; solState.view = "q"; renderSolutions(r, t); }
+            if (secs[k]) {
+              var _fm = solFirstMatchInSection(secs[k]);
+              solState.idx = (_fm != null ? _fm : secs[k].from);
+              solState.view = "q"; renderSolutions(r, t);
+            }
           });
         });
         app.querySelectorAll("[data-reopt]").forEach(function (b) {
@@ -6462,10 +6511,12 @@ html{scroll-behavior:smooth}
         if (hy) hy.addEventListener("click", function () { r.helpful[i] = "yes"; storeAttempts(); renderSolutions(r, t, true); });
         if (hn) hn.addEventListener("click", function () { r.helpful[i] = "no"; storeAttempts(); renderSolutions(r, t, true); });
         document.getElementById("sol-prev").addEventListener("click", function () {
-          if (solState.idx > 0) { solState.idx--; solState.view = "q"; renderSolutions(r, t); }
+          var _p = solStepFiltered(-1);
+          if (_p != null) { solState.idx = _p; solState.view = "q"; renderSolutions(r, t); }
         });
         document.getElementById("sol-next").addEventListener("click", function () {
-          if (solState.idx < t.questions.length - 1) { solState.idx++; solState.view = "q"; renderSolutions(r, t); }
+          var _n = solStepFiltered(1);
+          if (_n != null) { solState.idx = _n; solState.view = "q"; renderSolutions(r, t); }
         });
         document.getElementById("reattempt-toggle").addEventListener("click", function () {
           solState.reattemptOn = !solState.reattemptOn;
