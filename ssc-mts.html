@@ -6365,11 +6365,21 @@ html{scroll-behavior:smooth}
         function yctSolHtml() {
           var ySteps = steps.filter(function (st) { return String(st || "").trim(); }).map(function (st) { return '<li>' + esc(st) + '</li>'; }).join("");
           if (!ySteps) ySteps = '<li>' + esc(delBadge(q)) + '</li>';
+          /* bilingual tests: English solution (ee) bhi dikhao —
+             en mode mein sirf English, both mein Hindi ke baad EN block */
+          var enSolHtml = "";
+          if (enExp && lang === "en") {
+            var eSteps = solStepsOf(enExp).filter(function (st) { return String(st || "").trim(); }).map(function (st) { return '<li>' + esc(st) + '</li>'; }).join("");
+            if (eSteps) ySteps = eSteps;
+          } else if (enExp && lang !== "hi") {
+            enSolHtml = '<h3 class="sol-subhead"><span class="en-chip">EN</span>Solution</h3>' +
+              '<ul class="key-points"><li>' + esc(enExp) + '</li></ul>';
+          }
           return '<div class="sol-tabs"><span class="sol-tab" aria-current="page">Solution</span></div>' +
             '<div class="sol-body">' +
             (correctLine ? '<p class="sol-correct-line">' + correctLine + '</p>' : '') +
             '<h3 class="sol-subhead">' + TB_ICONS.key + 'Solution</h3>' +
-            '<ul class="key-points">' + ySteps + '</ul>' +
+            '<ul class="key-points">' + ySteps + '</ul>' + enSolHtml +
             (qTime > 0 ? '<p class="yct-note">इस सवाल पर <span class="num">' + fmtTime(qTime) + '</span> लगे' + ((t.minutes > 0 && t.questions.length && qTime > 2 * (t.minutes * 60 / t.questions.length)) ? ' — औसत बजट से ज़्यादा समय' : '') + '।</p>' : '') +
             '<div class="helpful-row"><span>Was the solution helpful?</span>' +
               '<button class="helpful-btn' + (helpfulVal === "yes" ? ' is-on' : '') + '" id="helpful-yes" type="button" aria-pressed="' + (helpfulVal === "yes") + '">Yes</button>' +
