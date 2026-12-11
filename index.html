@@ -5475,6 +5475,43 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
           });
         });
       }
+      /* section-kram ranneeti (11 Dec 2026): apne hi attempt ke
+         section score/samaya se ank-prati-minute; pehle tez-ank
+         wala section, aakhir me dheema. Sirf apne aankde. */
+      var ER_SECORDER = 1;
+      function secOrderHtml(r, t) {
+        if (!r || !t || !Array.isArray(t.questions) || !Array.isArray(r.answers)) return "";
+        var secs = getSections(t);
+        if (!secs || secs.length < 2) return "";
+        var rows = [];
+        secs.forEach(function (sec) {
+          var st = sectionStats(t, r, sec);
+          if (st.attempted < 3) return;
+          var mpm = st.time > 0 ? Math.round(st.score / (st.time / 60) * 10) / 10 : null;
+          rows.push({ name: sec.name, st: st, mpm: mpm });
+        });
+        if (rows.length < 2) return "";
+        var haveTime = rows.every(function (x) { return x.mpm !== null; });
+        rows.sort(function (a, b) {
+          if (haveTime && a.mpm !== b.mpm) return b.mpm - a.mpm;
+          return b.st.acc - a.st.acc;
+        });
+        var first = rows[0], last = rows[rows.length - 1];
+        if (haveTime && first.mpm === last.mpm && first.st.acc === last.st.acc) return "";
+        if (!haveTime && first.st.acc === last.st.acc) return "";
+        var list = rows.map(function (x, i) {
+          var rate = haveTime ? ('<span class="num">' + x.mpm + '</span> अंक/मिनट · ') : "";
+          return '<div class="half-q"><span class="half-lbl" style="flex-basis:64px">क्रम ' +
+            '<span class="num">' + (i + 1) + "</span></span>" +
+            '<span style="flex:1"><b>' + esc(x.name) + "</b> — " + rate +
+            'सटीकता <span class="num">' + x.st.acc + '%</span> · समय <span class="num">' +
+            fmtClock(x.st.time) + "</span></span></div>";
+        }).join("");
+        return '<section class="tb-card"><h2>अगले टेस्ट में सेक्शन का क्रम</h2>' + list +
+          '<p class="yct-note">पहले <b>' + esc(first.name) + "</b> करें — वहाँ कम समय में " +
+          "ज़्यादा अंक मिले। <b>" + esc(last.name) + "</b> आख़िर में रखें और उसमें समय की " +
+          "सीमा पहले से तय करें। क्रम आपके ही इस attempt से बना है।</p></section>";
+      }
       function ansChangeHtml(r, t) {
         if (!Array.isArray(r.firstAns) || !Array.isArray(r.changes)) return "";
         var changed = 0, gain = 0, loss = 0, totalChanges = 0;
@@ -8684,6 +8721,7 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
           '</section>' +
 
           nextStepHtml(r, t) +
+          secOrderHtml(r, t) +
           confHtml(r, t) +
           halfHtml(r, t) +
           timeSplitHtml(r, t) +
