@@ -2881,13 +2881,14 @@ html{scroll-behavior:auto}
       /* खोज छँटाई (11 Dec 2026): साल, स्थिति, भाषा, प्रकार और क्रम —
          सब असली डेटा से; स्थिति अपने attempts/progress से। */
       var ER_SF = 1;
-      var erSf = { year: "all", status: "all", lang: "all", type: "all", sort: "default" };
+      var ER_SF2 = 1;
+      var erSf = { year: "all", cat: "all", dur: "all", qty: "all", status: "all", lang: "all", type: "all", sort: "default" };
       function erSfActive() {
-        return erSf.year !== "all" || erSf.status !== "all" ||
+        return erSf.year !== "all" || erSf.cat !== "all" || erSf.dur !== "all" || erSf.qty !== "all" || erSf.status !== "all" ||
           erSf.lang !== "all" || erSf.type !== "all" || erSf.sort !== "default";
       }
       function erSfReset() {
-        erSf = { year: "all", status: "all", lang: "all", type: "all", sort: "default" };
+        erSf = { year: "all", cat: "all", dur: "all", qty: "all", status: "all", lang: "all", type: "all", sort: "default" };
         erSfSync();
       }
       function erSfSync() {
@@ -2904,6 +2905,14 @@ html{scroll-behavior:auto}
         return '<button type="button" class="er-sf-chip" data-sf="' + group + ":" + value +
           '" aria-pressed="false">' + label + "</button>";
       }
+      function erCatOfExam(key) {
+        for (var i = 0; i < EXAM_CATALOG.length; i++)
+          for (var j = 0; j < EXAM_CATALOG[i].exams.length; j++)
+            if (EXAM_CATALOG[i].exams[j].key === key) return EXAM_CATALOG[i].cat;
+        return "other";
+      }
+      function erSfDurBucket(m) { return m <= 30 ? "d30" : m <= 60 ? "d60" : m <= 120 ? "d120" : "d121"; }
+      function erSfQtyBucket(q) { return q <= 25 ? "q25" : q <= 50 ? "q50" : q <= 100 ? "q100" : "q101"; }
       function erSfBarHtml() {
         var counts = {};
         CATEGORIES.forEach(function (c) {
@@ -2911,12 +2920,41 @@ html{scroll-behavior:auto}
           if (y) counts[y] = (counts[y] || 0) + 1;
         });
         var years = Object.keys(counts).sort(function (a, b) { return b - a; });
+        var catCounts = {}, durCounts = {}, qtyCounts = {};
+        CATEGORIES.forEach(function (c) {
+          var ck = erCatOfExam(examKeyOf(c.id));
+          catCounts[ck] = (catCounts[ck] || 0) + 1;
+          var dk = erSfDurBucket(c.minutes || 10);
+          durCounts[dk] = (durCounts[dk] || 0) + 1;
+          var qk = erSfQtyBucket((c.questions || []).length);
+          qtyCounts[qk] = (qtyCounts[qk] || 0) + 1;
+        });
+        function cnt(map, k) { return '<small class="num">' + (map[k] || 0) + "</small>"; }
+        var catLabels = [["ssc", "SSC"], ["railway", "Railway"], ["yct", "विषयवार"],
+          ["defence", "Defence"], ["banking", "Banking"], ["state", "BPSC"], ["other", "अन्य"]];
         return '<section class="er-sf" id="er-sf" aria-label="टेस्ट छाँटो" hidden>' +
           '<div class="er-sf-row"><span class="er-sf-label">साल</span>' +
             erSfChip("year", "all", "सभी साल") +
             years.map(function (y) {
               return erSfChip("year", y, '<span class="num">' + y + '</span><small class="num">' + counts[y] + "</small>");
             }).join("") + "</div>" +
+          '<div class="er-sf-row"><span class="er-sf-label">परीक्षा</span>' +
+            erSfChip("cat", "all", "सभी") +
+            catLabels.filter(function (x) { return catCounts[x[0]]; }).map(function (x) {
+              return erSfChip("cat", x[0], x[1] + cnt(catCounts, x[0]));
+            }).join("") + "</div>" +
+          '<div class="er-sf-row"><span class="er-sf-label">समय</span>' +
+            erSfChip("dur", "all", "सभी") +
+            erSfChip("dur", "d30", '<span class="num">30</span> मिनट तक' + cnt(durCounts, "d30")) +
+            erSfChip("dur", "d60", '<span class="num">31–60</span> मिनट' + cnt(durCounts, "d60")) +
+            erSfChip("dur", "d120", '<span class="num">61–120</span> मिनट' + cnt(durCounts, "d120")) +
+            erSfChip("dur", "d121", '<span class="num">120</span> मिनट से ज़्यादा' + cnt(durCounts, "d121")) + "</div>" +
+          '<div class="er-sf-row"><span class="er-sf-label">सवाल</span>' +
+            erSfChip("qty", "all", "सभी") +
+            erSfChip("qty", "q25", '<span class="num">25</span> तक' + cnt(qtyCounts, "q25")) +
+            erSfChip("qty", "q50", '<span class="num">26–50</span>' + cnt(qtyCounts, "q50")) +
+            erSfChip("qty", "q100", '<span class="num">51–100</span>' + cnt(qtyCounts, "q100")) +
+            erSfChip("qty", "q101", '<span class="num">100</span> से ज़्यादा' + cnt(qtyCounts, "q101")) + "</div>" +
           '<div class="er-sf-row"><span class="er-sf-label">स्थिति</span>' +
             erSfChip("status", "all", "सभी") + erSfChip("status", "todo", "बाकी") +
             erSfChip("status", "done", "किए हुए") + erSfChip("status", "resume", "अधूरे") + "</div>" +
@@ -7304,6 +7342,9 @@ html{scroll-behavior:auto}
               if (hay.indexOf(tokens[i]) === -1) { show = false; break; }
             }
             if (show && erSf.year !== "all" && card.getAttribute("data-sf-year") !== erSf.year) show = false;
+            if (show && erSf.cat !== "all" && card.getAttribute("data-sf-cat") !== erSf.cat) show = false;
+            if (show && erSf.dur !== "all" && erSfDurBucket(+card.getAttribute("data-sf-min") || 10) !== erSf.dur) show = false;
+            if (show && erSf.qty !== "all" && erSfQtyBucket(+card.getAttribute("data-sf-q") || 0) !== erSf.qty) show = false;
             if (show && erSf.lang !== "all" && card.getAttribute("data-sf-lang") !== erSf.lang) show = false;
             if (show && erSf.type !== "all" && card.getAttribute("data-sf-type") !== erSf.type) show = false;
             if (show && erSf.status === "done" && card.getAttribute("data-sf-done") !== "1") show = false;
@@ -8027,7 +8068,7 @@ html{scroll-behavior:auto}
             (/similar/i.test(c.en || "") ? "memory" : "original") + '" data-sf-done="' +
             (attempts.some(function (r) { return r.testId === c.id; }) ? "1" : "0") +
             '" data-sf-resume="' + (prog ? "1" : "0") + '" data-sf-q="' + c.questions.length +
-            '" data-sf-min="' + (c.minutes || 10) + '" data-sf-idx="' + item.idx + '"';
+            '" data-sf-min="' + (c.minutes || 10) + '" data-sf-idx="' + item.idx + '" data-sf-cat="' + erCatOfExam(def.key) + '"';
           var cardBody =
             '<span class="card-top"><span class="card-ic">' + c.icon + '</span><span class="card-tags"><span class="tag-type">' + (/similar/i.test(c.en || "") ? "MEMORY-BASED" : "ORIGINAL PAPER") + '</span><span class="tag-free">FREE</span></span></span>' +
             '<h3>' + esc(c.name) + '</h3>' +
