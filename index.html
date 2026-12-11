@@ -697,6 +697,11 @@
       .q-card { background: #fff; border: 1px solid var(--line); border-radius: 13px; box-shadow: var(--shadow); padding: 22px; }
       .q-tag { font-size: 13.5px; font-weight: 700; color: var(--primary); letter-spacing: .02em; }
       .q-text { font-size: 19.5px; font-weight: 600; margin: 6px 0 18px; line-height: 1.5; }
+      .q-fig { display: block; max-width: min(100%, 680px); height: auto; margin: 4px 0 18px; background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 8px; box-sizing: border-box; }
+      .opt-img { display: block; max-width: min(100%, 320px); max-height: 260px; width: auto; height: auto; margin: 2px 0; background: #fff; border-radius: 8px; }
+      .player-page[data-night="1"] .q-fig, .player-page[data-night="1"] .opt-img { background: #f8fafc; border-color: #475569; }
+      @media (max-width: 640px) { .q-fig { max-width: 100%; padding: 5px; } .opt-img { max-width: 100%; max-height: 220px; } }
+      @media print { .q-fig, .opt-img { break-inside: avoid; } }
       .q-en-inline { font-size: 17px; color: var(--muted); font-weight: 500; }
       .q-both { display: grid; grid-template-columns: 1fr; gap: 0; }
       .q-both .q-text { margin: 6px 0 18px; }
@@ -4445,6 +4450,33 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
       function qEn(q) { return q.q_en || q.qe || ""; }
       function qEnOpts(q) { return q.opts_en || q.oe || null; }
       function qEnExp(q) { return q.e_en || q.ee || ""; }
+      function figSrcs(v) { return !v ? [] : (Array.isArray(v) ? v : [v]).filter(Boolean); }
+      function figImgHtml(src, cls, alt) {
+        return src ? '<img class="' + cls + '" loading="lazy" decoding="async" src="' + esc(src) + '" alt="' + esc(alt || "आकृति") + '">' : "";
+      }
+      function stemFigHtml(q, lang) {
+        var hi = figSrcs(q.img), en = figSrcs(q.imgE || q.img), list;
+        if (lang === "en") list = en;
+        else if (lang === "both" && q.imgE && q.imgE !== q.img) list = hi.concat(en.filter(function (x) { return hi.indexOf(x) < 0; }));
+        else list = hi.length ? hi : en;
+        return list.map(function (src) { return figImgHtml(src, "q-fig", "प्रश्न की आकृति"); }).join("");
+      }
+      function optFigSrcs(q, oi, lang) {
+        var hi = figSrcs(q.oi && q.oi[oi]), en = figSrcs((q.oiE && q.oiE[oi]) || (q.oi && q.oi[oi]));
+        if (lang === "en") return en;
+        if (lang === "both" && q.oiE && q.oiE[oi] && (!q.oi || q.oiE[oi] !== q.oi[oi])) return hi.concat(en.filter(function (x) { return hi.indexOf(x) < 0; }));
+        return hi.length ? hi : en;
+      }
+      function optFigHtml(q, oi, lang, letter) {
+        return optFigSrcs(q, oi, lang).map(function (src) { return figImgHtml(src, "opt-img", "विकल्प " + (letter || "") + " की आकृति"); }).join("");
+      }
+      function isFigPlaceholder(text) { return /^\[.*(चित्र|आकृति|Figure).*\]$/.test(String(text || "").trim()); }
+      function optTextLabel(q, oi, lang) {
+        var enOpts = qEnOpts(q);
+        var text = (lang === "en" && enOpts && enOpts[oi]) ? enOpts[oi] : (q.o && q.o[oi]);
+        if (isFigPlaceholder(text)) return lang === "en" ? "the figure in option " + ["A","B","C","D","E"][oi] : "विकल्प " + ["A","B","C","D","E"][oi] + " की आकृति";
+        return text || "";
+      }
       /* Bilingual (both) mode: English Hindi ke bagal mein hi, alag block
          mein nahi. Hindi/English ek jaise hon to ek hi baar dikhta hai.
          English-only sawal (jaise comprehension) mein Hindi field mein bhi
@@ -5304,7 +5336,7 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
               if (_qpSecs[_k].from === qi) head = '<div class="qpaper-sec-head">' + esc(_qpSecs[_k].name) + ' <span class="num">(Q.' + (_qpSecs[_k].from + 1) + '–' + (_qpSecs[_k].to + 1) + ')</span></div>';
             }
           }
-          return head + '<div class="qpaper-plain-item"><span class="num">Q.' + (qi + 1) + '</span> ' + qStemHtml(q, lang, t) + '</div>';
+          return head + '<div class="qpaper-plain-item"><span class="num">Q.' + (qi + 1) + '</span> ' + qStemHtml(q, lang, t) + stemFigHtml(q, lang) + '</div>';
         }).join("");
         return '<div class="qpaper-plain"><h2>Question Paper</h2>' + items +
           '<div class="qpaper-back-row"><button class="cyan-btn" id="qpaper-back" type="button">Back</button></div></div>';
@@ -5337,7 +5369,7 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
         var hasEn = !!enQ;
         var enList = enOpts || q.o;
 
-        function optsList(list, enBilingual) {
+        function optsList(list, enBilingual, figLang) {
           var elimList = (s.elim && s.elim[i]) || [];
           return '<div class="opt-rows">' + list.map(function (opt, oi) {
             var cls = "opt-row", inner = '<span class="dot"></span>';
@@ -5351,7 +5383,7 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
             var row = '<button class="' + cls + '" data-opt="' + oi + '" type="button" aria-pressed="' + (s.answers[i] === oi) + '"' + (practiceLocked ? " disabled" : "") + '>' +
               '<span class="radio" aria-hidden="true">' + inner + '</span>' +
               '<span class="opt-letter num">' + letters[oi] + '</span>' +
-              '<span class="opt-text">' + (enBilingual ? bilingualHtml(opt, enBilingual[oi], "opt-en-inline") : esc(opt)) + '</span></button>';
+              '<span class="opt-text">' + optFigHtml(q, oi, figLang || lang, letters[oi]) + ((optFigSrcs(q, oi, figLang || lang).length && isFigPlaceholder(opt) && (!enBilingual || isFigPlaceholder(enBilingual[oi]))) ? '' : (enBilingual ? bilingualHtml(opt, enBilingual[oi], "opt-en-inline") : esc(opt))) + '</span></button>';
             if (practiceLocked) return row;
             return '<div class="opt-wrap">' + row +
               '<button class="elim-btn' + (isElim ? " is-on" : "") + '" data-elim="' + oi + '" type="button" aria-pressed="' + isElim + '" aria-label="विकल्प ' + letters[oi] + (isElim ? ' वापस लाएँ' : ' काटें') + '" title="' + (isElim ? 'कटा विकल्प वापस लाएँ' : 'यह विकल्प गलत है — काट दें') + '">✕</button></div>';
@@ -5364,18 +5396,18 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
         var qHiMissing = !!q.hiMissing;
         if (qHiMissing) {
           bodyHtml = (t.langLock === "en" ? '' : '<p class="lang-note">इस सवाल का हिंदी पाठ उपलब्ध नहीं है — सवाल English में दिया गया है।</p>') +
-            '<p class="q-text">' + esc(q.q) + '</p>' + optsList(q.o);
+            '<p class="q-text">' + esc(q.q) + '</p>' + stemFigHtml(q, "hi") + optsList(q.o, null, "hi");
         } else if (qEnOnly) {
           bodyHtml = (t.langLock === "en" ? '' : '<p class="lang-note">' + (t.enOnly ? 'इस पेपर का हिंदी संस्करण उपलब्ध नहीं है — सवाल English में दिया गया है।' : 'Part-D का प्रश्न — परीक्षा में Part-D में English या Hindi में से एक ही चुना जाता है; यह प्रश्न English में है।') + '</p>') +
-            '<p class="q-text">' + esc(q.q) + '</p>' + optsList(q.o);
+            '<p class="q-text">' + esc(q.q) + '</p>' + stemFigHtml(q, "en") + optsList(q.o, null, "en");
         } else if (lang === "en" && hasEn) {
-          bodyHtml = '<p class="q-text">' + esc(enQ) + '</p>' + optsList(enList);
+          bodyHtml = '<p class="q-text">' + esc(enQ) + '</p>' + stemFigHtml(q, "en") + optsList(enList, null, "en");
         } else if (lang === "hi" || !hasEn) {
           bodyHtml = (lang === "en" ? '<p class="lang-note">English उपलब्ध नहीं है — यह सवाल हिंदी में दिखाया गया है।</p>' : '') +
-            '<p class="q-text">' + esc(q.q) + '</p>' + optsList(q.o);
+            '<p class="q-text">' + esc(q.q) + '</p>' + stemFigHtml(q, "hi") + optsList(q.o, null, "hi");
         } else {
-          bodyHtml = qBothStemHtml(q.q, enQ) +
-            optsList(q.o, enOpts);
+          bodyHtml = qBothStemHtml(q.q, enQ) + stemFigHtml(q, "both") +
+            optsList(q.o, enOpts, "both");
         }
 
         var fbHtml = "";
@@ -5385,11 +5417,11 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
           var right = s.answers[i] === q.a;
           var fbLines;
           if (qEnOnly || qHiMissing) {
-            fbLines = 'Correct answer: ' + esc(q.o[q.a]) + detailedSolHtml(q, true);
+            fbLines = 'Correct answer: ' + esc(optTextLabel(q, q.a, "en")) + detailedSolHtml(q, true);
           } else if (lang === "en" && hasEn && enExp) {
-            fbLines = 'Correct answer: ' + esc(enList[q.a]) + '<br>Solution: ' + esc(enExp);
+            fbLines = 'Correct answer: ' + esc(optTextLabel(q, q.a, "en")) + '<br>Solution: ' + esc(enExp);
           } else if (lang === "en" && hasEn) {
-            fbLines = 'Correct answer: ' + esc(enList[q.a]) + detailedSolHtml(q, true);
+            fbLines = 'Correct answer: ' + esc(optTextLabel(q, q.a, "en")) + detailedSolHtml(q, true);
           } else if (lang === "hi") {
             fbLines = detailedSolHtml(q, false);
           } else {
@@ -6904,33 +6936,33 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
           : state === "deleted" ? '<span class="meta-pill pill-skip">' + delBadge(q) + '</span>'
           : '<span class="meta-pill pill-skip">Unattempted</span>';
 
-        function solOpts(list, enBilingual) {
+        function solOpts(list, enBilingual, figLang) {
           return '<div class="opt-rows">' + list.map(function (opt, oi) {
             var cls = "opt-row", inner = '<span class="dot"></span>';
             if (!q.del && oi === q.a) { cls += " right"; inner = TB_ICONS.tick; }
             else if (!q.del && mine === oi && mine !== q.a) { cls += " wrong"; inner = TB_ICONS.cross; }
             if (solState.reattemptOn && r.reattempt[i] === oi) cls += " re-chosen";
-            var optLabel = 'विकल्प ' + letters[oi] + ': ' + opt +
+            var optLabel = 'विकल्प ' + letters[oi] + ': ' + optTextLabel(q, oi, figLang || lang) +
               (!q.del && oi === q.a ? ' — सही उत्तर' :
                (!q.del && mine === oi && mine !== q.a) ? ' — आपका गलत जवाब' : '');
             return '<button class="' + cls + '" data-reopt="' + oi + '" type="button" aria-label="' + esc(optLabel).replace(/"/g, "&quot;") + '"' + (solState.reattemptOn ? "" : " disabled") + '>' +
               '<span class="radio" aria-hidden="true">' + inner + '</span>' +
               '<span class="opt-letter num">' + letters[oi] + '</span>' +
-              '<span class="opt-text">' + (enBilingual ? bilingualHtml(opt, enBilingual[oi], "opt-en-inline") : esc(opt)) + '</span></button>';
+              '<span class="opt-text">' + optFigHtml(q, oi, figLang || lang, letters[oi]) + ((optFigSrcs(q, oi, figLang || lang).length && isFigPlaceholder(opt) && (!enBilingual || isFigPlaceholder(enBilingual[oi]))) ? '' : (enBilingual ? bilingualHtml(opt, enBilingual[oi], "opt-en-inline") : esc(opt))) + '</span></button>';
           }).join("") + '</div>';
         }
         var bodyHtml = "";
         var qEnOnly = t.enOnly || !!q.enOnlyQ, qHiMissing = !!q.hiMissing;
         if (qHiMissing || qEnOnly) {
-          bodyHtml = '<p class="q-text">' + esc(q.q) + '</p>' + solOpts(q.o);
+          bodyHtml = '<p class="q-text">' + esc(q.q) + '</p>' + stemFigHtml(q, lang) + solOpts(q.o, null, lang);
         } else if (lang === "en" && hasEn) {
-          bodyHtml = '<p class="q-text">' + esc(enQ) + '</p>' + solOpts(enList);
+          bodyHtml = '<p class="q-text">' + esc(enQ) + '</p>' + stemFigHtml(q, "en") + solOpts(enList, null, "en");
         } else if (lang === "hi" || !hasEn) {
           bodyHtml = (lang === "en" ? '<p class="lang-note">English उपलब्ध नहीं है — यह सवाल हिंदी में दिखाया गया है।</p>' : '') +
-            '<p class="q-text">' + esc(q.q) + '</p>' + solOpts(q.o);
+            '<p class="q-text">' + esc(q.q) + '</p>' + stemFigHtml(q, "hi") + solOpts(q.o, null, "hi");
         } else {
-          bodyHtml = qBothStemHtml(q.q, enQ) +
-            solOpts(q.o, enOpts);
+          bodyHtml = qBothStemHtml(q.q, enQ) + stemFigHtml(q, "both") +
+            solOpts(q.o, enOpts, "both");
         }
 
         /* Solution Testbook format mein: 'The correct answer is...'
@@ -6941,13 +6973,13 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
         var isCalc = /=/.test(q.e || "") && /[0-9]/.test(q.e || "");
         var correctLine = "";
         if (!q.del) {
-          if (lang === "en" && hasEn) correctLine = "The correct answer is (" + letters[q.a] + ") " + esc(enList[q.a]);
-          else if (lang === "hi" || !hasEn) correctLine = "सही उत्तर है — विकल्प (" + letters[q.a] + "): " + esc(q.o[q.a]);
-          else correctLine = "The correct answer is (" + letters[q.a] + ") " + esc(q.o[q.a]) + (enOpts && !sameLangText(q.o[q.a], enList[q.a]) ? " · " + esc(enList[q.a]) : "");
+          if (lang === "en" && hasEn) correctLine = "The correct answer is (" + letters[q.a] + ") " + esc(optTextLabel(q, q.a, "en"));
+          else if (lang === "hi" || !hasEn) correctLine = "सही उत्तर है — विकल्प (" + letters[q.a] + "): " + esc(optTextLabel(q, q.a, "hi"));
+          else correctLine = "The correct answer is (" + letters[q.a] + ") " + esc(optTextLabel(q, q.a, "hi")) + (enOpts && !sameLangText(q.o[q.a], enList[q.a]) ? " · " + esc(enList[q.a]) : "");
         }
         var keyPoints = steps.map(function (st) { return '<li>' + esc(st) + '</li>'; }).join("");
         if (steps.length === 1 && !q.del) {
-          keyPoints += '<li>इसलिए सही उत्तर विकल्प (' + letters[q.a] + ') — “' + esc(q.o[q.a]) + '” ही होगा।</li>';
+          keyPoints += '<li>इसलिए सही उत्तर विकल्प (' + letters[q.a] + ') — “' + esc(optTextLabel(q, q.a, "hi")) + '” ही होगा।</li>';
         }
         var fm = String(q.e || "").match(/[^।;]*=[^।;]*/);
         if (fm && isCalc) keyPoints += '<li><b>मुख्य गणना / नियम:</b> ' + esc(fm[0].trim()) + '</li>';
@@ -6959,12 +6991,12 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
 
         var mistakePoints = "";
         if (state === "bad") {
-          mistakePoints += '<li>आपने विकल्प (' + letters[mine] + ') “' + esc(q.o[mine]) + '” चुना, जबकि सही उत्तर विकल्प (' + letters[q.a] + ') “' + esc(q.o[q.a]) + '” है — ऊपर के Key Points का वह चरण दोबारा देखें जहाँ आपका हल इससे अलग हुआ।</li>';
+          mistakePoints += '<li>आपने विकल्प (' + letters[mine] + ') “' + esc(optTextLabel(q, mine, "hi")) + '” चुना, जबकि सही उत्तर विकल्प (' + letters[q.a] + ') “' + esc(optTextLabel(q, q.a, "hi")) + '” है — ऊपर के Key Points का वह चरण दोबारा देखें जहाँ आपका हल इससे अलग हुआ।</li>';
           mistakePoints += '<li>' + (isCalc
             ? 'गणना वाले सवाल में बीच का चरण छूटने या इकाई/चिह्न की गलती से ऐसा विकल्प मिलता है जो दिखने में सही लगता है — हर चरण लिखकर हल करें और अंत में मान विकल्पों से मिलाएँ।'
             : 'ऐसे सवाल में मिलते-जुलते तथ्य आपस में घुल जाते हैं — विकल्प चुनने से पहले सवाल में पूछा गया ठीक-ठीक बिंदु (नाम, वर्ष, स्थान या परिभाषा) दोबारा पढ़ें।') + '</li>';
         } else if (state === "skip") {
-          mistakePoints += '<li>यह सवाल छूट गया — सही उत्तर विकल्प (' + letters[q.a] + ') “' + esc(q.o[q.a]) + '” था। ऊपर के Key Points पढ़कर देखें कि हल का कौन-सा चरण आपको रोक रहा था।</li>';
+          mistakePoints += '<li>यह सवाल छूट गया — सही उत्तर विकल्प (' + letters[q.a] + ') “' + esc(optTextLabel(q, q.a, "hi")) + '” था। ऊपर के Key Points पढ़कर देखें कि हल का कौन-सा चरण आपको रोक रहा था।</li>';
           mistakePoints += '<li>' + ((r.mode === "exam" && negTxt !== "0")
             ? 'नेगेटिव मार्किंग (−' + esc(negTxt) + ') में पक्का न होने पर छोड़ना समझदारी है, लेकिन दो विकल्प हटाकर अंदाज़ा लग सके तो कोशिश करना फायदेमंद रहता है।'
             : 'प्रैक्टिस में छोड़ा सवाल Key Points से मिलाकर ज़रूर हल करें, ताकि वही बिंदु अगली बार याद रहे।') + '</li>';
