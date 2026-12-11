@@ -11394,6 +11394,12 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
           erQsState.shown = 50;
           qsPaintResults(); return;
         }
+        var qsp = t.closest("[data-qs-practice]");
+        if (qsp && !qsp.disabled) {
+          if (erLoggedIn) enterFullScreenAuto();
+          qsStartPractice(+qsp.getAttribute("data-qs-practice") || 10);
+          return;
+        }
         if (t.closest("[data-qs-more]")) {
           erQsState.shown = (erQsState.shown || 50) + 50;
           qsPaintResults(); return;
@@ -15668,6 +15674,86 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
         }
         return qsYrCache[testId];
       }
+      /* खोज से अभ्यास टेस्ट (12 Dec 2026) */
+      var ER_QSPRAC = 1;
+      function qsStartPractice(n) {
+        var pool = (erQsState.viewHits || []).slice();
+        if (pool.length < 5) return;
+        customShuffle(pool);
+        pool.sort(function (a, b) {
+          var ca = findCat(a.testId), cb = findCat(b.testId);
+          var ha = ca && ca.questions && ca.questions[0] ? 0 : 1;
+          var hb = cb && cb.questions && cb.questions[0] ? 0 : 1;
+          return ha - hb;
+        });
+        var want = Math.min(n, pool.length);
+        showTestLoading({ name: "खोज अभ्यास बन रहा है" });
+        var collected = [], seenQ = {}, loadedSrc = {}, loads = 0, i = 0;
+        function finish() {
+          if (collected.length < 5) { renderQSearch(); return; }
+          var groups = {}, groupOrder = [];
+          collected.forEach(function (it) {
+            if (!groups[it.sec]) { groups[it.sec] = []; groupOrder.push(it.sec); }
+            groups[it.sec].push(it.q);
+          });
+          var qs = [], sections = [];
+          groupOrder.forEach(function (sec) {
+            var from = qs.length;
+            groups[sec].forEach(function (q) { qs.push(q); });
+            sections.push({ name: sec, from: from, to: qs.length - 1 });
+          });
+          var word = String(erQsState.q || "").trim();
+          var test = {
+            id: "qs-practice-" + Date.now(),
+            name: "खोज अभ्यास" + (word ? " — " + word : ""),
+            en: "Search Practice" + (word ? " · " + word : ""),
+            questions: qs,
+            minutes: qs.length,
+            marksEach: 1,
+            negEach: 0,
+            negLabel: "0",
+            sections: sections,
+            retryOnly: true,
+            __opts: qs.map(function (q) {
+              return String((q.o && q.o.length) || 4);
+            }).join("")
+          };
+          startTest(test, "practice", null, "both");
+        }
+        function next() {
+          if (!document.getElementById("tb-loading")) return;
+          if (collected.length >= want || i >= pool.length) {
+            finish(); return;
+          }
+          var h = pool[i++];
+          var cat0 = findCat(h.testId);
+          var fresh = !(cat0 && cat0.questions && cat0.questions[0]);
+          if (fresh && !loadedSrc[h.testId] && loads >= 25) {
+            next(); return;
+          }
+          ensureTestData(h.testId, function (ok) {
+            if (fresh && !loadedSrc[h.testId]) {
+              loadedSrc[h.testId] = 1; loads++;
+            }
+            if (ok) {
+              var cat = findCat(h.testId);
+              var q = cat && cat.questions ? cat.questions[h.qi] : null;
+              if (q && !q.del && !q.unv && q.o && q.o.length >= 2 &&
+                  typeof q.a === "number" && q.a >= 0 &&
+                  q.a < q.o.length) {
+                var key = String(q.q || "").replace(/\s+/g, " ")
+                  .trim().slice(0, 140);
+                if (!seenQ[key]) {
+                  seenQ[key] = 1;
+                  collected.push({ q: q, sec: h.sec });
+                }
+              }
+            }
+            next();
+          });
+        }
+        next();
+      }
       function qsResultsHtml() {
         var all = erQsState.exam === "__all";
         var exams = customExamList().filter(function (e) {
@@ -15755,6 +15841,23 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
           (view.length > shown.length
             ? " — पहले <b class=\"num\">" + shown.length + "</b> दिख रहे हैं"
             : "") + "।</p>";
+        erQsState.viewHits = view.map(function (h) {
+          return { testId: h.idx.tests[h.r[0]], qi: h.r[1], sec: h.sec };
+        });
+        if (view.length >= 5) {
+          var pracBtns = [10, 25, 50].filter(function (n) {
+            return view.length >= n;
+          });
+          if (!pracBtns.length) pracBtns = [view.length];
+          html += '<p style="display:flex;gap:6px;flex-wrap:wrap;' +
+            'align-items:center"><b>इन सवालों से अभ्यास टेस्ट:</b>' +
+            pracBtns.map(function (n) {
+              return '<button type="button" class="btn btn-primary" ' +
+                'data-qs-practice="' + n + '">' +
+                '<span class="num">' + n + '</span> सवाल</button>';
+            }).join("") +
+            "<span>हर सवाल के बाद सही जवाब और हल तुरंत दिखेगा।</span></p>";
+        }
         if (secOrder.length > 1 || erQsState.sec) {
           html += '<p style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">' +
             "<b>खंड:</b>" +
