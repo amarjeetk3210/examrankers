@@ -18890,5 +18890,227 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
     })();
     </script>
 
+
+    <!-- er-offline-series: पूरी सूची ऑफ़लाइन सहेजें (12 Dec 2026) -->
+    <style id="er-offseries-style">
+      .er-offs-panel{border:2px dashed #0c7a43;border-radius:14px;padding:14px 16px;margin:14px 0;background:rgba(12,122,67,.06)}
+      .er-offs-panel h2{margin:0 0 6px;font-size:18px}
+      .er-offs-panel p{margin:0 0 10px}
+      .er-offs-btn{background:#0c7a43;color:#fff;border:0;border-radius:999px;padding:11px 18px;font:700 15px/1.2 system-ui,sans-serif;cursor:pointer;margin:0 8px 8px 0}
+      .er-offs-btn[disabled]{opacity:.55;cursor:wait}
+      .er-offs-ghost{background:transparent;color:#b3261e;border:1.5px solid #b3261e;border-radius:999px;padding:10px 16px;font:700 14px/1.2 system-ui,sans-serif;cursor:pointer;margin:0 8px 8px 0}
+      .er-offs-bar{height:12px;border-radius:999px;background:rgba(128,128,128,.25);overflow:hidden;margin:8px 0}
+      .er-offs-bar i{display:block;height:100%;width:0;background:#0c7a43;transition:width .3s}
+      .er-offs-status{font-weight:700;margin-top:6px}
+    </style>
+    <script id="er-offline-series">
+    (function () {
+      var ER_OFFSERIES = 1;
+      window.ER_OFFSERIES = ER_OFFSERIES;
+      var running = null; /* {panel, stop} */
+
+      function meta() {
+        try {
+          return (typeof erOfflineMeta === "function")
+            ? erOfflineMeta() : {};
+        } catch (e) { return {}; }
+      }
+      function listIds(list) {
+        var seen = {}, ids = [];
+        list.querySelectorAll("[data-er-off-dl]").forEach(function (b) {
+          var id = b.getAttribute("data-er-off-dl");
+          if (id && !seen[id]) { seen[id] = 1; ids.push(id); }
+        });
+        return ids;
+      }
+      function panelHtml(ids) {
+        var m = meta();
+        var saved = ids.filter(function (id) { return !!m[id]; }).length;
+        var left = ids.length - saved;
+        var h = "<h2>📥 पूरी सूची ऑफ़लाइन सहेजें</h2><p>इस सूची के <b>" +
+          ids.length + "</b> टेस्ट में से <b>" + saved +
+          "</b> सहेजे हैं" +
+          (left ? " — <b>" + left + "</b> बचे हैं। एक साथ सहेज लें, " +
+                  "फिर बिना इंटरनेट भी ये टेस्ट खुलेंगे।"
+                : " — सभी सहेजे हैं ✓") + "</p>";
+        if (left) {
+          if (left > 5)
+            h += '<button class="er-offs-btn" type="button" ' +
+              'data-er-offs-save="5">पहले 5 सहेजें</button>';
+          if (left > 10)
+            h += '<button class="er-offs-btn" type="button" ' +
+              'data-er-offs-save="10">पहले 10 सहेजें</button>';
+          h += '<button class="er-offs-btn" type="button" ' +
+            'data-er-offs-save="0">सभी बचे हुए (' + left +
+            ') सहेजें</button>';
+        }
+        if (saved)
+          h += '<button class="er-offs-ghost" type="button" ' +
+            'data-er-offs-remove>इस सूची के सहेजे हटाएँ (' + saved +
+            ")</button>" +
+            '<button class="er-offs-btn" type="button" ' +
+            'data-er-off-open>मेरे ऑफ़लाइन टेस्ट</button>';
+        h += '<div class="er-offs-bar" hidden><i></i></div>' +
+          '<div class="er-offs-status" data-er-offs-status></div>';
+        return h;
+      }
+      function paintPanels() {
+        if (typeof erOfflineSave !== "function") return;
+        document.querySelectorAll(".test-list").forEach(function (list) {
+          var ids = listIds(list);
+          var prev = list.previousElementSibling;
+          var panel = (prev && prev.classList &&
+                       prev.classList.contains("er-offs-panel"))
+            ? prev : null;
+          if (ids.length < 2) {
+            if (panel && (!running || running.panel !== panel))
+              panel.remove();
+            return;
+          }
+          if (!panel) {
+            panel = document.createElement("section");
+            panel.className = "er-offs-panel";
+            panel.setAttribute("aria-label", "पूरी सूची ऑफ़लाइन सहेजें");
+            list.parentNode.insertBefore(panel, list);
+          }
+          if (running && running.panel === panel) return;
+          var html = panelHtml(ids);
+          if (panel.__erOffsHtml !== html) {
+            panel.__erOffsHtml = html;
+            panel.innerHTML = html;
+          }
+          panel.__erOffsIds = ids;
+        });
+      }
+      function setStatus(panel, text, done, total) {
+        var st = panel.querySelector("[data-er-offs-status]");
+        if (st) st.textContent = text;
+        var bar = panel.querySelector(".er-offs-bar");
+        if (bar) {
+          bar.hidden = !(total > 0);
+          var fill = bar.querySelector("i");
+          if (fill && total > 0)
+            fill.style.width = Math.round(done * 100 / total) + "%";
+        }
+      }
+      function saveMany(panel, limit) {
+        var ids = panel.__erOffsIds || [];
+        var m = meta();
+        var todo = ids.filter(function (id) { return !m[id]; });
+        if (limit > 0) todo = todo.slice(0, limit);
+        if (!todo.length) { paintPanels(); return; }
+        var state = { panel: panel, stop: false };
+        running = state;
+        panel.querySelectorAll("button").forEach(function (b) {
+          b.disabled = true;
+        });
+        var stopBtn = document.createElement("button");
+        stopBtn.type = "button";
+        stopBtn.className = "er-offs-ghost";
+        stopBtn.textContent = "रोकें";
+        stopBtn.setAttribute("data-er-offs-stop", "");
+        panel.appendChild(stopBtn);
+        var done = 0, ok = 0, fail = 0;
+        setStatus(panel, "सहेजा जा रहा है… 0/" + todo.length, 0,
+                  todo.length);
+        var chain = Promise.resolve();
+        todo.forEach(function (id) {
+          chain = chain.then(function () {
+            if (state.stop) return null;
+            return erOfflineSave(id).then(function () { ok++; })
+              .catch(function () { fail++; })
+              .then(function () {
+                done++;
+                setStatus(panel,
+                  (state.stop ? "रोका गया — " : "सहेजा जा रहा है… ") +
+                  done + "/" + todo.length +
+                  (fail ? " · " + fail + " नहीं सहजे" : ""),
+                  done, todo.length);
+              });
+          });
+        });
+        chain.then(function () {
+          running = null;
+          panel.__erOffsHtml = null;
+          paintPanels();
+          var left = (panel.__erOffsIds || []).filter(function (id) {
+            return !meta()[id];
+          }).length;
+          setStatus(panel,
+            (state.stop ? "रोका गया। " : "हो गया। ") +
+            ok + " टेस्ट सहेजे" +
+            (fail ? " · " + fail + " नहीं सहजे — इंटरनेट जाँचकर " +
+                    "फिर दबाएँ" : "") +
+            (left ? " · " + left + " बचे हैं" : " · सभी सहेजे हैं ✓"),
+            todo.length, todo.length);
+        });
+      }
+      function removeMany(panel) {
+        var ids = (panel.__erOffsIds || []).filter(function (id) {
+          return !!meta()[id];
+        });
+        if (!ids.length) { paintPanels(); return; }
+        panel.querySelectorAll("button").forEach(function (b) {
+          b.disabled = true;
+        });
+        setStatus(panel, "हटाया जा रहा है… 0/" + ids.length, 0,
+                  ids.length);
+        var done = 0, chain = Promise.resolve();
+        ids.forEach(function (id) {
+          chain = chain.then(function () {
+            return erOfflineRemove(id).catch(function () {})
+              .then(function () {
+                done++;
+                setStatus(panel,
+                  "हटाया जा रहा है… " + done + "/" + ids.length,
+                  done, ids.length);
+              });
+          });
+        });
+        chain.then(function () {
+          panel.__erOffsHtml = null;
+          paintPanels();
+          setStatus(panel, ids.length + " टेस्ट हटाए गए।",
+                    ids.length, ids.length);
+        });
+      }
+      document.addEventListener("click", function (ev) {
+        var t = ev.target;
+        if (!t || !t.closest) return;
+        if (t.closest("[data-er-offs-stop]")) {
+          if (running) running.stop = true;
+          return;
+        }
+        var save = t.closest("[data-er-offs-save]");
+        if (save && !save.disabled && !running) {
+          var panel = save.closest(".er-offs-panel");
+          if (panel)
+            saveMany(panel,
+                     parseInt(save.getAttribute("data-er-offs-save"),
+                              10) || 0);
+          return;
+        }
+        var rem = t.closest("[data-er-offs-remove]");
+        if (rem && !rem.disabled && !running) {
+          var p2 = rem.closest(".er-offs-panel");
+          if (p2) removeMany(p2);
+        }
+      });
+      var app = document.getElementById("app");
+      if (app && window.MutationObserver) {
+        var queued = false;
+        new MutationObserver(function () {
+          if (queued) return;
+          queued = true;
+          setTimeout(function () {
+            queued = false;
+            try { paintPanels(); } catch (e) {}
+          }, 120);
+        }).observe(app, { childList: true, subtree: true });
+      }
+      try { paintPanels(); } catch (e) {}
+    })();
+    </script>
+
 </body>
 </html>
