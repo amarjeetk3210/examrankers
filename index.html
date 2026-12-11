@@ -5476,6 +5476,402 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
         v.byCat[v.q.cat].total++;
         if (ok) v.byCat[v.q.cat].ok++;
       }
+      /* कंप्यूटर अभ्यास (12 Dec 2026): सारे सवाल यहीं लिखे हैं,
+         हर सवाल के साथ हिंदी में व्याख्या भी यहीं है।
+         हर सवाल: [star, sawaal, sahi, galat1, galat2, galat3, vyakhya]
+         star: 0 aasan, 1 madhyam, 2 kathin */
+      var ER_COMP = 1;
+      var ER_COMP_CATS = ["हार्डवेयर", "सॉफ़्टवेयर और सिस्टम", "इंटरनेट और नेटवर्क",
+        "MS Office और शॉर्टकट", "संख्या पद्धति", "सुरक्षा और फ़ाइल", "मिश्रित"];
+      var ER_COMP_LEVELS = ["आसान", "मध्यम", "कठिन"];
+      var ER_COMP_BANK = {
+        "हार्डवेयर": [
+          [0, "CPU का पूरा नाम क्या है?", "Central Processing Unit", "Computer Personal Unit", "Central Program Utility", "Control Processing Utility",
+            "CPU का पूरा नाम Central Processing Unit है, इसे कंप्यूटर का मस्तिष्क कहा जाता है।"],
+          [0, "इनमें से input device कौन-सा है?", "Keyboard", "Monitor", "Printer", "Speaker",
+            "Keyboard से डेटा कंप्यूटर में जाता है, इसलिए यह input device है।"],
+          [0, "RAM का पूरा नाम क्या है?", "Random Access Memory", "Read Access Memory", "Rapid Application Memory", "Remote Access Machine",
+            "RAM का पूरा नाम Random Access Memory है।"],
+          [0, "1 byte में कितने bit होते हैं?", "8", "4", "16", "1024",
+            "1 byte = 8 bit होता है।"],
+          [1, "SSD और HDD में मुख्य अंतर क्या है?", "SSD में घूमने वाले हिस्से नहीं होते", "SSD हमेशा धीमी होती है", "HDD में बिजली नहीं लगती", "SSD केवल कागज़ पर छापती है",
+            "SSD में कोई घूमने वाला हिस्सा नहीं होता, इसलिए यह HDD से तेज़ और शांत होती है।"],
+          [1, "Cache memory का काम क्या है?", "CPU के पास बार-बार लगने वाला डेटा रखना", "फ़ाइल हमेशा के लिए सहेजना", "कागज़ पर छापना", "इंटरनेट से जोड़ना",
+            "Cache CPU के बहुत पास की तेज़ memory है, इसमें बार-बार लगने वाला डेटा रखा जाता है।"],
+          [1, "Motherboard का काम क्या है?", "सभी मुख्य हिस्सों को आपस में जोड़ना", "केवल आवाज़ निकालना", "बिजली बनाना", "कागज़ छापना",
+            "Motherboard पर CPU, RAM आदि मुख्य हिस्से जुड़ते हैं और आपस में बात करते हैं।"],
+          [1, "इनमें से optical storage कौन-सा है?", "DVD", "Pen drive", "SSD", "RAM",
+            "DVD में laser किरण से डेटा पढ़ा जाता है, इसलिए यह optical storage है।"],
+          [2, "CPU में ALU क्या करता है?", "गणित और तर्क की क्रियाएँ", "केवल डेटा छापना", "फ़ाइल सहेजना", "नेटवर्क जोड़ना",
+            "ALU यानी Arithmetic Logic Unit गणित और तर्क (logic) की क्रियाएँ करता है।"],
+          [2, "सबसे तेज़ memory कौन-सी है?", "Register", "RAM", "Hard disk", "DVD",
+            "Register CPU के अंदर होते हैं और सबसे तेज़ memory हैं।"],
+          [2, "ROM की विशेषता क्या है?", "बिजली जाने पर भी डेटा बना रहता है", "बिजली जाते ही डेटा मिट जाता है", "यह केवल छापने के काम आती है", "यह input device है",
+            "ROM non-volatile है — बिजली जाने पर भी इसमें रखा डेटा बना रहता है।"],
+          [2, "OMR का उपयोग कहाँ होता है?", "उत्तर-पत्र के गोले पढ़ने में", "चेक पर अक्षर पढ़ने में", "आवाज़ रिकॉर्ड करने में", "तस्वीर छापने में",
+            "OMR उत्तर-पत्र पर भरे गए गोलों (marks) को पढ़ता है।"]
+        ],
+        "सॉफ़्टवेयर और सिस्टम": [
+          [0, "इनमें से operating system कौन-सा है?", "Windows", "MS Word", "Chrome", "Paint",
+            "Windows एक operating system है; बाकी application software हैं।"],
+          [0, "MS Word किस प्रकार का software है?", "Application software", "Operating system", "Antivirus", "Browser",
+            "MS Word दस्तावेज़ बनाने का application software है।"],
+          [0, ".docx फ़ाइल किससे खुलती है?", "MS Word", "MS Excel", "MS PowerPoint", "Paint",
+            ".docx MS Word के दस्तावेज़ का विस्तार (extension) है।"],
+          [0, "इनमें से open source operating system कौन-सा है?", "Linux", "Windows", "macOS", "MS-DOS",
+            "Linux open source है — इसका कोड सबके लिए खुला है।"],
+          [1, "Compiler क्या करता है?", "पूरे program को machine भाषा में बदलता है", "केवल तस्वीर बनाता है", "इंटरनेट तेज़ करता है", "फ़ाइल छापता है",
+            "Compiler पूरे program को एक साथ machine भाषा में बदल देता है।"],
+          [1, "GUI का पूरा नाम क्या है?", "Graphical User Interface", "General User Internet", "Graphic Utility Input", "Global User Interface",
+            "GUI का पूरा नाम Graphical User Interface है — चित्रों और बटनों वाला रूप।"],
+          [1, "Booting का अर्थ क्या है?", "कंप्यूटर चालू होकर तैयार होना", "कंप्यूटर बंद करना", "फ़ाइल मिटाना", "नेटवर्क तोड़ना",
+            "कंप्यूटर चालू होने पर operating system लोड होना booting कहलाता है।"],
+          [1, "Antivirus का मुख्य काम क्या है?", "हानिकारक program से बचाना", "गति बढ़ाना", "तस्वीर सुधारना", "फ़ाइल छापना",
+            "Antivirus virus और अन्य हानिकारक program से कंप्यूटर की रक्षा करता है।"],
+          [2, "Kernel क्या है?", "Operating system का मुख्य भाग", "एक input device", "एक browser", "एक फ़ाइल विस्तार",
+            "Kernel operating system का मुख्य भाग है जो hardware से सीधे बात करता है।"],
+          [2, "Multitasking का अर्थ क्या है?", "एक साथ कई काम चलाना", "एक साथ कई कंप्यूटर खरीदना", "केवल एक काम करना", "कंप्यूटर बंद रखना",
+            "Multitasking में कंप्यूटर एक ही समय में कई काम चलाता है।"],
+          [2, "Device driver का काम क्या है?", "Hardware और operating system के बीच तालमेल", "गाड़ी चलाना", "फ़ाइल छापना", "पासवर्ड बनाना",
+            "Driver वह software है जिससे operating system किसी hardware को चला पाता है।"],
+          [2, "Interpreter और compiler में अंतर क्या है?", "Interpreter एक-एक पंक्ति चलाता है", "Interpreter कभी काम नहीं करता", "Compiler केवल तस्वीर बनाता है", "दोनों बिल्कुल एक हैं",
+            "Interpreter program की एक-एक पंक्ति पढ़कर चलाता है, compiler पूरा program एक साथ बदलता है।"]
+        ],
+        "इंटरनेट और नेटवर्क": [
+          [0, "WWW का पूरा नाम क्या है?", "World Wide Web", "World Web Window", "Wide World Web", "Web World Wide",
+            "WWW का पूरा नाम World Wide Web है।"],
+          [0, "इनमें से web browser कौन-सा है?", "Chrome", "MS Word", "Excel", "Paint",
+            "Chrome एक web browser है, जिससे वेबसाइट खुलती है।"],
+          [0, "Email पते में कौन-सा चिह्न अवश्य होता है?", "@", "#", "$", "%",
+            "हर email पते में @ चिह्न होता है, जैसे नाम@डोमेन।"],
+          [0, "URL का पूरा नाम क्या है?", "Uniform Resource Locator", "Universal Record Link", "Uniform Record Language", "United Resource Locator",
+            "URL का पूरा नाम Uniform Resource Locator है — वेबसाइट का पता।"],
+          [1, "IP address का काम क्या है?", "नेटवर्क पर उपकरण की पहचान", "फ़ाइल छापना", "पासवर्ड बदलना", "आवाज़ बढ़ाना",
+            "IP address नेटवर्क पर हर उपकरण की अलग पहचान है।"],
+          [1, "LAN किस क्षेत्र का नेटवर्क है?", "छोटा क्षेत्र, जैसे एक भवन", "पूरी दुनिया", "एक महाद्वीप", "केवल एक तार",
+            "LAN यानी Local Area Network छोटे क्षेत्र, जैसे कार्यालय या भवन, में होता है।"],
+          [1, "HTTPS में S का अर्थ क्या है?", "Secure", "Speed", "Server", "System",
+            "HTTPS में S का अर्थ Secure है — डेटा सुरक्षित रूप में जाता है।"],
+          [1, "Modem का काम क्या है?", "संकेतों को बदलकर नेटवर्क से जोड़ना", "कागज़ छापना", "तस्वीर बनाना", "बिजली बनाना",
+            "Modem कंप्यूटर के संकेतों को बदलकर इंटरनेट से जोड़ता है।"],
+          [2, "DNS क्या करता है?", "वेबसाइट के नाम को IP address में बदलता है", "फ़ाइल मिटाता है", "पासवर्ड बनाता है", "गति नापता है",
+            "DNS वेबसाइट के नाम को उसके IP address में बदलता है।"],
+          [2, "FTP का उपयोग किसलिए होता है?", "फ़ाइल भेजने और लेने के लिए", "तस्वीर सुधारने के लिए", "गणित करने के लिए", "आवाज़ रिकॉर्ड करने के लिए",
+            "FTP यानी File Transfer Protocol फ़ाइल भेजने-लेने के लिए होता है।"],
+          [2, "Email भेजने का protocol कौन-सा है?", "SMTP", "FTP", "HTTP", "DNS",
+            "SMTP से email भेजा जाता है; POP/IMAP से email लिया जाता है।"],
+          [2, "Router का मुख्य काम क्या है?", "दो अलग नेटवर्कों को जोड़ना", "कागज़ छापना", "डेटा हमेशा सहेजना", "आवाज़ निकालना",
+            "Router अलग-अलग नेटवर्कों को जोड़ता है और डेटा का रास्ता तय करता है।"]
+        ],
+        "MS Office और शॉर्टकट": [
+          [0, "चुना हुआ text copy करने का shortcut क्या है?", "Ctrl + C", "Ctrl + V", "Ctrl + X", "Ctrl + P",
+            "Ctrl + C से चुना हुआ text copy होता है।"],
+          [0, "Copy किया हुआ text चिपकाने (paste) का shortcut क्या है?", "Ctrl + V", "Ctrl + C", "Ctrl + S", "Ctrl + A",
+            "Ctrl + V से copy किया हुआ text paste होता है।"],
+          [0, "फ़ाइल सहेजने (save) का shortcut क्या है?", "Ctrl + S", "Ctrl + P", "Ctrl + Z", "Ctrl + N",
+            "Ctrl + S से फ़ाइल save होती है।"],
+          [0, "Excel में जोड़ने का formula कौन-सा है?", "=SUM(A1:A5)", "SUM(A1:A5)", "+SUM(A1:A5)", "#SUM(A1:A5)",
+            "Excel में formula = चिह्न से शुरू होता है — =SUM(A1:A5)।"],
+          [1, "आखिरी काम वापस लेने (undo) का shortcut क्या है?", "Ctrl + Z", "Ctrl + Y", "Ctrl + U", "Ctrl + B",
+            "Ctrl + Z से आखिरी काम undo होता है।"],
+          [1, "PowerPoint में प्रस्तुति शुरू करने की कुंजी कौन-सी है?", "F5", "F1", "F2", "F12",
+            "PowerPoint में F5 दबाने से प्रस्तुति (slideshow) शुरू होती है।"],
+          [1, "Excel में B3 का अर्थ क्या है?", "Column B और row 3 का cell", "तीसरी sheet", "दूसरा formula", "B नाम की फ़ाइल",
+            "B3 में B column है और 3 row है — दोनों के मिलने का cell।"],
+          [1, "Excel में औसत निकालने का function कौन-सा है?", "=AVERAGE(A1:A5)", "=MEAN(A1:A5)", "=AVG(A1:A5)", "=MIDDLE(A1:A5)",
+            "Excel में औसत के लिए =AVERAGE function होता है।"],
+          [2, "Excel में $A$1 किस प्रकार का reference है?", "Absolute reference", "Relative reference", "Mixed reference", "गलत reference",
+            "$A$1 absolute reference है — copy करने पर भी नहीं बदलता।"],
+          [2, "Mail Merge का उपयोग किसलिए होता है?", "एक पत्र कई लोगों के नाम से बनाने के लिए", "Email मिटाने के लिए", "तस्वीर जोड़ने के लिए", "गणित करने के लिए",
+            "Mail Merge से एक ही पत्र अलग-अलग नाम-पते के साथ कई लोगों के लिए बनता है।"],
+          [2, "Excel में VLOOKUP क्या करता है?", "तालिका में मान खोजकर संबंधित मान लाता है", "तालिका मिटाता है", "रंग बदलता है", "फ़ाइल छापता है",
+            "VLOOKUP तालिका के पहले column में मान खोजकर उसी पंक्ति का मान लाता है।"],
+          [2, "Word में text बीच में (center) करने का shortcut क्या है?", "Ctrl + E", "Ctrl + L", "Ctrl + R", "Ctrl + J",
+            "Ctrl + E से paragraph बीच में आ जाता है; Ctrl + L बाएँ, Ctrl + R दाएँ।"]
+        ],
+        "संख्या पद्धति": [
+          [0, "Binary पद्धति का आधार (base) क्या है?", "2", "8", "10", "16",
+            "Binary में केवल 0 और 1 होते हैं, इसलिए आधार 2 है।"],
+          [0, "Decimal पद्धति का आधार क्या है?", "10", "2", "8", "16",
+            "Decimal में 0 से 9 तक दस अंक होते हैं, आधार 10 है।"],
+          [0, "दशमलव 2 का binary रूप क्या है?", "10", "11", "01", "100",
+            "2 = 1×2 + 0, इसलिए binary में 10 लिखा जाता है।"],
+          [0, "Hexadecimal में कौन-से अंक होते हैं?", "0-9 और A-F", "केवल 0 और 1", "0-7", "केवल A-Z",
+            "Hexadecimal में 0-9 के साथ A, B, C, D, E, F होते हैं।"],
+          [1, "Binary 1010 का दशमलव मान क्या है?", "10", "8", "12", "5",
+            "1010 = 8 + 0 + 2 + 0 = 10।"],
+          [1, "Octal पद्धति का आधार क्या है?", "8", "2", "10", "16",
+            "Octal में 0 से 7 तक आठ अंक होते हैं, आधार 8 है।"],
+          [1, "Hexadecimal A का दशमलव मान क्या है?", "10", "11", "15", "16",
+            "Hexadecimal में A = 10, B = 11, ... F = 15 होता है।"],
+          [1, "1 KB में कितने byte माने जाते हैं (परीक्षा के अनुसार)?", "1024", "1000", "512", "2048",
+            "परीक्षाओं में 1 KB = 1024 byte माना जाता है।"],
+          [2, "Binary 11111111 का दशमलव मान क्या है?", "255", "256", "127", "511",
+            "11111111 = 128+64+32+16+8+4+2+1 = 255।"],
+          [2, "Hexadecimal FF का दशमलव मान क्या है?", "255", "240", "256", "225",
+            "FF = 15×16 + 15 = 255।"],
+          [2, "ASCII में बड़े अक्षर A का कोड क्या है?", "65", "97", "48", "32",
+            "ASCII में A का कोड 65 है; छोटे a का कोड 97 है।"],
+          [2, "1 nibble में कितने bit होते हैं?", "4", "2", "8", "16",
+            "1 nibble = 4 bit, और 2 nibble = 1 byte।"]
+        ],
+        "सुरक्षा और फ़ाइल": [
+          [0, "Password किसके साथ बाँटना चाहिए?", "किसी के साथ नहीं", "दोस्तों के साथ", "अजनबी के साथ", "सबके साथ",
+            "Password किसी के साथ नहीं बाँटना चाहिए, बैंक भी कभी नहीं माँगता।"],
+          [0, ".jpg फ़ाइल किस प्रकार की होती है?", "तस्वीर", "दस्तावेज़", "गीत", "तालिका",
+            ".jpg तस्वीर (image) फ़ाइल का विस्तार है।"],
+          [0, "मिटाई गई फ़ाइल पहले कहाँ जाती है (Windows में)?", "Recycle Bin", "My Documents", "Desktop", "Control Panel",
+            "Windows में मिटाई गई फ़ाइल पहले Recycle Bin में जाती है।"],
+          [0, ".mp3 फ़ाइल किस प्रकार की होती है?", "आवाज़/गीत", "तस्वीर", "दस्तावेज़", "प्रस्तुति",
+            ".mp3 आवाज़ और गीत की फ़ाइल का विस्तार है।"],
+          [1, "Phishing क्या है?", "धोखे से जानकारी चुराना", "मछली पकड़ना", "फ़ाइल सहेजना", "गति बढ़ाना",
+            "Phishing में नकली संदेश या वेबसाइट से पासवर्ड आदि जानकारी चुराई जाती है।"],
+          [1, "OTP किसे बताना चाहिए?", "किसी को नहीं", "फ़ोन करने वाले को", "दोस्त को", "दुकानदार को",
+            "OTP किसी को नहीं बताना चाहिए — बैंक भी OTP नहीं माँगता।"],
+          [1, "Firewall का काम क्या है?", "अनचाहे नेटवर्क प्रवेश को रोकना", "आग बुझाना", "फ़ाइल छापना", "गति नापना",
+            "Firewall नेटवर्क से आने वाले अनचाहे प्रवेश को रोककर रक्षा करता है।"],
+          [1, "Backup का अर्थ क्या है?", "डेटा की दूसरी प्रति रखना", "डेटा मिटाना", "डेटा छापना", "डेटा बेचना",
+            "Backup डेटा की दूसरी प्रति है, ताकि मूल खो जाए तो काम आए।"],
+          [2, "Encryption का अर्थ क्या है?", "डेटा को गुप्त कोड में बदलना", "डेटा मिटाना", "डेटा छापना", "डेटा गिनना",
+            "Encryption में डेटा गुप्त कोड में बदल जाता है, सही कुंजी से ही खुलता है।"],
+          [2, "Two-factor authentication में क्या होता है?", "दो अलग तरीकों से पहचान जाँच", "दो पासवर्ड एक साथ भेजना", "दो कंप्यूटर जोड़ना", "दो फ़ाइल बनाना",
+            "इसमें पासवर्ड के साथ OTP जैसा दूसरा प्रमाण भी लगता है।"],
+          [2, "Ransomware क्या करता है?", "फ़ाइल बंद करके पैसे माँगता है", "फ़ाइल सुधारता है", "गति बढ़ाता है", "तस्वीर बनाता है",
+            "Ransomware फ़ाइलों को बंद (lock) करके खोलने के बदले पैसे माँगता है।"],
+          [2, "मज़बूत password कैसा होता है?", "अक्षर, अंक और चिह्न मिला हुआ लंबा", "अपना नाम", "जन्मतिथि", "123456",
+            "मज़बूत password लंबा होता है और उसमें अक्षर, अंक व चिह्न मिले होते हैं।"]
+        ]
+      };
+      var erCompView = { cat: "मिश्रित", level: "आसान", dur: 120,
+        running: false, finished: false, q: null, picked: -1, lastKey: "",
+        score: 0, wrong: 0, skipped: 0, byCat: {}, startedAt: 0,
+        endsAt: 0, timer: null, saved: false, secs: 0 };
+      function erCompLoad(key, fallback) {
+        try {
+          var s = JSON.parse(localStorage.getItem(key) || "null");
+          if (s && typeof s === "object") return s;
+        } catch (e) {}
+        return fallback;
+      }
+      function erCompSave(key, value) {
+        try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) {}
+      }
+      function erCompPick(list) {
+        return list[Math.floor(Math.random() * list.length)];
+      }
+      function erCompShuffle(list) {
+        var a = list.slice();
+        for (var i = a.length - 1; i > 0; i--) {
+          var j = Math.floor(Math.random() * (i + 1));
+          var t = a[i]; a[i] = a[j]; a[j] = t;
+        }
+        return a;
+      }
+      function erCompNewQuestion() {
+        var v = erCompView;
+        var cat = v.cat === "मिश्रित"
+          ? erCompPick(ER_COMP_CATS.slice(0, 6)) : v.cat;
+        var lvl = ER_COMP_LEVELS.indexOf(v.level);
+        var pool = ER_COMP_BANK[cat].filter(function (it) {
+          return it[0] === lvl;
+        });
+        var item = erCompPick(pool);
+        var guard = 0;
+        while (pool.length > 1 && cat + "|" + item[1] === v.lastKey &&
+               guard++ < 10) item = erCompPick(pool);
+        v.lastKey = cat + "|" + item[1];
+        var opts = erCompShuffle([item[2], item[3], item[4], item[5]]);
+        v.q = { cat: cat, q: item[1], opts: opts,
+          ans: opts.indexOf(item[2]), why: item[6] };
+        v.picked = -1;
+      }
+      function compCardHtml() {
+        var hist = erCompLoad("erCompHist", []);
+        var line = hist.length
+          ? '<p><b><span class="num">' + hist.length + '</span> अभ्यास पूरे</b>' +
+            ' · पिछला स्कोर <span class="num">' + hist[0].score +
+            "</span> सही · शुद्धता <span class=\"num\">" + hist[0].acc + "%</span></p>"
+          : "<p>हार्डवेयर, सॉफ़्टवेयर, इंटरनेट, MS Office, संख्या पद्धति और सुरक्षा — हर सवाल के साथ हिंदी में व्याख्या।</p>";
+        return '<section class="tb-card" id="er-comp-card" aria-label="English व्याकरण अभ्यास">' +
+          "<h2>कंप्यूटर अभ्यास (Computer)</h2>" + line +
+          '<p><button class="btn btn-primary" type="button" data-comp-open>कंप्यूटर अभ्यास खोलो</button></p>' +
+          "</section>";
+      }
+      function erCompChip(group, value, label, active) {
+        return '<button type="button" class="er-sf-chip' + (active ? " active" : "") +
+          '" data-comp-chip="' + group + ":" + value + '" aria-pressed="' +
+          (active ? "true" : "false") + '">' + label + "</button>";
+      }
+      function erCompTimeText(sec) {
+        var m = Math.floor(sec / 60), s = sec % 60;
+        return m + ":" + (s < 10 ? "0" : "") + s;
+      }
+      function erCompStopTimer() {
+        if (erCompView.timer) {
+          clearInterval(erCompView.timer);
+          erCompView.timer = null;
+        }
+      }
+      function erCompAnswered() {
+        var v = erCompView;
+        return v.score + v.wrong + v.skipped;
+      }
+      function erCompAcc() {
+        var v = erCompView, done = v.score + v.wrong;
+        return done ? Math.round(v.score * 100 / done) : 0;
+      }
+      function erCompFinish() {
+        var v = erCompView;
+        if (!v.running) return;
+        v.running = false;
+        v.finished = true;
+        erCompStopTimer();
+        v.secs = Math.max(1, Math.round((Date.now() - v.startedAt) / 1000));
+        if (v.dur) v.secs = Math.min(v.dur, v.secs);
+        if (!v.saved && erCompAnswered() > 0) {
+          v.saved = true;
+          var all = erCompLoad("erCompBest", {});
+          var key = v.cat + "|" + v.level + "|" + v.dur;
+          if (!all[key] || v.score > all[key].score)
+            all[key] = { score: v.score, acc: erCompAcc() };
+          erCompSave("erCompBest", all);
+          var hist = erCompLoad("erCompHist", []);
+          hist.unshift({ cat: v.cat, level: v.level, dur: v.dur,
+            score: v.score, wrong: v.wrong, skipped: v.skipped,
+            acc: erCompAcc() });
+          erCompSave("erCompHist", hist.slice(0, 20));
+        }
+        renderComp(true);
+      }
+      function renderComp(keepScroll) {
+        if (!erRequireLogin(function () { renderComp(); })) return;
+        clearLastResult();
+        setPlayerMode(false);
+        setInstrMode(false);
+        var y = keepScroll ? window.scrollY : 0;
+        var v = erCompView;
+        var head = '<p><button class="btn btn-ghost" type="button" data-comp-back>← वापस जाएँ</button></p>' +
+          '<section class="tb-card" aria-label="English व्याकरण अभ्यास">' +
+          "<h2>कंप्यूटर अभ्यास (Computer)</h2>";
+        var body = "";
+        if (v.running && v.q) {
+          var left = v.dur
+            ? Math.max(0, Math.ceil((v.endsAt - Date.now()) / 1000)) : 0;
+          var opts = v.q.opts.map(function (o, i) {
+            var cls = "btn btn-ghost er-reason-opt";
+            var mark = "";
+            if (v.picked !== -1 && i === v.q.ans) { cls += " right"; mark = " ✓"; }
+            else if (v.picked === i) { cls += " wrong"; mark = " ✗"; }
+            return '<button type="button" class="' + cls +
+              '" data-comp-opt="' + i + '"' +
+              (v.picked !== -1 ? " disabled" : "") + ">" +
+              esc(o) + mark + "</button>";
+          }).join("");
+          body = '<div class="er-reason-stat">' +
+            "<span>" + esc(v.q.cat) + " · " + esc(v.level) + "</span>" +
+            (v.dur ? '<span>समय: <b class="num" id="er-comp-time">' +
+              erCompTimeText(left) + "</b></span>" : "") +
+            '<span>सही: <b class="num">' + v.score + "</b></span>" +
+            '<span>गलत: <b class="num">' + v.wrong + "</b></span>" +
+            '<span>छोड़े: <b class="num">' + v.skipped + "</b></span></div>" +
+            '<p class="er-reason-q">' + esc(v.q.q) + "</p>" +
+            '<div class="er-reason-opts">' + opts + "</div>" +
+            (v.picked === -1
+              ? '<p><button class="btn btn-ghost" type="button" data-comp-skip>सवाल छोड़ो</button> ' +
+                '<button class="btn btn-ghost" type="button" data-comp-stop>अभ्यास बंद करो</button></p>'
+              : "<p><b>" + (v.picked === v.q.ans
+                  ? "सही जवाब ✓"
+                  : (v.picked === -2 ? "सवाल छोड़ा — सही जवाब ऊपर हरे रंग में है"
+                                     : "गलत — सही जवाब ऊपर हरे रंग में है")) +
+                "</b></p>" +
+                '<div class="er-reason-why"><b>व्याख्या:</b> ' + esc(v.q.why) + "</div>" +
+                '<p><button class="btn btn-primary" type="button" data-comp-next>अगला सवाल</button> ' +
+                '<button class="btn btn-ghost" type="button" data-comp-stop>अभ्यास बंद करो</button></p>');
+        } else {
+          var all = erCompLoad("erCompBest", {});
+          var best = all[v.cat + "|" + v.level + "|" + v.dur] || null;
+          var hist = erCompLoad("erCompHist", []);
+          var catChips = ER_COMP_CATS.map(function (c) {
+            return erCompChip("cat", c, esc(c), v.cat === c);
+          }).join("");
+          var levelChips = ER_COMP_LEVELS.map(function (c) {
+            return erCompChip("level", c, esc(c), v.level === c);
+          }).join("");
+          var durChips = [[60, "1 मिनट"], [120, "2 मिनट"], [300, "5 मिनट"],
+            [0, "बिना समय"]].map(function (d) {
+              return erCompChip("dur", d[0], d[1], v.dur === d[0]);
+            }).join("");
+          var perMin = v.secs
+            ? Math.round(v.score * 600 / v.secs) / 10 : 0;
+          var breakdown = "";
+          if (v.finished) {
+            var rows = Object.keys(v.byCat).map(function (c) {
+              var b = v.byCat[c];
+              return "<li>" + esc(c) + ' — सही <span class="num">' + b.ok +
+                '</span> / कुल <span class="num">' + b.total + "</span></li>";
+            }).join("");
+            if (rows) breakdown = "<h3>विषय के अनुसार</h3>" +
+              '<ul class="er-reason-hist">' + rows + "</ul>";
+          }
+          body = (v.finished
+            ? "<p><b>अभ्यास पूरा ✓</b></p>" +
+              '<div class="er-reason-stat">' +
+              '<span>सही: <b class="num">' + v.score + "</b></span>" +
+              '<span>गलत: <b class="num">' + v.wrong + "</b></span>" +
+              '<span>छोड़े: <b class="num">' + v.skipped + "</b></span>" +
+              '<span>शुद्धता: <b class="num">' + erCompAcc() + "%</b></span>" +
+              '<span>सही प्रति मिनट: <b class="num">' + perMin + "</b></span></div>" +
+              breakdown
+            : "<p>विषय, स्तर और समय चुनकर अभ्यास शुरू करो। हर सवाल के बाद हिंदी में व्याख्या मिलेगी।</p>") +
+            (best
+              ? '<p>इस चुनाव में सर्वश्रेष्ठ: <b><span class="num">' + best.score +
+                " सही</span></b> · शुद्धता <span class=\"num\">" + best.acc + "%</span></p>"
+              : "") +
+            '<div class="er-sf-row">' + catChips + "</div>" +
+            '<div class="er-sf-row">' + levelChips + "</div>" +
+            '<div class="er-sf-row">' + durChips + "</div>" +
+            '<p><button class="btn btn-primary" type="button" data-comp-start>' +
+            (v.finished ? "फिर से शुरू करो" : "अभ्यास शुरू करो") + "</button></p>" +
+            (hist.length
+              ? "<h3>पिछले अभ्यास</h3><ul class=\"er-reason-hist\">" +
+                hist.slice(0, 5).map(function (h) {
+                  return "<li>" + esc(h.cat) + " · " + esc(h.level) +
+                    ' · सही <span class="num">' + h.score + "</span>" +
+                    ' · शुद्धता <span class="num">' + h.acc + "%</span></li>";
+                }).join("") + "</ul>"
+              : "");
+        }
+        app.innerHTML = '<div class="wrap" style="max-width:980px;margin:0 auto;padding:16px">' +
+          head + body + "</section></div>";
+        window.scrollTo(0, y);
+        erCompStopTimer();
+        if (v.running && v.dur) {
+          v.timer = setInterval(function () {
+            var left = Math.max(0,
+              Math.ceil((v.endsAt - Date.now()) / 1000));
+            var el = document.getElementById("er-comp-time");
+            if (el) el.textContent = erCompTimeText(left);
+            if (left <= 0) erCompFinish();
+          }, 500);
+        }
+      }
+      function erCompStart() {
+        var v = erCompView;
+        v.running = true;
+        v.finished = false;
+        v.score = 0; v.wrong = 0; v.skipped = 0; v.byCat = {};
+        v.saved = false; v.secs = 0; v.lastKey = "";
+        v.startedAt = Date.now();
+        v.endsAt = Date.now() + v.dur * 1000;
+        erCompNewQuestion();
+        renderComp();
+      }
+      function erCompRecord(ok) {
+        var v = erCompView;
+        if (!v.byCat[v.q.cat]) v.byCat[v.q.cat] = { ok: 0, total: 0 };
+        v.byCat[v.q.cat].total++;
+        if (ok) v.byCat[v.q.cat].ok++;
+      }
       function applyHomeSearch() {
         var input = document.getElementById("header-search");
         var clearBtn = document.getElementById("header-search-clear");
@@ -5610,7 +6006,7 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
          pehle ka data leak nahi hota. */
       var ER_PERSONAL_KEYS = ["test-book-attempts-v1", "test-book-progress-v1",
         "erBookmarks", "erMistakes", "erGoal", "erFocus", "erDaily",
-        "erNightMode", "erQFont", "erCustomCfg", "erSyllabus", "erPlan", "erNotesDone", "erVocabDone", "erDrillBest", "erDrillHist", "erTypeBest", "erTypeHist", "erReasonBest", "erReasonHist", "erMathBest", "erMathHist", "erGramBest", "erGramHist"];
+        "erNightMode", "erQFont", "erCustomCfg", "erSyllabus", "erPlan", "erNotesDone", "erVocabDone", "erDrillBest", "erDrillHist", "erTypeBest", "erTypeHist", "erReasonBest", "erReasonHist", "erMathBest", "erMathHist", "erGramBest", "erGramHist", "erCompBest", "erCompHist"];
       /* Pragati ki prati (11 Dec 2026): saari pragati sirf isi browser
          me hai — ek file me sahej lo, dusre device par wapas la lo.
          Profile/email prati me nahi jata. */
@@ -6759,6 +7155,7 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
           (openExamKey ? "" : reasoningCardHtml()) +
           (openExamKey ? "" : mathCardHtml()) +
           (openExamKey ? "" : grammarCardHtml()) +
+          (openExamKey ? "" : compCardHtml()) +
           (openExamKey ? "" : dailyQuizHtml()) +
           (openExamKey ? "" : mistakesHtml()) +
           (openExamKey ? "" : bookmarksHtml()) +
@@ -9328,6 +9725,50 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
             erTypeView.typed = "";
             erTypeBuildText();
             renderTyping(true);
+          }
+          return;
+        }
+        var gro = t.closest("[data-comp-open]");
+        if (gro && !gro.disabled) { renderComp(); return; }
+        if (t.closest("[data-comp-back]")) {
+          erCompStopTimer();
+          erCompView.running = false;
+          renderHome();
+          return;
+        }
+        if (t.closest("[data-comp-start]")) { erCompStart(); return; }
+        if (t.closest("[data-comp-stop]")) { erCompFinish(); return; }
+        if (t.closest("[data-comp-next]") && erCompView.running) {
+          erCompNewQuestion();
+          renderComp(true);
+          return;
+        }
+        if (t.closest("[data-comp-skip]") && erCompView.running &&
+            erCompView.picked === -1) {
+          erCompView.picked = -2;
+          erCompView.skipped++;
+          erCompRecord(false);
+          renderComp(true);
+          return;
+        }
+        var gop = t.closest("[data-comp-opt]");
+        if (gop && erCompView.running && erCompView.picked === -1) {
+          var gi = +gop.getAttribute("data-comp-opt");
+          erCompView.picked = gi;
+          if (gi === erCompView.q.ans) erCompView.score++;
+          else erCompView.wrong++;
+          erCompRecord(gi === erCompView.q.ans);
+          renderComp(true);
+          return;
+        }
+        var gch = t.closest("[data-comp-chip]");
+        if (gch && !erCompView.running) {
+          var gp = (gch.getAttribute("data-comp-chip") || "").split(":");
+          if (gp.length >= 2) {
+            var gv = gp.slice(1).join(":");
+            erCompView[gp[0]] = gp[0] === "dur" ? +gv : gv;
+            erCompView.finished = false;
+            renderComp(true);
           }
           return;
         }
