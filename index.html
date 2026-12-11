@@ -11415,6 +11415,12 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
           erQsState.shown = 50;
           qsPaintResults(); return;
         }
+        var qtyp = t.closest("[data-qs-typ]");
+        if (qtyp && !qtyp.disabled) {
+          erQsState.typ = qtyp.getAttribute("data-qs-typ") || "";
+          erQsState.shown = 50;
+          qsPaintResults(); return;
+        }
         var qyr = t.closest("[data-qs-yr]");
         if (qyr && !qyr.disabled) {
           erQsState.yr = qyr.getAttribute("data-qs-yr") || "";
@@ -15619,7 +15625,7 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
          के सभी टेस्टों के सवालों में खोज। सूची assets/qs/<exam>.js से
          सिर्फ़ चुनी परीक्षा की आती है, पेज हल्का रहता है। */
       var ER_QSEARCH = 1;
-      var erQsState = { exam: "cgl", q: "", sec: "", yr: "", sort: "", loading: {}, failed: {}, shown: 50, seq: 0 };
+      var erQsState = { exam: "cgl", q: "", sec: "", yr: "", sort: "", typ: "", loading: {}, failed: {}, shown: 50, seq: 0 };
       function qsIndex(exam) { return window["__ER_QS_" + exam] || null; }
       function qsLoad(exam, cb) {
         if (qsIndex(exam)) { cb(true); return; }
@@ -15798,7 +15804,8 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
           }).map(function (x) {
             return { q: String(x.q).slice(0, 80),
               exam: String(x.exam || "cgl"),
-              sec: String(x.sec || ""), yr: String(x.yr || "") };
+              sec: String(x.sec || ""), yr: String(x.yr || ""),
+              typ: String(x.typ || "") };
           });
         } catch (e) { return []; }
       }
@@ -15808,11 +15815,12 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
       function qsCurrentItem() {
         return { q: String(erQsState.q || "").trim().slice(0, 80),
           exam: erQsState.exam, sec: erQsState.sec || "",
-          yr: erQsState.yr || "" };
+          yr: erQsState.yr || "", typ: erQsState.typ || "" };
       }
       function qsSameItem(a, b) {
         return a.q === b.q && a.exam === b.exam &&
-          a.sec === b.sec && a.yr === b.yr;
+          a.sec === b.sec && a.yr === b.yr &&
+          (a.typ || "") === (b.typ || "");
       }
       function qsIsSaved() {
         var cur = qsCurrentItem();
@@ -15855,6 +15863,7 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
         else if (x.exam === "__all") bits.push("सभी परीक्षा");
         if (x.sec) bits.push(x.sec);
         if (x.yr) bits.push(x.yr === "0" ? "बिना साल" : x.yr);
+        if (x.typ && qsTypeLabel(x.typ)) bits.push(qsTypeLabel(x.typ));
         return bits.join(" · ");
       }
       function qsSavedHtml() {
@@ -15901,9 +15910,50 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
         erQsState.q = x.q;
         erQsState.sec = x.sec || "";
         erQsState.yr = x.yr || "";
+        erQsState.typ = x.typ || "";
         erQsState.shown = 50;
         erQsState.seq++;
         renderQSearch();
+      }
+      /* सवाल के प्रकार की छँटाई (12 Dec 2026) */
+      var ER_QSTYPE = 1;
+      var QS_TYPES = [
+        ["fig", "चित्र वाला", /चित्र|आकृति|छवि|figure|diagram/i],
+        ["table", "तालिका/ग्राफ वाला",
+         /तालिका|सारणी|ग्राफ|चार्ट|table|graph|chart/i],
+        ["match", "मिलान वाला",
+         /मिलान|सुमेलित|सही जोड़ी|match the|matching/i],
+        ["stmt", "कथन-निष्कर्ष",
+         /कथन|निष्कर्ष|तर्क|धारणा|statement|conclusion|argument|assumption/i],
+        ["fill", "रिक्त स्थान",
+         /रिक्त स्थान|_{2,}|\.{3,}|fill in the blank/i],
+        ["calc", "गणना वाला",
+         /प्रतिशत|औसत|अनुपात|ब्याज|लाभ|हानि|percent|average|ratio|interest|profit|loss/i],
+        ["order", "क्रम वाला",
+         /क्रम में लग|क्रमबद्ध|कालक्रम|arrange|chronolog/i],
+        ["code", "कूट/श्रृंखला",
+         /कूट|श्रृंखला|अनुक्रम|code language|number series|letter series|sequence/i],
+        ["odd", "विषम/अलग",
+         /विषम|odd one|odd-one|अलग है|भिन्न है/i],
+        ["neg", "नहीं/गलत वाला",
+         /नहीं है|नहीं हैं|गलत है|असत्य|not correct|incorrect/i]
+      ];
+      function qsTypeLabel(key) {
+        for (var i = 0; i < QS_TYPES.length; i++)
+          if (QS_TYPES[i][0] === key) return QS_TYPES[i][1];
+        return "";
+      }
+      function qsTypesOf(h) {
+        if (!h.typs) {
+          var t = h.r[2] + " " + (h.r[3] || "");
+          h.typs = QS_TYPES.filter(function (x) {
+            return x[2].test(t);
+          }).map(function (x) { return x[0]; });
+        }
+        return h.typs;
+      }
+      function qsHasType(h, key) {
+        return !key || qsTypesOf(h).indexOf(key) >= 0;
       }
       function qsResultsHtml() {
         var all = erQsState.exam === "__all";
@@ -15960,10 +16010,23 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
           return h.sec === erQsState.sec; })) erQsState.sec = "";
         if (erQsState.yr && !hits.some(function (h) {
           return String(h.yr) === erQsState.yr; })) erQsState.yr = "";
-        var secBase = erQsState.yr ? hits.filter(function (h) {
-          return String(h.yr) === erQsState.yr; }) : hits;
-        var yrBase = erQsState.sec ? hits.filter(function (h) {
-          return h.sec === erQsState.sec; }) : hits;
+        if (erQsState.typ && !hits.some(function (h) {
+          return qsHasType(h, erQsState.typ); })) erQsState.typ = "";
+        var secBase = hits.filter(function (h) {
+          return (!erQsState.yr || String(h.yr) === erQsState.yr) &&
+            qsHasType(h, erQsState.typ); });
+        var yrBase = hits.filter(function (h) {
+          return (!erQsState.sec || h.sec === erQsState.sec) &&
+            qsHasType(h, erQsState.typ); });
+        var typBase = hits.filter(function (h) {
+          return (!erQsState.sec || h.sec === erQsState.sec) &&
+            (!erQsState.yr || String(h.yr) === erQsState.yr); });
+        var perTyp = {};
+        typBase.forEach(function (h) {
+          qsTypesOf(h).forEach(function (k) {
+            perTyp[k] = (perTyp[k] || 0) + 1;
+          });
+        });
         var perSec = {}, secOrder = [];
         secBase.forEach(function (h) {
           if (!perSec[h.sec]) { perSec[h.sec] = 0; secOrder.push(h.sec); }
@@ -15979,7 +16042,8 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
         yrOrder.sort(function (a, b) { return (+b) - (+a); });
         var view = hits.filter(function (h) {
           return (!erQsState.sec || h.sec === erQsState.sec) &&
-            (!erQsState.yr || String(h.yr) === erQsState.yr);
+            (!erQsState.yr || String(h.yr) === erQsState.yr) &&
+            qsHasType(h, erQsState.typ);
         });
         if (erQsState.sort === "new") {
           view.sort(function (a, b) { return (b.yr || 0) - (a.yr || 0); });
@@ -16002,7 +16066,9 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
           (erQsState.sec ? " — खंड: <b>" + esc(erQsState.sec) + "</b>" : "") +
           (erQsState.yr ? " — साल: <b class=\"num\">" +
             (erQsState.yr === "0" ? "बिना साल" : erQsState.yr) + "</b>" : "") +
-          ((erQsState.sec || erQsState.yr)
+          (erQsState.typ ? " — प्रकार: <b>" +
+            esc(qsTypeLabel(erQsState.typ)) + "</b>" : "") +
+          ((erQsState.sec || erQsState.yr || erQsState.typ)
             ? " (कुल <b class=\"num\">" + erFmt(hits.length) + "</b>)" : "") +
           (view.length > shown.length
             ? " — पहले <b class=\"num\">" + shown.length + "</b> दिख रहे हैं"
@@ -16066,6 +16132,26 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
                 '" aria-pressed="' + (erQsState.yr === yk) + '">' +
                 (yk === "0" ? "बिना साल" : yk) +
                 "<small>" + erFmt(perYr[yk]) + "</small></button>";
+            }).join("") + "</p>";
+        }
+        var typChips = QS_TYPES.filter(function (x) {
+          return perTyp[x[0]] || erQsState.typ === x[0];
+        });
+        if (typChips.length > 1 || erQsState.typ) {
+          html += '<p style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">' +
+            "<b>सवाल का प्रकार:</b>" +
+            '<button type="button" class="er-sf-chip' +
+            (!erQsState.typ ? " active" : "") +
+            '" data-qs-typ="" aria-pressed="' + (!erQsState.typ) +
+            '">सभी प्रकार<small>' + erFmt(typBase.length) +
+            "</small></button>" +
+            typChips.map(function (x) {
+              return '<button type="button" class="er-sf-chip' +
+                (erQsState.typ === x[0] ? " active" : "") +
+                '" data-qs-typ="' + x[0] + '" aria-pressed="' +
+                (erQsState.typ === x[0]) + '">' + x[1] +
+                "<small>" + erFmt(perTyp[x[0]] || 0) +
+                "</small></button>";
             }).join("") + "</p>";
         }
         if (all) {
