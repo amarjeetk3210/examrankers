@@ -5291,6 +5291,56 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
           '<p class="yct-note">तारीख़ इस attempt के दिन से गिनी गई है। ' +
           'गलत/छोड़े सवाल नीचे के बटन से फिर हल कर सकते हैं।</p></section>';
       }
+      /* kamzori ki gambhirta (11 Dec 2026): har section ko khoye
+         ank aur sateekta se gambhir/madhyam/halki/mazboot me
+         baant kar pehle-theek-karne ke kram me — apne hi
+         sectionStats se. */
+      var ER_WEAKSEV = 1;
+      function weakSevHtml(r, t) {
+        if (!r || !t || !Array.isArray(t.questions) || !Array.isArray(r.answers)) return "";
+        if (typeof getSections !== "function" || typeof sectionStats !== "function") return "";
+        var secs = getSections(t);
+        if (!secs || secs.length < 2) return "";
+        var marks = (typeof t.marksEach === "number" && t.marksEach > 0) ? t.marksEach : 1;
+        var neg = (typeof t.negEach === "number" && t.negEach > 0) ? t.negEach : 0;
+        var penalise = (r.mode === "exam" || r.mode === "hall");
+        var rows = [];
+        secs.forEach(function (sec) {
+          var st = sectionStats(t, r, sec);
+          if (!st || st.q < 5 || st.attempted < 3) return;
+          var lost = st.wrong * (marks + (penalise ? neg : 0)) + st.skipped * marks;
+          var maxLost = st.q * marks;
+          var lostPct = maxLost > 0 ? Math.round(lost / maxLost * 100) : 0;
+          var grade, col, salah;
+          if (lost <= 0) { grade = "मज़बूत"; col = "#12a150"; salah = "इसे बनाए रखें — सिर्फ़ हल्का दोहराव काफ़ी है।"; }
+          else if (st.acc < 50 || lostPct >= 40) { grade = "गंभीर"; col = "#e23b3b"; salah = "पहले यही ठीक करें — अवधारणा साफ़ करके फिर अभ्यास करें।"; }
+          else if (st.acc < 75 || lostPct >= 20) { grade = "मध्यम"; col = "#f2b705"; salah = "अभ्यास से सुधरेगा — गलत सवाल दोबारा हल करें।"; }
+          else { grade = "हल्की"; col = "#3b82f6"; salah = "करीब है — दोहराव से अंक पक्के होंगे।"; }
+          rows.push({ name: sec.name, st: st, lost: Math.round(lost * 100) / 100,
+            lostPct: lostPct, grade: grade, col: col, salah: salah });
+        });
+        if (rows.length < 2) return "";
+        var needRows = rows.filter(function (x) { return x.grade === "गंभीर" || x.grade === "मध्यम"; });
+        if (!needRows.length) return "";
+        rows.sort(function (a, b) { return b.lost - a.lost; });
+        var totalLost = rows.reduce(function (s, x) { return s + x.lost; }, 0);
+        totalLost = Math.round(totalLost * 100) / 100;
+        var body = "";
+        rows.forEach(function (x, i) {
+          body += '<div class="half-q"><span class="half-lbl" style="flex-basis:150px">' +
+            (i + 1) + ". " + esc(x.name) + "</span>" +
+            '<span style="flex:1"><b style="color:' + x.col + '">' + x.grade +
+            " कमज़ोरी</b> · " + x.salah + "</span>" +
+            '<span class="half-val num">सटीकता ' + x.st.acc + "% · खोए " +
+            x.lost + " अंक</span></div>";
+        });
+        return '<section class="tb-card"><h2>कमज़ोरी की गंभीरता — पहले क्या ठीक करें</h2>' +
+          '<p class="yct-note">हर Section को खोए अंकों के क्रम में रखा है — ' +
+          'कुल <b class="num">' + totalLost + '</b> अंक इन्हीं Section में गए। ' +
+          'ऊपर वाला पहले ठीक करें, नीचे वाले बाद में।</p>' + body +
+          '<p class="yct-note">गंभीर = सटीकता 50% से कम या 40%+ अंक खोए · ' +
+          'मध्यम = सटीकता 75% से कम या 20%+ अंक खोए।</p></section>';
+      }
       function ansChangeHtml(r, t) {
         if (!Array.isArray(r.firstAns) || !Array.isArray(r.changes)) return "";
         var changed = 0, gain = 0, loss = 0, totalChanges = 0;
@@ -8508,6 +8558,7 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
           streakHtml(r, t) +
           mpmHtml(r, t) +
           revisionHtml(r, t) +
+          weakSevHtml(r, t) +
           ansChangeHtml(r, t) +
           slowestHtml(t, r) +
           origSectionTableHtml(t, r) +
