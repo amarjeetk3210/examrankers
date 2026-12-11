@@ -3858,7 +3858,14 @@ html{scroll-behavior:auto}
         }
         var t = getTest(testId);
         if (!t) { renderHome(); return; }
-        chosenMode = "exam";
+        /* Reattempt = practice mode (11 Dec 2026): test pehle diya hai
+           to dobara dena practice/learning ki tarah chalega — har
+           sawal par turant sahi jawab + hal, negative marking nahi,
+           mode dobara nahi poochha jata. Pehla attempt waise hi:
+           Exam / Practice / Exam Hall chunna milta hai. */
+        var priorAttempts = attempts.filter(function (a) { return a.testId === testId; }).length;
+        var isReattempt = priorAttempts > 0;
+        chosenMode = isReattempt ? "practice" : "exam";
         applyYctTheme(t.theme === "yct" || isYctPage());
         setPlayerMode(false);
         setInstrMode(true);
@@ -3939,14 +3946,22 @@ html{scroll-behavior:auto}
                 '</ol>' +
               '</section>' +
 
-              '<section class="instr-panel">' +
-                '<h2>मोड चुनें / Choose Mode</h2>' +
-                '<div class="mode-row" style="margin-bottom:0;">' +
-                  '<button class="mode-card" id="mode-exam" type="button" aria-pressed="true"><b>एग्ज़ाम मोड</b><span>टाइमर चलेगा, नेगेटिव मार्किंग लगेगी और रिज़ल्ट अंत में मिलेगा — बिल्कुल असली परीक्षा जैसा।</span></button>' +
-                  '<button class="mode-card" id="mode-practice" type="button" aria-pressed="false"><b>प्रैक्टिस मोड</b><span>हर सवाल का सही जवाब और हल तुरंत दिखेगा। कोई नेगेटिव मार्किंग नहीं।</span></button>' +
-                  '<button class="mode-card" id="mode-hall" type="button" aria-pressed="false"><b>एग्ज़ाम हॉल मोड</b><span>टाइमर और नेगेटिव मार्किंग एग्ज़ाम मोड जैसी, लेकिन Pause नहीं मिलेगा — बिल्कुल असली परीक्षा हॉल जैसा।</span></button>' +
-                '</div>' +
-              '</section>' +
+              (isReattempt
+                ? '<section class="instr-panel">' +
+                    '<h2>Reattempt — प्रैक्टिस मोड</h2>' +
+                    '<p class="lang-note" style="margin:0 0 12px;">यह टेस्ट आप पहले दे चुके हैं, इसलिए दोबारा देना <b>प्रैक्टिस मोड</b> में होगा — हर सवाल का जवाब देते ही सही जवाब और पूरा हल तुरंत दिखेगा, और कोई नेगेटिव मार्किंग नहीं लगेगी। मोड दोबारा चुनने की ज़रूरत नहीं है।</p>' +
+                    '<div class="mode-row" style="margin-bottom:0;">' +
+                      '<button class="mode-card" id="mode-practice" type="button" aria-pressed="true"><b>प्रैक्टिस मोड</b><span>हर सवाल का सही जवाब और हल तुरंत दिखेगा। कोई नेगेटिव मार्किंग नहीं।</span></button>' +
+                    '</div>' +
+                  '</section>'
+                : '<section class="instr-panel">' +
+                    '<h2>मोड चुनें / Choose Mode</h2>' +
+                    '<div class="mode-row" style="margin-bottom:0;">' +
+                      '<button class="mode-card" id="mode-exam" type="button" aria-pressed="true"><b>एग्ज़ाम मोड</b><span>टाइमर चलेगा, नेगेटिव मार्किंग लगेगी और रिज़ल्ट अंत में मिलेगा — बिल्कुल असली परीक्षा जैसा।</span></button>' +
+                      '<button class="mode-card" id="mode-practice" type="button" aria-pressed="false"><b>प्रैक्टिस मोड</b><span>हर सवाल का सही जवाब और हल तुरंत दिखेगा। कोई नेगेटिव मार्किंग नहीं।</span></button>' +
+                      '<button class="mode-card" id="mode-hall" type="button" aria-pressed="false"><b>एग्ज़ाम हॉल मोड</b><span>टाइमर और नेगेटिव मार्किंग एग्ज़ाम मोड जैसी, लेकिन Pause नहीं मिलेगा — बिल्कुल असली परीक्षा हॉल जैसा।</span></button>' +
+                    '</div>' +
+                  '</section>') +
 
               '<section class="instr-panel">' +
                 '<h2>Marking Scheme</h2>' +
@@ -4012,12 +4027,12 @@ html{scroll-behavior:auto}
         var me = document.getElementById("mode-exam"), mp = document.getElementById("mode-practice"), mh = document.getElementById("mode-hall");
         function pickMode(m) {
           chosenMode = m;
-          me.setAttribute("aria-pressed", m === "exam" ? "true" : "false");
-          mp.setAttribute("aria-pressed", m === "practice" ? "true" : "false");
+          if (me) me.setAttribute("aria-pressed", m === "exam" ? "true" : "false");
+          if (mp) mp.setAttribute("aria-pressed", m === "practice" ? "true" : "false");
           if (mh) mh.setAttribute("aria-pressed", m === "hall" ? "true" : "false");
         }
-        me.addEventListener("click", function () { pickMode("exam"); });
-        mp.addEventListener("click", function () { pickMode("practice"); });
+        if (me) me.addEventListener("click", function () { pickMode("exam"); });
+        if (mp) mp.addEventListener("click", function () { pickMode("practice"); });
         if (mh) mh.addEventListener("click", function () { pickMode("hall"); });
         document.getElementById("begin-test").addEventListener("click", function () { startTest(t, chosenMode, null, chosenLang); });
         document.getElementById("ready-begin").addEventListener("click", function () { startTest(t, chosenMode, null, chosenLang); });
@@ -4427,7 +4442,8 @@ html{scroll-behavior:auto}
         var t = getTest(testId);
         if (!t) { renderHome(); return; }
         var p = getProgress(testId);
-        var mode = p ? p.mode : "exam";
+        /* reattempt practice mode mein — fresh restart bhi waisa hi */
+        var mode = attempts.some(function (a) { return a.testId === testId; }) ? "practice" : (p ? p.mode : "exam");
         clearProgress(testId);
         resumeStarting = true;
         try {
@@ -6845,7 +6861,7 @@ html{scroll-behavior:auto}
             '<h1>Thank You!</h1>' +
             '<p class="card-sub">Congratulations! You have successfully submitted your test.</p>' +
             (r.auto ? '<p class="card-sub" style="color:var(--bad);margin-top:6px;">समय समाप्त — टेस्ट अपने-आप सबमिट हो गया।</p>' : '') +
-            '<p class="card-sub" style="margin-top:6px;">' + esc(r.name) + ' · ' + (r.mode === "exam" ? "एग्ज़ाम मोड" : "प्रैक्टिस मोड") + ' · Attempt <span class="num">' + (r.attemptNo || 1) + '</span></p>' +
+            '<p class="card-sub" style="margin-top:6px;">' + esc(r.name) + ' · ' + (r.mode === "exam" ? "एग्ज़ाम मोड" : (r.mode === "hall" ? "एग्ज़ाम हॉल मोड" : "प्रैक्टिस मोड")) + ' · Attempt <span class="num">' + (r.attemptNo || 1) + '</span></p>' +
             '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px;">' +
               '<button class="cyan-btn" id="btn-analysis" type="button">Analysis</button>' +
               '<button class="outline-cyan-btn" id="btn-solutions" type="button">Solutions</button>' +
@@ -7033,7 +7049,7 @@ html{scroll-behavior:auto}
             '<div class="ah-main">' +
               (catIconOf(r.testId) ? '<span class="series-head-ic" aria-hidden="true">' + catIconOf(r.testId) + '</span>' : '') +
               '<div><h1>' + esc(r.name) + '</h1>' +
-              '<p class="attempt-meta">Attempt <span class="num">' + (r.attemptNo || 1) + '</span>' + (dateStr ? ', Attempted on ' + dateStr : '') + ' · ' + (r.mode === "exam" ? "एग्ज़ाम मोड" : "प्रैक्टिस मोड") + '</p></div>' +
+              '<p class="attempt-meta">Attempt <span class="num">' + (r.attemptNo || 1) + '</span>' + (dateStr ? ', Attempted on ' + dateStr : '') + ' · ' + (r.mode === "exam" ? "एग्ज़ाम मोड" : (r.mode === "hall" ? "एग्ज़ाम हॉल मोड" : "प्रैक्टिस मोड")) + '</p></div>' +
             '</div>' +
             '<div class="ah-right">' +
               '<span class="rate-wrap on-light"><span class="rate-label">Rate the Test</span>' + starsHtml(r.rating || 0) + '</span>' +
@@ -8024,7 +8040,7 @@ html{scroll-behavior:auto}
               '<p class="attempted-meta"><span><b class="num">' + totalQ + '</b> Questions</span><span class="sep">|</span>' +
               '<span><b class="num">' + r.max + '</b> Marks</span><span class="sep">|</span>' +
               '<span><b class="num">' + mins + '</b> Mins</span><span class="sep">|</span>' +
-              '<span>' + (r.mode === "exam" ? "एग्ज़ाम मोड" : "प्रैक्टिस मोड") + '</span></p>' +
+              '<span>' + (r.mode === "exam" ? "एग्ज़ाम मोड" : (r.mode === "hall" ? "एग्ज़ाम हॉल मोड" : "प्रैक्टिस मोड")) + '</span></p>' +
               (dateStr ? '<p class="attempted-date">Attempted on ' + dateStr + ' · Attempt <span class="num">' + (r.attemptNo || 1) + '</span></p>' : '') +
               '</div></div>' +
             '<div class="attempted-score">' +
