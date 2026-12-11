@@ -1625,6 +1625,18 @@
       .er-study-jump:focus-visible{outline:3px solid var(--primary);outline-offset:2px}
       .er-study-group{margin-top:22px;scroll-margin-top:84px}
       .er-study-group>h3{margin:0 0 2px;font-family:"Tiro Devanagari Hindi","Poppins","Hind",serif;font-size:20px;font-weight:400;color:var(--ink)}
+      .er-fav-btn{appearance:none;width:40px;height:40px;min-height:40px;flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;border-radius:999px;border:1.5px solid var(--line);background:var(--surface);color:var(--muted);cursor:pointer;padding:0}
+      .er-fav-btn svg{width:20px;height:20px}
+      .er-fav-btn:hover{border-color:var(--gold);color:var(--gold)}
+      .er-fav-btn:focus-visible{outline:3px solid var(--primary);outline-offset:2px}
+      .er-fav-btn.on{background:var(--gold-soft);border-color:var(--gold);color:var(--gold)}
+      .er-fav-btn.on svg{fill:currentColor}
+      .cat-card>.er-fav-btn{position:absolute;top:10px;right:10px;z-index:2}
+      .cat-card .card-tags{margin-right:46px}
+      .er-fav-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;padding:10px 0;border-top:1px solid var(--line)}
+      .er-fav-row-main{min-width:200px;flex:1}
+      .er-fav-row-meta{color:var(--muted);font-weight:600;font-size:13.5px}
+      .er-fav-row-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
       .er-hub-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-top:14px}
       @media(max-width:1100px){.er-hub-grid{grid-template-columns:repeat(3,1fr)}}
       @media(max-width:620px){.er-hub-grid{grid-template-columns:repeat(2,1fr)}}
@@ -2964,7 +2976,8 @@ html{scroll-behavior:auto}
             erSfChip("qty", "q101", '<span class="num">100</span> से ज़्यादा' + cnt(qtyCounts, "q101")) + "</div>" +
           '<div class="er-sf-row"><span class="er-sf-label">स्थिति</span>' +
             erSfChip("status", "all", "सभी") + erSfChip("status", "todo", "बाकी") +
-            erSfChip("status", "done", "किए हुए") + erSfChip("status", "resume", "अधूरे") + "</div>" +
+            erSfChip("status", "done", "किए हुए") + erSfChip("status", "resume", "अधूरे") +
+            erSfChip("status", "fav", "★ पसंदीदा" + '<small class="num">' + erFavLoad().length + "</small>") + "</div>" +
           '<div class="er-sf-row"><span class="er-sf-label">भाषा</span>' +
             erSfChip("lang", "all", "सभी") + erSfChip("lang", "both", "हिंदी + English") +
             erSfChip("lang", "hi", "केवल हिंदी") + erSfChip("lang", "en", "English only") + "</div>" +
@@ -7328,6 +7341,88 @@ html{scroll-behavior:auto}
             return '<div class="er-study-group" id="' + g[0] + '"><h3>' + g[1] + "</h3>" + g[2] + "</div>";
           }).join("") + "</section>";
       }
+      /* पसंदीदा टेस्ट (12 Dec 2026): taara dabakar test pasand
+         karo; homepage ke "मेरे पसंदीदा टेस्ट" card aur khoj
+         chhantai ke "पसंदीदा" filter mein wahi test milte hain.
+         Data isi browser mein (erFavTests), account ke hisaab
+         se stash hota hai. */
+      function erFavLoad() {
+        try {
+          var s = JSON.parse(localStorage.getItem("erFavTests") || "null");
+          return Array.isArray(s) ? s.filter(function (x) { return typeof x === "string"; }) : [];
+        } catch (e) { return []; }
+      }
+      function erFavSave(list) {
+        try { localStorage.setItem("erFavTests", JSON.stringify(list)); } catch (e) {}
+      }
+      function erFavHas(id) { return erFavLoad().indexOf(id) >= 0; }
+      function erFavBtnHtml(id) {
+        var on = erFavHas(id);
+        return '<button class="er-fav-btn' + (on ? " on" : "") + '" type="button" data-er-fav="' + esc(id) +
+          '" aria-pressed="' + (on ? "true" : "false") + '" aria-label="' +
+          (on ? "पसंदीदा से हटाएँ" : "पसंदीदा में जोड़ें") + '" title="' +
+          (on ? "पसंदीदा से हटाएँ" : "पसंदीदा में जोड़ें") + '">' +
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3.6 2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.6 9.7l5.8-.8z"/></svg></button>';
+      }
+      function erFavToggle(id) {
+        if (!id) return;
+        if (!erRequireLogin(function () { erFavToggle(id); })) return;
+        var list = erFavLoad(), i = list.indexOf(id), on;
+        if (i >= 0) { list.splice(i, 1); on = false; }
+        else { list.unshift(id); on = true; }
+        erFavSave(list);
+        /* page par dikh rahe saare taare aur card ki chhantai
+           pehchan wahin badal do — page dobara nahi banta,
+           khoj/scroll waisa hi rehta hai */
+        document.querySelectorAll("[data-er-fav]").forEach(function (b) {
+          if (b.getAttribute("data-er-fav") !== id) return;
+          b.classList.toggle("on", on);
+          b.setAttribute("aria-pressed", on ? "true" : "false");
+          b.setAttribute("aria-label", on ? "पसंदीदा से हटाएँ" : "पसंदीदा में जोड़ें");
+          b.setAttribute("title", on ? "पसंदीदा से हटाएँ" : "पसंदीदा में जोड़ें");
+        });
+        document.querySelectorAll(".cat-card[data-sf-fav]").forEach(function (card) {
+          var btn = card.querySelector("[data-er-fav]");
+          if (btn && btn.getAttribute("data-er-fav") === id)
+            card.setAttribute("data-sf-fav", on ? "1" : "0");
+        });
+        /* pasandeeda card se hataya to pankti wahin hata do;
+           aakhri pankti gayi to card (aur khaali samooh) bhi */
+        if (!on) {
+          var row = document.querySelector('[data-er-fav-row="' + id + '"]');
+          if (row) {
+            var card = row.closest("#er-fav-card");
+            row.remove();
+            if (card && !card.querySelector("[data-er-fav-row]")) {
+              var group = card.closest(".er-study-group");
+              card.remove();
+              if (group && !group.querySelector(".tb-card")) {
+                var chip = document.querySelector('[data-er-study-jump="' + group.id + '"]');
+                if (chip) chip.remove();
+                group.remove();
+              }
+            }
+          }
+        }
+        if (typeof applyHomeSearch === "function") applyHomeSearch();
+      }
+      function favTestsHtml() {
+        var ids = erFavLoad().filter(function (id) { return findCat(id); });
+        if (!ids.length) return "";
+        var rows = ids.map(function (id) {
+          var c = findCat(id);
+          return '<div class="er-fav-row" data-er-fav-row="' + esc(id) + '">' +
+            '<div class="er-fav-row-main"><b>' + esc(c.name) + '</b><br>' +
+            '<span class="er-fav-row-meta"><span class="num">' + c.questions.length + '</span> सवाल · ' +
+            '<span class="num">' + (c.minutes || 10) + '</span> मिनट</span></div>' +
+            '<div class="er-fav-row-actions">' + erFavBtnHtml(id) +
+            '<button class="btn btn-primary" type="button" data-start="' + esc(id) + '">शुरू करें</button>' +
+            "</div></div>";
+        }).join("");
+        return '<section class="tb-card" id="er-fav-card" data-home-extra aria-label="मेरे पसंदीदा टेस्ट">' +
+          '<h2>मेरे पसंदीदा टेस्ट — <span class="num">' + ids.length + '</span></h2>' +
+          rows + "</section>";
+      }
       function applyHomeSearch() {
         var input = document.getElementById("header-search");
         var clearBtn = document.getElementById("header-search-clear");
@@ -7374,6 +7469,7 @@ html{scroll-behavior:auto}
             if (show && erSf.status === "done" && card.getAttribute("data-sf-done") !== "1") show = false;
             if (show && erSf.status === "todo" && card.getAttribute("data-sf-done") === "1") show = false;
             if (show && erSf.status === "resume" && card.getAttribute("data-sf-resume") !== "1") show = false;
+            if (show && erSf.status === "fav" && card.getAttribute("data-sf-fav") !== "1") show = false;
             card.style.display = show ? "" : "none";
             if (show) {
               visible++;
@@ -7464,7 +7560,7 @@ html{scroll-behavior:auto}
          wahi account login = stash wapas; dusra account = fresh,
          pehle ka data leak nahi hota. */
       var ER_PERSONAL_KEYS = ["test-book-attempts-v1", "test-book-progress-v1",
-        "erBookmarks", "erMistakes", "erGoal", "erFocus", "erDaily",
+        "erBookmarks", "erMistakes", "erGoal", "erFavTests", "erFocus", "erDaily",
         "erNightMode", "erQFont", "erCustomCfg", "erSyllabus", "erPlan", "erNotesDone", "erVocabDone", "erDrillBest", "erDrillHist", "erTypeBest", "erTypeHist", "erReasonBest", "erReasonHist", "erMathBest", "erMathHist", "erGramBest", "erGramHist", "erCompBest", "erCompHist", "erGkBest", "erGkHist", "erSciBest", "erSciHist", "erHinBest", "erHinHist"];
       /* Pragati ki prati (11 Dec 2026): saari pragati sirf isi browser
          me hai — ek file me sahej lo, dusre device par wapas la lo.
@@ -7766,6 +7862,8 @@ html{scroll-behavior:auto}
           return;
         }
         if (t.closest("[data-er-allpapers]")) { goHomeThen("all-papers"); return; }
+        var efb = t.closest("[data-er-fav]");
+        if (efb) { erFavToggle(efb.getAttribute("data-er-fav")); return; }
         var esj = t.closest("[data-er-study-jump]");
         if (esj) {
           var _el = document.getElementById(esj.getAttribute("data-er-study-jump") || "");
@@ -8098,7 +8196,7 @@ html{scroll-behavior:auto}
             (/similar/i.test(c.en || "") ? "memory" : "original") + '" data-sf-done="' +
             (attempts.some(function (r) { return r.testId === c.id; }) ? "1" : "0") +
             '" data-sf-resume="' + (prog ? "1" : "0") + '" data-sf-q="' + c.questions.length +
-            '" data-sf-min="' + (c.minutes || 10) + '" data-sf-idx="' + item.idx + '" data-sf-cat="' + erCatOfExam(def.key) + '"';
+            '" data-sf-min="' + (c.minutes || 10) + '" data-sf-idx="' + item.idx + '" data-sf-cat="' + erCatOfExam(def.key) + '" data-sf-fav="' + (erFavHas(c.id) ? "1" : "0") + '"';
           var cardBody =
             '<span class="card-top"><span class="card-ic">' + c.icon + '</span><span class="card-tags"><span class="tag-type">' + (/similar/i.test(c.en || "") ? "MEMORY-BASED" : "ORIGINAL PAPER") + '</span><span class="tag-free">FREE</span></span></span>' +
             '<h3>' + esc(c.name) + '</h3>' +
@@ -8107,7 +8205,7 @@ html{scroll-behavior:auto}
           if (prog) {
             var pctDone = prog.total ? Math.round(prog.answered / prog.total * 100) : 0;
             return '<article class="cat-card has-resume" data-yg="' + yg + '" data-search="' + escAttr(hay) + '"' + sfAttrs + '>' +
-              cardBody +
+              erFavBtnHtml(c.id) + cardBody +
               '<p class="resume-info"><span class="num">' + prog.answered + '/' + prog.total + '</span> सवाल, <span class="num">' + fmtTime(prog.timeLeft) + '</span> बचा · ' + (prog.mode === "practice" ? "Practice mode" : "Exam mode") + '</p>' +
               '<span class="resume-track" aria-hidden="true"><span style="width:' + pctDone + '%"></span></span>' +
               '<span class="card-foot card-foot-resume">' +
@@ -8117,6 +8215,7 @@ html{scroll-behavior:auto}
               '</span></article>';
           }
           return '<article class="cat-card" data-yg="' + yg + '" data-search="' + escAttr(hay) + '"' + sfAttrs + '>' +
+            erFavBtnHtml(c.id) +
             '<button class="cat-card-main" type="button" data-start="' + c.id + '">' + cardBody +
             '<span class="card-foot"><span class="card-lang">' + icGlobe + (c.enOnly ? 'English only' : (c.hiOnly ? 'केवल हिंदी' : 'हिंदी + English · Bilingual')) + '</span><span class="cat-go"><span>Start Test</span><span aria-hidden="true">→</span></span></span></button>' +
             '</article>';
@@ -8223,12 +8322,12 @@ html{scroll-behavior:auto}
               '<div class="test-row-actions">' +
                 '<button class="btn btn-primary btn-sm" type="button" data-resume="' + c.id + '">जारी रखें</button>' +
                 '<button class="btn btn-ghost btn-sm" type="button" data-fresh="' + c.id + '">नए सिरे से शुरू करें</button>' +
-                
+                erFavBtnHtml(c.id) +
               '</div></article>';
           }
           return '<article class="test-row"' + yctAttrs + '>' + main + '</div>' +
             '<div class="test-row-actions-main"><button class="start-now" type="button" data-start="' + c.id + '">Start Now</button>' +
-            '</div></article>';
+            erFavBtnHtml(c.id) + '</div></article>';
         }
 
         /* series page: breadcrumb, H1, stats row, Sections Info, test list */
@@ -8610,7 +8709,7 @@ html{scroll-behavior:auto}
           erPopularHtml +
           (openExamKey ? "" : erStudyHtml([
             ["er-study-today", "आज और लक्ष्य", goalHtml() + focusHtml() + dailyQuizHtml()],
-            ["er-study-progress", "प्रगति और दोहराव", weeklyHtml() + mistakesHtml() + bookmarksHtml()],
+            ["er-study-progress", "प्रगति और दोहराव", favTestsHtml() + weeklyHtml() + mistakesHtml() + bookmarksHtml()],
             ["er-study-practice", "अपना अभ्यास बनाओ", customCardHtml() + syllabusCardHtml() + notesCardHtml() + practiceHubHtml()]
           ])) +
           erHowHtml +
