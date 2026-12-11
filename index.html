@@ -4614,6 +4614,472 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
         v.byCat[v.q.cat].total++;
         if (ok) v.byCat[v.q.cat].ok++;
       }
+      /* गणित प्रश्न अभ्यास (12 Dec 2026): सारे सवाल यहीं बनते हैं,
+         हर सवाल के साथ चरण-दर-चरण हल भी यहीं बनता है। */
+      var ER_MATH = 1;
+      var ER_MATH_CATS = ["प्रतिशत", "लाभ-हानि", "ब्याज",
+        "समय और कार्य", "चाल, दूरी और समय", "अनुपात और औसत", "मिश्रित"];
+      var ER_MATH_LEVELS = ["आसान", "मध्यम", "कठिन"];
+      var erMathView = { cat: "मिश्रित", level: "आसान", dur: 120,
+        running: false, finished: false, q: null, picked: -1,
+        score: 0, wrong: 0, skipped: 0, byCat: {}, startedAt: 0,
+        endsAt: 0, timer: null, saved: false, secs: 0 };
+      function erMathLoad(key, fallback) {
+        try {
+          var s = JSON.parse(localStorage.getItem(key) || "null");
+          if (s && typeof s === "object") return s;
+        } catch (e) {}
+        return fallback;
+      }
+      function erMathSave(key, value) {
+        try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) {}
+      }
+      function erMathRnd(lo, hi) {
+        return lo + Math.floor(Math.random() * (hi - lo + 1));
+      }
+      function erMathPick(list) {
+        return list[Math.floor(Math.random() * list.length)];
+      }
+      function erMathShuffle(list) {
+        var a = list.slice();
+        for (var i = a.length - 1; i > 0; i--) {
+          var j = Math.floor(Math.random() * (i + 1));
+          var t = a[i]; a[i] = a[j]; a[j] = t;
+        }
+        return a;
+      }
+      function erMathFmt(n) {
+        var r = Math.round(n * 100) / 100;
+        return String(r);
+      }
+      function erMathOpts(ans, unit) {
+        var s = Math.max(1, Math.round(Math.abs(ans) * 0.1));
+        var cands = [ans + s, ans - s, ans + 2 * s, ans - 2 * s,
+          ans + 1, ans - 1, ans + 5, ans - 5, ans * 1.25, ans * 0.8];
+        var seen = {}, out = [erMathFmt(ans) + unit];
+        seen[out[0]] = 1;
+        for (var i = 0; i < cands.length && out.length < 4; i++) {
+          if (cands[i] <= 0) continue;
+          var w = erMathFmt(cands[i]) + unit;
+          if (!seen[w]) { seen[w] = 1; out.push(w); }
+        }
+        var k = 3;
+        while (out.length < 4) {
+          var extra = erMathFmt(ans + k) + unit;
+          if (!seen[extra]) { seen[extra] = 1; out.push(extra); }
+          k++;
+        }
+        return erMathShuffle(out);
+      }
+      function erMathMake(cat, q, ans, unit, why) {
+        var opts = erMathOpts(ans, unit);
+        return { cat: cat, q: q, opts: opts,
+          ans: opts.indexOf(erMathFmt(ans) + unit), why: why };
+      }
+      function erMathPercent(level) {
+        var cat = "प्रतिशत";
+        var kind = erMathRnd(0, level === "आसान" ? 1 : 2);
+        if (kind === 0) {
+          var p = erMathPick([5, 10, 12.5, 15, 20, 25, 30, 40, 50, 60, 75]);
+          var n = erMathPick([80, 120, 160, 200, 240, 320, 400, 480, 600, 800,
+            1000, 1200, 1500, 2000, 2400]);
+          var ans = p * n / 100;
+          return erMathMake(cat, n + " का " + p + "% कितना होगा?", ans, "",
+            "चरण 1: " + p + "% = " + p + "/100। चरण 2: " + n + " × " + p +
+            "/100 = " + erMathFmt(ans) + "।");
+        }
+        if (kind === 1) {
+          var price = erMathPick([200, 250, 400, 500, 800, 1000, 1250, 1600,
+            2000, 2500, 4000]);
+          var up = erMathPick([10, 15, 20, 25, 30, 40]);
+          var ans2 = price * (100 + up) / 100;
+          return erMathMake(cat,
+            "एक वस्तु का मूल्य ₹" + price + " था। मूल्य में " + up +
+            "% की वृद्धि हुई। नया मूल्य कितना होगा?", ans2, " रुपये",
+            "चरण 1: वृद्धि = " + price + " × " + up + "/100 = ₹" +
+            erMathFmt(price * up / 100) + "। चरण 2: नया मूल्य = " + price +
+            " + " + erMathFmt(price * up / 100) + " = ₹" + erMathFmt(ans2) + "।");
+        }
+        var total = erMathPick([400, 500, 600, 800, 1000]);
+        var got = total * erMathPick([35, 40, 45, 55, 60, 65, 70, 75, 80, 85]) / 100;
+        var ans3 = got * 100 / total;
+        return erMathMake(cat,
+          "एक विद्यार्थी ने " + total + " अंकों में से " + got +
+          " अंक प्राप्त किए। उसके अंक प्रतिशत कितने हैं?", ans3, "%",
+          "प्रतिशत = प्राप्त अंक / कुल अंक × 100 = " + got + "/" + total +
+          " × 100 = " + erMathFmt(ans3) + "%।");
+      }
+      function erMathProfit(level) {
+        var cat = "लाभ-हानि";
+        var kind = erMathRnd(0, level === "आसान" ? 1 : 2);
+        if (kind === 0) {
+          var cp = erMathPick([200, 250, 400, 500, 800, 1000, 1200, 1500,
+            2000, 2500, 4000, 5000]);
+          var pp = erMathPick([5, 10, 12, 15, 20, 25, 30, 40]);
+          var sp = cp * (100 + pp) / 100;
+          return erMathMake(cat,
+            "एक वस्तु ₹" + cp + " में खरीदकर " + pp +
+            "% लाभ पर बेची गई। विक्रय मूल्य कितना होगा?", sp, " रुपये",
+            "चरण 1: लाभ = " + cp + " × " + pp + "/100 = ₹" +
+            erMathFmt(cp * pp / 100) + "। चरण 2: विक्रय मूल्य = " + cp +
+            " + " + erMathFmt(cp * pp / 100) + " = ₹" + erMathFmt(sp) + "।");
+        }
+        if (kind === 1) {
+          var cp2 = erMathPick([300, 400, 500, 600, 800, 1000, 1200, 1600,
+            2000, 3000]);
+          var lp = erMathPick([5, 10, 15, 20, 25, 30]);
+          var sp2 = cp2 * (100 - lp) / 100;
+          return erMathMake(cat,
+            "एक वस्तु ₹" + cp2 + " में खरीदकर ₹" + erMathFmt(sp2) +
+            " में बेची गई। हानि प्रतिशत कितना है?", lp, "%",
+            "चरण 1: हानि = " + cp2 + " − " + erMathFmt(sp2) + " = ₹" +
+            erMathFmt(cp2 - sp2) + "। चरण 2: हानि % = हानि / क्रय मूल्य × 100 = " +
+            erMathFmt(cp2 - sp2) + "/" + cp2 + " × 100 = " + lp + "%।");
+        }
+        var cp3 = erMathPick([400, 500, 800, 1000, 1250, 1600, 2000, 2500]);
+        var d = erMathPick([10, 20, 25, 30, 40]);
+        var marked = cp3 * 100 / (100 - d) * 1.0;
+        marked = Math.round(marked);
+        var sp3 = Math.round(marked * (100 - d) / 100);
+        return erMathMake(cat,
+          "एक वस्तु का अंकित मूल्य ₹" + marked + " है। उस पर " + d +
+          "% छूट दी गई। ग्राहक को कितने रुपये देने होंगे?", sp3, " रुपये",
+          "चरण 1: छूट = " + marked + " × " + d + "/100 = ₹" +
+          erMathFmt(marked * d / 100) + "। चरण 2: देय मूल्य = " + marked +
+          " − " + erMathFmt(marked * d / 100) + " = ₹" + erMathFmt(sp3) + "।");
+      }
+      function erMathInterest(level) {
+        var cat = "ब्याज";
+        var kind = erMathRnd(0, level === "कठिन" ? 2 : 1);
+        if (kind === 0) {
+          var p = erMathPick([1000, 2000, 2500, 4000, 5000, 8000, 10000,
+            12000, 15000, 20000]);
+          var r = erMathPick([4, 5, 6, 8, 10, 12, 15]);
+          var t = erMathPick([1, 2, 3, 4, 5]);
+          var si = p * r * t / 100;
+          return erMathMake(cat,
+            "₹" + p + " पर " + r + "% वार्षिक दर से " + t +
+            " वर्ष का साधारण ब्याज कितना होगा?", si, " रुपये",
+            "साधारण ब्याज = मूलधन × दर × समय / 100 = " + p + " × " + r +
+            " × " + t + " / 100 = ₹" + erMathFmt(si) + "।");
+        }
+        if (kind === 1) {
+          var p2 = erMathPick([2000, 4000, 5000, 8000, 10000, 15000, 20000,
+            25000]);
+          var r2 = erMathPick([5, 8, 10, 12]);
+          var t2 = erMathPick([2, 3, 4, 5]);
+          var amt = p2 + p2 * r2 * t2 / 100;
+          return erMathMake(cat,
+            "₹" + p2 + " पर " + r2 + "% वार्षिक साधारण ब्याज की दर से " +
+            t2 + " वर्ष बाद कुल राशि कितनी होगी?", amt, " रुपये",
+            "चरण 1: ब्याज = " + p2 + " × " + r2 + " × " + t2 + " / 100 = ₹" +
+            erMathFmt(p2 * r2 * t2 / 100) + "। चरण 2: कुल राशि = " + p2 +
+            " + " + erMathFmt(p2 * r2 * t2 / 100) + " = ₹" + erMathFmt(amt) + "।");
+        }
+        var p3 = erMathPick([1000, 2000, 4000, 5000, 8000, 10000, 20000]);
+        var r3 = erMathPick([5, 10, 20]);
+        var amt3 = p3 * Math.pow(1 + r3 / 100, 2);
+        return erMathMake(cat,
+          "₹" + p3 + " पर " + r3 +
+          "% वार्षिक चक्रवृद्धि ब्याज की दर से 2 वर्ष बाद कुल राशि कितनी होगी?",
+          amt3, " रुपये",
+          "चरण 1: पहले वर्ष बाद = " + p3 + " × " + (100 + r3) + "/100 = ₹" +
+          erMathFmt(p3 * (100 + r3) / 100) + "। चरण 2: दूसरे वर्ष बाद = " +
+          erMathFmt(p3 * (100 + r3) / 100) + " × " + (100 + r3) + "/100 = ₹" +
+          erMathFmt(amt3) + "।");
+      }
+      function erMathWork(level) {
+        var cat = "समय और कार्य";
+        var kind = erMathRnd(0, level === "आसान" ? 0 : 1);
+        var pairs = [[6, 12], [10, 15], [12, 12], [8, 24], [9, 18],
+          [15, 30], [20, 30], [12, 24], [10, 10], [18, 36], [15, 10],
+          [24, 12], [30, 20], [36, 18], [40, 24], [20, 20]];
+        var pr = erMathPick(pairs);
+        var together = pr[0] * pr[1] / (pr[0] + pr[1]);
+        if (kind === 0) {
+          return erMathMake(cat,
+            "राम एक कार्य " + pr[0] + " दिन में और श्याम वही कार्य " + pr[1] +
+            " दिन में पूरा करता है। दोनों मिलकर कार्य कितने दिन में पूरा करेंगे?",
+            together, " दिन",
+            "चरण 1: एक दिन का कार्य = 1/" + pr[0] + " + 1/" + pr[1] +
+            "। चरण 2: मिलकर समय = (" + pr[0] + " × " + pr[1] + ") / (" +
+            pr[0] + " + " + pr[1] + ") = " + erMathFmt(together) + " दिन।");
+        }
+        var eff = erMathPick([2, 3, 4]);
+        var slow = erMathPick([12, 15, 18, 20, 24, 30, 36, 40]);
+        var fast = slow / eff;
+        return erMathMake(cat,
+            "मोहन एक कार्य " + slow + " दिन में पूरा करता है। अर्जुन उससे " +
+            eff + " गुना तेज़ कार्य करता है। अर्जुन वही कार्य कितने दिन में पूरा करेगा?",
+            fast, " दिन",
+            "तेज़ कार्य करने पर समय उतने ही गुना कम होगा: " + slow + " / " +
+            eff + " = " + erMathFmt(fast) + " दिन।");
+      }
+      function erMathSpeed(level) {
+        var cat = "चाल, दूरी और समय";
+        var kind = erMathRnd(0, level === "आसान" ? 1 : 2);
+        if (kind === 0) {
+          var kmh = erMathPick([18, 27, 36, 45, 54, 63, 72, 81, 90, 108]);
+          var ms = kmh * 5 / 18;
+          return erMathMake(cat,
+            kmh + " km/h की चाल m/s में कितनी होगी?", ms, " m/s",
+            "km/h को m/s में बदलने के लिए 5/18 से गुणा करते हैं: " + kmh +
+            " × 5/18 = " + erMathFmt(ms) + " m/s।");
+        }
+        if (kind === 1) {
+          var sp = erMathPick([30, 40, 45, 50, 60, 72, 80, 90]);
+          var hr = erMathPick([2, 2.5, 3, 4, 5, 6]);
+          var dist = sp * hr;
+          return erMathMake(cat,
+            "एक रेलगाड़ी " + sp + " km/h की चाल से " + hr +
+            " घंटे चलती है। वह कुल कितनी दूरी तय करेगी?", dist, " km",
+            "दूरी = चाल × समय = " + sp + " × " + hr + " = " +
+            erMathFmt(dist) + " km।");
+        }
+        var dist2 = erMathPick([120, 150, 180, 240, 300, 360, 400, 450]);
+        var hr2 = erMathPick([2, 2.5, 3, 4, 5, 6]);
+        var sp2 = dist2 / hr2;
+        return erMathMake(cat,
+          "एक बस " + dist2 + " km की दूरी " + hr2 +
+          " घंटे में तय करती है। बस की चाल कितनी है?", sp2, " km/h",
+          "चाल = दूरी / समय = " + dist2 + " / " + hr2 + " = " +
+          erMathFmt(sp2) + " km/h।");
+      }
+      function erMathRatio(level) {
+        var cat = "अनुपात और औसत";
+        var kind = erMathRnd(0, level === "आसान" ? 1 : 2);
+        if (kind === 0) {
+          var a = erMathRnd(2, 9), b = erMathRnd(2, 9);
+          while (b === a) b = erMathRnd(2, 9);
+          var unit = erMathPick([50, 100, 150, 200, 250, 500]);
+          var sum = (a + b) * unit;
+          return erMathMake(cat,
+            "₹" + sum + " को राम और श्याम में " + a + " : " + b +
+            " के अनुपात में बाँटा गया। राम को कितने रुपये मिले?",
+            a * unit, " रुपये",
+            "चरण 1: कुल भाग = " + a + " + " + b + " = " + (a + b) +
+            "। चरण 2: एक भाग = " + sum + " / " + (a + b) + " = ₹" + unit +
+            "। चरण 3: राम का हिस्सा = " + a + " × " + unit + " = ₹" +
+            (a * unit) + "।");
+        }
+        if (kind === 1) {
+          var base = erMathRnd(10, 60);
+          var nums = [base, base + 5, base + 10, base + 15, base + 20];
+          var avg = base + 10;
+          return erMathMake(cat,
+            nums.join(", ") + " का औसत कितना है?", avg, "",
+            "चरण 1: योग = " + nums.join(" + ") + " = " +
+            (base * 5 + 50) + "। चरण 2: औसत = योग / 5 = " +
+            (base * 5 + 50) + " / 5 = " + avg + "।");
+        }
+        var n = erMathPick([4, 5, 6, 8, 10]);
+        var avg2 = erMathPick([20, 25, 30, 35, 40, 45, 50]);
+        var sum2 = n * avg2;
+        return erMathMake(cat,
+          n + " संख्याओं का औसत " + avg2 + " है। उन संख्याओं का योग कितना है?",
+          sum2, "",
+          "योग = औसत × संख्याओं की संख्या = " + avg2 + " × " + n + " = " +
+          sum2 + "।");
+      }
+      function erMathNewQuestion() {
+        var v = erMathView;
+        var cat = v.cat === "मिश्रित"
+          ? erMathPick(ER_MATH_CATS.slice(0, 6)) : v.cat;
+        if (cat === "प्रतिशत") v.q = erMathPercent(v.level);
+        else if (cat === "लाभ-हानि") v.q = erMathProfit(v.level);
+        else if (cat === "ब्याज") v.q = erMathInterest(v.level);
+        else if (cat === "समय और कार्य") v.q = erMathWork(v.level);
+        else if (cat === "चाल, दूरी और समय") v.q = erMathSpeed(v.level);
+        else v.q = erMathRatio(v.level);
+        v.picked = -1;
+      }
+      function mathCardHtml() {
+        var hist = erMathLoad("erMathHist", []);
+        var line = hist.length
+          ? '<p><b><span class="num">' + hist.length + '</span> अभ्यास पूरे</b>' +
+            ' · पिछला स्कोर <span class="num">' + hist[0].score +
+            "</span> सही · शुद्धता <span class=\"num\">" + hist[0].acc + "%</span></p>"
+          : "<p>प्रतिशत, लाभ-हानि, ब्याज, समय-कार्य, चाल और अनुपात — हर सवाल के साथ चरण-दर-चरण हल।</p>";
+        return '<section class="tb-card" id="er-math-card" aria-label="गणित प्रश्न अभ्यास">' +
+          "<h2>गणित प्रश्न अभ्यास (Maths)</h2>" + line +
+          '<p><button class="btn btn-primary" type="button" data-math-open>गणित प्रश्न अभ्यास खोलो</button></p>' +
+          "</section>";
+      }
+      function erMathChip(group, value, label, active) {
+        return '<button type="button" class="er-sf-chip' + (active ? " active" : "") +
+          '" data-math-chip="' + group + ":" + value + '" aria-pressed="' +
+          (active ? "true" : "false") + '">' + label + "</button>";
+      }
+      function erMathTimeText(sec) {
+        var m = Math.floor(sec / 60), s = sec % 60;
+        return m + ":" + (s < 10 ? "0" : "") + s;
+      }
+      function erMathStopTimer() {
+        if (erMathView.timer) {
+          clearInterval(erMathView.timer);
+          erMathView.timer = null;
+        }
+      }
+      function erMathAnswered() {
+        var v = erMathView;
+        return v.score + v.wrong + v.skipped;
+      }
+      function erMathAcc() {
+        var v = erMathView, done = v.score + v.wrong;
+        return done ? Math.round(v.score * 100 / done) : 0;
+      }
+      function erMathFinish() {
+        var v = erMathView;
+        if (!v.running) return;
+        v.running = false;
+        v.finished = true;
+        erMathStopTimer();
+        v.secs = Math.max(1, Math.round((Date.now() - v.startedAt) / 1000));
+        if (v.dur) v.secs = Math.min(v.dur, v.secs);
+        if (!v.saved && erMathAnswered() > 0) {
+          v.saved = true;
+          var all = erMathLoad("erMathBest", {});
+          var key = v.cat + "|" + v.level + "|" + v.dur;
+          if (!all[key] || v.score > all[key].score)
+            all[key] = { score: v.score, acc: erMathAcc() };
+          erMathSave("erMathBest", all);
+          var hist = erMathLoad("erMathHist", []);
+          hist.unshift({ cat: v.cat, level: v.level, dur: v.dur,
+            score: v.score, wrong: v.wrong, skipped: v.skipped,
+            acc: erMathAcc() });
+          erMathSave("erMathHist", hist.slice(0, 20));
+        }
+        renderMaths(true);
+      }
+      function renderMaths(keepScroll) {
+        if (!erRequireLogin(function () { renderMaths(); })) return;
+        clearLastResult();
+        setPlayerMode(false);
+        setInstrMode(false);
+        var y = keepScroll ? window.scrollY : 0;
+        var v = erMathView;
+        var head = '<p><button class="btn btn-ghost" type="button" data-math-back>← वापस जाएँ</button></p>' +
+          '<section class="tb-card" aria-label="गणित प्रश्न अभ्यास">' +
+          "<h2>गणित प्रश्न अभ्यास (Maths)</h2>";
+        var body = "";
+        if (v.running && v.q) {
+          var left = v.dur
+            ? Math.max(0, Math.ceil((v.endsAt - Date.now()) / 1000)) : 0;
+          var opts = v.q.opts.map(function (o, i) {
+            var cls = "btn btn-ghost er-reason-opt";
+            var mark = "";
+            if (v.picked !== -1 && i === v.q.ans) { cls += " right"; mark = " ✓"; }
+            else if (v.picked === i) { cls += " wrong"; mark = " ✗"; }
+            return '<button type="button" class="' + cls +
+              '" data-math-opt="' + i + '"' +
+              (v.picked !== -1 ? " disabled" : "") + ">" +
+              esc(o) + mark + "</button>";
+          }).join("");
+          body = '<div class="er-reason-stat">' +
+            "<span>" + esc(v.q.cat) + " · " + esc(v.level) + "</span>" +
+            (v.dur ? '<span>समय: <b class="num" id="er-math-time">' +
+              erMathTimeText(left) + "</b></span>" : "") +
+            '<span>सही: <b class="num">' + v.score + "</b></span>" +
+            '<span>गलत: <b class="num">' + v.wrong + "</b></span>" +
+            '<span>छोड़े: <b class="num">' + v.skipped + "</b></span></div>" +
+            '<p class="er-reason-q">' + esc(v.q.q) + "</p>" +
+            '<div class="er-reason-opts">' + opts + "</div>" +
+            (v.picked === -1
+              ? '<p><button class="btn btn-ghost" type="button" data-math-skip>सवाल छोड़ो</button> ' +
+                '<button class="btn btn-ghost" type="button" data-math-stop>अभ्यास बंद करो</button></p>'
+              : "<p><b>" + (v.picked === v.q.ans
+                  ? "सही जवाब ✓"
+                  : (v.picked === -2 ? "सवाल छोड़ा — सही जवाब ऊपर हरे रंग में है"
+                                     : "गलत — सही जवाब ऊपर हरे रंग में है")) +
+                "</b></p>" +
+                '<div class="er-reason-why"><b>हल:</b> ' + esc(v.q.why) + "</div>" +
+                '<p><button class="btn btn-primary" type="button" data-math-next>अगला सवाल</button> ' +
+                '<button class="btn btn-ghost" type="button" data-math-stop>अभ्यास बंद करो</button></p>');
+        } else {
+          var all = erMathLoad("erMathBest", {});
+          var best = all[v.cat + "|" + v.level + "|" + v.dur] || null;
+          var hist = erMathLoad("erMathHist", []);
+          var catChips = ER_MATH_CATS.map(function (c) {
+            return erMathChip("cat", c, esc(c), v.cat === c);
+          }).join("");
+          var levelChips = ER_MATH_LEVELS.map(function (c) {
+            return erMathChip("level", c, esc(c), v.level === c);
+          }).join("");
+          var durChips = [[60, "1 मिनट"], [120, "2 मिनट"], [300, "5 मिनट"],
+            [0, "बिना समय"]].map(function (d) {
+              return erMathChip("dur", d[0], d[1], v.dur === d[0]);
+            }).join("");
+          var perMin = v.secs
+            ? Math.round(v.score * 600 / v.secs) / 10 : 0;
+          var breakdown = "";
+          if (v.finished) {
+            var rows = Object.keys(v.byCat).map(function (c) {
+              var b = v.byCat[c];
+              return "<li>" + esc(c) + ' — सही <span class="num">' + b.ok +
+                '</span> / कुल <span class="num">' + b.total + "</span></li>";
+            }).join("");
+            if (rows) breakdown = "<h3>विषय के अनुसार</h3>" +
+              '<ul class="er-reason-hist">' + rows + "</ul>";
+          }
+          body = (v.finished
+            ? "<p><b>अभ्यास पूरा ✓</b></p>" +
+              '<div class="er-reason-stat">' +
+              '<span>सही: <b class="num">' + v.score + "</b></span>" +
+              '<span>गलत: <b class="num">' + v.wrong + "</b></span>" +
+              '<span>छोड़े: <b class="num">' + v.skipped + "</b></span>" +
+              '<span>शुद्धता: <b class="num">' + erMathAcc() + "%</b></span>" +
+              '<span>सही प्रति मिनट: <b class="num">' + perMin + "</b></span></div>" +
+              breakdown
+            : "<p>विषय, स्तर और समय चुनकर अभ्यास शुरू करो। हर सवाल के बाद चरण-दर-चरण हल मिलेगा।</p>") +
+            (best
+              ? '<p>इस चुनाव में सर्वश्रेष्ठ: <b><span class="num">' + best.score +
+                " सही</span></b> · शुद्धता <span class=\"num\">" + best.acc + "%</span></p>"
+              : "") +
+            '<div class="er-sf-row">' + catChips + "</div>" +
+            '<div class="er-sf-row">' + levelChips + "</div>" +
+            '<div class="er-sf-row">' + durChips + "</div>" +
+            '<p><button class="btn btn-primary" type="button" data-math-start>' +
+            (v.finished ? "फिर से शुरू करो" : "अभ्यास शुरू करो") + "</button></p>" +
+            (hist.length
+              ? "<h3>पिछले अभ्यास</h3><ul class=\"er-reason-hist\">" +
+                hist.slice(0, 5).map(function (h) {
+                  return "<li>" + esc(h.cat) + " · " + esc(h.level) +
+                    ' · सही <span class="num">' + h.score + "</span>" +
+                    ' · शुद्धता <span class="num">' + h.acc + "%</span></li>";
+                }).join("") + "</ul>"
+              : "");
+        }
+        app.innerHTML = '<div class="wrap" style="max-width:980px;margin:0 auto;padding:16px">' +
+          head + body + "</section></div>";
+        window.scrollTo(0, y);
+        erMathStopTimer();
+        if (v.running && v.dur) {
+          v.timer = setInterval(function () {
+            var left = Math.max(0,
+              Math.ceil((v.endsAt - Date.now()) / 1000));
+            var el = document.getElementById("er-math-time");
+            if (el) el.textContent = erMathTimeText(left);
+            if (left <= 0) erMathFinish();
+          }, 500);
+        }
+      }
+      function erMathStart() {
+        var v = erMathView;
+        v.running = true;
+        v.finished = false;
+        v.score = 0; v.wrong = 0; v.skipped = 0; v.byCat = {};
+        v.saved = false; v.secs = 0;
+        v.startedAt = Date.now();
+        v.endsAt = Date.now() + v.dur * 1000;
+        erMathNewQuestion();
+        renderMaths();
+      }
+      function erMathRecord(ok) {
+        var v = erMathView;
+        if (!v.byCat[v.q.cat]) v.byCat[v.q.cat] = { ok: 0, total: 0 };
+        v.byCat[v.q.cat].total++;
+        if (ok) v.byCat[v.q.cat].ok++;
+      }
       function applyHomeSearch() {
         var input = document.getElementById("header-search");
         var clearBtn = document.getElementById("header-search-clear");
@@ -4748,7 +5214,7 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
          pehle ka data leak nahi hota. */
       var ER_PERSONAL_KEYS = ["test-book-attempts-v1", "test-book-progress-v1",
         "erBookmarks", "erMistakes", "erGoal", "erFocus", "erDaily",
-        "erNightMode", "erQFont", "erCustomCfg", "erSyllabus", "erPlan", "erNotesDone", "erVocabDone", "erDrillBest", "erDrillHist", "erTypeBest", "erTypeHist", "erReasonBest", "erReasonHist"];
+        "erNightMode", "erQFont", "erCustomCfg", "erSyllabus", "erPlan", "erNotesDone", "erVocabDone", "erDrillBest", "erDrillHist", "erTypeBest", "erTypeHist", "erReasonBest", "erReasonHist", "erMathBest", "erMathHist"];
       /* Pragati ki prati (11 Dec 2026): saari pragati sirf isi browser
          me hai — ek file me sahej lo, dusre device par wapas la lo.
          Profile/email prati me nahi jata. */
@@ -5895,6 +6361,7 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
           (openExamKey ? "" : drillCardHtml()) +
           (openExamKey ? "" : typingCardHtml()) +
           (openExamKey ? "" : reasoningCardHtml()) +
+          (openExamKey ? "" : mathCardHtml()) +
           (openExamKey ? "" : dailyQuizHtml()) +
           (openExamKey ? "" : mistakesHtml()) +
           (openExamKey ? "" : bookmarksHtml()) +
@@ -8464,6 +8931,50 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
             erTypeView.typed = "";
             erTypeBuildText();
             renderTyping(true);
+          }
+          return;
+        }
+        var mao = t.closest("[data-math-open]");
+        if (mao && !mao.disabled) { renderMaths(); return; }
+        if (t.closest("[data-math-back]")) {
+          erMathStopTimer();
+          erMathView.running = false;
+          renderHome();
+          return;
+        }
+        if (t.closest("[data-math-start]")) { erMathStart(); return; }
+        if (t.closest("[data-math-stop]")) { erMathFinish(); return; }
+        if (t.closest("[data-math-next]") && erMathView.running) {
+          erMathNewQuestion();
+          renderMaths(true);
+          return;
+        }
+        if (t.closest("[data-math-skip]") && erMathView.running &&
+            erMathView.picked === -1) {
+          erMathView.picked = -2;
+          erMathView.skipped++;
+          erMathRecord(false);
+          renderMaths(true);
+          return;
+        }
+        var mop = t.closest("[data-math-opt]");
+        if (mop && erMathView.running && erMathView.picked === -1) {
+          var mi = +mop.getAttribute("data-math-opt");
+          erMathView.picked = mi;
+          if (mi === erMathView.q.ans) erMathView.score++;
+          else erMathView.wrong++;
+          erMathRecord(mi === erMathView.q.ans);
+          renderMaths(true);
+          return;
+        }
+        var mch = t.closest("[data-math-chip]");
+        if (mch && !erMathView.running) {
+          var mp = (mch.getAttribute("data-math-chip") || "").split(":");
+          if (mp.length >= 2) {
+            var mv = mp.slice(1).join(":");
+            erMathView[mp[0]] = mp[0] === "dur" ? +mv : mv;
+            erMathView.finished = false;
+            renderMaths(true);
           }
           return;
         }
