@@ -1618,6 +1618,14 @@
 .tb-home .er-cat-pills::-webkit-scrollbar{display:none}
 .tb-home .er-cat-pill{flex:0 0 auto;min-height:44px;padding:10px 18px;border-radius:999px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-weight:700;font-size:14.5px;cursor:pointer}
 .tb-home .er-cat-pill.active{background:var(--primary);border-color:var(--primary);color:#fff}
+      .er-hub-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-top:14px}
+      @media(max-width:1100px){.er-hub-grid{grid-template-columns:repeat(3,1fr)}}
+      @media(max-width:620px){.er-hub-grid{grid-template-columns:repeat(2,1fr)}}
+      .er-hub-tile{appearance:none;text-align:left;cursor:pointer;font:inherit;color:inherit;background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:3px;width:100%}
+      .er-hub-tile:hover{border-color:var(--primary)}
+      .er-hub-tile:focus-visible{outline:3px solid var(--primary);outline-offset:2px}
+      .er-hub-tile b{font-family:"Poppins","Hind",sans-serif;font-size:15.5px;font-weight:700;color:#141a24;line-height:1.35}
+      .er-hub-tile span{color:var(--muted);font-size:12.5px;font-weight:600;line-height:1.45}
       .er-cat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:16px}
       @media(max-width:1100px){.er-cat-grid{grid-template-columns:repeat(2,1fr)}}
       @media(max-width:520px){.er-cat-grid{grid-template-columns:1fr}}
@@ -7195,6 +7203,69 @@ html{scroll-behavior:auto}
         v.byCat[v.q.cat].total++;
         if (ok) v.byCat[v.q.cat].ok++;
       }
+      /* अभ्यास केंद्र (12 Dec 2026): homepage ke 10 abhyaas card
+         ek hi section ki tile mein. Tile wahi purane data-*-open
+         handler se wahi abhyaas page kholti hai; sthiti sirf
+         user ke apne local data se hai, nakli data NAHI. */
+      var ER_HUB = 1;
+      function erHubHist(key) {
+        try {
+          var s = JSON.parse(localStorage.getItem(key) || "[]");
+          return Array.isArray(s) ? s : [];
+        } catch (e) { return []; }
+      }
+      function erHubStatus(kind, key, sub) {
+        if (kind === "vocab") {
+          var p = erVocabProgress();
+          return p.done
+            ? '<span class="num">' + p.pct + '%</span> याद · <span class="num">' +
+              p.done + " / " + p.total + "</span> शब्द"
+            : sub;
+        }
+        var hist = erHubHist(key);
+        if (!hist.length) return sub;
+        var last = hist[0] || {};
+        var tail = "";
+        if (kind === "type" && last.wpm != null)
+          tail = ' · पिछली गति <span class="num">' + last.wpm + "</span> WPM";
+        else if (kind === "drill" && last.score != null)
+          tail = ' · पिछला स्कोर <span class="num">' + last.score +
+            " / " + last.total + "</span>";
+        else if (last.score != null)
+          tail = ' · पिछला स्कोर <span class="num">' + last.score + "</span> सही";
+        return '<span class="num">' + hist.length + "</span> अभ्यास पूरे" + tail;
+      }
+      function practiceHubHtml() {
+        var tiles = [
+          ["गणित प्रश्न अभ्यास (Maths)", "प्रतिशत, ब्याज, समय-कार्य, चाल", "data-math-open", "er-math-card", "score", "erMathHist"],
+          ["तर्कशक्ति अभ्यास (Reasoning)", "श्रृंखला, कोडिंग, दिशा, क्रम", "data-reason-open", "er-reason-card", "score", "erReasonHist"],
+          ["सामान्य ज्ञान अभ्यास (GK)", "इतिहास, राजव्यवस्था, भूगोल", "data-gk-open", "er-gk-card", "score", "erGkHist"],
+          ["विज्ञान अभ्यास (Science)", "भौतिकी, रसायन, जीव विज्ञान", "data-sci-open", "er-sci-card", "score", "erSciHist"],
+          ["हिंदी व्याकरण अभ्यास (Hindi)", "संधि-समास, मुहावरे, वर्तनी", "data-hin-open", "er-hin-card", "score", "erHinHist"],
+          ["English व्याकरण अभ्यास (Grammar)", "रिक्त स्थान, त्रुटि पहचान", "data-gram-open", "er-gram-card", "score", "erGramHist"],
+          ["शब्दावली (Vocabulary)", "English शब्द, हिंदी अर्थ", "data-vocab-open", "er-vocab-card", "vocab", ""],
+          ["कंप्यूटर अभ्यास (Computer)", "हार्डवेयर, इंटरनेट, MS Office", "data-comp-open", "er-comp-card", "score", "erCompHist"],
+          ["टाइपिंग अभ्यास (Typing)", "गति और शुद्धता", "data-type-open", "er-type-card", "type", "erTypeHist"],
+          ["गणित गति अभ्यास", "तेज़ गणना, समय के साथ", "data-drill-open", "er-drill-card", "drill", "erDrillHist"]
+        ];
+        var totalDone = 0;
+        tiles.forEach(function (t) {
+          if (t[5]) totalDone += erHubHist(t[5]).length;
+        });
+        var sub = totalDone
+          ? 'कुल <span class="num">' + totalDone + "</span> अभ्यास पूरे — आगे बढ़ो"
+          : "एक अभ्यास चुनो";
+        return '<section class="tb-card" id="er-hub-card" aria-label="अभ्यास केंद्र">' +
+          "<h2>अभ्यास केंद्र</h2>" +
+          '<p class="card-sub">' + sub + "</p>" +
+          '<div class="er-hub-grid">' +
+          tiles.map(function (t) {
+            return '<button class="er-hub-tile" type="button" id="' + t[3] +
+              '" ' + t[2] + "><b>" + t[0] + "</b><span>" +
+              erHubStatus(t[4], t[5], t[1]) + "</span></button>";
+          }).join("") +
+          "</div></section>";
+      }
       function applyHomeSearch() {
         var input = document.getElementById("header-search");
         var clearBtn = document.getElementById("header-search-clear");
@@ -8472,16 +8543,7 @@ html{scroll-behavior:auto}
           (openExamKey ? "" : customCardHtml()) +
           (openExamKey ? "" : syllabusCardHtml()) +
           (openExamKey ? "" : notesCardHtml()) +
-          (openExamKey ? "" : vocabCardHtml()) +
-          (openExamKey ? "" : drillCardHtml()) +
-          (openExamKey ? "" : typingCardHtml()) +
-          (openExamKey ? "" : reasoningCardHtml()) +
-          (openExamKey ? "" : mathCardHtml()) +
-          (openExamKey ? "" : grammarCardHtml()) +
-          (openExamKey ? "" : compCardHtml()) +
-          (openExamKey ? "" : gkCardHtml()) +
-          (openExamKey ? "" : sciCardHtml()) +
-          (openExamKey ? "" : hinCardHtml()) +
+          (openExamKey ? "" : practiceHubHtml()) +
           (openExamKey ? "" : dailyQuizHtml()) +
           (openExamKey ? "" : mistakesHtml()) +
           (openExamKey ? "" : bookmarksHtml()) +
