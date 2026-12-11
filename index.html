@@ -3978,6 +3978,7 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
           '<div class="view-in tb-home">' +
           erHeroHtml +
           (openExamKey ? "" : dailyQuizHtml()) +
+          (openExamKey ? "" : mistakesHtml()) +
           (openExamKey ? "" : bookmarksHtml()) +
           adhureHtml +
           '<p class="search-count num" id="search-count" aria-live="polite"></p>' +
@@ -4681,6 +4682,12 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
         if (bds && !bds.disabled) { if (erLoggedIn) enterFullScreenAuto(); startBookmarkDrillSection(bds.getAttribute("data-bm-sec-drill"), decodeURIComponent(bds.getAttribute("data-bm-sec") || "")); return; }
         var bch = t.closest("[data-bm-ch-drill]");
         if (bch && !bch.disabled) { if (erLoggedIn) enterFullScreenAuto(); startBookmarkDrillChapter(bch.getAttribute("data-bm-ch-drill")); return; }
+        var md = t.closest("[data-mist-drill]");
+        if (md && !md.disabled) { if (erLoggedIn) enterFullScreenAuto(); startMistakeDrill(md.getAttribute("data-mist-drill"), false); return; }
+        var mdu = t.closest("[data-mist-due]");
+        if (mdu && !mdu.disabled) { if (erLoggedIn) enterFullScreenAuto(); startMistakeDrill(null, true); return; }
+        var mc = t.closest("[data-mist-clear]");
+        if (mc && !mc.disabled) { mistClearPaper(mc.getAttribute("data-mist-clear")); return; }
         var bc = t.closest("[data-bm-clear]");
         if (bc && !bc.disabled) { bmClearPaper(bc.getAttribute("data-bm-clear")); return; }
         var sb = t.closest("[data-start]");
@@ -5923,7 +5930,8 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
           savedQs: {}, helpful: {}, reports: Object.assign({}, s.reports || {}), reattempt: {}
         };
         if (!t.retryOnly) { attempts.unshift(result); storeAttempts(); }
-        if (t.dailyKey) recordDailyDone(t, result); /* retry drill history mein save nahi hota — asli attempt ka record saaf rahe; warna reload par Attempted Tests se gayab ho jayega */
+        if (t.dailyKey) recordDailyDone(t, result);
+        recordMistakes(t, result); /* galat sawal Galti Notebook me (spaced revision) */ /* retry drill history mein save nahi hota — asli attempt ka record saaf rahe; warna reload par Attempted Tests se gayab ho jayega */
         renderResult(result, t);
         session = null;
       }
@@ -6185,6 +6193,128 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
         });
         if (!parts.length) return "";
         return '<br><span style="color:var(--muted);">सेक्शन: ' + parts.join(' · ') + '</span>';
+      }
+      /* Galti Notebook (11 Dec 2026): har test ke galat sawal apne-aap
+         localStorage "erMistakes" me {paperId:{qIdx:{n,gap,due,last}}}
+         sahejte hain — sirf isi browser me, dusre students ka koi data
+         nahi. Spaced revision: galat = kal due; sahi karne par gap
+         1->2->4->8->16 din, uske baad sawal notebook se hat jata hai
+         (seekha hua). Home par card + per-paper / aaj-due drill
+         (retryOnly — history me nahi jati). */
+      function mistLoad() {
+        try { var s = JSON.parse(localStorage.getItem("erMistakes") || "null"); return (s && typeof s === "object" && !Array.isArray(s)) ? s : {}; } catch (e) { return {}; }
+      }
+      function mistSave(m) { try { localStorage.setItem("erMistakes", JSON.stringify(m)); } catch (e) {} }
+      function recordMistakes(t, r) {
+        if (!t || !t.questions || !r || !r.answers) return;
+        var m = mistLoad(), now = Date.now(), DAY = 86400000, changed = false;
+        t.questions.forEach(function (q, i) {
+          if (!q || q.del || q.unv) return;
+          var k = bmKey(t, i);
+          if (!k.pid || typeof k.qi !== "number" || k.qi < 0) return;
+          var ans = r.answers[i];
+          if (ans === -1 || ans == null) return;
+          var paper = m[k.pid] || (m[k.pid] = {});
+          var e = paper[k.qi];
+          if (ans !== q.a) {
+            paper[k.qi] = { n: (e && e.n ? e.n : 0) + 1, gap: 1, due: now + DAY, last: now };
+            changed = true;
+          } else if (e) {
+            var gap = (e.gap || 1) * 2;
+            if (gap >= 32) delete paper[k.qi];
+            else paper[k.qi] = { n: e.n || 1, gap: gap, due: now + gap * DAY, last: now };
+            changed = true;
+          }
+          if (!Object.keys(paper).length) delete m[k.pid];
+        });
+        if (!changed) return;
+        var all = [];
+        Object.keys(m).forEach(function (pid) { Object.keys(m[pid]).forEach(function (qi) { all.push([(m[pid][qi] && m[pid][qi].last) || 0, pid, qi]); }); });
+        if (all.length > 2000) {
+          all.sort(function (a, b) { return a[0] - b[0]; });
+          all.slice(0, all.length - 2000).forEach(function (x) { delete m[x[1]][x[2]]; if (!Object.keys(m[x[1]]).length) delete m[x[1]]; });
+        }
+        mistSave(m);
+      }
+      function mistCounts() {
+        var m = mistLoad(), now = Date.now(), total = 0, due = 0;
+        Object.keys(m).forEach(function (pid) { Object.keys(m[pid]).forEach(function (qi) { total++; if (((m[pid][qi] || {}).due || 0) <= now) due++; }); });
+        return { total: total, due: due, map: m };
+      }
+      function mistResultNoteHtml(r) {
+        if (!r || !(r.wrong > 0)) return "";
+        var c = mistCounts();
+        return '<p class="card-sub" style="flex-basis:100%;margin-top:4px;">📓 इस टेस्ट के गलत सवाल तुम्हारी <b>गलती नोटबुक</b> में सहेज लिए गए (कुल <span class="num">' + c.total + '</span>) — होम पेज से रिवीजन कर सकते हो। सही करते जाओगे तो सवाल नोटबुक से हटते जाएँगे।</p>';
+      }
+      function mistakesHtml() {
+        var c = mistCounts(), m = c.map;
+        if (!c.total) return "";
+        var now = Date.now();
+        var ids = Object.keys(m).filter(function (pid) { return Object.keys(m[pid]).length; });
+        ids.sort(function (a, b) { return Object.keys(m[b]).length - Object.keys(m[a]).length; });
+        var rows = ids.map(function (pid) {
+          var cat = findCat(pid);
+          var qidx = Object.keys(m[pid]).map(function (x) { return +x; }).sort(function (a, b) { return a - b; });
+          var dueN = qidx.filter(function (qi) { return ((m[pid][qi] || {}).due || 0) <= now; }).length;
+          var nums = qidx.slice(0, 30).map(function (qi) { return qi + 1; }).join(", ") + (qidx.length > 30 ? " …" : "");
+          return '<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;padding:10px 0;border-top:1px solid var(--line);">' +
+            '<div style="min-width:200px;flex:1;"><b>' + esc(cat ? cat.name : pid) + '</b><br><span style="color:var(--muted);"><span class="num">' + qidx.length + '</span> गलत सवाल · प्रश्न <span class="num">' + esc(nums) + '</span>' + (dueN ? ' · <b>आज रिवीजन: <span class="num">' + dueN + '</span></b>' : '') + '</span></div>' +
+            '<div style="display:flex;gap:8px;flex-wrap:wrap;"><button class="btn btn-primary" type="button" data-mist-drill="' + esc(pid) + '">फिर से करें</button>' +
+            '<button class="outline-cyan-btn" type="button" data-mist-clear="' + esc(pid) + '">हटाएँ</button></div></div>';
+        }).join("");
+        return '<section class="tb-card" id="er-mistakes-card" aria-label="मेरी गलती नोटबुक">' +
+          '<h2>📓 मेरी गलती नोटबुक — <span class="num">' + c.total + '</span> सवाल</h2>' +
+          '<p>हर टेस्ट के गलत सवाल यहाँ अपने-आप सहेज जाते हैं। सही करने पर अगला रिवीजन <span class="num">2</span>, फिर <span class="num">4</span>, <span class="num">8</span>, <span class="num">16</span> दिन बाद आएगा — उसके बाद सवाल नोटबुक से हट जाएगा। नोटबुक सिर्फ़ तुम्हारे ब्राउज़र में रहती है।</p>' +
+          (c.due ? '<div style="margin:10px 0;"><button class="btn btn-primary" type="button" data-mist-due="1">आज का रिवीजन शुरू करें (<span class="num">' + Math.min(c.due, 50) + '</span> सवाल)</button></div>' : '<p style="color:var(--muted);">आज रिवीजन के लिए कोई सवाल तैयार नहीं है — चाहो तो नीचे से कभी भी फिर से कर सकते हो।</p>') +
+          rows + '</section>';
+      }
+      function mistClearPaper(pid) {
+        var m = mistLoad();
+        delete m[pid];
+        mistSave(m);
+        renderHome();
+      }
+      function startMistakeDrill(pid, dueOnly) {
+        if (!erRequireLogin(function () { startMistakeDrill(pid, dueOnly); })) return;
+        var m = mistLoad(), now = Date.now(), entries = [];
+        if (pid) {
+          Object.keys(m[pid] || {}).forEach(function (qi) { entries.push({ pid: pid, qi: +qi, due: (m[pid][qi] || {}).due || 0 }); });
+          entries.sort(function (a, b) { return a.qi - b.qi; });
+        } else {
+          Object.keys(m).forEach(function (p) { Object.keys(m[p]).forEach(function (qi) { var e = m[p][qi] || {}; if (!dueOnly || (e.due || 0) <= now) entries.push({ pid: p, qi: +qi, due: e.due || 0 }); }); });
+          entries.sort(function (a, b) { return a.due - b.due; });
+          entries = entries.slice(0, 50);
+        }
+        if (!entries.length) { renderHome(); return; }
+        var pids = [];
+        entries.forEach(function (e) { if (pids.indexOf(e.pid) < 0) pids.push(e.pid); });
+        var step = 0;
+        (function loadNext() {
+          if (step >= pids.length) {
+            var qs = [], srcIds = [], origIdx = [], src0 = null;
+            entries.forEach(function (e) {
+              var src = getTest(e.pid);
+              if (!src || !src.questions) return;
+              if (!src0) src0 = src;
+              if (e.qi >= 0 && e.qi < src.questions.length) { qs.push(src.questions[e.qi]); srcIds.push(e.pid); origIdx.push(e.qi); }
+            });
+            if (!qs.length || !src0) { renderHome(); return; }
+            var cat = pid ? findCat(pid) : null;
+            var bt = Object.assign({}, src0, {
+              id: (pid || "all") + "-mistakes",
+              questions: qs,
+              minutes: Math.max(5, qs.length),
+              sections: [{ name: "गलती नोटबुक", from: 0, to: qs.length - 1 }],
+              name: pid ? ((cat ? cat.name : src0.name) + " — गलती नोटबुक") : "गलती नोटबुक — आज का रिवीजन",
+              retryOnly: true,
+              __srcIds: srcIds,
+              __origIdx: origIdx
+            });
+            startTest(bt, "practice", null, "both");
+            return;
+          }
+          ensureTestData(pids[step], function (ok) { if (!ok) { renderHome(); return; } step++; loadNext(); });
+        })();
       }
       function bookmarksHtml() {
         var m = bmLoad();
@@ -6639,7 +6769,7 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
               '<button class="cyan-btn" id="btn-analysis" type="button">Analysis</button>' +
               '<button class="outline-cyan-btn" id="btn-solutions" type="button">Solutions</button>' +
               '<button class="outline-cyan-btn" id="btn-retry" type="button">Reattempt</button>' +
-              (r.wrong > 0 ? '<button class="outline-cyan-btn" id="btn-wrong-retry" type="button">गलत सवाल फिर से <span class="num">(' + r.wrong + ')</span></button>' : '') + skippedRetryBtnHtml(r, t) + bmResultBtnHtml(t) + '<button class="outline-cyan-btn" id="btn-print-result" type="button">🖨️ रिज़ल्ट प्रिंट करें</button>' +
+              (r.wrong > 0 ? '<button class="outline-cyan-btn" id="btn-wrong-retry" type="button">गलत सवाल फिर से <span class="num">(' + r.wrong + ')</span></button>' : '') + mistResultNoteHtml(r) + skippedRetryBtnHtml(r, t) + bmResultBtnHtml(t) + '<button class="outline-cyan-btn" id="btn-print-result" type="button">🖨️ रिज़ल्ट प्रिंट करें</button>' +
               '<button class="outline-cyan-btn" id="btn-to-home" type="button">टेस्ट सूची</button>' +
             '</div>' +
           '</section>' +
