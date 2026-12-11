@@ -184,6 +184,16 @@
       .header-search input::placeholder { color: var(--muted); }
       .search-clear { appearance: none; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: inherit; font-size: 13px; font-weight: 700; border-radius: 99px; padding: 4px 11px; min-height: 32px; cursor: pointer; flex: 0 0 auto; }
       .search-clear:hover { border-color: var(--bad); color: var(--bad); }
+      .er-vocab-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; margin-top: 14px; }
+      .er-vocab { background: var(--surface); border: 1.5px solid var(--line); border-radius: 14px; padding: 13px 14px; }
+      .er-vocab.done { border-color: var(--good, #16a34a); }
+      .er-vocab h3 { margin: 4px 0 2px; font-size: 19px; }
+      .er-vocab .er-vocab-mean { font-weight: 800; margin: 0 0 6px; }
+      .er-vocab p { margin: 0 0 6px; line-height: 1.55; }
+      .er-vocab-opt { display: block; width: 100%; text-align: left; margin: 8px 0; min-height: 48px; }
+      .er-vocab-opt.right { border-color: var(--good, #16a34a); font-weight: 800; }
+      .er-vocab-opt.wrong { border-color: var(--bad); font-weight: 800; }
+      @media (max-width: 560px) { .er-vocab-grid { grid-template-columns: 1fr; } }
       .er-note-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; margin-top: 14px; }
       .er-note { background: var(--surface); border: 1.5px solid var(--line); border-radius: 14px; padding: 13px 14px; }
       .er-note.done { border-color: var(--good, #16a34a); }
@@ -3325,6 +3335,247 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
         erNoteView.q = "";
         renderNotes();
       }
+      /* शब्दावली (12 Dec 2026): ६० शब्द, हिंदी अर्थ, पर्यायवाची,
+         विलोम, उदाहरण और अर्थ-पहचान अभ्यास — सब इसी browser में। */
+      var ER_VOCAB = 1;
+      var ER_VOCAB_CATS = ["रोज़ के शब्द", "क्रिया (Verbs)",
+        "विशेषण (Adjectives)", "परीक्षा के शब्द"];
+      var ER_VOCAB_DATA = [
+        ["रोज़ के शब्द", "Ability", "योग्यता, क्षमता", "Capability", "Inability", "She has the ability to solve hard questions."],
+        ["रोज़ के शब्द", "Journey", "यात्रा", "Trip", "Stay", "The journey to Patna took six hours."],
+        ["रोज़ के शब्द", "Danger", "ख़तरा", "Risk", "Safety", "There is danger on this road at night."],
+        ["रोज़ के शब्द", "Village", "गाँव", "Hamlet", "City", "My village is near the river."],
+        ["रोज़ के शब्द", "Weather", "मौसम", "Climate", "—", "The weather is pleasant today."],
+        ["रोज़ के शब्द", "Harvest", "फ़सल, कटाई", "Crop", "Sowing", "Farmers are busy during the harvest."],
+        ["रोज़ के शब्द", "Guest", "मेहमान, अतिथि", "Visitor", "Host", "A guest came to our home yesterday."],
+        ["रोज़ के शब्द", "Silence", "चुप्पी, शांति", "Quiet", "Noise", "Silence is golden in the library."],
+        ["रोज़ के शब्द", "Victory", "जीत, विजय", "Win", "Defeat", "India celebrated the victory."],
+        ["रोज़ के शब्द", "Courage", "साहस, हिम्मत", "Bravery", "Fear", "He showed great courage in danger."],
+        ["रोज़ के शब्द", "Honest", "ईमानदार", "Truthful", "Dishonest", "An honest man is respected everywhere."],
+        ["रोज़ के शब्द", "Knowledge", "ज्ञान", "Wisdom", "Ignorance", "Knowledge grows when it is shared."],
+        ["रोज़ के शब्द", "Freedom", "स्वतंत्रता, आज़ादी", "Liberty", "Slavery", "Freedom fighters sacrificed their lives."],
+        ["रोज़ के शब्द", "Disease", "बीमारी, रोग", "Illness", "Health", "Clean water prevents disease."],
+        ["रोज़ के शब्द", "Price", "दाम, मूल्य", "Cost", "—", "The price of rice has gone up."],
+        ["क्रिया (Verbs)", "Achieve", "प्राप्त करना, हासिल करना", "Gain", "Lose", "You can achieve your goal with hard work."],
+        ["क्रिया (Verbs)", "Improve", "सुधारना, बेहतर करना", "Better", "Worsen", "Practice will improve your score."],
+        ["क्रिया (Verbs)", "Decide", "फ़ैसला करना", "Determine", "Hesitate", "Decide your plan before the exam."],
+        ["क्रिया (Verbs)", "Protect", "बचाना, रक्षा करना", "Guard", "Harm", "Trees protect us from heat."],
+        ["क्रिया (Verbs)", "Reduce", "कम करना", "Decrease", "Increase", "Reduce your mistakes in every test."],
+        ["क्रिया (Verbs)", "Collect", "इकट्ठा करना", "Gather", "Scatter", "Collect all the important notes."],
+        ["क्रिया (Verbs)", "Explain", "समझाना", "Describe", "Confuse", "Please explain this question again."],
+        ["क्रिया (Verbs)", "Remember", "याद रखना", "Recall", "Forget", "Remember the formula before the test."],
+        ["क्रिया (Verbs)", "Allow", "अनुमति देना", "Permit", "Forbid", "The teacher allowed us to ask questions."],
+        ["क्रिया (Verbs)", "Create", "बनाना, रचना करना", "Make", "Destroy", "Create a new test every day."],
+        ["क्रिया (Verbs)", "Compare", "तुलना करना", "Contrast", "—", "Compare your score with the last test."],
+        ["क्रिया (Verbs)", "Prepare", "तैयारी करना", "Ready", "Neglect", "Prepare well for the examination."],
+        ["क्रिया (Verbs)", "Announce", "घोषणा करना", "Declare", "Hide", "The result will be announced tomorrow."],
+        ["क्रिया (Verbs)", "Observe", "ध्यान से देखना", "Notice", "Ignore", "Observe the pattern in the series."],
+        ["क्रिया (Verbs)", "Support", "सहायता करना, समर्थन", "Help", "Oppose", "My family supports my studies."],
+        ["विशेषण (Adjectives)", "Ancient", "प्राचीन, बहुत पुराना", "Old", "Modern", "Ancient India had great universities."],
+        ["विशेषण (Adjectives)", "Brave", "बहादुर", "Bold", "Cowardly", "The brave soldier saved many lives."],
+        ["विशेषण (Adjectives)", "Difficult", "कठिन, मुश्किल", "Hard", "Easy", "This question is difficult but doable."],
+        ["विशेषण (Adjectives)", "Famous", "प्रसिद्ध", "Well-known", "Unknown", "Patna is a famous old city."],
+        ["विशेषण (Adjectives)", "Necessary", "आवश्यक, ज़रूरी", "Essential", "Unnecessary", "Revision is necessary before the exam."],
+        ["विशेषण (Adjectives)", "Careful", "सावधान", "Alert", "Careless", "Be careful while filling the form."],
+        ["विशेषण (Adjectives)", "Regular", "नियमित", "Steady", "Irregular", "Regular practice brings success."],
+        ["विशेषण (Adjectives)", "Serious", "गंभीर", "Grave", "Casual", "He is serious about his preparation."],
+        ["विशेषण (Adjectives)", "Valuable", "मूल्यवान, क़ीमती", "Precious", "Worthless", "Time is valuable for every student."],
+        ["विशेषण (Adjectives)", "Rapid", "तेज़, शीघ्र", "Fast", "Slow", "There was rapid growth in the city."],
+        ["विशेषण (Adjectives)", "Weak", "कमज़ोर", "Feeble", "Strong", "Mathematics was his weak subject."],
+        ["विशेषण (Adjectives)", "Silent", "चुप, शांत", "Quiet", "Noisy", "The hall became silent."],
+        ["विशेषण (Adjectives)", "Equal", "बराबर, समान", "Same", "Unequal", "All citizens are equal before law."],
+        ["विशेषण (Adjectives)", "Proper", "उचित, ठीक", "Right", "Improper", "Use proper words in your answer."],
+        ["विशेषण (Adjectives)", "Active", "सक्रिय, फुर्तीला", "Energetic", "Lazy", "An active mind learns faster."],
+        ["परीक्षा के शब्द", "Candidate", "उम्मीदवार, परीक्षार्थी", "Applicant", "—", "Every candidate must carry the admit card."],
+        ["परीक्षा के शब्द", "Syllabus", "पाठ्यक्रम", "Curriculum", "—", "Finish the syllabus one month early."],
+        ["परीक्षा के शब्द", "Attempt", "प्रयास, कोशिश", "Try", "—", "Attempt easy questions first."],
+        ["परीक्षा के शब्द", "Accuracy", "शुद्धता, सही होने की दर", "Correctness", "Error", "Accuracy matters more than speed."],
+        ["परीक्षा के शब्द", "Revision", "दोहराव", "Review", "—", "Revision makes memory strong."],
+        ["परीक्षा के शब्द", "Schedule", "समय-सारणी", "Timetable", "—", "Follow your daily schedule."],
+        ["परीक्षा के शब्द", "Qualify", "योग्य होना, उत्तीर्ण होना", "Pass", "Fail", "He hopes to qualify this year."],
+        ["परीक्षा के शब्द", "Merit", "योग्यता, मेधा", "Worth", "Demerit", "Selection is purely on merit."],
+        ["परीक्षा के शब्द", "Vacancy", "रिक्त पद, ख़ाली जगह", "Opening", "—", "Many vacancies were announced this month."],
+        ["परीक्षा के शब्द", "Eligible", "पात्र, योग्य", "Qualified", "Ineligible", "Check whether you are eligible to apply."],
+        ["परीक्षा के शब्द", "Previous", "पिछला", "Earlier", "Next", "Solve previous year papers."],
+        ["परीक्षा के शब्द", "Average", "औसत", "Mean", "—", "His average score is improving."],
+        ["परीक्षा के शब्द", "Percentage", "प्रतिशत", "Percent", "—", "Percentage questions come every year."],
+        ["परीक्षा के शब्द", "Section", "खंड, भाग", "Part", "Whole", "Each section has its own time."],
+        ["परीक्षा के शब्द", "Result", "परिणाम", "Outcome", "—", "The result will decide the next step."]
+      ];
+      var erVocabView = { cat: "all", filter: "all", q: "", quiz: null };
+      function erVocabDoneLoad() {
+        try {
+          var s = JSON.parse(localStorage.getItem("erVocabDone") || "null");
+          if (s && typeof s === "object") return s;
+        } catch (e) {}
+        return {};
+      }
+      function erVocabDoneSave(map) {
+        try { localStorage.setItem("erVocabDone", JSON.stringify(map)); } catch (e) {}
+      }
+      function erVocabProgress() {
+        var done = erVocabDoneLoad(), n = 0;
+        ER_VOCAB_DATA.forEach(function (_d, i) { if (done[i]) n++; });
+        return { done: n, total: ER_VOCAB_DATA.length,
+          pct: ER_VOCAB_DATA.length ? Math.round(n * 100 / ER_VOCAB_DATA.length) : 0 };
+      }
+      function vocabCardHtml() {
+        var p = erVocabProgress();
+        var line = p.done
+          ? '<p><b><span class="num">' + p.pct + '%</span> याद हो गया</b> · ' +
+            '<span class="num">' + p.done + ' / ' + p.total + '</span> शब्द</p>'
+          : '<p>English शब्द, हिंदी अर्थ, पर्यायवाची और उदाहरण — अर्थ-पहचान अभ्यास के साथ।</p>';
+        return '<section class="tb-card" id="er-vocab-card" aria-label="शब्दावली">' +
+          '<h2>शब्दावली (Vocabulary)</h2>' + line +
+          '<p><button class="btn btn-primary" type="button" data-vocab-open>शब्दावली खोलो</button></p>' +
+          '</section>';
+      }
+      function erVocabChip(group, value, label, active) {
+        return '<button type="button" class="er-sf-chip' + (active ? " active" : "") +
+          '" data-vocab-chip="' + group + ":" + value + '" aria-pressed="' +
+          (active ? "true" : "false") + '">' + label + "</button>";
+      }
+      function erVocabQuizNew(keepScore) {
+        var done = erVocabDoneLoad();
+        var pool = [];
+        ER_VOCAB_DATA.forEach(function (_d, i) { if (!done[i]) pool.push(i); });
+        if (pool.length < 4) pool = ER_VOCAB_DATA.map(function (_d, i) { return i; });
+        var i = pool[Math.floor(Math.random() * pool.length)];
+        var opts = [i];
+        while (opts.length < 4) {
+          var j = Math.floor(Math.random() * ER_VOCAB_DATA.length);
+          if (opts.indexOf(j) === -1) opts.push(j);
+        }
+        opts.sort(function () { return Math.random() - 0.5; });
+        var old = keepScore && erVocabView.quiz ? erVocabView.quiz : null;
+        erVocabView.quiz = { i: i, opts: opts, picked: -1,
+          score: old ? old.score : 0, total: old ? old.total : 0 };
+      }
+      function erVocabQuizHtml() {
+        var z = erVocabView.quiz;
+        if (!z) return "";
+        var d = ER_VOCAB_DATA[z.i];
+        var opts = z.opts.map(function (j) {
+          var cls = "btn btn-ghost er-vocab-opt";
+          var mark = "";
+          if (z.picked >= 0 && j === z.i) { cls += " right"; mark = " ✓"; }
+          else if (z.picked === j) { cls += " wrong"; mark = " ✗"; }
+          return '<button type="button" class="' + cls + '" data-vocab-opt="' + j + '"' +
+            (z.picked >= 0 ? " disabled" : "") + '>' +
+            esc(ER_VOCAB_DATA[j][2]) + mark + "</button>";
+        }).join("");
+        var foot = "";
+        if (z.picked >= 0) {
+          foot = "<p><b>" + (z.picked === z.i ? "सही जवाब ✓" : "गलत — सही अर्थ ऊपर हरे रंग में है") +
+            "</b> · " + esc(d[1]) + " = " + esc(d[2]) + "</p>" +
+            '<p><button class="btn btn-primary" type="button" data-vocab-next>अगला शब्द</button> ' +
+            '<button class="btn btn-ghost" type="button" data-vocab-quiz-close>अभ्यास बंद करो</button></p>';
+        }
+        return '<section class="tb-card" aria-label="अर्थ-पहचान अभ्यास">' +
+          "<h2>अर्थ-पहचान अभ्यास</h2>" +
+          '<p>स्कोर: <b><span class="num">' + z.score + " / " + z.total + "</span></b></p>" +
+          "<p>इस शब्द का सही हिंदी अर्थ चुनो:</p>" +
+          '<h3 style="font-size:26px;margin:6px 0">' + esc(d[1]) + "</h3>" +
+          opts + foot + "</section>";
+      }
+      function renderVocab(keepScroll) {
+        if (!erRequireLogin(function () { renderVocab(); })) return;
+        clearLastResult();
+        setPlayerMode(false);
+        setInstrMode(false);
+        var y = keepScroll ? window.scrollY : 0;
+        var done = erVocabDoneLoad();
+        var p = erVocabProgress();
+        var q = erVocabView.q.trim().toLowerCase();
+        var shown = [];
+        ER_VOCAB_DATA.forEach(function (d, i) {
+          if (erVocabView.cat !== "all" && d[0] !== erVocabView.cat) return;
+          if (erVocabView.filter === "done" && !done[i]) return;
+          if (erVocabView.filter === "left" && done[i]) return;
+          if (q && (d[0] + " " + d[1] + " " + d[2] + " " + d[3]).toLowerCase().indexOf(q) === -1) return;
+          shown.push(i);
+        });
+        var catChips = erVocabChip("cat", "all", "सभी श्रेणी", erVocabView.cat === "all") +
+          ER_VOCAB_CATS.map(function (s) {
+            var c = ER_VOCAB_DATA.filter(function (d) { return d[0] === s; }).length;
+            return erVocabChip("cat", s, esc(s) + '<small class="num">' + c + "</small>",
+              erVocabView.cat === s);
+          }).join("");
+        var filterChips = erVocabChip("filter", "all", "सभी", erVocabView.filter === "all") +
+          erVocabChip("filter", "left", "बाकी", erVocabView.filter === "left") +
+          erVocabChip("filter", "done", "याद किए", erVocabView.filter === "done");
+        var cards = shown.map(function (i) {
+          var d = ER_VOCAB_DATA[i];
+          return '<article class="er-vocab' + (done[i] ? " done" : "") + '" data-vocab-card="' + i + '">' +
+            '<span class="er-note-tag">' + esc(d[0]) + "</span>" +
+            "<h3>" + esc(d[1]) + "</h3>" +
+            '<p class="er-vocab-mean">' + esc(d[2]) + "</p>" +
+            "<p>पर्यायवाची (Synonym): " + esc(d[3]) +
+            "<br>विलोम (Antonym): " + esc(d[4]) + "</p>" +
+            "<p><i>" + esc(d[5]) + "</i></p>" +
+            '<div class="er-note-btns">' +
+            '<button class="btn ' + (done[i] ? "btn-primary" : "btn-ghost") +
+              '" type="button" data-vocab-done="' + i + '">' +
+              (done[i] ? "याद हो गया ✓" : "याद किया") + "</button>" +
+            '<button class="btn btn-ghost" type="button" data-vocab-say="' + i + '">सुनो</button>' +
+            "</div></article>";
+        }).join("");
+        app.innerHTML =
+          '<div class="wrap" style="max-width:980px;margin:0 auto;padding:16px">' +
+          '<p><button class="btn btn-ghost" type="button" data-vocab-back>← वापस जाएँ</button></p>' +
+          erVocabQuizHtml() +
+          '<section class="tb-card" aria-label="शब्दावली">' +
+          "<h2>शब्दावली (Vocabulary)</h2>" +
+          '<p><b><span class="num">' + p.pct + '%</span> याद हो गया</b> · ' +
+          '<span class="num">' + p.done + " / " + p.total + "</span> शब्द</p>" +
+          '<div class="er-note-bar" role="progressbar" aria-valuenow="' + p.pct +
+          '" aria-valuemin="0" aria-valuemax="100"><i style="width:' + p.pct + '%"></i></div>' +
+          '<div class="er-sf-row">' + catChips + "</div>" +
+          '<div class="er-sf-row">' + filterChips +
+          '<button type="button" class="er-sf-chip" data-vocab-quiz>अर्थ-पहचान अभ्यास</button></div>' +
+          '<label style="display:block;margin:12px 0 6px;font-weight:700">शब्द खोजो</label>' +
+          '<input id="er-vocab-search" type="search" value="' +
+          esc(erVocabView.q).replace(/"/g, "&quot;") +
+          '" placeholder="जैसे: Courage, साहस, Improve" aria-label="शब्द खोजो" ' +
+          'style="width:100%;max-width:560px;min-height:48px;padding:10px 12px;' +
+          'border:1.5px solid var(--line);border-radius:12px;background:var(--surface);' +
+          'color:var(--ink);font:inherit">' +
+          '<p style="margin-top:12px"><span class="num">' + shown.length +
+          "</span> शब्द दिख रहे हैं</p>" +
+          (shown.length
+            ? '<div class="er-vocab-grid">' + cards + "</div>"
+            : "<p><b>कोई शब्द नहीं मिला</b> — खोज या छँटाई बदलकर देखो।</p>") +
+          "</section></div>";
+        window.scrollTo(0, y);
+        var inp = document.getElementById("er-vocab-search");
+        if (inp) inp.addEventListener("input", function () {
+          erVocabView.q = inp.value;
+          var pos = inp.selectionStart;
+          renderVocab(true);
+          var again = document.getElementById("er-vocab-search");
+          if (again) { again.focus(); try { again.setSelectionRange(pos, pos); } catch (e) {} }
+        });
+      }
+      function erVocabToggle(i) {
+        var done = erVocabDoneLoad();
+        if (done[i]) delete done[i]; else done[i] = 1;
+        erVocabDoneSave(done);
+        renderVocab(true);
+      }
+      function erVocabSay(i, btn) {
+        var d = ER_VOCAB_DATA[i];
+        try {
+          if (window.speechSynthesis && window.SpeechSynthesisUtterance) {
+            window.speechSynthesis.cancel();
+            var u = new window.SpeechSynthesisUtterance(d[1] + ". " + d[5]);
+            u.lang = "en-US";
+            window.speechSynthesis.speak(u);
+            if (btn) btn.textContent = "बोल रहा है…";
+            return;
+          }
+        } catch (e) {}
+        if (btn) btn.textContent = d[1];
+      }
       function applyHomeSearch() {
         var input = document.getElementById("header-search");
         var clearBtn = document.getElementById("header-search-clear");
@@ -3459,7 +3710,7 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
          pehle ka data leak nahi hota. */
       var ER_PERSONAL_KEYS = ["test-book-attempts-v1", "test-book-progress-v1",
         "erBookmarks", "erMistakes", "erGoal", "erFocus", "erDaily",
-        "erNightMode", "erQFont", "erCustomCfg", "erSyllabus", "erPlan", "erNotesDone"];
+        "erNightMode", "erQFont", "erCustomCfg", "erSyllabus", "erPlan", "erNotesDone", "erVocabDone"];
       /* Pragati ki prati (11 Dec 2026): saari pragati sirf isi browser
          me hai — ek file me sahej lo, dusre device par wapas la lo.
          Profile/email prati me nahi jata. */
@@ -4602,6 +4853,7 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
           (openExamKey ? "" : customCardHtml()) +
           (openExamKey ? "" : syllabusCardHtml()) +
           (openExamKey ? "" : notesCardHtml()) +
+          (openExamKey ? "" : vocabCardHtml()) +
           (openExamKey ? "" : dailyQuizHtml()) +
           (openExamKey ? "" : mistakesHtml()) +
           (openExamKey ? "" : bookmarksHtml()) +
@@ -7068,6 +7320,39 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
         if (dsr) { erDashRange = +dsr.getAttribute("data-dash-range"); renderDashboard(); return; }
         var dsd = t.closest("[data-dash-drill]");
         if (dsd && !dsd.disabled) { dashDrill(dsd.getAttribute("data-dash-drill")); return; }
+        var vbo = t.closest("[data-vocab-open]");
+        if (vbo && !vbo.disabled) { renderVocab(); return; }
+        if (t.closest("[data-vocab-back]")) { erVocabView.quiz = null; renderHome(); return; }
+        if (t.closest("[data-vocab-quiz]")) { erVocabQuizNew(false); renderVocab(); return; }
+        if (t.closest("[data-vocab-next]")) { erVocabQuizNew(true); renderVocab(); return; }
+        if (t.closest("[data-vocab-quiz-close]")) { erVocabView.quiz = null; renderVocab(true); return; }
+        var vop = t.closest("[data-vocab-opt]");
+        if (vop && !vop.disabled && erVocabView.quiz && erVocabView.quiz.picked < 0) {
+          var vz = erVocabView.quiz;
+          vz.picked = +vop.getAttribute("data-vocab-opt");
+          vz.total++;
+          if (vz.picked === vz.i) {
+            vz.score++;
+            var vd = erVocabDoneLoad();
+            vd[vz.i] = 1;
+            erVocabDoneSave(vd);
+          }
+          renderVocab(true);
+          return;
+        }
+        var vch = t.closest("[data-vocab-chip]");
+        if (vch) {
+          var vp = (vch.getAttribute("data-vocab-chip") || "").split(":");
+          if (vp.length >= 2) {
+            erVocabView[vp[0]] = vp.slice(1).join(":");
+            renderVocab(true);
+          }
+          return;
+        }
+        var vdn = t.closest("[data-vocab-done]");
+        if (vdn && !vdn.disabled) { erVocabToggle(+vdn.getAttribute("data-vocab-done")); return; }
+        var vsy = t.closest("[data-vocab-say]");
+        if (vsy && !vsy.disabled) { erVocabSay(+vsy.getAttribute("data-vocab-say"), vsy); return; }
         var nto = t.closest("[data-notes-open]");
         if (nto && !nto.disabled) { renderNotes(); return; }
         if (t.closest("[data-notes-back]")) { renderHome(); return; }
