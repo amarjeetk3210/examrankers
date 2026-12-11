@@ -2503,13 +2503,11 @@ html{scroll-behavior:smooth}
         var seriesSec = document.getElementById("series-sections");
         var testSec = document.getElementById("test-sections");
         var seriesPage = document.getElementById("series-page");
-        var yourExams = document.getElementById("your-exams");
         var howWrap = document.getElementById("how-wrap");
         var adhureSec = document.getElementById("adhure-tests");
         if (seriesSec) seriesSec.style.display = mode === "series" ? "" : "none";
         if (testSec) testSec.style.display = mode === "search" ? "" : "none";
         if (seriesPage) seriesPage.style.display = mode === "exam" ? "" : "none";
-        if (yourExams) yourExams.style.display = mode === "exam" ? "none" : "";
         if (howWrap) howWrap.style.display = mode === "series" ? "" : "none";
         app.querySelectorAll("[data-home-extra]").forEach(function (el) { el.style.display = mode === "series" ? "" : "none"; });
         /* adhure tests (Resume) har mode mein upar dikhen — series page
@@ -3334,22 +3332,16 @@ html{scroll-behavior:smooth}
               }).join("") +
               '</div></section>';
         }
-        var SHORT_LABELS = { cgl: "SSC CGL", chsl: "SSC CHSL", gd: "SSC GD", mts: "SSC MTS", alp: "RRB ALP", ntpc: "RRB NTPC", groupd: "RRB Group D", je: "RRB JE", rpfsi: "RPF SI", technician: "RRB Technician", ibps: "IBPS Clerk", ibpspo: "IBPS PO", cds: "CDS", nda: "NDA", afcat: "AFCAT", agniveer: "Agniveer", bpsc: "BPSC", ycthin: "हिंदी", other: "असली पेपर" };
-        var yourExamsHtml = "";
-        EXAM_CATALOG.forEach(function (cat) {
-          cat.exams.forEach(function (def) {
-            var items = byExam[def.key];
-            if (!items || !items.length) return;
-            yourExamsHtml += '<button class="ye-item cat-' + cat.cat + '" type="button" data-open-exam="' + def.key + '" aria-label="' + escAttr(def.title) + ' — ' + items.length + ' टेस्ट">' +
-              '<span class="ye-circle">' + items[0].c.icon + '</span>' +
-              '<span class="ye-label">' + esc(SHORT_LABELS[def.key] || def.title) + '</span></button>';
-          });
-        });
+        /* Your Exams row hataya (homepage clean, 11 Dec 2026) — wahi 18
+           exams "अपनी परीक्षा चुनो" grid mein pehle se hain; duplicate row
+           sirf jagah khati thi. Koi exam/test delete nahi hua. */
 
         /* ===== ExamRank brief homepage: hero -> trust -> categories ->
-           how -> popular + PYQ -> series catalogue -> why free ->
-           sample result -> FAQ -> footer CTA. Counts site se gin kar
-           (CATEGORIES / totalQuestions) — invent nahi. ===== */
+           section/year -> how -> PYQ strips -> series catalogue ->
+           why free -> FAQ -> footer CTA. Counts site se gin kar
+           (CATEGORIES / totalQuestions) — invent nahi. (11 Dec 2026:
+           Your Exams row, Popular rows aur Sample-Result section hataye
+           — wahi cheez dobara dikhate the.) ===== */
         var erTotalTests = CATEGORIES.length;
         var erTotalQ = totalQuestions();
         function erCountCat(catKey) {
@@ -3455,19 +3447,12 @@ html{scroll-behavior:smooth}
             '<div><span class="step-num">2</span><b>सीरीज़ चुनकर टेस्ट शुरू करो</b><p>अपनी परीक्षा की सीरीज़ चुनो — SSC, रेलवे, डिफेंस या सामान्य विज्ञान। कोई पेमेंट नहीं, कोई Pass नहीं।</p></div>' +
             '<div><span class="step-num">3</span><b>टेस्ट दो, एनालिसिस देखो</b><p>स्कोर, सही-ग़लत, सेक्शन-वार प्रदर्शन और हर सवाल का पूरा हल — एक ही जगह।</p></div>' +
           '</div></div>';
-        var erPopKeys = ["cgl", "alp", "ntpc", "ibpspo", "bpsc", "afcat"];
-        var erPopRows = "";
-        erPopKeys.forEach(function (key) {
-          var items = byExam[key];
-          if (!items || !items.length) return;
-          var def = null;
-          EXAM_CATALOG.forEach(function (cat) { cat.exams.forEach(function (d) { if (d.key === key) def = d; }); });
-          if (def) erPopRows += testRowHtml(items[0], def);
-        });
+        /* "लोकप्रिय टेस्ट" ki 6 rows hatayi (homepage clean, 11 Dec 2026) —
+           wahi 6 pehle paper series catalogue mein neeche pehle se hain.
+           Sirf PYQ wali do strips rakhi hain — id="popular-tests" wahi hai,
+           kyunki "फ्री टेस्ट शुरू करो" button yahin scroll karta hai. */
         var erPopularHtml =
-          '<section data-home-extra id="popular-tests" aria-label="लोकप्रिय टेस्ट">' +
-            '<div class="er-sec-head"><h2>लोकप्रिय टेस्ट</h2><p>हर कार्ड पर सवाल, अंक, समय, नेगेटिव मार्किंग और भाषा — शुरू करने से पहले सब साफ़।</p></div>' +
-            '<div class="er-pop-list">' + erPopRows + '</div>' +
+          '<section data-home-extra id="popular-tests" aria-label="PYQ Analysis और प्रश्न बैंक">' +
             '<div class="er-pyq-strip"><b>Previous-Year Papers</b><span>परीक्षा / साल / शिफ्ट के हिसाब से सारे <span class="num">' + erFmt(erTotalTests) + '</span> पेपर</span>' +
             '<button class="btn btn-primary btn-sm" type="button" data-er-allpapers>सारे पेपर देखें</button></div>' +
             '<div class="er-pyq-strip"><b>PYQ Analysis</b><span>पिछले प्रश्न-पत्रों का विश्लेषण — सेक्शन वेटेज, दोहराए गए सवाल और Mixed Mock</span>' +
@@ -3546,21 +3531,8 @@ html{scroll-behavior:smooth}
               '<div class="er-why"><span class="er-cat-ic">' + icFile + '</span><b>फुलस्क्रीन टेस्ट</b><p>एक बटन से पूरा टेस्ट फुलस्क्रीन में — बिना ध्यान भटके, असली परीक्षा जैसा माहौल।</p></div>' +
               '<div class="er-why"><span class="er-cat-ic">' + icClock + '</span><b>Pause और Resume</b><p>टेस्ट बीच में छोड़ना पड़े तो कोई बात नहीं — Resume दबाते ही वही सवाल, वही जवाब और बचा हुआ समय वापस मिलता है।</p></div>' +
             '</div></section>';
-        var erSampleHtml =
-          '<section data-home-extra aria-label="रिज़ल्ट का नमूना">' +
-            '<div class="er-sec-head"><h2>रिज़ल्ट ऐसा दिखेगा</h2><p>दावा नहीं, नमूना देखो — स्कोर के साथ सेक्शन-वार एनालिसिस और हर सवाल का हल मिलेगा।</p></div>' +
-            '<div class="er-sample"><span class="er-sample-tag">उदाहरण</span>' +
-              '<div class="er-sample-tiles">' +
-                '<div><b class="num">132.5 / 200</b><span>स्कोर (नमूना)</span></div>' +
-                '<div><b class="num">71%</b><span>एक्यूरेसी</span></div>' +
-                '<div><b class="num">86 / 100</b><span>हल किए सवाल</span></div>' +
-                '<div><b class="num">58 मिनट</b><span>लगा समय</span></div>' +
-              '</div>' +
-              '<table><thead><tr><th>सेक्शन</th><th>हल किए</th><th>सही</th><th>गलत</th><th>एक्यूरेसी</th></tr></thead>' +
-              '<tbody><tr><td>Quant</td><td class="num">22</td><td class="num">15</td><td class="num">7</td><td class="num">68%</td></tr>' +
-              '<tr><td>Reasoning</td><td class="num">24</td><td class="num">19</td><td class="num">5</td><td class="num">79%</td></tr></tbody></table>' +
-              '<p class="er-sample-note">यह सिर्फ़ नमूना है — असली रिज़ल्ट तुम्हारे टेस्ट के बाद बनेगा। यहाँ कोई नकली रैंक, पर्सेंटाइल या टॉपर तुलना नहीं दिखाई जाती।</p>' +
-            '</div></section>';
+        /* "रिज़ल्ट ऐसा दिखेगा" section hataya (homepage clean, 11 Dec 2026) —
+           wahi namuna (132.5/200) hero ke rank card mein pehle se hai. */
         var erFaqHtml =
           '<section data-home-extra aria-label="आम सवाल">' +
             '<div class="er-sec-head"><h2>आम सवाल</h2></div><div class="er-faq">' +
@@ -3587,11 +3559,6 @@ html{scroll-behavior:smooth}
           erCatHtml +
           erSectionsHtml +
           erYearsHtml +
-          '<section class="your-exams" id="your-exams" data-home-extra aria-label="Your Exams">' +
-            '<div class="ye-head"><h2>Your Exams</h2>' +
-            '<button class="ye-arrow" type="button" id="ye-next" aria-label="और परीक्षाएँ देखें">' + icArrowR + '</button></div>' +
-            '<div class="ye-row" id="ye-row">' + yourExamsHtml + '</div>' +
-          '</section>' +
           erHowHtml +
           erPopularHtml +
           (openExamKey && openDef ? seriesPageHtml(openDef, openCat, openItems) : '<div id="series-page" style="display:none"></div>') +
@@ -3599,7 +3566,6 @@ html{scroll-behavior:smooth}
           '<div id="test-sections"></div>' +
           '<div class="no-results" id="no-results" hidden><b>कोई टेस्ट नहीं मिला</b><p>खोज थोड़ी बदलकर देखें — सिर्फ़ परीक्षा का नाम (ALP, CGL, NTPC, IBPS) या साल लिखकर फिर कोशिश करें।</p><button class="btn btn-ghost btn-sm" id="no-results-clear" type="button">खोज साफ़ करें</button></div>' +
           erWhyHtml +
-          erSampleHtml +
           erFaqHtml +
           erFinalHtml +
           '<footer class="site-foot" data-home-extra><div class="foot-line"><span class="foot-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6c-1.8-1.5-4-2-7.5-2v14c3.5 0 5.7.5 7.5 2 1.8-1.5 4-2 7.5-2V4c-3.5 0-5.7.5-7.5 2z"/><path d="M12 6v14"/></svg></span></div>' +
@@ -3618,15 +3584,6 @@ html{scroll-behavior:smooth}
             var el = document.getElementById(catId);
             if (el) el.scrollIntoView({ block: "start" });
           }
-        });
-        var yeNext = document.getElementById("ye-next");
-        if (yeNext) yeNext.addEventListener("click", function () {
-          var row = document.getElementById("ye-row");
-          if (!row) return;
-          var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-          var atEnd = row.scrollLeft + row.clientWidth >= row.scrollWidth - 8;
-          if (atEnd) row.scrollTo({ left: 0, behavior: reduce ? "auto" : "smooth" });
-          else row.scrollBy({ left: 340, behavior: reduce ? "auto" : "smooth" });
         });
         var siBtn = document.getElementById("sections-info-btn");
         if (siBtn) siBtn.addEventListener("click", function () {
