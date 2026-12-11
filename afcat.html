@@ -184,6 +184,18 @@
       .header-search input::placeholder { color: var(--muted); }
       .search-clear { appearance: none; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: inherit; font-size: 13px; font-weight: 700; border-radius: 99px; padding: 4px 11px; min-height: 32px; cursor: pointer; flex: 0 0 auto; }
       .search-clear:hover { border-color: var(--bad); color: var(--bad); }
+      .er-note-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; margin-top: 14px; }
+      .er-note { background: var(--surface); border: 1.5px solid var(--line); border-radius: 14px; padding: 13px 14px; }
+      .er-note.done { border-color: var(--good, #16a34a); }
+      .er-note h3 { margin: 4px 0 6px; font-size: 16.5px; }
+      .er-note p { margin: 0 0 10px; line-height: 1.55; }
+      .er-note-tag { display: inline-block; font-size: 12px; font-weight: 800; color: var(--tb-cyan); border: 1px solid var(--tb-cyan); border-radius: 99px; padding: 2px 9px; }
+      .er-note-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+      .er-note-btns .btn { min-height: 40px; }
+      .er-note-bar { height: 10px; background: var(--line); border-radius: 99px; overflow: hidden; margin: 8px 0 4px; }
+      .er-note-bar i { display: block; height: 100%; background: var(--tb-cyan); }
+      @media (max-width: 560px) { .er-note-grid { grid-template-columns: 1fr; } }
+      @media print { .er-note-btns, .er-note-tools { display: none; } }
       .er-sf { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 12px 14px; margin: 0 0 16px; box-shadow: var(--shadow); }
       .er-sf[hidden] { display: none; }
       .er-sf-row { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; padding: 5px 0; }
@@ -2870,6 +2882,227 @@ html{scroll-behavior:auto}
             erSfChip("sort", "q-desc", "ज़्यादा सवाल") + erSfChip("sort", "min-asc", "कम समय") + "</div>" +
           "</section>";
       }
+      /* सूत्र और शॉर्ट नोट्स (11 Dec 2026): ६ विषय, मूल नोट्स,
+         खोज, याद-निशान और प्रगति — सब इसी browser में। */
+      var ER_NOTES = 1;
+      var ER_NOTE_SUBJECTS = ["गणित", "तर्कशक्ति", "English Grammar",
+        "सामान्य विज्ञान", "कंप्यूटर", "संविधान और GK"];
+      var ER_NOTE_DATA = [
+        ["गणित", "प्रतिशत (Percentage)", "प्रतिशत = (मान / कुल मान) × 100। किसी संख्या का x% = संख्या × x / 100। वृद्धि % = वृद्धि / पुराना मान × 100।"],
+        ["गणित", "लाभ और हानि (Profit and Loss)", "लाभ = विक्रय मूल्य − क्रय मूल्य। लाभ % = लाभ / क्रय मूल्य × 100। विक्रय मूल्य = क्रय मूल्य × (100 + लाभ %) / 100।"],
+        ["गणित", "साधारण ब्याज (Simple Interest)", "SI = P × R × T / 100, जहाँ P मूलधन, R वार्षिक दर %, T समय वर्ष में। मिश्रधन = P + SI।"],
+        ["गणित", "चक्रवृद्धि ब्याज (Compound Interest)", "मिश्रधन = P × (1 + R / 100)^T। CI = मिश्रधन − P। 2 वर्ष के लिए CI − SI = P × (R / 100)^2।"],
+        ["गणित", "चाल, समय और दूरी (Speed)", "दूरी = चाल × समय। km/h को m/s में बदलो: × 5 / 18। m/s को km/h में: × 18 / 5। औसत चाल = कुल दूरी / कुल समय।"],
+        ["गणित", "रेलगाड़ी (Train)", "खंभे को पार करना: दूरी = रेलगाड़ी की लंबाई। प्लेटफ़ॉर्म पार करना: दूरी = रेलगाड़ी + प्लेटफ़ॉर्म की लंबाई। सापेक्ष चाल: विपरीत दिशा में जोड़ो, एक ही दिशा में घटाओ।"],
+        ["गणित", "काम और समय (Work and Time)", "A काम x दिन में करे तो 1 दिन का काम = 1 / x। दोनों साथ हों तो दरें जोड़ो। दक्षता समय के उलटे अनुपात में होती है।"],
+        ["गणित", "औसत (Average)", "औसत = कुल योग / संख्या। नया मान जुड़ने पर नया योग = पुराना औसत × पुरानी संख्या + नया मान।"],
+        ["गणित", "अनुपात और समानुपात (Ratio)", "a : b = c : d हो तो a × d = b × c। अनुपात बाँटते समय कुल भाग जोड़कर हर भाग का मान निकालो।"],
+        ["गणित", "क्षेत्रमिति (Mensuration)", "वर्ग: क्षेत्रफल = भुजा^2, परिमाप = 4 × भुजा। आयत: लंबाई × चौड़ाई। वृत्त: क्षेत्रफल = πr^2, परिधि = 2πr। त्रिभुज: (1/2) × आधार × ऊँचाई।"],
+        ["गणित", "त्रिकोणमिति (Trigonometry)", "sin = लंब / कर्ण, cos = आधार / कर्ण, tan = लंब / आधार। sin^2θ + cos^2θ = 1। 1 + tan^2θ = sec^2θ।"],
+        ["गणित", "संख्या पद्धति (Number System)", "विभाज्यता: 3 से — अंकों का योग 3 से कटे; 9 से — योग 9 से कटे; 11 से — एकांतर अंकों के योग का अंतर 0 या 11 का गुणज।"],
+        ["तर्कशक्ति", "संख्या श्रृंखला (Number Series)", "पहले अंतर देखो, फिर अंतर का अंतर। वर्ग, घन, अभाज्य संख्या और ×2 + 1 जैसे पैटर्न सबसे ज़्यादा आते हैं।"],
+        ["तर्कशक्ति", "कोडिंग-डिकोडिंग (Coding)", "अक्षरों की स्थिति याद रखो: A=1 … Z=26। उलटा क्रम Z=1 … A=26 भी आता है (EJOTY: E=5, J=10, O=15, T=20, Y=25)।"],
+        ["तर्कशक्ति", "रक्त संबंध (Blood Relation)", "पीढ़ी ऊपर-नीचे बनाकर हल करो। पिता के भाई = चाचा/ताऊ, माँ के भाई = मामा, पिता की बहन = बुआ, माँ की बहन = मौसी।"],
+        ["तर्कशक्ति", "दिशा (Direction)", "उत्तर ऊपर, दक्षिण नीचे, पूर्व दाएँ, पश्चिम बाएँ। दाएँ मुड़ना = घड़ी की दिशा, बाएँ मुड़ना = उलटी दिशा। अंत में पाइथागोरस से दूरी निकालो।"],
+        ["तर्कशक्ति", "बैठक व्यवस्था (Seating)", "पहले पक्की जानकारी रखो, फिर बाएँ-दाएँ वाली। वृत्त में केंद्र की ओर मुँह हो तो बायाँ-दायाँ उलट जाता है।"],
+        ["तर्कशक्ति", "कैलेंडर (Calendar)", "साधारण वर्ष में 1 विषम दिन, लीप वर्ष में 2। 100 वर्षों में 5 विषम दिन। लीप वर्ष: 4 से कटे, पर 100 से कटे तो 400 से भी कटना चाहिए।"],
+        ["तर्कशक्ति", "घड़ी (Clock)", "घंटे की सुई 1 घंटे में 30°, मिनट की सुई 1 मिनट में 6° चलती है। कोण = |30H − 5.5M|।"],
+        ["तर्कशक्ति", "पासा (Dice)", "मानक पासे में आमने-सामने के फलकों का योग 7 होता है: 1-6, 2-5, 3-4। एक ही संख्या दो स्थितियों में दिखे तो बाकी चारों उसके पड़ोसी हैं।"],
+        ["तर्कशक्ति", "कथन और निष्कर्ष (Statement)", "निष्कर्ष तभी सही जब वह कथन से हर हाल में निकले। 'कुछ' से 'सभी' वाला निष्कर्ष कभी पक्का नहीं होता।"],
+        ["तर्कशक्ति", "सादृश्य (Analogy)", "पहले जोड़ी का संबंध शब्दों में कहो — देश : राजधानी, औज़ार : काम, भाग : पूरा — फिर वही संबंध दूसरी जोड़ी में खोजो।"],
+        ["English Grammar", "Tense की पहचान", "Present Simple: रोज़ की बात (He plays)। Present Continuous: is/am/are + verb-ing। Past Simple: verb की दूसरी form। Future: will + verb।"],
+        ["English Grammar", "Subject-Verb Agreement", "एकवचन कर्ता के साथ एकवचन क्रिया: He goes, They go। Each, Every, Everyone के साथ एकवचन क्रिया आती है।"],
+        ["English Grammar", "Article: a, an, the", "a + consonant sound, an + vowel sound (an hour, a university)। निश्चित चीज़ के लिए the। नदी, समुद्र, अख़बार के नाम से पहले the।"],
+        ["English Grammar", "Preposition", "समय: at 5 o'clock, on Monday, in June। जगह: at the station, in Delhi, on the table। good at, afraid of, married to याद रखो।"],
+        ["English Grammar", "Active और Passive Voice", "Passive = be + verb की तीसरी form। Active: Ram writes a letter. Passive: A letter is written by Ram।"],
+        ["English Grammar", "Narration (Direct-Indirect)", "Reporting verb past हो तो अंदर का tense एक कदम पीछे जाता है: is → was, will → would, today → that day।"],
+        ["English Grammar", "Error Spotting की चाल", "पहले verb देखो, फिर pronoun, फिर preposition। 'One of the' के बाद बहुवचन noun पर एकवचन verb आता है।"],
+        ["English Grammar", "Synonym-Antonym", "शब्द को वाक्य में रखकर अर्थ समझो। उपसर्ग देखो: un-, in-, dis- अक्सर उलटा अर्थ देते हैं (happy-unhappy, correct-incorrect)।"],
+        ["English Grammar", "Idioms", "A piece of cake = बहुत आसान। Break the ice = बात शुरू करना। Once in a blue moon = बहुत कम। Under the weather = तबीयत ठीक न होना।"],
+        ["English Grammar", "One Word Substitution", "जो सब जगह हो = Omnipresent। जो सब जानता हो = Omniscient। जो पढ़-लिख न सके = Illiterate। आत्मकथा = Autobiography।"],
+        ["सामान्य विज्ञान", "गति के नियम (Newton)", "पहला नियम: जड़त्व। दूसरा: F = m × a। तीसरा: हर क्रिया की बराबर और उलटी प्रतिक्रिया — रॉकेट इसी पर चलता है।"],
+        ["सामान्य विज्ञान", "ऊर्जा (Energy)", "गतिज ऊर्जा = (1/2)mv^2। स्थितिज ऊर्जा = mgh। ऊर्जा न बनती है, न खत्म होती है — सिर्फ़ रूप बदलती है।"],
+        ["सामान्य विज्ञान", "प्रकाश (Light)", "समतल दर्पण में प्रतिबिंब आभासी और बराबर आकार का। अवतल दर्पण गाड़ी की हेडलाइट में, उत्तल दर्पण पीछे देखने में। प्रकाश की चाल 3 × 10^8 m/s।"],
+        ["सामान्य विज्ञान", "विद्युत (Electricity)", "Ohm का नियम: V = I × R। शक्ति P = V × I (Watt)। श्रेणी क्रम में धारा एक-सी, समांतर क्रम में वोल्टेज एक-सा।"],
+        ["सामान्य विज्ञान", "अम्ल और क्षार (Acid-Base)", "pH 7 से कम = अम्लीय, 7 = उदासीन, 7 से ज़्यादा = क्षारीय। नींबू में सिट्रिक अम्ल, सिरके में एसिटिक अम्ल, दही में लैक्टिक अम्ल।"],
+        ["सामान्य विज्ञान", "आवर्त सारणी (Periodic Table)", "आधुनिक आवर्त सारणी परमाणु क्रमांक पर है। समूह 18 = उत्कृष्ट गैसें (He, Ne, Ar)। सोडियम (Na) 11, लोहा (Fe) 26, सोना (Au) 79।"],
+        ["सामान्य विज्ञान", "मानव शरीर (Human Body)", "सबसे बड़ी ग्रंथि = यकृत (Liver)। इंसुलिन = अग्न्याशय से। RBC में हीमोग्लोबिन ऑक्सीजन ले जाता है। सामान्य रक्तचाप 120/80 mmHg।"],
+        ["सामान्य विज्ञान", "विटामिन (Vitamins)", "A — आँख, B — बेरीबेरी, C — स्कर्वी, D — हड्डी (धूप से बनता है), K — खून का थक्का। C और B पानी में घुलते हैं।"],
+        ["सामान्य विज्ञान", "पौधे (Plants)", "प्रकाश संश्लेषण: 6CO2 + 6H2O → C6H12O6 + 6O2, हरितलवक (Chlorophyll) में। वाष्पोत्सर्जन पत्तों के रंध्रों से होता है।"],
+        ["सामान्य विज्ञान", "SI मात्रक (Units)", "लंबाई m, द्रव्यमान kg, समय s, धारा A, तापमान K, बल N, ऊर्जा J, शक्ति W, दाब Pa, आवृत्ति Hz।"],
+        ["कंप्यूटर", "CPU और उसके भाग", "CPU = ALU (गणना) + CU (नियंत्रण) + Register। CPU की चाल GHz में नापी जाती है। CPU को कंप्यूटर का मस्तिष्क कहते हैं।"],
+        ["कंप्यूटर", "Memory: RAM और ROM", "RAM अस्थायी (बंद होते ही साफ़), ROM स्थायी। 1 Byte = 8 Bit, 1 KB = 1024 Byte, 1 MB = 1024 KB, 1 GB = 1024 MB।"],
+        ["कंप्यूटर", "Shortcut Keys", "Ctrl+C copy, Ctrl+V paste, Ctrl+X cut, Ctrl+Z undo, Ctrl+S save, Ctrl+P print, Ctrl+F खोज, Alt+Tab खिड़की बदलना, F5 refresh।"],
+        ["कंप्यूटर", "Excel के सूत्र (Formulas)", "=SUM(A1:A10) जोड़, =AVERAGE औसत, =MAX सबसे बड़ा, =MIN सबसे छोटा, =COUNT गिनती, =IF(शर्त, सही, गलत)।"],
+        ["कंप्यूटर", "Internet की बातें", "WWW के जनक Tim Berners-Lee। HTTP/HTTPS वेब का नियम, URL पता होता है। ई-मेल में @ के बाद domain आता है।"],
+        ["कंप्यूटर", "File Extension", ".docx दस्तावेज़, .xlsx Excel, .pptx प्रस्तुति, .pdf दस्तावेज़, .jpg/.png तस्वीर, .mp3 गाना, .mp4 वीडियो, .zip सिकुड़ी फ़ाइल।"],
+        ["कंप्यूटर", "Input और Output", "Input: keyboard, mouse, scanner, microphone। Output: monitor, printer, speaker। Touchscreen दोनों काम करता है।"],
+        ["कंप्यूटर", "Operating System", "OS हार्डवेयर और उपयोगकर्ता के बीच का पुल है: Windows, Linux, Android, macOS। कंप्यूटर चालू होने की प्रक्रिया = Booting।"],
+        ["कंप्यूटर", "Binary संख्या", "कंप्यूटर 0 और 1 में काम करता है। दशमलव 5 = binary 101, 10 = 1010। हर अंक को Bit कहते हैं।"],
+        ["कंप्यूटर", "साइबर सुरक्षा (Cyber Safety)", "OTP और पासवर्ड किसी को मत दो। अनजान link पर क्लिक मत करो। मज़बूत पासवर्ड + दो-चरण सत्यापन (2-step) चालू रखो।"],
+        ["संविधान और GK", "महत्त्वपूर्ण अनुच्छेद", "अनुच्छेद 14 समानता, 19 स्वतंत्रता, 21 जीवन का अधिकार, 32 संवैधानिक उपचार, 370 जम्मू-कश्मीर (अब हटाया गया), 368 संशोधन।"],
+        ["संविधान और GK", "मौलिक अधिकार", "कुल 6 मौलिक अधिकार हैं (भाग III, अनुच्छेद 12-35)। संपत्ति का अधिकार अब कानूनी अधिकार है, मौलिक नहीं।"],
+        ["संविधान और GK", "संसद (Parliament)", "लोकसभा 543 निर्वाचित सीटें, राज्यसभा अधिकतम 250। धन विधेयक पहले लोकसभा में ही आता है। संयुक्त बैठक अनुच्छेद 108।"],
+        ["संविधान और GK", "राष्ट्रपति और उपराष्ट्रपति", "राष्ट्रपति अनुच्छेद 52, कार्यकाल 5 वर्ष। उपराष्ट्रपति राज्यसभा का सभापति होता है। अध्यादेश अनुच्छेद 123।"],
+        ["संविधान और GK", "राज्यपाल और मुख्यमंत्री", "राज्यपाल की नियुक्ति राष्ट्रपति करता है (अनुच्छेद 155)। मुख्यमंत्री विधानसभा में बहुमत दल का नेता होता है।"],
+        ["संविधान और GK", "पंचायती राज", "73वाँ संशोधन (1992) पंचायत, 74वाँ नगरपालिका। तीन स्तर: ग्राम, ब्लॉक, ज़िला। महिलाओं के लिए कम से कम एक-तिहाई आरक्षण।"],
+        ["संविधान और GK", "भारत की नदियाँ", "सबसे लंबी नदी गंगा। सबसे बड़ी प्रायद्वीपीय नदी गोदावरी। ब्रह्मपुत्र तिब्बत में यारलुंग त्सांगपो कहलाती है।"],
+        ["संविधान और GK", "संविधान सभा", "संविधान सभा के अध्यक्ष डॉ. राजेंद्र प्रसाद, प्रारूप समिति के अध्यक्ष डॉ. भीमराव अंबेडकर। संविधान 26 जनवरी 1950 से लागू।"],
+        ["संविधान और GK", "राष्ट्रीय प्रतीक", "राष्ट्रीय पशु बंगाल टाइगर, पक्षी मोर, फूल कमल, वृक्ष बरगद, फल आम, नदी गंगा। राष्ट्रगान जन गण मन — रवींद्रनाथ ठाकुर।"],
+        ["संविधान और GK", "पुरस्कार (Awards)", "भारत रत्न सर्वोच्च नागरिक सम्मान। ज्ञानपीठ साहित्य के लिए। खेल रत्न (मेजर ध्यानचंद) खेल का सर्वोच्च सम्मान।"]
+      ];
+      var erNoteView = { subject: "all", filter: "all", q: "", only: -1 };
+      function erNotesDoneLoad() {
+        try {
+          var s = JSON.parse(localStorage.getItem("erNotesDone") || "null");
+          if (s && typeof s === "object") return s;
+        } catch (e) {}
+        return {};
+      }
+      function erNotesDoneSave(map) {
+        try { localStorage.setItem("erNotesDone", JSON.stringify(map)); } catch (e) {}
+      }
+      function erNotesProgress() {
+        var done = erNotesDoneLoad(), n = 0;
+        ER_NOTE_DATA.forEach(function (_d, i) { if (done[i]) n++; });
+        return { done: n, total: ER_NOTE_DATA.length,
+          pct: ER_NOTE_DATA.length ? Math.round(n * 100 / ER_NOTE_DATA.length) : 0 };
+      }
+      function notesCardHtml() {
+        var p = erNotesProgress();
+        var line = p.done
+          ? '<p><b><span class="num">' + p.pct + '%</span> याद हो गया</b> · ' +
+            '<span class="num">' + p.done + ' / ' + p.total + '</span> नोट</p>'
+          : '<p>गणित, तर्कशक्ति, English, विज्ञान, कंप्यूटर और संविधान के छोटे नोट — टेस्ट से पहले दोहराओ।</p>';
+        return '<section class="tb-card" id="er-notes-card" aria-label="सूत्र और शॉर्ट नोट्स">' +
+          '<h2>सूत्र और शॉर्ट नोट्स</h2>' + line +
+          '<p><button class="btn btn-primary" type="button" data-notes-open>नोट्स खोलो</button></p>' +
+          '</section>';
+      }
+      function erNoteChip(group, value, label, active) {
+        return '<button type="button" class="er-sf-chip' + (active ? " active" : "") +
+          '" data-note-chip="' + group + ":" + value + '" aria-pressed="' +
+          (active ? "true" : "false") + '">' + label + "</button>";
+      }
+      function renderNotes(keepScroll) {
+        if (!erRequireLogin(function () { renderNotes(); })) return;
+        clearLastResult();
+        setPlayerMode(false);
+        setInstrMode(false);
+        var y = keepScroll ? window.scrollY : 0;
+        var done = erNotesDoneLoad();
+        var p = erNotesProgress();
+        var q = erNoteView.q.trim().toLowerCase();
+        var shown = [];
+        ER_NOTE_DATA.forEach(function (d, i) {
+          if (erNoteView.only >= 0 && i !== erNoteView.only) return;
+          if (erNoteView.subject !== "all" && d[0] !== erNoteView.subject) return;
+          if (erNoteView.filter === "done" && !done[i]) return;
+          if (erNoteView.filter === "left" && done[i]) return;
+          if (q && (d[0] + " " + d[1] + " " + d[2]).toLowerCase().indexOf(q) === -1) return;
+          shown.push(i);
+        });
+        var subjChips = erNoteChip("subject", "all", "सभी विषय", erNoteView.subject === "all") +
+          ER_NOTE_SUBJECTS.map(function (s) {
+            var c = ER_NOTE_DATA.filter(function (d) { return d[0] === s; }).length;
+            return erNoteChip("subject", s, esc(s) + '<small class="num">' + c + "</small>",
+              erNoteView.subject === s);
+          }).join("");
+        var filterChips = erNoteChip("filter", "all", "सभी", erNoteView.filter === "all") +
+          erNoteChip("filter", "left", "बाकी", erNoteView.filter === "left") +
+          erNoteChip("filter", "done", "याद किए", erNoteView.filter === "done");
+        var cards = shown.map(function (i) {
+          var d = ER_NOTE_DATA[i];
+          return '<article class="er-note' + (done[i] ? " done" : "") + '" data-note-card="' + i + '">' +
+            '<span class="er-note-tag">' + esc(d[0]) + "</span>" +
+            "<h3>" + esc(d[1]) + "</h3><p>" + esc(d[2]) + "</p>" +
+            '<div class="er-note-btns">' +
+            '<button class="btn ' + (done[i] ? "btn-primary" : "btn-ghost") +
+              '" type="button" data-note-done="' + i + '">' +
+              (done[i] ? "याद हो गया ✓" : "याद किया") + "</button>" +
+            '<button class="btn btn-ghost" type="button" data-note-copy="' + i + '">कॉपी करो</button>' +
+            "</div></article>";
+        }).join("");
+        app.innerHTML =
+          '<div class="wrap" style="max-width:980px;margin:0 auto;padding:16px">' +
+          '<p><button class="btn btn-ghost" type="button" data-notes-back>← वापस जाएँ</button></p>' +
+          '<section class="tb-card" aria-label="सूत्र और शॉर्ट नोट्स">' +
+          "<h2>सूत्र और शॉर्ट नोट्स</h2>" +
+          '<p><b><span class="num">' + p.pct + '%</span> याद हो गया</b> · ' +
+          '<span class="num">' + p.done + " / " + p.total + "</span> नोट</p>" +
+          '<div class="er-note-bar" role="progressbar" aria-valuenow="' + p.pct +
+          '" aria-valuemin="0" aria-valuemax="100"><i style="width:' + p.pct + '%"></i></div>' +
+          '<div class="er-note-tools">' +
+          '<div class="er-sf-row">' + subjChips + "</div>" +
+          '<div class="er-sf-row">' + filterChips +
+          '<button type="button" class="er-sf-chip" data-notes-random>एक नोट दोहराओ</button>' +
+          '<button type="button" class="er-sf-chip" data-notes-print>छापो (Print)</button></div>' +
+          '<label style="display:block;margin:12px 0 6px;font-weight:700">नोट खोजो</label>' +
+          '<input id="er-notes-search" type="search" value="' +
+          esc(erNoteView.q).replace(/"/g, "&quot;") +
+          '" placeholder="जैसे: प्रतिशत, Tense, अनुच्छेद" aria-label="नोट खोजो" ' +
+          'style="width:100%;max-width:560px;min-height:48px;padding:10px 12px;' +
+          'border:1.5px solid var(--line);border-radius:12px;background:var(--surface);' +
+          'color:var(--ink);font:inherit">' +
+          "</div>" +
+          (erNoteView.only >= 0
+            ? '<p style="margin-top:12px"><b>दोहराव का नोट</b> · ' +
+              '<button class="btn btn-ghost btn-sm" type="button" data-notes-all>सभी नोट दिखाओ</button></p>'
+            : "") +
+          '<p style="margin-top:12px"><span class="num">' + shown.length +
+          "</span> नोट दिख रहे हैं</p>" +
+          (shown.length
+            ? '<div class="er-note-grid">' + cards + "</div>"
+            : "<p><b>कोई नोट नहीं मिला</b> — खोज या छँटाई बदलकर देखो।</p>") +
+          "</section></div>";
+        window.scrollTo(0, y);
+        var inp = document.getElementById("er-notes-search");
+        if (inp) inp.addEventListener("input", function () {
+          erNoteView.q = inp.value;
+          erNoteView.only = -1;
+          var pos = inp.selectionStart;
+          renderNotes(true);
+          var again = document.getElementById("er-notes-search");
+          if (again) { again.focus(); try { again.setSelectionRange(pos, pos); } catch (e) {} }
+        });
+      }
+      function erNoteToggle(i) {
+        var done = erNotesDoneLoad();
+        if (done[i]) delete done[i]; else done[i] = 1;
+        erNotesDoneSave(done);
+        renderNotes(true);
+      }
+      function erNoteCopy(i, btn) {
+        var d = ER_NOTE_DATA[i];
+        var text = d[1] + " — " + d[2];
+        function ok() { if (btn) btn.textContent = "कॉपी हो गया ✓"; }
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(ok, ok);
+            return;
+          }
+        } catch (e) {}
+        try {
+          var ta = document.createElement("textarea");
+          ta.value = text;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          document.body.removeChild(ta);
+        } catch (e) {}
+        ok();
+      }
+      function erNoteRandom() {
+        var done = erNotesDoneLoad();
+        var pool = [];
+        ER_NOTE_DATA.forEach(function (_d, i) { if (!done[i]) pool.push(i); });
+        if (!pool.length) pool = ER_NOTE_DATA.map(function (_d, i) { return i; });
+        erNoteView.only = pool[Math.floor(Math.random() * pool.length)];
+        erNoteView.subject = "all";
+        erNoteView.filter = "all";
+        erNoteView.q = "";
+        renderNotes();
+      }
       function applyHomeSearch() {
         var input = document.getElementById("header-search");
         var clearBtn = document.getElementById("header-search-clear");
@@ -3004,7 +3237,7 @@ html{scroll-behavior:auto}
          pehle ka data leak nahi hota. */
       var ER_PERSONAL_KEYS = ["test-book-attempts-v1", "test-book-progress-v1",
         "erBookmarks", "erMistakes", "erGoal", "erFocus", "erDaily",
-        "erNightMode", "erQFont", "erCustomCfg", "erSyllabus", "erPlan"];
+        "erNightMode", "erQFont", "erCustomCfg", "erSyllabus", "erPlan", "erNotesDone"];
       /* Pragati ki prati (11 Dec 2026): saari pragati sirf isi browser
          me hai — ek file me sahej lo, dusre device par wapas la lo.
          Profile/email prati me nahi jata. */
@@ -4146,6 +4379,7 @@ html{scroll-behavior:auto}
           (openExamKey ? "" : weeklyHtml()) +
           (openExamKey ? "" : customCardHtml()) +
           (openExamKey ? "" : syllabusCardHtml()) +
+          (openExamKey ? "" : notesCardHtml()) +
           (openExamKey ? "" : dailyQuizHtml()) +
           (openExamKey ? "" : mistakesHtml()) +
           (openExamKey ? "" : bookmarksHtml()) +
@@ -6612,6 +6846,26 @@ html{scroll-behavior:auto}
         if (dsr) { erDashRange = +dsr.getAttribute("data-dash-range"); renderDashboard(); return; }
         var dsd = t.closest("[data-dash-drill]");
         if (dsd && !dsd.disabled) { dashDrill(dsd.getAttribute("data-dash-drill")); return; }
+        var nto = t.closest("[data-notes-open]");
+        if (nto && !nto.disabled) { renderNotes(); return; }
+        if (t.closest("[data-notes-back]")) { renderHome(); return; }
+        if (t.closest("[data-notes-all]")) { erNoteView.only = -1; renderNotes(); return; }
+        if (t.closest("[data-notes-random]")) { erNoteRandom(); return; }
+        if (t.closest("[data-notes-print]")) { try { window.print(); } catch (e) {} return; }
+        var nch = t.closest("[data-note-chip]");
+        if (nch) {
+          var np = (nch.getAttribute("data-note-chip") || "").split(":");
+          if (np.length >= 2) {
+            erNoteView[np[0]] = np.slice(1).join(":");
+            erNoteView.only = -1;
+            renderNotes(true);
+          }
+          return;
+        }
+        var ndn = t.closest("[data-note-done]");
+        if (ndn && !ndn.disabled) { erNoteToggle(+ndn.getAttribute("data-note-done")); return; }
+        var ncp = t.closest("[data-note-copy]");
+        if (ncp && !ncp.disabled) { erNoteCopy(+ncp.getAttribute("data-note-copy"), ncp); return; }
         var syo = t.closest("[data-syllabus-open]");
         if (syo && !syo.disabled) { renderSyllabus(); return; }
         if (t.closest("[data-syl-back]")) { renderHome(); return; }
