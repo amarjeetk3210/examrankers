@@ -4054,64 +4054,6 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
             '<div class="er-pyq-strip"><b>PYQ Analysis</b><span>पिछले प्रश्न-पत्रों का विश्लेषण — सेक्शन वेटेज, दोहराए गए सवाल और Mixed Mock</span>' +
             '<span class="er-pyq-actions"><button class="btn btn-primary btn-sm" type="button" data-pyq-analysis>एनालिसिस देखें</button><button class="btn btn-ghost btn-sm" type="button" data-pyq-bank>प्रश्न बैंक देखें</button></span></div>' +
           '</section>';
-        var erSectionsHtml = (function () {
-          /* homepage se section-wise entry: verified exams + YCT subjects
-             + CDS/NDA separate-paper subjects. Mixed/AFCAT exams is strip
-             mein nahi hain (unke paper section-wise bante nahi) — note
-             mein saaf likha hai. */
-          var cards = "";
-          var stripKeys = ["cgl", "chsl", "gd", "mts", "rpfsi", "ibps", "ibpspo", "agniveer", "bpsc"];
-          stripKeys.forEach(function (key) {
-            var items = byExam[key];
-            if (!items || !items.length) return;
-            var def = null;
-            EXAM_CATALOG.forEach(function (cat) { cat.exams.forEach(function (d) { if (d.key === key) def = d; }); });
-            if (!def) return;
-            var chips = SECTION_DATA[key].map(function (s) {
-              return '<button class="er-sec-chip" type="button" data-er-sec="' + key + '|' + escAttr(s[0]) + '">' + esc(s[0]) + ' · <span class="num">' + erFmt(s[1]) + '</span>/पेपर' + bmSecPillHtml(bmCountInSection(items, s[0])) + '</button>';
-            }).join("");
-            cards += '<div class="er-sec-card"><h3>' + esc(def.title) + '</h3><p><span class="num">' + items.length + '</span> पेपर · सेक्शन चुनो, उस सेक्शन के पेपर खुलेंगे</p><div class="er-sec-chips">' + chips + '</div></div>';
-          });
-          [["ycthin", "सामान्य विज्ञान (हिंदी)"], ["bookshin", "कंप्यूटर + SSC + UP GK (हिंदी)"], ["ycteng", "English Tests"]].forEach(function (bk) {
-            var yctItems = byExam[bk[0]];
-            if (!yctItems || !yctItems.length) return;
-            var yctChips = yctSubjectChapterCounts(bk[0]).map(function (s) {
-              return '<button class="er-sec-chip" type="button" data-er-sec="' + bk[0] + '|' + s.kind + '">' + esc(s.subject) + ' · <span class="num">' + s.tests + '</span> टेस्ट' + bmSecPillHtml(bmCountYctSubject(yctItems, s.kind)) + '</button>';
-            }).join("");
-            cards += '<div class="er-sec-card"><h3>' + bk[1] + '</h3><p><span class="num">' + yctItems.length + '</span> टेस्ट · विषय चुनो, उसके अध्याय खुलेंगे</p><div class="er-sec-chips">' + yctChips + '</div></div>';
-          });
-          ["cds", "nda"].forEach(function (key) {
-            var items = byExam[key];
-            if (!items || !items.length) return;
-            var def = null;
-            EXAM_CATALOG.forEach(function (cat) { cat.exams.forEach(function (d) { if (d.key === key) def = d; }); });
-            if (!def) return;
-            var chips = examSectionsOrdered(pyqBankExam(key)).map(function (s) {
-              return '<button class="er-sec-chip" type="button" data-er-sec="' + key + '|' + escAttr(s[0]) + '">' + esc(s[0]) + ' · <span class="num">' + erFmt(s[1]) + '</span> सवाल' + bmSecPillHtml(bmCountPaperSubject(items, s[0])) + '</button>';
-            }).join("");
-            cards += '<div class="er-sec-card"><h3>' + esc(def.title) + '</h3><p>हर विषय का अपना अलग पेपर — विषय चुनो, उसके पेपर खुलेंगे</p><div class="er-sec-chips">' + chips + '</div></div>';
-          });
-          if (!cards) return "";
-          return '<section class="er-sec-strip" data-home-extra aria-label="सेक्शन-वार प्रश्न बैंक">' +
-            '<div class="er-sec-head"><h2>सेक्शन के हिसाब से पढ़ो</h2><p>परीक्षा और सेक्शन चुनो — उस सेक्शन के पेपर खुलेंगे। सेक्शन का क्रम और गिनती पेपर के असली बँटवारे के हिसाब से है।</p></div>' +
-            '<div class="er-sec-grid">' + cards + '</div>' +
-            '<p class="pyq-note">NTPC, ALP, Technician, JE, Group D और AFCAT के पेपरों में सवाल सेक्शन-वार क्रम में नहीं हैं (या क्रम पेपर के अनुसार बदलता है), इसलिए उनमें सेक्शन टैब नहीं हैं — उनके सारे पेपर नीचे टेस्ट सीरीज़ में मिलेंगे।</p>' +
-          '</section>';
-        })();
-        var erYearsHtml = (function () {
-          /* homepage se year-wise entry: 2026/2025/2024 + purane saal —
-             counts CATEGORIES se (bank papers only, -an- aur YCT bahar);
-             click par bank ka year view khulta hai. */
-          var yc = bankAllYears();
-          if (!yc.years.length) return "";
-          var chips = yc.years.map(function (y) {
-            return '<button class="er-year-chip" type="button" data-er-year="' + y + '">' + y + ' · <span class="num">' + yc.counts[y] + '</span> पेपर</button>';
-          }).join("");
-          return '<section class="er-sec-strip" data-home-extra aria-label="साल-वार प्रश्न बैंक">' +
-            '<div class="er-sec-head"><h2>साल के हिसाब से पढ़ो</h2><p>2026, 2025, 2024 के पेपर अलग-अलग — साल चुनो, उस साल के सारे पेपर खुलेंगे। पुराने साल भी नीचे हैं। सामान्य विज्ञान (हिंदी) विषयवार टेस्ट हैं — उनमें साल नहीं होता, वे अध्याय के हिसाब से हैं।</p></div>' +
-            '<div class="er-sec-chips">' + chips + '</div>' +
-          '</section>';
-        })();
         var erWhyHtml =
           '<section data-home-extra aria-label="ExamRank क्यों">' +
             '<div class="er-sec-head"><h2>अभी फ्री, बिना किसी छिपी शर्त के</h2></div>' +
@@ -4154,8 +4096,6 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
           adhureHtml +
           '<p class="search-count num" id="search-count" aria-live="polite"></p>' +
           erCatHtml +
-          erSectionsHtml +
-          erYearsHtml +
           erHowHtml +
           erPopularHtml +
           (openExamKey && openDef ? seriesPageHtml(openDef, openCat, openItems) : '<div id="series-page" style="display:none"></div>') +
