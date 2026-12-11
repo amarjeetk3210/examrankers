@@ -6405,6 +6405,13 @@ html{scroll-behavior:auto}
         var co = t.closest("[data-custom-open]");
         if (co && !co.disabled) { renderCustomBuilder(); return; }
         if (t.closest("[data-custom-back]")) { renderHome(); return; }
+        var plf = t.closest("[data-plan-focus]");
+        if (plf) { erPlanDraft.focus = plf.getAttribute("data-plan-focus"); renderPlan(); return; }
+        if (t.closest("[data-plan-shift]")) {
+          var curP = planLoad();
+          if (curP) { curP.start = planDateStr(new Date()); planSave(curP); renderPlan(); }
+          return;
+        }
         var erp = t.closest("[data-er-print]");
         if (erp && !erp.disabled) {
           var erpTest = erp.getAttribute("data-er-print-test");
@@ -10503,6 +10510,317 @@ html{scroll-behavior:auto}
         document.body.appendChild(a); a.click(); a.remove();
         setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
         return true;
+      }
+      /* अध्ययन योजना — कमज़ोर क्षेत्र पहले (11 Dec 2026):
+         असली attempts की Accuracy से योजना का क्रम तय होता है।
+         सिर्फ़ अपना डेटा — दूसरों का कोई आँकड़ा नहीं। */
+      var ER_PLAN2 = 1;
+      function planWeakMap() {
+        var map = {};
+        try {
+          var st = dashStats(attempts || []);
+          (st.groupList || []).forEach(function (g) {
+            map[g.label] = g;
+          });
+        } catch (e) {}
+        return map;
+      }
+      function planGroupLabel(c) {
+        var subj = customSubjectOf(c);
+        if (subj) return subj + " — " + customChapterOf(c);
+        var ek = examKeyOf(c.id), title = ek;
+        customExamList().forEach(function (e) {
+          if (e.key === ek) title = e.title;
+        });
+        return title;
+      }
+      function planWeakAcc(c, map) {
+        var g = map[planGroupLabel(c)];
+        return g ? g.acc : null;
+      }
+      function planAttemptOf(id) {
+        var list = attempts || [];
+        for (var i = 0; i < list.length; i++) {
+          if (list[i].testId === id) return list[i];
+        }
+        return null;
+      }
+      function planFocusLabel(f) {
+        if (f === "new") return "सिर्फ़ नए टेस्ट";
+        if (f === "balanced") return "संतुलित";
+        return "कमज़ोर क्षेत्र पहले";
+      }
+      function planBuild(exam, days, per, focus) {
+        focus = focus || erPlanDraft.focus || "weak";
+        var map = planWeakMap();
+        var pool = CATEGORIES.filter(function (c) {
+          return examKeyOf(c.id) === exam;
+        });
+        function accOf(c) {
+          var a = planWeakAcc(c, map);
+          return a == null ? 65 : a;
+        }
+        function byWeak(a, b) {
+          var da = planAttemptOf(a.id) ? 1 : 0;
+          var db = planAttemptOf(b.id) ? 1 : 0;
+          if (da !== db) return da - db;
+          if (accOf(a) !== accOf(b)) return accOf(a) - accOf(b);
+          return String(a.name).localeCompare(String(b.name), "hi");
+        }
+        var ordered;
+        if (focus === "new") {
+          ordered = pool.filter(function (c) {
+            return !planAttemptOf(c.id);
+          }).sort(byWeak);
+          if (!ordered.length) ordered = pool.slice().sort(byWeak);
+        } else if (focus === "balanced") {
+          var sorted = pool.slice().sort(byWeak);
+          var weakPart = sorted.filter(function (c) {
+            return accOf(c) < 70 && !planAttemptOf(c.id);
+          });
+          var restPart = sorted.filter(function (c) {
+            return weakPart.indexOf(c) < 0;
+          });
+          ordered = [];
+          while (weakPart.length || restPart.length) {
+            if (weakPart.length) ordered.push(weakPart.shift());
+            if (restPart.length) ordered.push(restPart.shift());
+          }
+        } else {
+          ordered = pool.slice().sort(byWeak);
+        }
+        /* दोहराव के लिए: दिए गए कमज़ोर टेस्ट पहले */
+        var revPool = pool.filter(function (c) {
+          var r = planAttemptOf(c.id);
+          return r && (r.wrong || 0) > 0;
+        }).sort(function (a, b) { return accOf(a) - accOf(b); });
+        var plan = [], revDays = [], idx = 0, revIdx = 0;
+        var usedMain = {};
+        for (var d = 0; d < days; d++) {
+          if (days >= 7 && (d + 1) % 7 === 0) {
+            revDays.push(d);
+            var revDay = [];
+            while (revIdx < revPool.length && revDay.length < 3) {
+              var rc = revPool[revIdx++];
+              if (!usedMain[rc.id]) revDay.push(rc.id);
+            }
+            plan.push(revDay);
+            continue;
+          }
+          var day = [], used = 0;
+          while (idx < ordered.length && day.length < 4) {
+            var c = ordered[idx];
+            var mins = c.minutes || 30;
+            if (day.length && used + mins > per) break;
+            day.push(c.id); usedMain[c.id] = 1; used += mins; idx++;
+            if (used >= per) break;
+          }
+          plan.push(day);
+        }
+        var title = exam;
+        customExamList().forEach(function (e) {
+          if (e.key === exam) title = e.title;
+        });
+        return { exam: exam, title: title, days: days, per: per,
+          focus: focus, start: planDateStr(new Date()), plan: plan,
+          revDays: revDays, done: {} };
+      }
+      function planRowDone(p, id, isRev) {
+        if (isRev) return !!(p.done && p.done["rev:" + id]);
+        return planIsDone(p, id);
+      }
+      function planTestRow(p, id, isRev) {
+        var c = findCat(id);
+        if (!c) return "";
+        var done = planRowDone(p, id, isRev);
+        var q = c.__eff != null ? c.__eff : c.questions.length;
+        var att = planAttemptOf(id);
+        var acc = planWeakAcc(c, planWeakMap());
+        var badge = "";
+        if (isRev) badge = "दोहराव";
+        else if (acc != null && acc < 70) {
+          badge = "कमज़ोर क्षेत्र · Accuracy " + acc + "%";
+        } else if (!att) badge = "नया";
+        else {
+          var dn = (att.correct || 0) + (att.wrong || 0);
+          badge = "दिया गया" + (dn
+            ? " · Accuracy " + Math.round((att.correct || 0) * 100 / dn) + "%"
+            : "");
+        }
+        var doneKey = isRev ? "rev:" + id : id;
+        return '<div class="er-plan-row" style="display:flex;flex-wrap:wrap;' +
+          'gap:8px;align-items:center;justify-content:space-between;' +
+          'padding:10px 0;border-bottom:1px solid var(--line)">' +
+          '<div style="flex:1 1 220px;min-width:0">' +
+          (done ? "✓ " : "") + "<b>" + esc(c.name) + "</b><br>" +
+          '<span class="num">' + q + "</span> सवाल · " +
+          '<span class="num">' + (c.minutes || 30) + "</span> मिनट · " +
+          esc(badge) + (done ? " · हो गया" : "") + "</div>" +
+          '<span style="display:flex;gap:6px;flex-wrap:wrap">' +
+          '<button type="button" class="btn btn-primary" data-plan-start="' +
+          esc(id).replace(/"/g, "&quot;") + '">शुरू करो</button>' +
+          '<button type="button" class="btn btn-ghost" data-plan-done="' +
+          esc(doneKey).replace(/"/g, "&quot;") + '" aria-pressed="' +
+          (done ? "true" : "false") + '">' +
+          (done ? "हो गया ✓" : "हो गया") + "</button></span></div>";
+      }
+      function planIsRevDay(p, i) {
+        if (p.revDays) return p.revDays.indexOf(i) >= 0;
+        return p.days >= 7 && (i + 1) % 7 === 0;
+      }
+      function planDayHtml(p, i, todayIdx) {
+        var d = planDayDate(p.start, i);
+        var isRev = planIsRevDay(p, i);
+        var label = "दिन " + (i + 1) + " · " + d.getDate() + "/" +
+          (d.getMonth() + 1) + (i === todayIdx ? " · आज" : "") +
+          (isRev ? " · दोहराव का दिन" : "");
+        var ids = p.plan[i] || [];
+        var inner;
+        if (isRev && !ids.length) {
+          inner = "<p>दोहराव का दिन — नया टेस्ट नहीं। कमज़ोर क्षेत्र देखकर " +
+            "उन्हीं का अभ्यास करो।</p>" +
+            '<p><button type="button" class="btn btn-primary" data-dash-open>' +
+            "मेरी प्रगति देखो</button></p>";
+        } else if (!ids.length) {
+          inner = "<p>इस दिन के लिए टेस्ट नहीं बचा — हल्का दिन, पुराने " +
+            "टेस्ट दोहरा लो।</p>";
+        } else {
+          inner = (isRev
+            ? "<p>दोहराव का दिन — ये टेस्ट फिर से दो, सही जवाब और हल " +
+              "हर सवाल के बाद दिखेगा।</p>"
+            : "") +
+            ids.map(function (id) {
+              return planTestRow(p, id, isRev);
+            }).join("") +
+            (isRev
+              ? '<p><button type="button" class="btn btn-ghost" data-dash-open>' +
+                "मेरी प्रगति देखो</button></p>"
+              : "");
+        }
+        return '<section class="tb-card er-plan-day" aria-label="' + label +
+          '" style="margin-bottom:12px' +
+          (i === todayIdx ? ";outline:2px solid var(--accent,#0e7490)" : "") +
+          '"><h3 style="margin:0 0 6px">' + label + "</h3>" + inner + "</section>";
+      }
+      function renderPlan() {
+        if (!erRequireLogin(function () { renderPlan(); })) return;
+        clearLastResult();
+        setPlayerMode(false);
+        setInstrMode(false);
+        setTabs("results");
+        if (!erPlanDraft.focus) erPlanDraft.focus = "weak";
+        var p = planLoad();
+        var body;
+        if (!p) {
+          var exams = customExamList();
+          if (!erPlanDraft.exam && exams.length) erPlanDraft.exam = exams[0].key;
+          var opts = exams.map(function (e) {
+            return '<option value="' + esc(e.key).replace(/"/g, "&quot;") + '"' +
+              (e.key === erPlanDraft.exam ? " selected" : "") + ">" +
+              esc(e.title) + " (" + e.tests + " टेस्ट)</option>";
+          }).join("");
+          function chips(group, vals, cur, suffix) {
+            return vals.map(function (v) {
+              return '<button type="button" class="er-cat-pill' +
+                (cur === v ? " active" : "") + '" data-plan-chip="' + group +
+                ":" + v + '" aria-pressed="' + (cur === v ? "true" : "false") +
+                '">' + v + suffix + "</button>";
+            }).join("");
+          }
+          var focusVals = [["weak", "कमज़ोर क्षेत्र पहले"],
+            ["balanced", "संतुलित"], ["new", "सिर्फ़ नए टेस्ट"]];
+          var focusChips = focusVals.map(function (f) {
+            return '<button type="button" class="er-cat-pill' +
+              (erPlanDraft.focus === f[0] ? " active" : "") +
+              '" data-plan-focus="' + f[0] + '" aria-pressed="' +
+              (erPlanDraft.focus === f[0] ? "true" : "false") + '">' +
+              f[1] + "</button>";
+          }).join("");
+          var weakList = [];
+          try {
+            weakList = (dashStats(attempts || []).weak || [])
+              .filter(function (g) { return g.acc < 70; }).slice(0, 3);
+          } catch (e) {}
+          var weakNote = weakList.length
+            ? "<p>तुम्हारे कमज़ोर क्षेत्र: " + weakList.map(function (g) {
+                return "<b>" + esc(g.label) + "</b> (Accuracy " + g.acc + "%)";
+              }).join(" · ") + " — इनके टेस्ट योजना में पहले आएँगे।</p>"
+            : "<p>टेस्ट देने के बाद कमज़ोर क्षेत्र अपने आप योजना में " +
+              "पहले आने लगेगा।</p>";
+          body = '<section class="tb-card" aria-label="अध्ययन योजना बनाओ">' +
+            "<h2>अध्ययन योजना बनाओ</h2>" +
+            "<p>परीक्षा, दिन और रोज़ का समय चुनो — रोज़ का काम तय हो जाएगा। " +
+            "हर सातवाँ दिन दोहराव का होगा।</p>" + weakNote +
+            '<label style="display:block;margin:14px 0 6px;font-weight:700" ' +
+            'for="er-plan-exam">परीक्षा</label>' +
+            '<select id="er-plan-exam" style="width:100%;padding:10px;' +
+            'border-radius:10px;border:1px solid var(--line);' +
+            'background:var(--card,#fff);color:inherit">' + opts + "</select>" +
+            '<p style="margin:16px 0 6px;font-weight:700">कितने दिन</p>' +
+            '<div class="er-cat-pills" role="group" aria-label="कितने दिन">' +
+            chips("days", [7, 15, 30], erPlanDraft.days, " दिन") + "</div>" +
+            '<p style="margin:16px 0 6px;font-weight:700">रोज़ कितना समय</p>' +
+            '<div class="er-cat-pills" role="group" aria-label="रोज़ कितना समय">' +
+            chips("per", [30, 60, 120], erPlanDraft.per, " मिनट") + "</div>" +
+            '<p style="margin:16px 0 6px;font-weight:700">क्रम कैसा हो</p>' +
+            '<div class="er-cat-pills" role="group" aria-label="क्रम कैसा हो">' +
+            focusChips + "</div>" +
+            '<p style="margin-top:18px"><button type="button" ' +
+            'class="btn btn-primary" data-plan-create>योजना बनाओ</button></p>' +
+            "</section>";
+        } else {
+          var todayIdx = planTodayIdx(p);
+          var total = 0, doneN = 0, missed = [];
+          p.plan.forEach(function (ids, i) {
+            var isRev = planIsRevDay(p, i);
+            ids.forEach(function (id) {
+              total++;
+              if (planRowDone(p, id, isRev)) doneN++;
+              else if (i < todayIdx) missed.push({ id: id, isRev: isRev });
+            });
+          });
+          var pct = total ? Math.round(doneN * 100 / total) : 0;
+          var order = [todayIdx];
+          for (var i = 0; i < p.plan.length; i++) {
+            if (i !== todayIdx) order.push(i);
+          }
+          var missedHtml = missed.length
+            ? '<section class="tb-card" aria-label="पिछला बचा काम" ' +
+              'style="margin-bottom:12px;outline:2px solid #b45309">' +
+              "<h3 style=\"margin:0 0 6px\">पिछला बचा काम (" +
+              missed.length + " टेस्ट)</h3>" +
+              "<p>पहले ये पूरे करो, फिर आज का काम।</p>" +
+              missed.slice(0, 8).map(function (m) {
+                return planTestRow(p, m.id, m.isRev);
+              }).join("") + "</section>"
+            : "";
+          body = '<section class="tb-card" aria-label="मेरी अध्ययन योजना" ' +
+            'style="margin-bottom:16px"><h2>मेरी अध्ययन योजना</h2>' +
+            "<p><b>" + esc(p.title) + "</b> · " + p.days + " दिन · रोज़ " +
+            p.per + " मिनट · " + esc(planFocusLabel(p.focus)) +
+            " · आज दिन " + (todayIdx + 1) + "</p>" +
+            '<div style="height:10px;border-radius:99px;background:var(--line);' +
+            'overflow:hidden;margin:8px 0" role="progressbar" aria-valuenow="' +
+            pct + '" aria-valuemin="0" aria-valuemax="100" ' +
+            'aria-label="योजना की प्रगति ' + pct + '%">' +
+            '<div style="height:100%;width:' + pct +
+            '%;background:var(--accent,#0e7490);border-radius:99px"></div></div>' +
+            "<p>" + doneN + " / " + total + " टेस्ट हो गए (" + pct + "%) · " +
+            (total - doneN) + " टेस्ट बचे</p>" +
+            '<p style="display:flex;gap:8px;flex-wrap:wrap">' +
+            '<button type="button" class="btn btn-ghost" data-plan-shift>' +
+            "आज से फिर शुरू करो</button>" +
+            '<button type="button" class="btn btn-ghost" data-plan-clear>' +
+            "योजना बदलो</button></p></section>" + missedHtml +
+            order.map(function (i) {
+              return planDayHtml(p, i, todayIdx);
+            }).join("");
+        }
+        app.innerHTML =
+          '<div class="wrap" style="max-width:760px;margin:0 auto;padding:16px">' +
+          '<p><button class="btn btn-ghost" type="button" data-plan-back>' +
+          "← वापस जाएँ</button></p>" + body + "</div>";
+        window.scrollTo(0, 0);
       }
       function renderResult(r, t) {
         saveLastResult(r);
