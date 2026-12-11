@@ -3787,6 +3787,7 @@ html{scroll-behavior:auto}
           '<div class="no-results" id="no-results" hidden><b>कोई टेस्ट नहीं मिला</b><p>खोज थोड़ी बदलकर देखें — सिर्फ़ परीक्षा का नाम (ALP, CGL, NTPC, IBPS) या साल लिखकर फिर कोशिश करें।</p><button class="btn btn-ghost btn-sm" id="no-results-clear" type="button">खोज साफ़ करें</button></div>' +
           erPopularHtml +
           (openExamKey ? "" : goalHtml()) +
+          (openExamKey ? "" : focusHtml()) +
           (openExamKey ? "" : weeklyHtml()) +
           (openExamKey ? "" : dailyQuizHtml()) +
           (openExamKey ? "" : mistakesHtml()) +
@@ -4510,6 +4511,12 @@ html{scroll-behavior:auto}
         if (ge && !ge.disabled) { window.__erGoalEdit = goalLoad(); goalSave(null); renderHome(); return; }
         var gc = t.closest("[data-goal-clear]");
         if (gc && !gc.disabled) { goalSave(null); renderHome(); return; }
+        var fmin = t.closest("[data-focus-min]");
+        if (fmin && !fmin.disabled) { erFocusStart(parseInt(fmin.getAttribute("data-focus-min"), 10) * 60); return; }
+        var ftog = t.closest("[data-focus-toggle]");
+        if (ftog && !ftog.disabled) { erFocusToggle(); return; }
+        var fres = t.closest("[data-focus-reset]");
+        if (fres && !fres.disabled) { erFocusReset(); return; }
         var bc = t.closest("[data-bm-clear]");
         if (bc && !bc.disabled) { bmClearPaper(bc.getAttribute("data-bm-clear")); return; }
         var sb = t.closest("[data-start]");
@@ -6192,6 +6199,99 @@ html{scroll-behavior:auto}
           (r.answers || []).forEach(function (a) { if (typeof a === "number" && a >= 0) q++; });
         });
         return { q: q, tests: tests };
+      }
+
+      /* Dhyaan Timer (11 Dec 2026): padhai ke liye focus timer.
+         Ginati sirf apne browser me — dusro ka data nahi. */
+      function erFocusToday() {
+        var d = new Date();
+        var key = d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate();
+        try {
+          var v = JSON.parse(localStorage.getItem("erFocus") || "null");
+          if (v && v.date === key) return v;
+        } catch (e) {}
+        return { date: key, sec: 0, sessions: 0 };
+      }
+      function erFocusSaveToday(v) {
+        try { localStorage.setItem("erFocus", JSON.stringify(v)); } catch (e) {}
+      }
+      function erFocusFmt(sec) {
+        sec = Math.max(0, Math.ceil(sec));
+        var m = Math.floor(sec / 60), s = sec % 60;
+        return (m < 10 ? "0" : "") + m + ":" + (s < 10 ? "0" : "") + s;
+      }
+      function erFocusState() {
+        if (!window.__erFocus) window.__erFocus = { total: 25 * 60, remain: 25 * 60, endAt: 0, running: false, done: false, id: null };
+        return window.__erFocus;
+      }
+      function erFocusPaint() {
+        var st = erFocusState();
+        var t = document.getElementById("er-focus-time");
+        if (t) t.textContent = erFocusFmt(st.remain);
+        var b = document.getElementById("er-focus-toggle");
+        if (b) b.textContent = st.running ? "⏸️ रोकें" : (st.done || st.remain < st.total ? "▶️ फिर शुरू करें" : "▶️ शुरू करें");
+        var msg = document.getElementById("er-focus-msg");
+        if (msg) msg.textContent = st.done ? "🎉 समय पूरा! अब 5 मिनट आराम करो, फिर अगला round शुरू करो।" : "";
+        var today = erFocusToday();
+        var sum = document.getElementById("er-focus-today");
+        if (sum) sum.textContent = today.sessions ? ("आज ध्यान: " + Math.floor(today.sec / 60) + " मिनट · " + today.sessions + " round पूरे") : "";
+      }
+      function erFocusTick() {
+        var st = erFocusState();
+        if (!st.running) return;
+        st.remain = Math.max(0, (st.endAt - Date.now()) / 1000);
+        if (st.remain <= 0) {
+          st.running = false; st.done = true; st.remain = 0;
+          if (st.id) { clearInterval(st.id); st.id = null; }
+          var today = erFocusToday();
+          today.sec += st.total; today.sessions += 1;
+          erFocusSaveToday(today);
+          try { if (navigator.vibrate) navigator.vibrate([200, 100, 200]); } catch (e) {}
+        }
+        erFocusPaint();
+      }
+      function erFocusStart(totalSec) {
+        var st = erFocusState();
+        if (totalSec && totalSec > 0) { st.total = totalSec; st.remain = totalSec; st.done = false; }
+        if (st.done || st.remain <= 0) { st.remain = st.total; st.done = false; }
+        st.endAt = Date.now() + st.remain * 1000;
+        st.running = true;
+        if (st.id) clearInterval(st.id);
+        st.id = setInterval(erFocusTick, 250);
+        erFocusPaint();
+      }
+      function erFocusToggle() {
+        var st = erFocusState();
+        if (st.running) {
+          st.remain = Math.max(0, (st.endAt - Date.now()) / 1000);
+          st.running = false;
+          if (st.id) { clearInterval(st.id); st.id = null; }
+          erFocusPaint();
+        } else {
+          erFocusStart(0);
+        }
+      }
+      function erFocusReset() {
+        var st = erFocusState();
+        st.running = false; st.done = false; st.remain = st.total;
+        if (st.id) { clearInterval(st.id); st.id = null; }
+        erFocusPaint();
+      }
+      function focusHtml() {
+        var st = erFocusState();
+        if (st.running) st.remain = Math.max(0, (st.endAt - Date.now()) / 1000);
+        var today = erFocusToday();
+        return '<section class="tb-card" id="er-focus-card" aria-label="ध्यान टाइमर">' +
+          '<h2>⏱️ ध्यान टाइमर</h2>' +
+          '<p>बिना रुके पढ़ने का समय तय करो — 25 मिनट पढ़ो, फिर 5 मिनट आराम। फ़ोन दूर रखकर सिर्फ़ सवालों पर ध्यान दो।</p>' +
+          '<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">' +
+          '<span id="er-focus-time" class="num" role="timer" aria-label="बचा हुआ समय" style="font-size:32px;font-weight:700;">' + erFocusFmt(st.remain) + '</span>' +
+          '<button class="outline-cyan-btn" type="button" data-focus-min="25">25 मिनट</button>' +
+          '<button class="outline-cyan-btn" type="button" data-focus-min="50">50 मिनट</button>' +
+          '<button class="btn btn-primary" type="button" id="er-focus-toggle" data-focus-toggle="1">' + (st.running ? "⏸️ रोकें" : "▶️ शुरू करें") + '</button>' +
+          '<button class="outline-cyan-btn" type="button" data-focus-reset="1">रीसेट</button></div>' +
+          '<p id="er-focus-msg" aria-live="polite" style="margin:8px 0 0;">' + (st.done ? "🎉 समय पूरा! अब 5 मिनट आराम करो, फिर अगला round शुरू करो।" : "") + '</p>' +
+          '<p id="er-focus-today" style="margin:4px 0 0;color:var(--muted);">' + (today.sessions ? ("आज ध्यान: " + Math.floor(today.sec / 60) + " मिनट · " + today.sessions + " round पूरे") : "") + '</p></section>';
       }
       function goalHtml() {
         var g = goalLoad();
