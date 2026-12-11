@@ -1618,6 +1618,13 @@
 .tb-home .er-cat-pills::-webkit-scrollbar{display:none}
 .tb-home .er-cat-pill{flex:0 0 auto;min-height:44px;padding:10px 18px;border-radius:999px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-weight:700;font-size:14.5px;cursor:pointer}
 .tb-home .er-cat-pill.active{background:var(--primary);border-color:var(--primary);color:#fff}
+      .er-study{margin-top:8px}
+      .er-study-jumps{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 2px}
+      .er-study-jump{appearance:none;min-height:44px;padding:10px 16px;border-radius:999px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-weight:700;font-size:14.5px;cursor:pointer}
+      .er-study-jump:hover{border-color:var(--primary)}
+      .er-study-jump:focus-visible{outline:3px solid var(--primary);outline-offset:2px}
+      .er-study-group{margin-top:22px;scroll-margin-top:84px}
+      .er-study-group>h3{margin:0 0 2px;font-family:"Tiro Devanagari Hindi","Poppins","Hind",serif;font-size:20px;font-weight:400;color:var(--ink)}
       .er-hub-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-top:14px}
       @media(max-width:1100px){.er-hub-grid{grid-template-columns:repeat(3,1fr)}}
       @media(max-width:620px){.er-hub-grid{grid-template-columns:repeat(2,1fr)}}
@@ -7526,6 +7533,23 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
           }).join("") +
           "</div></section>";
       }
+      /* मेरी पढ़ाई (12 Dec 2026): homepage card 3 samoohon mein.
+         Jo samooh khaali ho (naye user ke paas pragati/galti/
+         bookmark nahi) woh samooh aur uska chip dono nahi dikhte —
+         khaali heading ya bekaar button nahi. */
+      function erStudyHtml(groups) {
+        var live = groups.filter(function (g) { return g[2] && g[2].trim(); });
+        if (!live.length) return "";
+        return '<section class="er-study" data-home-extra aria-label="मेरी पढ़ाई">' +
+          '<div class="er-sec-head"><h2>मेरी पढ़ाई</h2></div>' +
+          '<nav class="er-study-jumps" aria-label="मेरी पढ़ाई के भाग">' +
+          live.map(function (g) {
+            return '<button class="er-study-jump" type="button" data-er-study-jump="' + g[0] + '">' + g[1] + "</button>";
+          }).join("") + "</nav>" +
+          live.map(function (g) {
+            return '<div class="er-study-group" id="' + g[0] + '"><h3>' + g[1] + "</h3>" + g[2] + "</div>";
+          }).join("") + "</section>";
+      }
       function applyHomeSearch() {
         var input = document.getElementById("header-search");
         var clearBtn = document.getElementById("header-search-clear");
@@ -7964,6 +7988,12 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
           return;
         }
         if (t.closest("[data-er-allpapers]")) { goHomeThen("all-papers"); return; }
+        var esj = t.closest("[data-er-study-jump]");
+        if (esj) {
+          var _el = document.getElementById(esj.getAttribute("data-er-study-jump") || "");
+          if (_el) { try { _el.scrollIntoView({ block: "start", behavior: "smooth" }); } catch (err) { _el.scrollIntoView(); } }
+          return;
+        }
         if (t.closest("[data-pyq-analysis]")) { renderPyqAnalysis(); return; }
         if (t.closest("[data-pyq-bank]")) { renderPyqBank(); return; }
         var ers = t.closest("[data-er-sec]");
@@ -8800,16 +8830,11 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
           '<div id="test-sections"></div>' +
           '<div class="no-results" id="no-results" hidden><b>कोई टेस्ट नहीं मिला</b><button class="btn btn-ghost btn-sm" id="no-results-clear" type="button">खोज साफ़ करें</button></div>' +
           erPopularHtml +
-          (openExamKey ? "" : goalHtml()) +
-          (openExamKey ? "" : focusHtml()) +
-          (openExamKey ? "" : weeklyHtml()) +
-          (openExamKey ? "" : customCardHtml()) +
-          (openExamKey ? "" : syllabusCardHtml()) +
-          (openExamKey ? "" : notesCardHtml()) +
-          (openExamKey ? "" : practiceHubHtml()) +
-          (openExamKey ? "" : dailyQuizHtml()) +
-          (openExamKey ? "" : mistakesHtml()) +
-          (openExamKey ? "" : bookmarksHtml()) +
+          (openExamKey ? "" : erStudyHtml([
+            ["er-study-today", "आज और लक्ष्य", goalHtml() + focusHtml() + dailyQuizHtml()],
+            ["er-study-progress", "प्रगति और दोहराव", weeklyHtml() + mistakesHtml() + bookmarksHtml()],
+            ["er-study-practice", "अपना अभ्यास बनाओ", customCardHtml() + syllabusCardHtml() + notesCardHtml() + practiceHubHtml()]
+          ])) +
           erHowHtml +
           erWhyHtml +
           erFaqHtml +
