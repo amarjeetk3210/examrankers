@@ -3127,7 +3127,7 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
          pehle ka data leak nahi hota. */
       var ER_PERSONAL_KEYS = ["test-book-attempts-v1", "test-book-progress-v1",
         "erBookmarks", "erMistakes", "erGoal", "erFocus", "erDaily",
-        "erNightMode", "erQFont", "erCustomCfg"];
+        "erNightMode", "erQFont", "erCustomCfg", "erSyllabus"];
       /* Pragati ki prati (11 Dec 2026): saari pragati sirf isi browser
          me hai — ek file me sahej lo, dusre device par wapas la lo.
          Profile/email prati me nahi jata. */
@@ -4261,6 +4261,7 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
           (openExamKey ? "" : focusHtml()) +
           (openExamKey ? "" : weeklyHtml()) +
           (openExamKey ? "" : customCardHtml()) +
+          (openExamKey ? "" : syllabusCardHtml()) +
           (openExamKey ? "" : dailyQuizHtml()) +
           (openExamKey ? "" : mistakesHtml()) +
           (openExamKey ? "" : bookmarksHtml()) +
@@ -6599,6 +6600,15 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
         var co = t.closest("[data-custom-open]");
         if (co && !co.disabled) { renderCustomBuilder(); return; }
         if (t.closest("[data-custom-back]")) { renderHome(); return; }
+        var syo = t.closest("[data-syllabus-open]");
+        if (syo && !syo.disabled) { renderSyllabus(); return; }
+        if (t.closest("[data-syl-back]")) { renderHome(); return; }
+        var syf = t.closest("[data-syl-filter]");
+        if (syf) { erSylView.filter = +syf.getAttribute("data-syl-filter"); renderSyllabus(true); return; }
+        var syc = t.closest("[data-syl-cycle]");
+        if (syc && !syc.disabled) { sylCycle(syc.getAttribute("data-syl-cycle"), syc.getAttribute("data-syl-ch")); return; }
+        var syt = t.closest("[data-syl-test]");
+        if (syt && !syt.disabled) { sylStartTest(syt.getAttribute("data-syl-test"), syt.getAttribute("data-syl-ch")); return; }
         var dq = t.closest("[data-daily]");
         if (dq && !dq.disabled) { if (erLoggedIn) enterFullScreenAuto(); startDailyQuiz(); return; }
         var bf = t.closest("[data-bm-flash]");
@@ -9535,6 +9545,223 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
           });
         }
         next();
+      }
+      /* अध्याय-वार पढ़ाई प्रगति (11 Dec 2026): हर अध्याय की स्थिति
+         खुद निशान करो — बाकी / चल रहा है / हो गया / दोहराना है।
+         अध्याय वही हैं जो साइट के टेस्टों में सच में हैं; प्रगति
+         सिर्फ़ अपने निशानों से बनती है। */
+      var ER_SYLLABUS = 1;
+      var ER_SYL_STATES = ["बाकी है", "चल रहा है", "हो गया", "दोहराना है"];
+      var erSylView = { subject: "", filter: -1, q: "" };
+      function sylLoad() {
+        try {
+          var s = JSON.parse(localStorage.getItem("erSyllabus") || "null");
+          if (s && typeof s === "object") return s;
+        } catch (e) {}
+        return {};
+      }
+      function sylSave(map) {
+        try { localStorage.setItem("erSyllabus", JSON.stringify(map)); } catch (e) {}
+      }
+      function sylKey(subject, chapter) { return subject + "||" + chapter; }
+      function sylState(map, subject, chapter) {
+        var e = map[sylKey(subject, chapter)];
+        return e && e.s >= 0 && e.s <= 3 ? e.s : 0;
+      }
+      function sylAllChapters() {
+        var out = [];
+        customSubjectList().forEach(function (s) {
+          customChapterList(s.name).forEach(function (ch) {
+            out.push({ subject: s.name, chapter: ch.name,
+              tests: ch.tests, qs: ch.qs });
+          });
+        });
+        return out;
+      }
+      function sylSummary() {
+        var map = sylLoad(), all = sylAllChapters();
+        var done = 0, doing = 0, revise = 0;
+        all.forEach(function (c) {
+          var st = sylState(map, c.subject, c.chapter);
+          if (st === 2) done++; else if (st === 1) doing++;
+          else if (st === 3) revise++;
+        });
+        return { total: all.length, done: done, doing: doing,
+          revise: revise, left: all.length - done - doing - revise,
+          pct: all.length ? Math.round(done * 100 / all.length) : 0 };
+      }
+      function sylBar(pct) {
+        return '<div style="height:10px;border-radius:99px;background:var(--line);' +
+          'overflow:hidden;margin:8px 0" role="progressbar" aria-valuenow="' + pct +
+          '" aria-valuemin="0" aria-valuemax="100" aria-label="प्रगति ' + pct + '%">' +
+          '<div style="height:100%;width:' + pct + '%;background:var(--accent,#2563eb);' +
+          'border-radius:99px"></div></div>';
+      }
+      function syllabusCardHtml() {
+        if (!CATEGORIES.length || !customSubjectList().length) return "";
+        var s = sylSummary();
+        var line = (s.done || s.doing || s.revise)
+          ? '<p><b><span class="num">' + s.pct + '%</span> हो गया</b> · ' +
+            '<span class="num">' + s.done + '</span> अध्याय पूरे · ' +
+            '<span class="num">' + s.doing + '</span> चल रहे · ' +
+            '<span class="num">' + s.revise + '</span> दोहराने हैं</p>' + sylBar(s.pct)
+          : '<p>हर अध्याय पर निशान करो — क्या बाकी है, क्या हो गया, क्या दोहराना है।</p>';
+        return '<section class="tb-card" id="er-syllabus-card" aria-label="अध्याय-वार पढ़ाई प्रगति">' +
+          '<h2>अध्याय-वार पढ़ाई प्रगति</h2>' + line +
+          '<p><button class="btn btn-primary" type="button" data-syllabus-open>प्रगति देखो</button></p>' +
+          '</section>';
+      }
+      function sylRowHtml(map, c, now) {
+        var st = sylState(map, c.subject, c.chapter);
+        var e = map[sylKey(c.subject, c.chapter)];
+        var due = st === 2 && e && e.t && (now - e.t > 7 * 24 * 3600 * 1000);
+        var colors = ["", "#b45309", "#15803d", "#b91c1c"];
+        return '<div class="er-syl-row" style="display:flex;flex-wrap:wrap;gap:8px;' +
+          'align-items:center;justify-content:space-between;padding:12px 0;' +
+          'border-bottom:1px solid var(--line)">' +
+          '<div style="flex:1 1 220px;min-width:0"><b>' + esc(c.chapter) + '</b>' +
+          (due ? ' <span style="color:#b91c1c;font-weight:700">· दोहराव का समय</span>' : '') +
+          '<br><span class="num">' + c.tests + '</span> टेस्ट · <span class="num">' +
+          c.qs + '</span> सवाल</div>' +
+          '<div style="display:flex;gap:8px;flex-wrap:wrap">' +
+          '<button type="button" class="btn btn-ghost" data-syl-cycle="' +
+          esc(c.subject).replace(/"/g, "&quot;") + '" data-syl-ch="' +
+          esc(c.chapter).replace(/"/g, "&quot;") + '" aria-label="' +
+          esc(c.chapter).replace(/"/g, "&quot;") + ' की स्थिति बदलो, अभी ' +
+          ER_SYL_STATES[st] + '"' +
+          (colors[st] ? ' style="color:' + colors[st] + ';font-weight:700"' : '') +
+          '>' + ER_SYL_STATES[st] + '</button>' +
+          '<button type="button" class="btn btn-ghost" data-syl-test="' +
+          esc(c.subject).replace(/"/g, "&quot;") + '" data-syl-ch="' +
+          esc(c.chapter).replace(/"/g, "&quot;") + '">टेस्ट बनाओ</button>' +
+          '</div></div>';
+      }
+      function renderSyllabus(keepScroll) {
+        if (!erRequireLogin(function () { renderSyllabus(); })) return;
+        clearLastResult();
+        setPlayerMode(false);
+        setInstrMode(false);
+        var y = keepScroll ? window.scrollY : 0;
+        var subjects = customSubjectList();
+        if (!subjects.length) { renderHome(); return; }
+        if (!erSylView.subject ||
+            !subjects.some(function (s) { return s.name === erSylView.subject; })) {
+          erSylView.subject = subjects[0].name;
+        }
+        var map = sylLoad(), now = Date.now();
+        var sum = sylSummary();
+        var all = sylAllChapters();
+        var queue = all.filter(function (c) {
+          var st = sylState(map, c.subject, c.chapter);
+          var e = map[sylKey(c.subject, c.chapter)];
+          return st === 3 || (st === 2 && e && e.t &&
+            now - e.t > 7 * 24 * 3600 * 1000);
+        });
+        var subjChapters = customChapterList(erSylView.subject).map(function (ch) {
+          return { subject: erSylView.subject, chapter: ch.name,
+            tests: ch.tests, qs: ch.qs };
+        });
+        var subjDone = subjChapters.filter(function (c) {
+          return sylState(map, c.subject, c.chapter) === 2;
+        }).length;
+        var subjPct = subjChapters.length
+          ? Math.round(subjDone * 100 / subjChapters.length) : 0;
+        var q = erSylView.q.trim().toLowerCase();
+        var shown = subjChapters.filter(function (c) {
+          if (erSylView.filter >= 0 &&
+              sylState(map, c.subject, c.chapter) !== erSylView.filter) return false;
+          if (q && c.chapter.toLowerCase().indexOf(q) === -1) return false;
+          return true;
+        });
+        var subjHtml = '<label style="display:block;margin:14px 0 6px;font-weight:700">विषय चुनो</label>' +
+          '<select id="er-syl-subject" aria-label="विषय चुनो" style="width:100%;max-width:560px;' +
+          'min-height:48px;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;' +
+          'background:var(--surface);color:var(--ink);font:inherit">' +
+          subjects.map(function (s) {
+            return '<option value="' + esc(s.name).replace(/"/g, "&quot;") + '"' +
+              (s.name === erSylView.subject ? " selected" : "") + '>' +
+              esc(s.name) + '</option>';
+          }).join("") + '</select>';
+        var filterHtml = '<div class="er-cat-pills" role="group" aria-label="स्थिति से छाँटो" style="margin-top:14px">' +
+          [[-1, "सभी"], [0, "बाकी है"], [1, "चल रहा है"], [2, "हो गया"], [3, "दोहराना है"]]
+            .map(function (f) {
+              return '<button type="button" class="er-cat-pill' +
+                (erSylView.filter === f[0] ? " active" : "") +
+                '" data-syl-filter="' + f[0] + '" aria-pressed="' +
+                (erSylView.filter === f[0] ? "true" : "false") + '">' + f[1] + '</button>';
+            }).join("") + '</div>';
+        var queueHtml = queue.length
+          ? '<section class="tb-card" aria-label="दोहराव की कतार" style="margin-bottom:16px">' +
+            '<h2>दोहराव की कतार</h2><p><span class="num">' + queue.length +
+            '</span> अध्याय दोहराने हैं।</p>' +
+            queue.slice(0, 20).map(function (c) {
+              return '<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;' +
+                'justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line)">' +
+                '<div style="flex:1 1 220px;min-width:0"><b>' + esc(c.chapter) + '</b><br>' +
+                esc(c.subject) + '</div>' +
+                '<button type="button" class="btn btn-ghost" data-syl-test="' +
+                esc(c.subject).replace(/"/g, "&quot;") + '" data-syl-ch="' +
+                esc(c.chapter).replace(/"/g, "&quot;") + '">टेस्ट बनाओ</button></div>';
+            }).join("") + '</section>'
+          : "";
+        app.innerHTML =
+          '<div class="wrap" style="max-width:760px;margin:0 auto;padding:16px">' +
+          '<p><button class="btn btn-ghost" type="button" data-syl-back>← वापस जाएँ</button></p>' +
+          queueHtml +
+          '<section class="tb-card" aria-label="अध्याय-वार पढ़ाई प्रगति">' +
+          '<h2>अध्याय-वार पढ़ाई प्रगति</h2>' +
+          '<p>कुल <b><span class="num">' + sum.pct + '%</span> हो गया</b> · ' +
+          '<span class="num">' + sum.done + ' / ' + sum.total + '</span> अध्याय · ' +
+          '<span class="num">' + sum.doing + '</span> चल रहे · ' +
+          '<span class="num">' + sum.revise + '</span> दोहराने हैं · ' +
+          '<span class="num">' + sum.left + '</span> बाकी</p>' +
+          sylBar(sum.pct) +
+          subjHtml +
+          '<p style="margin-top:12px"><b>' + esc(erSylView.subject) + '</b> — ' +
+          '<span class="num">' + subjPct + '%</span> हो गया (<span class="num">' +
+          subjDone + ' / ' + subjChapters.length + '</span> अध्याय)</p>' +
+          sylBar(subjPct) +
+          '<label style="display:block;margin:14px 0 6px;font-weight:700">अध्याय खोजो</label>' +
+          '<input id="er-syl-search" type="search" value="' +
+          esc(erSylView.q).replace(/"/g, "&quot;") +
+          '" placeholder="अध्याय का नाम लिखो" aria-label="अध्याय खोजो" ' +
+          'style="width:100%;max-width:560px;min-height:48px;padding:10px 12px;' +
+          'border:1.5px solid var(--line);border-radius:12px;background:var(--surface);' +
+          'color:var(--ink);font:inherit">' +
+          filterHtml +
+          '<p style="margin-top:10px">स्थिति वाले बटन को दबाओ — बाकी है → चल रहा है → हो गया → दोहराना है।</p>' +
+          (shown.length
+            ? shown.map(function (c) { return sylRowHtml(map, c, now); }).join("")
+            : '<p><b>कोई अध्याय नहीं मिला</b> — खोज या छँटाई बदलकर देखो।</p>') +
+          '</section></div>';
+        window.scrollTo(0, y);
+        var sel = document.getElementById("er-syl-subject");
+        if (sel) sel.addEventListener("change", function () {
+          erSylView.subject = sel.value; erSylView.q = ""; renderSyllabus();
+        });
+        var inp = document.getElementById("er-syl-search");
+        if (inp) inp.addEventListener("input", function () {
+          erSylView.q = inp.value;
+          var pos = inp.selectionStart;
+          renderSyllabus(true);
+          var again = document.getElementById("er-syl-search");
+          if (again) { again.focus(); try { again.setSelectionRange(pos, pos); } catch (e) {} }
+        });
+      }
+      function sylCycle(subject, chapter) {
+        var map = sylLoad();
+        var next = (sylState(map, subject, chapter) + 1) % 4;
+        if (next === 0) delete map[sylKey(subject, chapter)];
+        else map[sylKey(subject, chapter)] = { s: next, t: Date.now() };
+        sylSave(map);
+        renderSyllabus(true);
+      }
+      function sylStartTest(subject, chapter) {
+        var cfg = customCfgLoad();
+        cfg.src = "subject"; cfg.subject = subject; cfg.chapter = chapter;
+        erCustomError = "";
+        customCfgSave();
+        renderCustomBuilder();
       }
       function renderResult(r, t) {
         saveLastResult(r);
