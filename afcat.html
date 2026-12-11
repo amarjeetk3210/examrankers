@@ -5528,6 +5528,63 @@ html{scroll-behavior:auto}
           '<p class="yct-note">' + note +
           " ये आंकड़े आपके ही इस attempt से बने हैं।</p></section>";
       }
+      /* allnone (11 Dec 2026): 'sabhi / koi nahi' vikalp wale
+         sawalon par sateekta banam baaki — apne attempt se. */
+      var ER_ALLNONE = 1;
+      function allNoneHtml(r, t) {
+        if (!r || !t || !Array.isArray(t.questions) || !Array.isArray(r.answers)) return "";
+        function isAN(o) {
+          var s = String(o == null ? "" : o).replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim().toLowerCase();
+          return /(उपरोक्त|उपर्युक्त)\s*(सभी|दोनों)|इनमें से कोई( भी)? नहीं|कोई भी नहीं|all of the above|none of (the above|these|them)/.test(s);
+        }
+        var aTotal = 0, aAtt = 0, aRight = 0, choseAN = 0, anCorrect = 0;
+        var restAtt = 0, restRight = 0, attempted = 0;
+        t.questions.forEach(function (q, i) {
+          if (!q || q.del) return;
+          var opts = Array.isArray(q.o) ? q.o : [];
+          var anIdx = -1;
+          opts.forEach(function (o, j) { if (anIdx < 0 && isAN(o)) anIdx = j; });
+          var a = r.answers[i];
+          var att = typeof a === "number" && a >= 0;
+          if (att) attempted++;
+          if (anIdx >= 0) {
+            aTotal++;
+            if (q.a === anIdx) anCorrect++;
+            if (att) {
+              aAtt++;
+              if (a === anIdx) choseAN++;
+              if (a === q.a) aRight++;
+            }
+          } else if (att) {
+            restAtt++; if (a === q.a) restRight++;
+          }
+        });
+        if (aTotal < 4 || attempted < 10 || !aAtt) return "";
+        var aAcc = Math.round(aRight / aAtt * 100);
+        var restAcc = restAtt ? Math.round(restRight / restAtt * 100) : 0;
+        var aSkip = aTotal - aAtt;
+        var note;
+        if (restAtt && aAcc <= restAcc - 15) {
+          note = "ऐसे सवालों पर सटीकता बाक़ी सवालों से साफ़ कम है — ‘सभी’ या ‘कोई नहीं’ चुनने से पहले हर विकल्प को अलग-अलग सही या गलत ठहराएँ, एक भी विकल्प उल्टा निकला तो जवाब पलट जाता है।";
+        } else if (aSkip >= 2 && aSkip * 2 >= aTotal) {
+          note = "ऐसे सवाल आधे या उससे ज़्यादा छूट गए — पहले एक पक्का सही और एक पक्का गलत विकल्प खोजें, उसी से ‘सभी / कोई नहीं’ का फ़ैसला आसान हो जाता है।";
+        } else {
+          note = "ऐसे सवालों पर पकड़ संतुलित है — ‘सभी / कोई नहीं’ वाले विकल्प में साफ़ झुकाव नहीं दिखा।";
+        }
+        return '<section class="tb-card"><h2>‘सभी / कोई नहीं’ विकल्प वाले सवालों का हिसाब</h2>' +
+          '<div class="half-q"><span style="flex:1">ऐसे सवाल: <span class="num">' +
+          aTotal + '</span> · किए <span class="num">' + aAtt +
+          '</span> · छोड़े <span class="num">' + aSkip + '</span></span></div>' +
+          '<div class="half-q"><span style="flex:1">वहाँ सही <span class="num">' + aRight +
+          '</span> · सटीकता <span class="num">' + aAcc +
+          '%</span>' + (restAtt ? ' · बाक़ी सवालों पर सटीकता <span class="num">' + restAcc + '%</span>' : '') +
+          '</span></div>' +
+          '<div class="half-q"><span style="flex:1">‘सभी / कोई नहीं’ वाला विकल्प आपने चुना <span class="num">' +
+          choseAN + '</span> बार · वह सही जवाब था <span class="num">' + anCorrect +
+          '</span> सवालों में</span></div>' +
+          '<p class="yct-note">' + note +
+          " ये आंकड़े आपके ही इस attempt से बने हैं।</p></section>";
+      }
       function ansChangeHtml(r, t) {
         if (!Array.isArray(r.firstAns) || !Array.isArray(r.changes)) return "";
         var changed = 0, gain = 0, loss = 0, totalChanges = 0;
@@ -8743,6 +8800,7 @@ html{scroll-behavior:auto}
           negStemHtml(r, t) +
           stmtHtml(r, t) +
           calcQHtml(r, t) +
+          allNoneHtml(r, t) +
           confHtml(r, t) +
           halfHtml(r, t) +
           timeSplitHtml(r, t) +
