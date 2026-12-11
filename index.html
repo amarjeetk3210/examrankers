@@ -6017,6 +6017,56 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
           '<p class="yct-note">' + note +
           " ये आंकड़े आपके ही इस attempt से बने हैं।</p></section>";
       }
+      /* orderq (11 Dec 2026): kram me lagane wale sawalon
+         par sateekta banam baaki — apne attempt se. */
+      var ER_ORDERQ = 1;
+      function orderQHtml(r, t) {
+        if (!r || !t || !Array.isArray(t.questions) || !Array.isArray(r.answers)) return "";
+        function clean(s) {
+          return String(s == null ? "" : s).replace(/<[^>]*>/g, " ")
+            .replace(/\s+/g, " ").trim().toLowerCase();
+        }
+        var ORDER = /(सही क्रम|क्रम में लग|कालक्रम|क्रमानुसार|arrange.{0,30}(order|sequence)|chronological|correct order|in order of)/;
+        function isOrder(q) {
+          return ORDER.test(clean(q.q) + " " + clean(q.qEn || ""));
+        }
+        var pTotal = 0, pAtt = 0, pRight = 0;
+        var restAtt = 0, restRight = 0, attempted = 0;
+        t.questions.forEach(function (q, i) {
+          if (!q || q.del) return;
+          var a = r.answers[i];
+          var att = typeof a === "number" && a >= 0;
+          if (att) attempted++;
+          if (isOrder(q)) {
+            pTotal++;
+            if (att) { pAtt++; if (a === q.a) pRight++; }
+          } else if (att) {
+            restAtt++; if (a === q.a) restRight++;
+          }
+        });
+        if (pTotal < 4 || attempted < 10 || !pAtt) return "";
+        var pAcc = Math.round(pRight / pAtt * 100);
+        var restAcc = restAtt ? Math.round(restRight / restAtt * 100) : 0;
+        var pSkip = pTotal - pAtt;
+        var note;
+        if (restAtt && pAcc <= restAcc - 15) {
+          note = "ऐसे सवालों पर सटीकता बाक़ी सवालों से साफ़ कम है — पूरा क्रम एक साथ न बनाएँ, पहले सबसे पहला या सबसे आख़िरी पक्का करें और उससे मेल न खाने वाले विकल्प हटाएँ, फिर बीच का क्रम जाँचें।";
+        } else if (pSkip >= 2 && pSkip * 2 >= pTotal) {
+          note = "ऐसे सवाल आधे या उससे ज़्यादा छूट गए — पूरा क्रम याद न हो तो भी एक सिरे का पक्का ज्ञान विकल्प घटा देता है, पूरी तरह छोड़ने से बेहतर रहता है।";
+        } else {
+          note = "ऐसे सवालों पर पकड़ संतुलित है — क्रम लगाने में साफ़ कमज़ोरी नहीं दिखी।";
+        }
+        return '<section class="tb-card"><h2>क्रम में लगाने वाले सवालों का हिसाब</h2>' +
+          '<div class="half-q"><span style="flex:1">ऐसे सवाल: <span class="num">' +
+          pTotal + '</span> · किए <span class="num">' + pAtt +
+          '</span> · छोड़े <span class="num">' + pSkip + '</span></span></div>' +
+          '<div class="half-q"><span style="flex:1">वहाँ सही <span class="num">' + pRight +
+          '</span> · सटीकता <span class="num">' + pAcc +
+          '%</span>' + (restAtt ? ' · बाक़ी सवालों पर सटीकता <span class="num">' + restAcc + '%</span>' : '') +
+          '</span></div>' +
+          '<p class="yct-note">' + note +
+          " ये आंकड़े आपके ही इस attempt से बने हैं।</p></section>";
+      }
       function ansChangeHtml(r, t) {
         if (!Array.isArray(r.firstAns) || !Array.isArray(r.changes)) return "";
         var changed = 0, gain = 0, loss = 0, totalChanges = 0;
@@ -9237,6 +9287,7 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
           placeQHtml(r, t) +
           abbrQHtml(r, t) +
           matchQHtml(r, t) +
+          orderQHtml(r, t) +
           confHtml(r, t) +
           halfHtml(r, t) +
           timeSplitHtml(r, t) +
