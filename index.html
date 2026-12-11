@@ -184,6 +184,17 @@
       .header-search input::placeholder { color: var(--muted); }
       .search-clear { appearance: none; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: inherit; font-size: 13px; font-weight: 700; border-radius: 99px; padding: 4px 11px; min-height: 32px; cursor: pointer; flex: 0 0 auto; }
       .search-clear:hover { border-color: var(--bad); color: var(--bad); }
+      .er-type-passage { font-size: clamp(18px, 3.4vw, 24px); line-height: 1.9;
+        letter-spacing: .2px; margin: 12px 0; word-break: break-word; }
+      .er-type-passage .ok { color: #1a7f37; }
+      .er-type-passage .bad { color: #fff; background: var(--bad); border-radius: 3px; }
+      .er-type-passage .cur { text-decoration: underline; text-underline-offset: 5px; }
+      .er-type-input { width: 100%; box-sizing: border-box; min-height: 110px;
+        font-size: 19px; line-height: 1.7; padding: 12px; border-radius: 12px;
+        border: 2px solid var(--border, #ccc); background: var(--surface, #fff);
+        color: inherit; resize: vertical; }
+      .er-type-stat { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 10px 0; }
+      .er-type-hist { margin: 8px 0; padding-left: 20px; line-height: 1.7; }
       .er-drill-q { font-size: clamp(30px, 8vw, 46px); font-weight: 900; margin: 14px 0; }
       .er-drill-opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin: 12px 0; }
       .er-drill-opt { min-height: 58px; font-size: 20px; font-weight: 800; }
@@ -3820,6 +3831,253 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
         erDrillQuestion();
         renderDrill();
       }
+      /* टाइपिंग अभ्यास (12 Dec 2026): सारा text यहीं लिखा है,
+         सर्वश्रेष्ठ स्कोर और पिछले प्रयास भी यहीं रहते हैं। */
+      var ER_TYPE = 1;
+      var ER_TYPE_CATS = ["English अनुच्छेद", "English शब्द",
+        "Hindi अनुच्छेद", "संख्या और चिन्ह"];
+      var ER_TYPE_TEXT = {
+        "English अनुच्छेद": [
+          "Regular practice is the simplest way to improve speed and accuracy on the keyboard. Sit straight, keep both hands on the home row and look at the screen instead of the keys. Type each word with care and do not rush in the beginning, because correct habits matter more than a few extra words.",
+          "A good clerk keeps every record clear, complete and easy to find. Dates, names and amounts must be written with full attention, since one small error can create a big problem later. Slow and steady typing with high accuracy is always better than fast typing full of mistakes.",
+          "Every morning the office opens with a list of pending work. Letters are checked, files are arranged and urgent matters are sent to the concerned section. A calm mind and a steady rhythm on the keyboard help the staff finish the day without delay or confusion."],
+        "English शब्द": [
+          "time work people way day man thing woman life child world school state family student group country problem hand part place case week company system program question night point home water room mother area money story fact month lot right study book eye job word business issue side kind head house service friend father power hour game line end member law car city name team minute idea kid body information back parent face others level office door health person art war history party result change morning reason research girl boy moment air teacher force education love human nature light picture town road table farm earth sea river",
+          "quick brown jumps lazy dog bright morning fresh water clean paper strong bridge green field happy student careful worker honest answer simple method public office private letter summer winter spring autumn village market station railway journey ticket window garden flower colour silver golden wooden iron stone glass plastic cotton modern ancient central northern southern eastern western general special regular natural social political economic cultural personal national local final total single double ready easy difficult early late young old new good better best"],
+        "Hindi अनुच्छेद": [
+          "नियमित अभ्यास ही टाइपिंग की गति और शुद्धता बढ़ाने का सबसे सरल उपाय है। सीधे बैठकर दोनों हाथ कुंजीपटल पर रखें और कुंजियों की ओर देखने के बजाय पर्दे की ओर देखें। आरंभ में जल्दबाजी न करें, क्योंकि सही आदत कुछ अतिरिक्त शब्दों से अधिक महत्वपूर्ण होती है।",
+          "अच्छा लिपिक हर अभिलेख को स्पष्ट, पूर्ण और आसानी से मिलने योग्य रखता है। तिथि, नाम और राशि पूरे ध्यान से लिखनी चाहिए, क्योंकि एक छोटी भूल बाद में बड़ी समस्या बना सकती है। शुद्धता के साथ धीमी और स्थिर टाइपिंग, भूलों से भरी तेज़ टाइपिंग से सदैव अच्छी होती है।",
+          "प्रत्येक प्रातः कार्यालय लंबित कार्यों की सूची के साथ खुलता है। पत्रों की जाँच होती है, पत्रावलियाँ व्यवस्थित की जाती हैं और आवश्यक विषय संबंधित अनुभाग को भेजे जाते हैं। शांत मन और कुंजीपटल पर स्थिर लय से कर्मचारी दिन का कार्य बिना विलंब या भ्रम के पूरा कर लेते हैं।"],
+        "संख्या और चिन्ह": [
+          "Date 12-12-2026, Roll No. 4521, Marks 87.5%, Fee Rs. 500, Phone 98765-43210. Total = 1,250 + 750 = 2,000. Time: 10:30 AM to 12:45 PM. Room No. 24, Floor 3, Block B-7. Code: A1-B2-C3-D4. Price @ Rs. 99/- only (offer till 31/12/2026).",
+          "Section 4.2, Page 118-120, Question 35 of 100. Speed 35 WPM = 10,500 KDPH. Ratio 3:4, Average 62.75, Growth +12.5%. Email: test123@example.com, Website: www.example.in. Pin Code 713148, District Code 19, State Code 25. Batch 2026-27, Shift 2, Seat No. 056."]
+      };
+      var erTypeView = { cat: "English अनुच्छेद", dur: 60, idx: 0,
+        running: false, finished: false, text: "", typed: "",
+        startedAt: 0, endsAt: 0, timer: null, saved: false,
+        secs: 0, wpm: 0, raw: 0, acc: 0, correct: 0, wrong: 0, kdph: 0 };
+      function erTypeLoad(key, fallback) {
+        try {
+          var s = JSON.parse(localStorage.getItem(key) || "null");
+          if (s && typeof s === "object") return s;
+        } catch (e) {}
+        return fallback;
+      }
+      function erTypeSave(key, value) {
+        try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) {}
+      }
+      function erTypeTarget() {
+        return erTypeView.cat === "Hindi अनुच्छेद" ? 30 : 35;
+      }
+      function erTypeBuildText() {
+        var list = ER_TYPE_TEXT[erTypeView.cat];
+        var need = Math.max(320, Math.round(erTypeView.dur / 60 * 240));
+        var out = "", i = erTypeView.idx % list.length;
+        while (out.length < need) {
+          if (out) out += " ";
+          out += list[i % list.length];
+          i++;
+        }
+        erTypeView.text = out;
+      }
+      function typingCardHtml() {
+        var hist = erTypeLoad("erTypeHist", []);
+        var line = hist.length
+          ? '<p><b><span class="num">' + hist.length + '</span> अभ्यास पूरे</b>' +
+            ' · पिछली गति <span class="num">' + hist[0].wpm +
+            " WPM</span> · शुद्धता <span class=\"num\">" + hist[0].acc + "%</span></p>"
+          : "<p>English 35 WPM और Hindi 30 WPM के लक्ष्य के साथ गति और शुद्धता का अभ्यास।</p>";
+        return '<section class="tb-card" id="er-type-card" aria-label="टाइपिंग अभ्यास">' +
+          "<h2>टाइपिंग अभ्यास</h2>" + line +
+          '<p><button class="btn btn-primary" type="button" data-type-open>टाइपिंग अभ्यास खोलो</button></p>' +
+          "</section>";
+      }
+      function erTypeChip(group, value, label, active) {
+        return '<button type="button" class="er-sf-chip' + (active ? " active" : "") +
+          '" data-type-chip="' + group + ":" + value + '" aria-pressed="' +
+          (active ? "true" : "false") + '">' + label + "</button>";
+      }
+      function erTypeStats() {
+        var v = erTypeView;
+        var typed = v.typed, correct = 0, i;
+        for (i = 0; i < typed.length; i++)
+          if (typed[i] === v.text[i]) correct++;
+        var mins = Math.max(1, (Date.now() - v.startedAt) / 1000) / 60;
+        if (v.finished && v.secs) mins = v.secs / 60;
+        v.correct = correct;
+        v.wrong = typed.length - correct;
+        v.acc = typed.length ? Math.round(correct * 100 / typed.length) : 100;
+        v.wpm = Math.round((correct / 5) / mins);
+        v.raw = Math.round((typed.length / 5) / mins);
+        v.kdph = Math.round(correct / mins * 60);
+        return v;
+      }
+      function erTypePaint() {
+        var v = erTypeView;
+        var box = document.getElementById("er-type-passage");
+        if (box) {
+          var html = "";
+          for (var i = 0; i < v.text.length; i++) {
+            var cls = i < v.typed.length
+              ? (v.typed[i] === v.text[i] ? "ok" : "bad")
+              : (i === v.typed.length ? "cur" : "");
+            html += '<span class="' + cls + '">' + esc(v.text[i]) + "</span>";
+          }
+          box.innerHTML = html;
+        }
+        erTypeStats();
+        var el = document.getElementById("er-type-live");
+        if (el) el.innerHTML =
+          '<span>गति: <b class="num">' + v.wpm + " WPM</b></span>" +
+          '<span>शुद्धता: <b class="num">' + v.acc + "%</b></span>" +
+          '<span>सही अक्षर: <b class="num">' + v.correct + "</b></span>" +
+          '<span>गलत अक्षर: <b class="num">' + v.wrong + "</b></span>";
+      }
+      function erTypeTimeLeft() {
+        return Math.max(0, Math.ceil((erTypeView.endsAt - Date.now()) / 1000));
+      }
+      function erTypeTimeText(sec) {
+        var m = Math.floor(sec / 60), s = sec % 60;
+        return m + ":" + (s < 10 ? "0" : "") + s;
+      }
+      function erTypeStopTimer() {
+        if (erTypeView.timer) {
+          clearInterval(erTypeView.timer);
+          erTypeView.timer = null;
+        }
+      }
+      function erTypeFinish() {
+        var v = erTypeView;
+        if (!v.running) return;
+        v.running = false;
+        v.finished = true;
+        erTypeStopTimer();
+        v.secs = Math.max(1, Math.min(v.dur,
+          Math.round((Date.now() - v.startedAt) / 1000)));
+        erTypeStats();
+        if (!v.saved && v.typed.length > 0) {
+          v.saved = true;
+          var all = erTypeLoad("erTypeBest", {});
+          var key = v.cat + "|" + v.dur;
+          if (!all[key] || v.wpm > all[key].wpm)
+            all[key] = { wpm: v.wpm, acc: v.acc };
+          erTypeSave("erTypeBest", all);
+          var hist = erTypeLoad("erTypeHist", []);
+          hist.unshift({ cat: v.cat, dur: v.dur, wpm: v.wpm,
+            raw: v.raw, acc: v.acc, kdph: v.kdph });
+          erTypeSave("erTypeHist", hist.slice(0, 20));
+        }
+        renderTyping(true);
+      }
+      function renderTyping(keepScroll) {
+        if (!erRequireLogin(function () { renderTyping(); })) return;
+        clearLastResult();
+        setPlayerMode(false);
+        setInstrMode(false);
+        var y = keepScroll ? window.scrollY : 0;
+        var v = erTypeView;
+        if (!v.text) erTypeBuildText();
+        var all = erTypeLoad("erTypeBest", {});
+        var best = all[v.cat + "|" + v.dur] || null;
+        var hist = erTypeLoad("erTypeHist", []);
+        var head = '<p><button class="btn btn-ghost" type="button" data-type-back>← वापस जाएँ</button></p>' +
+          '<section class="tb-card" aria-label="टाइपिंग अभ्यास">' +
+          "<h2>टाइपिंग अभ्यास</h2>";
+        var body = "";
+        if (v.running) {
+          body = '<div class="er-type-stat">' +
+            "<span>" + esc(v.cat) + "</span>" +
+            '<span>समय: <b class="num" id="er-type-time">' +
+            erTypeTimeText(erTypeTimeLeft()) + "</b></span>" +
+            '<span>लक्ष्य: <b class="num">' + erTypeTarget() + " WPM</b></span></div>" +
+            '<div class="er-type-stat" id="er-type-live"></div>' +
+            '<p class="er-type-passage" id="er-type-passage"></p>' +
+            '<textarea class="er-type-input" id="er-type-input" rows="4" ' +
+            'autocomplete="off" autocorrect="off" autocapitalize="off" ' +
+            'spellcheck="false" aria-label="यहाँ टाइप करो" ' +
+            'placeholder="यहाँ टाइप करो…"></textarea>' +
+            '<p><button class="btn btn-ghost" type="button" data-type-stop>अभ्यास बंद करो</button></p>';
+        } else {
+          var catChips = ER_TYPE_CATS.map(function (c) {
+            return erTypeChip("cat", c, esc(c), v.cat === c);
+          }).join("");
+          var durChips = [[60, "1 मिनट"], [120, "2 मिनट"], [300, "5 मिनट"], [600, "10 मिनट"]]
+            .map(function (d) {
+              return erTypeChip("dur", d[0], d[1], v.dur === d[0]);
+            }).join("");
+          body = (v.finished
+            ? "<p><b>अभ्यास पूरा ✓</b> " +
+              (v.wpm >= erTypeTarget()
+                ? "लक्ष्य पूरा हुआ ✓"
+                : "लक्ष्य से <span class=\"num\">" + (erTypeTarget() - v.wpm) +
+                  " WPM</span> पीछे") + "</p>" +
+              '<div class="er-type-stat">' +
+              '<span>गति: <b class="num">' + v.wpm + " WPM</b></span>" +
+              '<span>कुल गति: <b class="num">' + v.raw + " WPM</b></span>" +
+              '<span>शुद्धता: <b class="num">' + v.acc + "%</b></span>" +
+              '<span>सही अक्षर: <b class="num">' + v.correct + "</b></span>" +
+              '<span>गलत अक्षर: <b class="num">' + v.wrong + "</b></span>" +
+              '<span><b class="num">' + v.kdph + "</b> KDPH</span></div>"
+            : "<p>लक्ष्य: English <span class=\"num\">35 WPM</span> · Hindi " +
+              "<span class=\"num\">30 WPM</span></p>") +
+            (best
+              ? '<p>इस चुनाव में सर्वश्रेष्ठ: <b><span class="num">' + best.wpm +
+                " WPM</span></b> · शुद्धता <span class=\"num\">" + best.acc + "%</span></p>"
+              : "") +
+            '<div class="er-sf-row">' + catChips + "</div>" +
+            '<div class="er-sf-row">' + durChips + "</div>" +
+            '<p class="er-type-passage">' + esc(v.text.slice(0, 420)) + "…</p>" +
+            '<p><button class="btn btn-primary" type="button" data-type-start>' +
+            (v.finished ? "फिर से शुरू करो" : "अभ्यास शुरू करो") + "</button> " +
+            '<button class="btn btn-ghost" type="button" data-type-new>नया अनुच्छेद</button></p>' +
+            (hist.length
+              ? "<h3>पिछले अभ्यास</h3><ul class=\"er-type-hist\">" +
+                hist.slice(0, 5).map(function (h) {
+                  return "<li>" + esc(h.cat) +
+                    ' · <span class="num">' + h.wpm + " WPM</span>" +
+                    ' · शुद्धता <span class="num">' + h.acc + "%</span></li>";
+                }).join("") + "</ul>"
+              : "");
+        }
+        app.innerHTML = '<div class="wrap" style="max-width:980px;margin:0 auto;padding:16px">' +
+          head + body + "</section></div>";
+        window.scrollTo(0, y);
+        if (v.running) {
+          erTypePaint();
+          var input = document.getElementById("er-type-input");
+          if (input) {
+            input.value = v.typed;
+            input.addEventListener("paste", function (e) { e.preventDefault(); });
+            input.addEventListener("input", function () {
+              v.typed = input.value.slice(0, v.text.length);
+              if (input.value !== v.typed) input.value = v.typed;
+              erTypePaint();
+              if (v.typed.length >= v.text.length) erTypeFinish();
+            });
+            input.focus();
+          }
+          erTypeStopTimer();
+          v.timer = setInterval(function () {
+            var left = erTypeTimeLeft();
+            var el = document.getElementById("er-type-time");
+            if (el) el.textContent = erTypeTimeText(left);
+            erTypePaint();
+            if (left <= 0) erTypeFinish();
+          }, 500);
+        }
+      }
+      function erTypeStart() {
+        var v = erTypeView;
+        erTypeBuildText();
+        v.running = true;
+        v.finished = false;
+        v.typed = "";
+        v.saved = false;
+        v.secs = 0;
+        v.startedAt = Date.now();
+        v.endsAt = Date.now() + v.dur * 1000;
+        renderTyping();
+      }
       function applyHomeSearch() {
         var input = document.getElementById("header-search");
         var clearBtn = document.getElementById("header-search-clear");
@@ -3954,7 +4212,7 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
          pehle ka data leak nahi hota. */
       var ER_PERSONAL_KEYS = ["test-book-attempts-v1", "test-book-progress-v1",
         "erBookmarks", "erMistakes", "erGoal", "erFocus", "erDaily",
-        "erNightMode", "erQFont", "erCustomCfg", "erSyllabus", "erPlan", "erNotesDone", "erVocabDone", "erDrillBest", "erDrillHist"];
+        "erNightMode", "erQFont", "erCustomCfg", "erSyllabus", "erPlan", "erNotesDone", "erVocabDone", "erDrillBest", "erDrillHist", "erTypeBest", "erTypeHist"];
       /* Pragati ki prati (11 Dec 2026): saari pragati sirf isi browser
          me hai — ek file me sahej lo, dusre device par wapas la lo.
          Profile/email prati me nahi jata. */
@@ -5099,6 +5357,7 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
           (openExamKey ? "" : notesCardHtml()) +
           (openExamKey ? "" : vocabCardHtml()) +
           (openExamKey ? "" : drillCardHtml()) +
+          (openExamKey ? "" : typingCardHtml()) +
           (openExamKey ? "" : dailyQuizHtml()) +
           (openExamKey ? "" : mistakesHtml()) +
           (openExamKey ? "" : bookmarksHtml()) +
@@ -7637,6 +7896,37 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
             erDrillView[dp[0]] = dp[0] === "dur" ? +dv : dv;
             erDrillView.finished = false;
             renderDrill(true);
+          }
+          return;
+        }
+        var tyo = t.closest("[data-type-open]");
+        if (tyo && !tyo.disabled) { renderTyping(); return; }
+        if (t.closest("[data-type-back]")) {
+          erTypeStopTimer();
+          erTypeView.running = false;
+          renderHome();
+          return;
+        }
+        if (t.closest("[data-type-start]")) { erTypeStart(); return; }
+        if (t.closest("[data-type-stop]")) { erTypeFinish(); return; }
+        if (t.closest("[data-type-new]") && !erTypeView.running) {
+          erTypeView.idx++;
+          erTypeView.finished = false;
+          erTypeView.typed = "";
+          erTypeBuildText();
+          renderTyping(true);
+          return;
+        }
+        var tch = t.closest("[data-type-chip]");
+        if (tch && !erTypeView.running) {
+          var tp = (tch.getAttribute("data-type-chip") || "").split(":");
+          if (tp.length >= 2) {
+            var tv = tp.slice(1).join(":");
+            erTypeView[tp[0]] = tp[0] === "dur" ? +tv : tv;
+            erTypeView.finished = false;
+            erTypeView.typed = "";
+            erTypeBuildText();
+            renderTyping(true);
           }
           return;
         }
