@@ -7094,6 +7094,329 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
         v.byCat[v.q.cat].total++;
         if (ok) v.byCat[v.q.cat].ok++;
       }
+      /* हिंदी व्याकरण अभ्यास (12 Dec 2026): सारे सवाल यहीं लिखे हैं,
+         हर सवाल के साथ हिंदी में व्याख्या भी यहीं है।
+         हर सवाल: [star, sawaal, sahi, galat1, galat2, galat3, vyakhya]
+         star: 0 aasan, 1 madhyam, 2 kathin */
+      var ER_HIN = 1;
+      var ER_HIN_CATS = ["संधि और समास", "पर्यायवाची और विलोम", "मुहावरे और लोकोक्तियाँ", "वाक्य शुद्धि और वर्तनी", "शब्द रचना", "रस, अलंकार और छंद", "मिश्रित"];
+      var ER_HIN_LEVELS = ["आसान", "मध्यम", "कठिन"];
+      var ER_HIN_BANK = {
+              "संधि और समास": [
+                      [0, "'विद्यालय' का संधि-विच्छेद क्या है?", "विद्या + आलय", "विद्य + आलय", "विद्या + लय", "विद + आलय", "विद्यालय = विद्या + आलय, यहाँ दीर्घ संधि है।"],
+                      [0, "'सूर्योदय' में कौन-सी संधि है?", "गुण संधि", "दीर्घ संधि", "यण संधि", "विसर्ग संधि", "सूर्य + उदय = सूर्योदय; अ + उ = ओ होने से गुण संधि है।"],
+                      [0, "'नीलकमल' में कौन-सा समास है?", "कर्मधारय", "द्विगु", "अव्ययीभाव", "द्वंद्व", "नीलकमल अर्थात नीला कमल — विशेषण-विशेष्य होने से कर्मधारय समास है।"],
+                      [0, "'त्रिलोक' में कौन-सा समास है?", "द्विगु", "कर्मधारय", "तत्पुरुष", "बहुव्रीहि", "त्रिलोक अर्थात तीन लोकों का समूह — संख्या पहले होने से द्विगु समास है।"],
+                      [1, "'महोत्सव' का संधि-विच्छेद क्या है?", "महा + उत्सव", "मह + उत्सव", "महा + त्सव", "महो + उत्सव", "महोत्सव = महा + उत्सव; आ + उ = ओ, गुण संधि है।"],
+                      [1, "'दिगंबर' का संधि-विच्छेद क्या है?", "दिक् + अंबर", "दिग + अंबर", "दि + गंबर", "दिक् + बंबर", "दिगंबर = दिक् + अंबर, यहाँ व्यंजन संधि है।"],
+                      [1, "'यथाशक्ति' में कौन-सा समास है?", "अव्ययीभाव", "द्विगु", "कर्मधारय", "द्वंद्व", "यथाशक्ति अर्थात शक्ति के अनुसार — पहला पद अव्यय होने से अव्ययीभाव समास है।"],
+                      [1, "'पीतांबर' में कौन-सा समास है?", "बहुव्रीहि", "कर्मधारय", "तत्पुरुष", "द्विगु", "पीतांबर अर्थात पीले वस्त्र वाला (कृष्ण) — अन्य अर्थ प्रधान होने से बहुव्रीहि समास है।"],
+                      [2, "'अन्वेषण' का संधि-विच्छेद क्या है?", "अनु + एषण", "अन् + वेषण", "अनु + वेषण", "अन + एषण", "अन्वेषण = अनु + एषण; उ का व हो जाने से यण संधि है।"],
+                      [2, "'जगदीश' का संधि-विच्छेद क्या है?", "जगत् + ईश", "जग + दीश", "जगदी + श", "जगत + ईश", "जगदीश = जगत् + ईश, यहाँ व्यंजन संधि है।"],
+                      [2, "'वाग्देवी' का संधि-विच्छेद क्या है?", "वाक् + देवी", "वाग + देवी", "वा + ग्देवी", "वाक + देवी", "वाग्देवी = वाक् + देवी; क् का ग् हो जाने से व्यंजन संधि है।"],
+                      [2, "'चक्रपाणि' में कौन-सा समास है?", "बहुव्रीहि", "कर्मधारय", "द्वंद्व", "अव्ययीभाव", "चक्रपाणि अर्थात चक्र है हाथ में जिसके (विष्णु) — बहुव्रीहि समास है।"]
+              ],
+              "पर्यायवाची और विलोम": [
+                      [0, "'जल' का पर्यायवाची शब्द कौन-सा है?", "नीर", "अनल", "पवन", "भानु", "नीर जल का पर्यायवाची है; अनल आग का और पवन हवा का है।"],
+                      [0, "'सूर्य' का पर्यायवाची शब्द कौन-सा है?", "दिनकर", "शशि", "पंकज", "नीरद", "दिनकर सूर्य का पर्यायवाची है; शशि चंद्रमा का है।"],
+                      [0, "'दिन' का विलोम शब्द क्या है?", "रात", "सुबह", "शाम", "दोपहर", "दिन का विलोम रात है।"],
+                      [0, "'सुख' का विलोम शब्द क्या है?", "दुःख", "आनंद", "हर्ष", "शांति", "सुख का विलोम दुःख है।"],
+                      [1, "'कमल' का पर्यायवाची शब्द कौन-सा है?", "पंकज", "नीरद", "अनल", "भानु", "पंकज कमल का पर्यायवाची है; नीरद बादल का है।"],
+                      [1, "'आग' का पर्यायवाची शब्द कौन-सा है?", "अनल", "नीर", "समीर", "शशि", "अनल आग का पर्यायवाची है; समीर हवा का है।"],
+                      [1, "'उदय' का विलोम शब्द क्या है?", "अस्त", "प्रातः", "संध्या", "प्रकाश", "उदय का विलोम अस्त है।"],
+                      [1, "'नूतन' का विलोम शब्द क्या है?", "पुरातन", "नया", "आधुनिक", "ताज़ा", "नूतन अर्थात नया, इसका विलोम पुरातन है।"],
+                      [2, "'अमृत' का पर्यायवाची शब्द कौन-सा है?", "सुधा", "विष", "गरल", "हलाहल", "सुधा अमृत का पर्यायवाची है; विष, गरल और हलाहल ज़हर के पर्याय हैं।"],
+                      [2, "'चंद्रमा' का पर्यायवाची शब्द कौन-सा है?", "शशि", "भानु", "दिनकर", "पावक", "शशि चंद्रमा का पर्यायवाची है; भानु और दिनकर सूर्य के हैं।"],
+                      [2, "'कृतज्ञ' का विलोम शब्द क्या है?", "कृतघ्न", "उपकारी", "दयालु", "विनम्र", "कृतज्ञ अर्थात उपकार मानने वाला, इसका विलोम कृतघ्न है।"],
+                      [2, "'संकीर्ण' का विलोम शब्द क्या है?", "विस्तीर्ण", "संकुचित", "छोटा", "सीमित", "संकीर्ण अर्थात सँकरा, इसका विलोम विस्तीर्ण है।"]
+              ],
+              "मुहावरे और लोकोक्तियाँ": [
+                      [0, "'आँखों का तारा' मुहावरे का अर्थ क्या है?", "बहुत प्रिय", "बहुत दूर", "आँख का रोग", "तेज़ रोशनी", "आँखों का तारा अर्थात बहुत प्रिय व्यक्ति।"],
+                      [0, "'नौ दो ग्यारह होना' का अर्थ क्या है?", "भाग जाना", "गिनती करना", "हार जाना", "सो जाना", "नौ दो ग्यारह होना अर्थात चुपके से भाग जाना।"],
+                      [0, "'अँगूठा दिखाना' का अर्थ क्या है?", "मना करना", "प्रशंसा करना", "इशारा करना", "स्वागत करना", "अँगूठा दिखाना अर्थात साफ़ मना कर देना।"],
+                      [0, "'पेट में चूहे दौड़ना' का अर्थ क्या है?", "भूख लगना", "पेट दर्द होना", "डर लगना", "थक जाना", "पेट में चूहे दौड़ना अर्थात ज़ोर की भूख लगना।"],
+                      [1, "'ईद का चाँद होना' का अर्थ क्या है?", "बहुत कम दिखाई देना", "त्योहार मनाना", "चाँद देखना", "खुश होना", "ईद का चाँद होना अर्थात बहुत दिनों बाद या कम दिखाई देना।"],
+                      [1, "'ऊँट के मुँह में जीरा' का अर्थ क्या है?", "आवश्यकता से बहुत कम", "बहुत अधिक", "बेकार की चीज़", "महँगी चीज़", "ऊँट के मुँह में जीरा अर्थात ज़रूरत के मुक़ाबले बहुत ही कम।"],
+                      [1, "'घी के दीये जलाना' का अर्थ क्या है?", "खुशी मनाना", "रोशनी करना", "खर्च करना", "पूजा करना", "घी के दीये जलाना अर्थात बहुत खुशी मनाना।"],
+                      [1, "'दाल में काला होना' का अर्थ क्या है?", "संदेह की बात होना", "खाना खराब होना", "दाल जल जाना", "झगड़ा होना", "दाल में काला होना अर्थात कुछ गड़बड़ या संदेह होना।"],
+                      [2, "'अंधे की लकड़ी' का अर्थ क्या है?", "एकमात्र सहारा", "कमज़ोर व्यक्ति", "बेकार वस्तु", "अंधा व्यक्ति", "अंधे की लकड़ी अर्थात एकमात्र सहारा।"],
+                      [2, "'गागर में सागर' का अर्थ क्या है?", "थोड़े में बहुत कहना", "पानी भरना", "समुद्र का वर्णन", "लंबी बात करना", "गागर में सागर अर्थात थोड़े शब्दों में बहुत कुछ कह देना।"],
+                      [2, "'नाच न जाने आँगन टेढ़ा' का अर्थ क्या है?", "अपनी कमी का दोष दूसरों पर डालना", "नाचना न आना", "आँगन खराब होना", "मेहनत न करना", "अपनी अयोग्यता का दोष दूसरों पर डालना ही इस लोकोक्ति का अर्थ है।"],
+                      [2, "'अधजल गगरी छलकत जाए' का अर्थ क्या है?", "अल्प ज्ञान वाला दिखावा करता है", "पानी छलकना", "घड़ा भरना", "ज्ञानी चुप रहता है", "कम ज्ञान वाला व्यक्ति अधिक दिखावा करता है — यही अर्थ है।"]
+              ],
+              "वाक्य शुद्धि और वर्तनी": [
+                      [0, "शुद्ध वर्तनी वाला शब्द कौन-सा है?", "विद्यार्थी", "विद्यार्थि", "विधार्थी", "विद्यारथी", "शुद्ध वर्तनी विद्यार्थी है।"],
+                      [0, "शुद्ध वर्तनी वाला शब्द कौन-सा है?", "उज्ज्वल", "उज्वल", "उज्जवल", "उजज्ज्वल", "शुद्ध वर्तनी उज्ज्वल है।"],
+                      [0, "शुद्ध वाक्य कौन-सा है?", "वह स्कूल जाता है।", "वह स्कूल को जाता है।", "वह स्कूल में जाता है कल।", "वह जाता स्कूल है।", "शुद्ध वाक्य है — वह स्कूल जाता है।"],
+                      [0, "शुद्ध वर्तनी वाला शब्द कौन-सा है?", "आशीर्वाद", "आर्शीवाद", "आशीवाद", "आशिर्वाद", "शुद्ध वर्तनी आशीर्वाद है।"],
+                      [1, "शुद्ध वर्तनी वाला शब्द कौन-सा है?", "कवयित्री", "कवियत्री", "कवयत्री", "कवीयित्री", "शुद्ध वर्तनी कवयित्री है।"],
+                      [1, "शुद्ध वर्तनी वाला शब्द कौन-सा है?", "अंत्याक्षरी", "अंताक्षरी", "अंत्याक्षरि", "अंत्याक्छरी", "शुद्ध वर्तनी अंत्याक्षरी है।"],
+                      [1, "शुद्ध वाक्य कौन-सा है?", "मुझे एक गिलास पानी दीजिए।", "मेरे को एक गिलास पानी दीजिए।", "मुझको एक गिलास पानी को दीजिए।", "मैंको एक गिलास पानी दीजिए।", "शुद्ध वाक्य है — मुझे एक गिलास पानी दीजिए।"],
+                      [1, "शुद्ध वाक्य कौन-सा है?", "लड़कियाँ खेल रही हैं।", "लड़कियाँ खेल रही है।", "लड़कियाँ खेल रहा हैं।", "लड़कियाँ खेल रहे हैं।", "बहुवचन कर्ता के साथ क्रिया भी बहुवचन होगी — लड़कियाँ खेल रही हैं।"],
+                      [2, "शुद्ध वर्तनी वाला शब्द कौन-सा है?", "ज्योत्स्ना", "ज्योत्सना", "ज्योतस्ना", "ज्योत्स्नाँ", "शुद्ध वर्तनी ज्योत्स्ना है।"],
+                      [2, "शुद्ध वर्तनी वाला शब्द कौन-सा है?", "आध्यात्मिक", "अध्यात्मिक", "आध्यातमिक", "आध्यात्मीक", "शुद्ध वर्तनी आध्यात्मिक है।"],
+                      [2, "शुद्ध वाक्य कौन-सा है?", "उसने पुस्तक पढ़ी।", "उसने पुस्तक पढ़ा।", "उसने पुस्तक पढ़े।", "उसने पुस्तक पढ़ता।", "पुस्तक स्त्रीलिंग है, इसलिए क्रिया पढ़ी होगी।"],
+                      [2, "शुद्ध वाक्य कौन-सा है?", "मैंने खाना खाया।", "मैं खाना खाया।", "मेरे ने खाना खाया।", "मैंने खाना खायी।", "सकर्मक क्रिया के भूतकाल में कर्ता के साथ ने लगता है — मैंने खाना खाया।"]
+              ],
+              "शब्द रचना": [
+                      [0, "तत्सम शब्द कौन-सा है?", "अग्नि", "आग", "हाथ", "दूध", "अग्नि तत्सम है; आग, हाथ और दूध तद्भव हैं।"],
+                      [0, "'प्रबल' में उपसर्ग कौन-सा है?", "प्र", "बल", "प्रब", "ल", "प्रबल = प्र + बल, उपसर्ग प्र है।"],
+                      [0, "'बचपन' में प्रत्यय कौन-सा है?", "पन", "बच", "बचप", "न", "बचपन = बच + पन, प्रत्यय पन है।"],
+                      [0, "तद्भव शब्द कौन-सा है?", "हाथ", "हस्त", "अग्नि", "ग्राम", "हाथ तद्भव है, इसका तत्सम हस्त है।"],
+                      [1, "तत्सम शब्द कौन-सा है?", "ग्राम", "गाँव", "खेत", "दूध", "ग्राम तत्सम है; गाँव, खेत और दूध तद्भव हैं।"],
+                      [1, "'अनुकूल' में उपसर्ग कौन-सा है?", "अनु", "कूल", "अन", "ल", "अनुकूल = अनु + कूल, उपसर्ग अनु है।"],
+                      [1, "'सामाजिक' में प्रत्यय कौन-सा है?", "इक", "समाज", "सामा", "क", "सामाजिक = समाज + इक, प्रत्यय इक है।"],
+                      [1, "'दूध' का तत्सम रूप क्या है?", "दुग्ध", "दुध", "दुग्धा", "दूधा", "दूध तद्भव है, इसका तत्सम दुग्ध है।"],
+                      [2, "तत्सम शब्द कौन-सा है?", "क्षेत्र", "खेत", "हाथ", "आग", "क्षेत्र तत्सम है; खेत, हाथ और आग तद्भव हैं।"],
+                      [2, "'पर्यावरण' में उपसर्ग कौन-सा है?", "परि", "आवरण", "पर", "ण", "पर्यावरण = परि + आवरण, उपसर्ग परि है।"],
+                      [2, "'मित्रता' में प्रत्यय कौन-सा है?", "ता", "मित्र", "मित्रत", "आ", "मित्रता = मित्र + ता, प्रत्यय ता है।"],
+                      [2, "विदेशी भाषा से आया शब्द कौन-सा है?", "स्कूल", "अग्नि", "ग्राम", "हस्त", "स्कूल अंग्रेज़ी से आया विदेशज शब्द है; बाकी तत्सम हैं।"]
+              ],
+              "रस, अलंकार और छंद": [
+                      [0, "शृंगार रस का स्थायी भाव क्या है?", "रति", "शोक", "उत्साह", "क्रोध", "शृंगार रस का स्थायी भाव रति है।"],
+                      [0, "वीर रस का स्थायी भाव क्या है?", "उत्साह", "रति", "भय", "हास", "वीर रस का स्थायी भाव उत्साह है।"],
+                      [0, "'चाँद-सा मुख' में कौन-सा अलंकार है?", "उपमा", "रूपक", "यमक", "अतिशयोक्ति", "सा शब्द से तुलना होने पर उपमा अलंकार होता है।"],
+                      [0, "एक ही वर्ण की बार-बार आवृत्ति किस अलंकार में होती है?", "अनुप्रास", "उपमा", "उत्प्रेक्षा", "यमक", "वर्णों की आवृत्ति से अनुप्रास अलंकार बनता है।"],
+                      [1, "करुण रस का स्थायी भाव क्या है?", "शोक", "रति", "उत्साह", "विस्मय", "करुण रस का स्थायी भाव शोक है।"],
+                      [1, "हास्य रस का स्थायी भाव क्या है?", "हास", "क्रोध", "भय", "निर्वेद", "हास्य रस का स्थायी भाव हास है।"],
+                      [1, "'मानो' शब्द से संभावना प्रकट हो तो कौन-सा अलंकार होता है?", "उत्प्रेक्षा", "उपमा", "रूपक", "अनुप्रास", "मानो, मनु, जनु आदि से उत्प्रेक्षा अलंकार होता है।"],
+                      [1, "एक शब्द के दो अलग अर्थ हों तो कौन-सा अलंकार होता है?", "यमक", "श्लेष", "उपमा", "रूपक", "शब्द दोहराया जाए और अर्थ अलग हों तो यमक अलंकार होता है।"],
+                      [2, "शांत रस का स्थायी भाव क्या है?", "निर्वेद", "रति", "शोक", "उत्साह", "शांत रस का स्थायी भाव निर्वेद (वैराग्य) है।"],
+                      [2, "अद्भुत रस का स्थायी भाव क्या है?", "विस्मय", "भय", "क्रोध", "हास", "अद्भुत रस का स्थायी भाव विस्मय है।"],
+                      [2, "बात को बहुत बढ़ा-चढ़ाकर कहना किस अलंकार में होता है?", "अतिशयोक्ति", "उपमा", "अनुप्रास", "यमक", "अतिशयोक्ति में बात बढ़ा-चढ़ाकर कही जाती है।"],
+                      [2, "दोहा छंद में मात्राओं का क्रम क्या होता है?", "पहले-तीसरे चरण में 13, दूसरे-चौथे में 11", "सभी चरणों में 16", "पहले में 11, दूसरे में 13", "सभी चरणों में 24", "दोहा अर्द्धसम मात्रिक छंद है — 13 और 11 मात्राओं का क्रम होता है।"]
+              ]
+      };
+      var erHinView = { cat: "मिश्रित", level: "आसान", dur: 120,
+        running: false, finished: false, q: null, picked: -1, lastKey: "",
+        score: 0, wrong: 0, skipped: 0, byCat: {}, startedAt: 0,
+        endsAt: 0, timer: null, saved: false, secs: 0 };
+      function erHinLoad(key, fallback) {
+        try {
+          var s = JSON.parse(localStorage.getItem(key) || "null");
+          if (s && typeof s === "object") return s;
+        } catch (e) {}
+        return fallback;
+      }
+      function erHinSave(key, value) {
+        try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) {}
+      }
+      function erHinPick(list) {
+        return list[Math.floor(Math.random() * list.length)];
+      }
+      function erHinShuffle(list) {
+        var a = list.slice();
+        for (var i = a.length - 1; i > 0; i--) {
+          var j = Math.floor(Math.random() * (i + 1));
+          var t = a[i]; a[i] = a[j]; a[j] = t;
+        }
+        return a;
+      }
+      function erHinNewQuestion() {
+        var v = erHinView;
+        var cat = v.cat === "मिश्रित"
+          ? erHinPick(ER_HIN_CATS.slice(0, 6)) : v.cat;
+        var lvl = ER_HIN_LEVELS.indexOf(v.level);
+        var pool = ER_HIN_BANK[cat].filter(function (it) {
+          return it[0] === lvl;
+        });
+        var item = erHinPick(pool);
+        var guard = 0;
+        while (pool.length > 1 && cat + "|" + item[1] === v.lastKey &&
+               guard++ < 10) item = erHinPick(pool);
+        v.lastKey = cat + "|" + item[1];
+        var opts = erHinShuffle([item[2], item[3], item[4], item[5]]);
+        v.q = { cat: cat, q: item[1], opts: opts,
+          ans: opts.indexOf(item[2]), why: item[6] };
+        v.picked = -1;
+      }
+      function hinCardHtml() {
+        var hist = erHinLoad("erHinHist", []);
+        var line = hist.length
+          ? '<p><b><span class="num">' + hist.length + '</span> अभ्यास पूरे</b>' +
+            ' · पिछला स्कोर <span class="num">' + hist[0].score +
+            "</span> सही · शुद्धता <span class=\"num\">" + hist[0].acc + "%</span></p>"
+          : "<p>संधि और समास, पर्यायवाची और विलोम, मुहावरे, वाक्य शुद्धि, शब्द रचना, रस और अलंकार — हर सवाल के साथ हिंदी में व्याख्या।</p>";
+        return '<section class="tb-card" id="er-hin-card" aria-label="हिंदी व्याकरण अभ्यास">' +
+          "<h2>हिंदी व्याकरण अभ्यास (Hindi)</h2>" + line +
+          '<p><button class="btn btn-primary" type="button" data-hin-open>हिंदी व्याकरण अभ्यास खोलो</button></p>' +
+          "</section>";
+      }
+      function erHinChip(group, value, label, active) {
+        return '<button type="button" class="er-sf-chip' + (active ? " active" : "") +
+          '" data-hin-chip="' + group + ":" + value + '" aria-pressed="' +
+          (active ? "true" : "false") + '">' + label + "</button>";
+      }
+      function erHinTimeText(sec) {
+        var m = Math.floor(sec / 60), s = sec % 60;
+        return m + ":" + (s < 10 ? "0" : "") + s;
+      }
+      function erHinStopTimer() {
+        if (erHinView.timer) {
+          clearInterval(erHinView.timer);
+          erHinView.timer = null;
+        }
+      }
+      function erHinAnswered() {
+        var v = erHinView;
+        return v.score + v.wrong + v.skipped;
+      }
+      function erHinAcc() {
+        var v = erHinView, done = v.score + v.wrong;
+        return done ? Math.round(v.score * 100 / done) : 0;
+      }
+      function erHinFinish() {
+        var v = erHinView;
+        if (!v.running) return;
+        v.running = false;
+        v.finished = true;
+        erHinStopTimer();
+        v.secs = Math.max(1, Math.round((Date.now() - v.startedAt) / 1000));
+        if (v.dur) v.secs = Math.min(v.dur, v.secs);
+        if (!v.saved && erHinAnswered() > 0) {
+          v.saved = true;
+          var all = erHinLoad("erHinBest", {});
+          var key = v.cat + "|" + v.level + "|" + v.dur;
+          if (!all[key] || v.score > all[key].score)
+            all[key] = { score: v.score, acc: erHinAcc() };
+          erHinSave("erHinBest", all);
+          var hist = erHinLoad("erHinHist", []);
+          hist.unshift({ cat: v.cat, level: v.level, dur: v.dur,
+            score: v.score, wrong: v.wrong, skipped: v.skipped,
+            acc: erHinAcc() });
+          erHinSave("erHinHist", hist.slice(0, 20));
+        }
+        renderHin(true);
+      }
+      function renderHin(keepScroll) {
+        if (!erRequireLogin(function () { renderHin(); })) return;
+        clearLastResult();
+        setPlayerMode(false);
+        setInstrMode(false);
+        var y = keepScroll ? window.scrollY : 0;
+        var v = erHinView;
+        var head = '<p><button class="btn btn-ghost" type="button" data-hin-back>← वापस जाएँ</button></p>' +
+          '<section class="tb-card" aria-label="हिंदी व्याकरण अभ्यास">' +
+          "<h2>हिंदी व्याकरण अभ्यास (Hindi)</h2>";
+        var body = "";
+        if (v.running && v.q) {
+          var left = v.dur
+            ? Math.max(0, Math.ceil((v.endsAt - Date.now()) / 1000)) : 0;
+          var opts = v.q.opts.map(function (o, i) {
+            var cls = "btn btn-ghost er-reason-opt";
+            var mark = "";
+            if (v.picked !== -1 && i === v.q.ans) { cls += " right"; mark = " ✓"; }
+            else if (v.picked === i) { cls += " wrong"; mark = " ✗"; }
+            return '<button type="button" class="' + cls +
+              '" data-hin-opt="' + i + '"' +
+              (v.picked !== -1 ? " disabled" : "") + ">" +
+              esc(o) + mark + "</button>";
+          }).join("");
+          body = '<div class="er-reason-stat">' +
+            "<span>" + esc(v.q.cat) + " · " + esc(v.level) + "</span>" +
+            (v.dur ? '<span>समय: <b class="num" id="er-hin-time">' +
+              erHinTimeText(left) + "</b></span>" : "") +
+            '<span>सही: <b class="num">' + v.score + "</b></span>" +
+            '<span>गलत: <b class="num">' + v.wrong + "</b></span>" +
+            '<span>छोड़े: <b class="num">' + v.skipped + "</b></span></div>" +
+            '<p class="er-reason-q">' + esc(v.q.q) + "</p>" +
+            '<div class="er-reason-opts">' + opts + "</div>" +
+            (v.picked === -1
+              ? '<p><button class="btn btn-ghost" type="button" data-hin-skip>सवाल छोड़ो</button> ' +
+                '<button class="btn btn-ghost" type="button" data-hin-stop>अभ्यास बंद करो</button></p>'
+              : "<p><b>" + (v.picked === v.q.ans
+                  ? "सही जवाब ✓"
+                  : (v.picked === -2 ? "सवाल छोड़ा — सही जवाब ऊपर हरे रंग में है"
+                                     : "गलत — सही जवाब ऊपर हरे रंग में है")) +
+                "</b></p>" +
+                '<div class="er-reason-why"><b>व्याख्या:</b> ' + esc(v.q.why) + "</div>" +
+                '<p><button class="btn btn-primary" type="button" data-hin-next>अगला सवाल</button> ' +
+                '<button class="btn btn-ghost" type="button" data-hin-stop>अभ्यास बंद करो</button></p>');
+        } else {
+          var all = erHinLoad("erHinBest", {});
+          var best = all[v.cat + "|" + v.level + "|" + v.dur] || null;
+          var hist = erHinLoad("erHinHist", []);
+          var catChips = ER_HIN_CATS.map(function (c) {
+            return erHinChip("cat", c, esc(c), v.cat === c);
+          }).join("");
+          var levelChips = ER_HIN_LEVELS.map(function (c) {
+            return erHinChip("level", c, esc(c), v.level === c);
+          }).join("");
+          var durChips = [[60, "1 मिनट"], [120, "2 मिनट"], [300, "5 मिनट"],
+            [0, "बिना समय"]].map(function (d) {
+              return erHinChip("dur", d[0], d[1], v.dur === d[0]);
+            }).join("");
+          var perMin = v.secs
+            ? Math.round(v.score * 600 / v.secs) / 10 : 0;
+          var breakdown = "";
+          if (v.finished) {
+            var rows = Object.keys(v.byCat).map(function (c) {
+              var b = v.byCat[c];
+              return "<li>" + esc(c) + ' — सही <span class="num">' + b.ok +
+                '</span> / कुल <span class="num">' + b.total + "</span></li>";
+            }).join("");
+            if (rows) breakdown = "<h3>विषय के अनुसार</h3>" +
+              '<ul class="er-reason-hist">' + rows + "</ul>";
+          }
+          body = (v.finished
+            ? "<p><b>अभ्यास पूरा ✓</b></p>" +
+              '<div class="er-reason-stat">' +
+              '<span>सही: <b class="num">' + v.score + "</b></span>" +
+              '<span>गलत: <b class="num">' + v.wrong + "</b></span>" +
+              '<span>छोड़े: <b class="num">' + v.skipped + "</b></span>" +
+              '<span>शुद्धता: <b class="num">' + erHinAcc() + "%</b></span>" +
+              '<span>सही प्रति मिनट: <b class="num">' + perMin + "</b></span></div>" +
+              breakdown
+            : "<p>विषय, स्तर और समय चुनकर अभ्यास शुरू करो। हर सवाल के बाद हिंदी में व्याख्या मिलेगी।</p>") +
+            (best
+              ? '<p>इस चुनाव में सर्वश्रेष्ठ: <b><span class="num">' + best.score +
+                " सही</span></b> · शुद्धता <span class=\"num\">" + best.acc + "%</span></p>"
+              : "") +
+            '<div class="er-sf-row">' + catChips + "</div>" +
+            '<div class="er-sf-row">' + levelChips + "</div>" +
+            '<div class="er-sf-row">' + durChips + "</div>" +
+            '<p><button class="btn btn-primary" type="button" data-hin-start>' +
+            (v.finished ? "फिर से शुरू करो" : "अभ्यास शुरू करो") + "</button></p>" +
+            (hist.length
+              ? "<h3>पिछले अभ्यास</h3><ul class=\"er-reason-hist\">" +
+                hist.slice(0, 5).map(function (h) {
+                  return "<li>" + esc(h.cat) + " · " + esc(h.level) +
+                    ' · सही <span class="num">' + h.score + "</span>" +
+                    ' · शुद्धता <span class="num">' + h.acc + "%</span></li>";
+                }).join("") + "</ul>"
+              : "");
+        }
+        app.innerHTML = '<div class="wrap" style="max-width:980px;margin:0 auto;padding:16px">' +
+          head + body + "</section></div>";
+        window.scrollTo(0, y);
+        erHinStopTimer();
+        if (v.running && v.dur) {
+          v.timer = setInterval(function () {
+            var left = Math.max(0,
+              Math.ceil((v.endsAt - Date.now()) / 1000));
+            var el = document.getElementById("er-hin-time");
+            if (el) el.textContent = erHinTimeText(left);
+            if (left <= 0) erHinFinish();
+          }, 500);
+        }
+      }
+      function erHinStart() {
+        var v = erHinView;
+        v.running = true;
+        v.finished = false;
+        v.score = 0; v.wrong = 0; v.skipped = 0; v.byCat = {};
+        v.saved = false; v.secs = 0; v.lastKey = "";
+        v.startedAt = Date.now();
+        v.endsAt = Date.now() + v.dur * 1000;
+        erHinNewQuestion();
+        renderHin();
+      }
+      function erHinRecord(ok) {
+        var v = erHinView;
+        if (!v.byCat[v.q.cat]) v.byCat[v.q.cat] = { ok: 0, total: 0 };
+        v.byCat[v.q.cat].total++;
+        if (ok) v.byCat[v.q.cat].ok++;
+      }
       function applyHomeSearch() {
         var input = document.getElementById("header-search");
         var clearBtn = document.getElementById("header-search-clear");
@@ -7228,7 +7551,7 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
          pehle ka data leak nahi hota. */
       var ER_PERSONAL_KEYS = ["test-book-attempts-v1", "test-book-progress-v1",
         "erBookmarks", "erMistakes", "erGoal", "erFocus", "erDaily",
-        "erNightMode", "erQFont", "erCustomCfg", "erSyllabus", "erPlan", "erNotesDone", "erVocabDone", "erDrillBest", "erDrillHist", "erTypeBest", "erTypeHist", "erReasonBest", "erReasonHist", "erMathBest", "erMathHist", "erGramBest", "erGramHist", "erCompBest", "erCompHist", "erGkBest", "erGkHist", "erSciBest", "erSciHist"];
+        "erNightMode", "erQFont", "erCustomCfg", "erSyllabus", "erPlan", "erNotesDone", "erVocabDone", "erDrillBest", "erDrillHist", "erTypeBest", "erTypeHist", "erReasonBest", "erReasonHist", "erMathBest", "erMathHist", "erGramBest", "erGramHist", "erCompBest", "erCompHist", "erGkBest", "erGkHist", "erSciBest", "erSciHist", "erHinBest", "erHinHist"];
       /* Pragati ki prati (11 Dec 2026): saari pragati sirf isi browser
          me hai — ek file me sahej lo, dusre device par wapas la lo.
          Profile/email prati me nahi jata. */
@@ -8380,6 +8703,7 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
           (openExamKey ? "" : compCardHtml()) +
           (openExamKey ? "" : gkCardHtml()) +
           (openExamKey ? "" : sciCardHtml()) +
+          (openExamKey ? "" : hinCardHtml()) +
           (openExamKey ? "" : dailyQuizHtml()) +
           (openExamKey ? "" : mistakesHtml()) +
           (openExamKey ? "" : bookmarksHtml()) +
@@ -10949,6 +11273,50 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
             erTypeView.typed = "";
             erTypeBuildText();
             renderTyping(true);
+          }
+          return;
+        }
+        var hro = t.closest("[data-hin-open]");
+        if (hro && !hro.disabled) { renderHin(); return; }
+        if (t.closest("[data-hin-back]")) {
+          erHinStopTimer();
+          erHinView.running = false;
+          renderHome();
+          return;
+        }
+        if (t.closest("[data-hin-start]")) { erHinStart(); return; }
+        if (t.closest("[data-hin-stop]")) { erHinFinish(); return; }
+        if (t.closest("[data-hin-next]") && erHinView.running) {
+          erHinNewQuestion();
+          renderHin(true);
+          return;
+        }
+        if (t.closest("[data-hin-skip]") && erHinView.running &&
+            erHinView.picked === -1) {
+          erHinView.picked = -2;
+          erHinView.skipped++;
+          erHinRecord(false);
+          renderHin(true);
+          return;
+        }
+        var hop = t.closest("[data-hin-opt]");
+        if (hop && erHinView.running && erHinView.picked === -1) {
+          var hi = +hop.getAttribute("data-hin-opt");
+          erHinView.picked = hi;
+          if (hi === erHinView.q.ans) erHinView.score++;
+          else erHinView.wrong++;
+          erHinRecord(hi === erHinView.q.ans);
+          renderHin(true);
+          return;
+        }
+        var hch = t.closest("[data-hin-chip]");
+        if (hch && !erHinView.running) {
+          var hp = (hch.getAttribute("data-hin-chip") || "").split(":");
+          if (hp.length >= 2) {
+            var hv = hp.slice(1).join(":");
+            erHinView[hp[0]] = hp[0] === "dur" ? +hv : hv;
+            erHinView.finished = false;
+            renderHin(true);
           }
           return;
         }
