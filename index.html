@@ -11415,6 +11415,12 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
           erQsState.shown = 50;
           qsPaintResults(); return;
         }
+        var qwhere = t.closest("[data-qs-where]");
+        if (qwhere && !qwhere.disabled) {
+          erQsState.where = qwhere.getAttribute("data-qs-where") || "";
+          erQsState.shown = 50;
+          qsPaintResults(); return;
+        }
         var qmine = t.closest("[data-qs-mine]");
         if (qmine && !qmine.disabled) {
           erQsState.mine = qmine.getAttribute("data-qs-mine") || "";
@@ -15631,7 +15637,7 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
          के सभी टेस्टों के सवालों में खोज। सूची assets/qs/<exam>.js से
          सिर्फ़ चुनी परीक्षा की आती है, पेज हल्का रहता है। */
       var ER_QSEARCH = 1;
-      var erQsState = { exam: "cgl", q: "", sec: "", yr: "", sort: "", typ: "", mine: "", loading: {}, failed: {}, shown: 50, seq: 0 };
+      var erQsState = { exam: "cgl", q: "", sec: "", yr: "", sort: "", typ: "", mine: "", where: "", loading: {}, failed: {}, shown: 50, seq: 0 };
       function qsIndex(exam) { return window["__ER_QS_" + exam] || null; }
       function qsLoad(exam, cb) {
         if (qsIndex(exam)) { cb(true); return; }
@@ -15812,7 +15818,8 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
               exam: String(x.exam || "cgl"),
               sec: String(x.sec || ""), yr: String(x.yr || ""),
               typ: String(x.typ || ""),
-              mine: String(x.mine || "") };
+              mine: String(x.mine || ""),
+              where: String(x.where || "") };
           });
         } catch (e) { return []; }
       }
@@ -15823,13 +15830,15 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
         return { q: String(erQsState.q || "").trim().slice(0, 80),
           exam: erQsState.exam, sec: erQsState.sec || "",
           yr: erQsState.yr || "", typ: erQsState.typ || "",
-          mine: erQsState.mine || "" };
+          mine: erQsState.mine || "",
+          where: erQsState.where || "" };
       }
       function qsSameItem(a, b) {
         return a.q === b.q && a.exam === b.exam &&
           a.sec === b.sec && a.yr === b.yr &&
           (a.typ || "") === (b.typ || "") &&
-          (a.mine || "") === (b.mine || "");
+          (a.mine || "") === (b.mine || "") &&
+          (a.where || "") === (b.where || "");
       }
       function qsIsSaved() {
         var cur = qsCurrentItem();
@@ -15874,6 +15883,7 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
         if (x.yr) bits.push(x.yr === "0" ? "बिना साल" : x.yr);
         if (x.typ && qsTypeLabel(x.typ)) bits.push(qsTypeLabel(x.typ));
         if (x.mine && qsMineLabel(x.mine)) bits.push(qsMineLabel(x.mine));
+        if (x.where && qsWhereLabel(x.where)) bits.push(qsWhereLabel(x.where));
         return bits.join(" · ");
       }
       function qsSavedHtml() {
@@ -15922,6 +15932,7 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
         erQsState.yr = x.yr || "";
         erQsState.typ = x.typ || "";
         erQsState.mine = x.mine || "";
+        erQsState.where = x.where || "";
         erQsState.shown = 50;
         erQsState.seq++;
         renderQSearch();
@@ -16017,6 +16028,20 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
         if (s.skipped) out += " · <b>छोड़ा था</b>";
         return out;
       }
+      /* खोज विकल्पों में भी (12 Dec 2026) */
+      var ER_QSOPT = 1;
+      var QS_WHERE = [
+        ["q", "सवाल में मिला"],
+        ["opt", "विकल्प में मिला"]
+      ];
+      function qsWhereLabel(key) {
+        for (var i = 0; i < QS_WHERE.length; i++)
+          if (QS_WHERE[i][0] === key) return QS_WHERE[i][1];
+        return "";
+      }
+      function qsWhereOk(h) {
+        return !erQsState.where || h.where === erQsState.where;
+      }
       function qsResultsHtml() {
         var all = erQsState.exam === "__all";
         var exams = customExamList().filter(function (e) {
@@ -16046,15 +16071,19 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
           if (!idx) return;
           for (var i = 0; i < idx.rows.length; i++) {
             var r = idx.rows[i];
-            var hay = (r[2] + " " + r[3]).toLowerCase(), ok = true;
+            var hayQ = (r[2] + " " + r[3]).toLowerCase();
+            var hay = hayQ + " " + (r[4] || "").toLowerCase(), ok = true;
+            var inQ = true;
             for (var j = 0; j < terms.length; j++) {
               if (hay.indexOf(terms[j]) < 0) { ok = false; break; }
+              if (hayQ.indexOf(terms[j]) < 0) inQ = false;
             }
             if (!ok) continue;
             var dk = r[2] + "|" + r[3];
             if (seen[dk]) continue;
             seen[dk] = 1;
             hits.push({ r: r, idx: idx, exam: e.key,
+              where: inQ ? "q" : "opt",
               sec: qsSecOf(idx.tests[r[0]], r[1]),
               yr: qsYrOf(idx.tests[r[0]]) });
             perExam[e.key] = (perExam[e.key] || 0) + 1;
@@ -16075,22 +16104,33 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
         if (erQsState.typ && !hits.some(function (h) {
           return qsHasType(h, erQsState.typ); })) erQsState.typ = "";
         var mineMaps = qsMineMaps();
+        if (erQsState.where && !hits.some(function (h) {
+          return h.where === erQsState.where; })) erQsState.where = "";
         var secBase = hits.filter(function (h) {
           return (!erQsState.yr || String(h.yr) === erQsState.yr) &&
             qsHasType(h, erQsState.typ) &&
-            qsMineOk(h, erQsState.mine, mineMaps); });
+            qsMineOk(h, erQsState.mine, mineMaps) && qsWhereOk(h); });
         var yrBase = hits.filter(function (h) {
           return (!erQsState.sec || h.sec === erQsState.sec) &&
             qsHasType(h, erQsState.typ) &&
-            qsMineOk(h, erQsState.mine, mineMaps); });
+            qsMineOk(h, erQsState.mine, mineMaps) && qsWhereOk(h); });
         var typBase = hits.filter(function (h) {
           return (!erQsState.sec || h.sec === erQsState.sec) &&
             (!erQsState.yr || String(h.yr) === erQsState.yr) &&
-            qsMineOk(h, erQsState.mine, mineMaps); });
+            qsMineOk(h, erQsState.mine, mineMaps) && qsWhereOk(h); });
         var mineBase = hits.filter(function (h) {
           return (!erQsState.sec || h.sec === erQsState.sec) &&
             (!erQsState.yr || String(h.yr) === erQsState.yr) &&
-            qsHasType(h, erQsState.typ); });
+            qsHasType(h, erQsState.typ) && qsWhereOk(h); });
+        var whereBase = hits.filter(function (h) {
+          return (!erQsState.sec || h.sec === erQsState.sec) &&
+            (!erQsState.yr || String(h.yr) === erQsState.yr) &&
+            qsHasType(h, erQsState.typ) &&
+            qsMineOk(h, erQsState.mine, mineMaps); });
+        var perWhere = {};
+        whereBase.forEach(function (h) {
+          perWhere[h.where] = (perWhere[h.where] || 0) + 1;
+        });
         var perMine = {};
         mineBase.forEach(function (h) {
           var st = qsMineStatus(h, mineMaps);
@@ -16121,7 +16161,7 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
           return (!erQsState.sec || h.sec === erQsState.sec) &&
             (!erQsState.yr || String(h.yr) === erQsState.yr) &&
             qsHasType(h, erQsState.typ) &&
-            qsMineOk(h, erQsState.mine, mineMaps);
+            qsMineOk(h, erQsState.mine, mineMaps) && qsWhereOk(h);
         });
         if (erQsState.sort === "new") {
           view.sort(function (a, b) { return (b.yr || 0) - (a.yr || 0); });
@@ -16148,8 +16188,10 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
             esc(qsTypeLabel(erQsState.typ)) + "</b>" : "") +
           (erQsState.mine ? " — स्थिति: <b>" +
             esc(qsMineLabel(erQsState.mine)) + "</b>" : "") +
+          (erQsState.where ? " — कहाँ मिला: <b>" +
+            esc(qsWhereLabel(erQsState.where)) + "</b>" : "") +
           ((erQsState.sec || erQsState.yr || erQsState.typ ||
-            erQsState.mine)
+            erQsState.mine || erQsState.where)
             ? " (कुल <b class=\"num\">" + erFmt(hits.length) + "</b>)" : "") +
           (view.length > shown.length
             ? " — पहले <b class=\"num\">" + shown.length + "</b> दिख रहे हैं"
@@ -16259,6 +16301,25 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
           html += "<p>इस छँटाई में कोई सवाल नहीं मिला — " +
             "ऊपर से छँटाई बदलकर देखो।</p>";
         }
+        if (perWhere.opt || erQsState.where) {
+          html += '<p style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">' +
+            "<b>कहाँ मिला:</b>" +
+            '<button type="button" class="er-sf-chip' +
+            (!erQsState.where ? " active" : "") +
+            '" data-qs-where="" aria-pressed="' + (!erQsState.where) +
+            '">सभी<small>' + erFmt(whereBase.length) +
+            "</small></button>" +
+            QS_WHERE.filter(function (x) {
+              return perWhere[x[0]] || erQsState.where === x[0];
+            }).map(function (x) {
+              return '<button type="button" class="er-sf-chip' +
+                (erQsState.where === x[0] ? " active" : "") +
+                '" data-qs-where="' + x[0] + '" aria-pressed="' +
+                (erQsState.where === x[0]) + '">' + x[1] +
+                "<small>" + erFmt(perWhere[x[0]] || 0) +
+                "</small></button>";
+            }).join("") + "</p>";
+        }
         if (all) {
           var chips = Object.keys(perExam).map(function (k) {
             return esc(qsExamTitle(k)) + ": <b class=\"num\">" +
@@ -16277,6 +16338,9 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
           return '<div class="er-qs-row" style="padding:12px 0;' +
             'border-bottom:1px solid var(--line)">' +
             "<p style=\"margin:0 0 6px\">" + qText + "</p>" +
+            (h.where === "opt" && r[4]
+              ? "<p style=\"margin:0 0 6px\"><b>विकल्प:</b> " +
+                qsHighlight(r[4], terms) + "</p>" : "") +
             '<p style="margin:0 0 8px">' +
             (all ? "<b>" + esc(qsExamTitle(h.exam)) + "</b> · " : "") +
             "<b>" + esc(cat ? cat.name : testId) +
@@ -16284,6 +16348,7 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
             "</span> · खंड: <b>" + esc(h.sec) + "</b>" +
             (h.yr ? " · साल: <b class=\"num\">" + h.yr + "</b>" : "") +
             qsMineBadges(h, mineMaps) +
+            (h.where === "opt" ? " · <b>विकल्प में मिला</b>" : "") +
             "</p>" +
             '<span style="display:flex;gap:6px;flex-wrap:wrap">' +
             '<button type="button" class="btn btn-primary" data-qs-ans="' +
@@ -16327,7 +16392,7 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
           '<section class="tb-card" aria-label="सवाल खोजो">' +
           "<h2>सवाल खोजो</h2>" +
           "<p>सभी परीक्षा या एक परीक्षा चुनो और शब्द लिखो — सभी टेस्टों के " +
-          "सवालों में खोज होगी, हिंदी या English दोनों में।</p>" +
+          "सवालों और उनके विकल्पों में खोज होगी, हिंदी या English दोनों में।</p>" +
           '<p><label>परीक्षा<br><select id="er-qs-exam" ' +
           'style="max-width:100%;padding:8px">' + opts + "</select></label></p>" +
           '<p><input id="er-qs-input" type="search" value="' +
