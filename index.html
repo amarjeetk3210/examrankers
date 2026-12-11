@@ -5510,6 +5510,7 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
                 '<button class="tool-btn' + ((s.rough && s.rough[i]) ? ' is-on' : '') + '" id="btn-rough" type="button" aria-expanded="' + (!!s.roughOpen) + '" title="इस सवाल के लिए रफ काम / हिसाब लिखें">✏️ रफ काम' + ((s.rough && s.rough[i]) ? ' ✓' : '') + '</button>' +
                 '<button class="tool-btn' + (s.calcOpen ? ' is-on' : '') + '" id="btn-calc" type="button" aria-expanded="' + (!!s.calcOpen) + '" title="अभ्यास के लिए कैलकुलेटर">🧮 कैलकुलेटर</button>' +
                 '<button class="tool-btn' + ((s.hl && s.hl[i] && s.hl[i].length) ? ' is-on' : '') + '" id="btn-highlight" type="button" title="सवाल का कोई हिस्सा select करके यह दबाएँ — वह highlight हो जाएगा। बिना select किए दबाने से इस सवाल के highlight हट जाएँगे">🖍️ हाईलाइट' + ((s.hl && s.hl[i] && s.hl[i].length) ? ' ✓' + s.hl[i].length : '') + '</button>' +
+                '<button class="tool-btn" id="btn-speak" type="button" aria-pressed="false" title="सवाल और विकल्प आवाज़ में सुनें — रोकने के लिए फिर दबाएँ">🔊 सवाल सुनो</button>' +
                 '<button class="tool-btn" id="btn-mark-next" type="button">Mark for Review &amp; Next</button>' +
                 '<button class="tool-text-btn" id="btn-clear" type="button">' + TB_ICONS.cross + 'Clear Response</button>' +
                 '<button class="tool-btn font-btn" id="btn-font-dec" type="button" title="अक्षर छोटा करें" aria-label="अक्षर छोटा करें">A-</button>' +
@@ -5798,6 +5799,9 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
           saveProgress();
           renderQuestion(true);
         });
+        var speakBtn = document.getElementById("btn-speak");
+        if (speakBtn) speakBtn.addEventListener("click", function () { erSpeakToggle(); });
+        erSpeakStop();
         var calcBtn = document.getElementById("btn-calc");
         if (calcBtn) calcBtn.addEventListener("click", function () {
           s.calcOpen = !s.calcOpen;
@@ -6142,6 +6146,39 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
         if (b) { b.classList.toggle("is-on", !!v); b.textContent = v ? "\u2600\uFE0F दिन मोड" : "\uD83C\uDF19 रात मोड"; }
       }
       function nightToggle() { nightApply(nightSet(!nightGet())); }
+      /* Sawal Suno (11 Dec 2026): dikh raha sawal + vikalp browser ki
+         awaaz se sunao — accessibility / sun kar yaad karne ke liye. */
+      function erSpeakStop() {
+        try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) {}
+        var b = document.getElementById("btn-speak");
+        if (b) { b.classList.remove("is-on"); b.textContent = "🔊 सवाल सुनो"; b.setAttribute("aria-pressed", "false"); }
+      }
+      function erSpeakToggle() {
+        var b = document.getElementById("btn-speak");
+        if (!window.speechSynthesis || typeof SpeechSynthesisUtterance === "undefined") {
+          if (b) { b.disabled = true; b.textContent = "🔊 आवाज़ उपलब्ध नहीं"; b.title = "इस browser में आवाज़ (text-to-speech) उपलब्ध नहीं है"; }
+          return;
+        }
+        if (window.speechSynthesis.speaking || window.speechSynthesis.pending) { erSpeakStop(); return; }
+        var parts = [];
+        var qt = document.querySelector(".player-page .q-text");
+        if (qt && qt.textContent.trim()) parts.push(qt.textContent.trim());
+        document.querySelectorAll(".player-page .opt-row .opt-text, .player-page .opt .opt-text").forEach(function (el, idx) {
+          var tx = el.textContent.trim();
+          if (tx) parts.push(String.fromCharCode(65 + idx) + ". " + tx);
+        });
+        if (!parts.length) return;
+        var text = parts.join(". ").replace(/\s+/g, " ").slice(0, 1200);
+        var u = new SpeechSynthesisUtterance(text);
+        u.lang = /[ऀ-ॿ]/.test(text) ? "hi-IN" : "en-IN";
+        u.rate = 0.95;
+        u.onend = erSpeakStop;
+        u.onerror = erSpeakStop;
+        window.speechSynthesis.cancel();
+        window.speechSynthesis.speak(u);
+        if (b) { b.classList.add("is-on"); b.textContent = "⏹️ रोकें"; b.setAttribute("aria-pressed", "true"); }
+      }
+
       function bmKey(t, i) {
         if (t && t.__srcIds && t.__srcIds[i]) return { pid: t.__srcIds[i], qi: (t.__origIdx ? t.__origIdx[i] : i) };
         return { pid: (t && t.__srcId) || (t && t.id) || "", qi: (t && t.__origIdx) ? t.__origIdx[i] : i };
