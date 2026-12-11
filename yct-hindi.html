@@ -2757,8 +2757,10 @@ html{scroll-behavior:smooth}
               var yh = '<a href="#" data-yct-chapter="all" class="active">सभी अध्याय</a>';
               for (var ym = 0; ym < ychs.length; ym++) {
                 var yck = ychs[ym].getAttribute("data-yct-chapter") || "";
-                var ynum = yck.indexOf("-") > 0 ? yck.split("-")[1] : (ym + 1);
-                yh += '<a href="#" data-yct-chapter="' + yck + '">अध्याय ' + ynum + '</a>';
+                var yhead = ychs[ym].querySelector(".yct-chapter-head b");
+                var ylab = yhead ? yhead.textContent.split(":")[0].trim() : "";
+                if (!ylab) ylab = "अध्याय " + (ym + 1);
+                yh += '<a href="#" data-yct-chapter="' + yck + '">' + esc(ylab) + '</a>';
               }
               ycNav.innerHTML = yh;
               ycNav.hidden = false;
@@ -3231,9 +3233,8 @@ html{scroll-behavior:smooth}
                 var chItems = subItems.filter(function (it) { return yctChapterOfId(it.c.id).chapter === ck; });
                 var chQ = 0;
                 chItems.forEach(function (it) { chQ += it.c.questions.length; });
-                var chNum = ck.indexOf("-") > 0 ? ck.split("-")[1] : "1";
                 rows += '<div class="yct-chapter" data-yct-chapter="' + ck + '">' +
-                  '<div class="year-divider yct-chapter-head"><b class="num">अध्याय ' + chNum + ': ' + esc(yctChapterLabel(chItems[0])) + '</b><span>' + chItems.length + ' भाग · ' + chQ + ' सवाल</span></div>';
+                  '<div class="year-divider yct-chapter-head"><b class="num">' + esc(yctChapterLabel(chItems[0])) + '</b><span>' + chItems.length + ' भाग · ' + chQ + ' सवाल</span></div>';
                 chItems.forEach(function (it) { rows += testRowHtml(it, def); });
                 rows += '</div>';
               });
