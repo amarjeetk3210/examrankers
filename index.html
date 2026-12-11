@@ -905,6 +905,8 @@
       .q-timer.low svg { color: var(--bad); }
       .q-timer.warn { color: #b45309; }
       .q-timer.warn svg { color: #b45309; }
+      .er-sec-banner { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; background: #e0f2fe; border: 1px solid #0284c7; color: #075985; border-radius: 10px; padding: 9px 12px; font-weight: 700; font-size: 14.5px; margin-bottom: 14px; }
+      .player-page[data-night="1"] .er-sec-banner { background: #082f49; border-color: #0284c7; color: #bae6fd; }
       .time-warn-banner { display: flex; align-items: center; gap: 10px; background: #fef3c7; border: 1px solid #f59e0b; color: #92400e; border-radius: 10px; padding: 9px 12px; font-weight: 700; font-size: 14.5px; margin-bottom: 14px; }
       .time-warn-banner button { margin-left: auto; background: none; border: 0; font-size: 16px; line-height: 1; cursor: pointer; color: #92400e; padding: 4px 8px; }
       .q-head-meta { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; }
@@ -2520,6 +2522,7 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
           reports: s.reports || {}, elim: s.elim || {}, rough: s.rough || {}, hl: s.hl || {},
           firstAns: (s.firstAns || []).slice(), changes: (s.changes || []).slice(), conf: (s.conf || []).slice(),
           timeLeft: Math.max(0, s.timeLeft), elapsed: s.elapsed || 0,
+          secTimer: !!s.secTimer, secIdx: s.secIdx || 0, secLeft: Math.max(0, s.secLeft || 0),
           total: t.questions.length, updatedAt: Date.now()
         };
         storeProgressMap(map);
@@ -2568,6 +2571,9 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
           view: raw.view === "qpaper" ? "qpaper" : "q",
           filter: ["all", "answered", "not-answered", "marked", "not-visited"].indexOf(raw.filter) >= 0 ? raw.filter : "all",
           timeLeft: timeLeft,
+          secTimer: !!raw.secTimer,
+          secIdx: typeof raw.secIdx === "number" && raw.secIdx > 0 ? Math.floor(raw.secIdx) : 0,
+          secLeft: typeof raw.secLeft === "number" && raw.secLeft > 0 ? Math.floor(raw.secLeft) : 0,
           elapsed: typeof raw.elapsed === "number" && raw.elapsed > 0 ? Math.floor(raw.elapsed) : 0,
           reports: (raw.reports && typeof raw.reports === "object" && !Array.isArray(raw.reports)) ? raw.reports : {},
           elim: (function () {
@@ -4407,6 +4413,9 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
                     ? '<li>सही: <b>+' + marksEach + '</b> · गलत: <b>−' + esc(t.negLabel) + '</b> (प्रैक्टिस में 0) · छोड़ा: <b>0</b></li>'
                     : '<li>सही: <b>+' + marksEach + '</b> · गलत/छोड़ा: <b>0</b></li>') +
                   '<li>समय खत्म होते ही टेस्ट अपने-आप सबमिट होगा।</li>' +
+                  (getSections(t).length >= 2
+                    ? '<li><b>सेक्शन टाइमर मोड</b> में हर सेक्शन को बराबर समय (लगभग <b class="num">' + Math.max(1, Math.round(secTimerPer(t) / 60)) + ' मिनट</b>) मिलेगा — समय खत्म होते ही अगला सेक्शन खुलेगा, वापस नहीं जा सकेंगे।</li>'
+                    : '') +
                   
                   
                   '<li>कीबोर्ड: <b>1–5</b> विकल्प · <b>←</b>/<b>→</b> सवाल · <b>M</b> मार्क · <b>X</b> जवाब हटाएँ</li>' +
@@ -4433,6 +4442,9 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
                       '<button class="mode-card" id="mode-exam" type="button" aria-pressed="true"><b>एग्ज़ाम मोड</b><span>टाइमर + नेगेटिव मार्किंग</span></button>' +
                       '<button class="mode-card" id="mode-practice" type="button" aria-pressed="false"><b>प्रैक्टिस मोड</b><span>हल तुरंत · नेगेटिव नहीं</span></button>' +
                       '<button class="mode-card" id="mode-hall" type="button" aria-pressed="false"><b>एग्ज़ाम हॉल मोड</b><span>टाइमर + नेगेटिव · Pause नहीं</span></button>' +
+                      (getSections(t).length >= 2
+                        ? '<button class="mode-card" id="mode-sectional" type="button" aria-pressed="false"><b>सेक्शन टाइमर मोड</b><span>हर सेक्शन का अलग समय · वापस नहीं</span></button>'
+                        : '') +
                     '</div>' +
                   '</section>') +
 
@@ -4497,16 +4509,18 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
 
         document.getElementById("back-home").addEventListener("click", renderHome);
         document.getElementById("instr-prev").addEventListener("click", renderHome);
-        var me = document.getElementById("mode-exam"), mp = document.getElementById("mode-practice"), mh = document.getElementById("mode-hall");
+        var me = document.getElementById("mode-exam"), mp = document.getElementById("mode-practice"), mh = document.getElementById("mode-hall"), mst = document.getElementById("mode-sectional");
         function pickMode(m) {
           chosenMode = m;
           if (me) me.setAttribute("aria-pressed", m === "exam" ? "true" : "false");
           if (mp) mp.setAttribute("aria-pressed", m === "practice" ? "true" : "false");
           if (mh) mh.setAttribute("aria-pressed", m === "hall" ? "true" : "false");
+          if (mst) mst.setAttribute("aria-pressed", m === "sectional" ? "true" : "false");
         }
         if (me) me.addEventListener("click", function () { pickMode("exam"); });
         if (mp) mp.addEventListener("click", function () { pickMode("practice"); });
         if (mh) mh.addEventListener("click", function () { pickMode("hall"); });
+        if (mst) mst.addEventListener("click", function () { pickMode("sectional"); });
         document.getElementById("begin-test").addEventListener("click", function () { startTest(t, chosenMode, null, chosenLang); });
         document.getElementById("ready-begin").addEventListener("click", function () { startTest(t, chosenMode, null, chosenLang); });
         document.getElementById("declare-check").addEventListener("change", function () {
@@ -6320,7 +6334,8 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
         setPlayerMode(true);
         applyYctTheme(t.theme === "yct" || isYctPage());
         session = {
-          test: t, mode: mode,
+          test: t, mode: mode === "sectional" ? "exam" : mode,
+          secTimer: false, secIdx: 0, secLeft: 0, secPer: 0, secMsg: "",
           current: resume ? resume.current : 0,
           lang: resume ? resume.lang : (t.langLock || lang || "both"),
           answers: resume ? resume.answers.slice() : t.questions.map(function () { return -1; }),
@@ -6343,6 +6358,7 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
           changes: resume && resume.changes ? resume.changes.slice() : t.questions.map(function () { return 0; }),
           conf: resume && resume.conf ? resume.conf.slice() : t.questions.map(function () { return 0; })
         };
+        secTimerInit(session, t, resume, mode);
         saveProgress();
         renderQuestion();
         startTimer();
@@ -6369,6 +6385,12 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
           /* 5 minute bache: ek baar banner dikhao (shabd + rang, sirf rang
              nahi). Sirf lambe test par — kul samay 5 minute se zyada ho.
              Resume par bacha time 5 minute se kam ho to bhi dikhe. */
+          if (session.secTimer) {
+            session.secLeft--;
+            var _sel = document.getElementById("er-sec-left");
+            if (_sel) _sel.textContent = fmtTime(Math.max(0, session.secLeft));
+            if (session.secLeft <= 0) { secTimerAdvance(false); return; }
+          }
           if (!session.warnShown && !session.warnDismissed && session.timeLeft <= 300 && session.timeLeft > 0 && session.test && session.test.minutes * 60 > 300) { session.warnShown = true; renderQuestion(true); }
           if (session.timeLeft <= 0) { finishTest(true); }
           /* har second localStorage likhne se phone par tap atak sakta
@@ -6705,12 +6727,19 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
         }
         if (k === "ArrowRight" || k === "n" || k === "N") {
           e.preventDefault();
-          if (i < t.questions.length - 1) { s.current++; s.view = "q"; renderQuestion(); }
+          var _kSec = secTimerRange(s, t);
+          if (_kSec && i >= _kSec.to) {
+            if (s.secIdx < secTimerSecs(t).length - 1) secTimerAdvance(true);
+            else showSubmitBox();
+          }
+          else if (i < t.questions.length - 1) { s.current++; s.view = "q"; renderQuestion(); }
           else showSubmitBox();
           return;
         }
         if (k === "ArrowLeft" || k === "p" || k === "P") {
           e.preventDefault();
+          var _kSec2 = secTimerRange(s, t);
+          if (_kSec2 && i <= _kSec2.from) return;
           if (i > 0) { s.current--; s.view = "q"; renderQuestion(); }
           return;
         }
@@ -7208,6 +7237,14 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
 
       function renderQuestion(keepScroll) {
         var s = session, t = s.test, i = s.current, q = t.questions[i];
+        if (s.secTimer) {
+          var _stSec = secTimerRange(s, t);
+          if (_stSec) {
+            if (s.current < _stSec.from) s.current = _stSec.from;
+            if (s.current > _stSec.to) s.current = _stSec.to;
+            i = s.current; q = t.questions[i];
+          }
+        }
         var letters = ["A", "B", "C", "D", "E"];
         var practiceLocked = s.mode === "practice" && s.checked[i];
         var scrollY = window.scrollY || 0;
@@ -7410,7 +7447,7 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
         var _bk = bmKey(t, i), _bkOn = bmHas(_bk.pid, _bk.qi);
         var leftHtml;
         if (s.view === "qpaper") {
-          leftHtml = qpaperPlainHtml(t, lang);
+          leftHtml = s.secTimer ? secQpaperHtml(s, t, lang) : qpaperPlainHtml(t, lang);
         } else {
           leftHtml =
             '<div class="q-head-row">' +
@@ -7435,6 +7472,7 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
                 '<button class="tool-text-btn" id="btn-report-test" type="button">' + TB_ICONS.flag + ((s.reports && s.reports[i]) ? 'Reported' : 'Report') + '</button>' +
               '</span>' +
             '</div>' +
+            secTimerBannerHtml(s, t) +
             (s.warnShown && !s.warnDismissed ? '<div class="time-warn-banner" id="time-warn-banner" role="alert">⏰ सिर्फ 5 मिनट बचे हैं — बचे हुए सवाल जल्दी पूरे करें।<button type="button" id="time-warn-close" aria-label="बंद करें">✕</button></div>' : '') +
             (q.del ? '<p class="lang-note">' + delBadge(q) + (q.unv ? '। उत्तर सत्यापित नहीं — कोई अंक नहीं।' : '। निरस्त सवाल — कोई अंक नहीं।') + '</p>' : '') +
             bodyHtml + confPillsHtml(s, i, practiceLocked) + fbHtml +
@@ -7580,17 +7618,23 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
         app.querySelectorAll("[data-sec]").forEach(function (b) {
           b.addEventListener("click", function () {
             var secs = getSections(t), k = parseInt(b.getAttribute("data-sec"), 10) || 0;
+            if (s.secTimer && k !== s.secIdx) return;
             if (secs[k]) { s.current = secs[k].from; s.view = "q"; renderQuestion(); }
           });
         });
         app.querySelectorAll("[data-sec-jump]").forEach(function (b) {
           b.addEventListener("click", function () {
             var secs = getSections(t), k = parseInt(b.getAttribute("data-sec-jump"), 10) || 0;
+            if (s.secTimer && k !== s.secIdx) return;
             if (secs[k]) { s.current = secs[k].from; s.view = "q"; renderQuestion(); }
           });
         });
         var subSecBtn = document.getElementById("btn-submit-section");
-        if (subSecBtn) subSecBtn.addEventListener("click", function () { showSubmitBox(); });
+        if (subSecBtn) subSecBtn.addEventListener("click", function () {
+          var _secs = secTimerSecs(t);
+          if (s.secTimer && _secs && s.secIdx < _secs.length - 1) secTimerAdvance(true);
+          else showSubmitBox();
+        });
 
         app.querySelectorAll("[data-opt]").forEach(function (b) {
           b.addEventListener("click", function () {
@@ -7798,7 +7842,9 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
         var markNextBtn = document.getElementById("btn-mark-next");
         if (markNextBtn) markNextBtn.addEventListener("click", function () {
           s.marked[s.current] = true;
-          if (s.current < t.questions.length - 1) { s.current++; renderQuestion(); }
+          var _mnSec = secTimerRange(s, t);
+          if (_mnSec && s.current >= _mnSec.to && s.secIdx < secTimerSecs(t).length - 1) secTimerAdvance(true);
+          else if (s.current < t.questions.length - 1) { s.current++; renderQuestion(); }
           else renderQuestion(true);
         });
         var clearBtn = document.getElementById("btn-clear");
@@ -7820,10 +7866,17 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
         if (nightBtn) nightBtn.addEventListener("click", function () { nightToggle(); });
         nightApply(nightGet());
         document.getElementById("btn-prev").addEventListener("click", function () {
+          var _pSec = secTimerRange(s, t);
+          if (_pSec && s.current <= _pSec.from) return;
           if (s.current > 0) { s.current--; s.view = "q"; renderQuestion(); }
         });
         document.getElementById("btn-next").addEventListener("click", function () {
-          if (s.current === t.questions.length - 1) { showSubmitBox(); }
+          var _nSec = secTimerRange(s, t);
+          if (_nSec && s.current >= _nSec.to) {
+            if (s.secIdx < secTimerSecs(t).length - 1) secTimerAdvance(true);
+            else showSubmitBox();
+          }
+          else if (s.current === t.questions.length - 1) { showSubmitBox(); }
           else { s.current++; s.view = "q"; renderQuestion(); }
         });
         document.getElementById("btn-qpaper").addEventListener("click", function () {
@@ -9366,6 +9419,7 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
           customChip("mode", "practice", "अभ्यास", cfg.mode === "practice") +
           customChip("mode", "exam", "परीक्षा", cfg.mode === "exam") +
           customChip("mode", "hall", "Exam Hall", cfg.mode === "hall") +
+          customChip("mode", "sectional", "सेक्शन टाइमर", cfg.mode === "sectional") +
           '</div>';
         var langHtml = '<label style="display:block;margin:14px 0 6px;font-weight:700">भाषा</label>' +
           '<div class="er-cat-pills" role="group" aria-label="भाषा चुनो">' +
@@ -9762,6 +9816,82 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
         erCustomError = "";
         customCfgSave();
         renderCustomBuilder();
+      }
+      /* सेक्शन टाइमर मोड (11 Dec 2026): हर सेक्शन का अलग बंधा समय —
+         समय खत्म होते ही सेक्शन बंद, अगला अपने-आप, वापस नहीं,
+         बचा समय आगे नहीं जुड़ता। अंदर mode "exam" ही रहता है। */
+      var ER_SECTIONAL = 1;
+      function secTimerSecs(t) {
+        var secs = getSections(t);
+        return (secs && secs.length >= 2) ? secs : null;
+      }
+      function secTimerPer(t) {
+        var secs = secTimerSecs(t);
+        if (!secs) return 0;
+        return Math.max(60, Math.floor(t.minutes * 60 / secs.length));
+      }
+      function secTimerRange(s, t) {
+        var secs = secTimerSecs(t);
+        if (!secs || !s || !s.secTimer) return null;
+        return secs[Math.max(0, Math.min(s.secIdx || 0, secs.length - 1))];
+      }
+      function secTimerInit(s, t, resume, mode) {
+        if (mode !== "sectional" && !(resume && resume.secTimer)) return;
+        var secs = secTimerSecs(t);
+        if (!secs) return;
+        s.secTimer = true;
+        s.secPer = secTimerPer(t);
+        s.secIdx = (resume && typeof resume.secIdx === "number")
+          ? Math.max(0, Math.min(Math.floor(resume.secIdx), secs.length - 1)) : 0;
+        s.secLeft = (resume && resume.secLeft > 0)
+          ? Math.min(s.secPer, Math.floor(resume.secLeft)) : s.secPer;
+        var sec = secs[s.secIdx];
+        if (s.current < sec.from || s.current > sec.to) s.current = sec.from;
+        s.view = "q";
+      }
+      function secTimerAdvance(manual) {
+        var s = session;
+        if (!s || s.finished || !s.secTimer) return false;
+        var secs = secTimerSecs(s.test);
+        if (!secs) return false;
+        if (s.secIdx >= secs.length - 1) { finishTest(true); return true; }
+        var band = secs[s.secIdx].name;
+        s.secIdx++;
+        s.secLeft = s.secPer;
+        /* बचा समय आगे नहीं जुड़ता — कुल समय भी उतना ही रहता है */
+        s.timeLeft = Math.min(s.timeLeft, s.secPer * (secs.length - s.secIdx));
+        s.current = secs[s.secIdx].from;
+        s.view = "q";
+        s.secMsg = manual ? ("“" + band + "” सेक्शन बंद हो गया।")
+          : ("समय खत्म — “" + band + "” सेक्शन बंद हो गया।");
+        saveProgress();
+        renderQuestion();
+        return true;
+      }
+      function secTimerBannerHtml(s, t) {
+        if (!s.secTimer) return "";
+        var secs = secTimerSecs(t);
+        if (!secs) return "";
+        var sec = secs[s.secIdx] || secs[0];
+        return '<div class="er-sec-banner" id="er-sec-banner" role="status">⏱️ <b>' +
+          esc(sec.name) + '</b><span>सेक्शन <span class="num">' + (s.secIdx + 1) +
+          '/' + secs.length + '</span></span><span>बचा समय <b class="num" id="er-sec-left">' +
+          fmtTime(Math.max(0, s.secLeft || 0)) + '</b></span>' +
+          '<span>समय खत्म होते ही अगला सेक्शन खुलेगा — वापस नहीं जा सकेंगे।</span>' +
+          (s.secMsg ? '<span>' + esc(s.secMsg) + '</span>' : '') + '</div>';
+      }
+      function secQpaperHtml(s, t, lang) {
+        var sec = secTimerRange(s, t);
+        if (!sec) return qpaperPlainHtml(t, lang);
+        var items = "";
+        for (var qi = sec.from; qi <= sec.to && qi < t.questions.length; qi++) {
+          items += '<div class="qpaper-plain-item"><span class="num">Q.' + (qi + 1) +
+            '</span> ' + qStemHtml(t.questions[qi], lang, t) +
+            stemFigHtml(t.questions[qi], lang) + '</div>';
+        }
+        return '<div class="qpaper-plain"><h2>Question Paper — ' + esc(sec.name) +
+          '</h2><p class="lang-note">सेक्शन टाइमर मोड में सिर्फ़ चालू सेक्शन के सवाल दिखते हैं।</p>' +
+          items + '<div class="qpaper-back-row"><button class="cyan-btn" id="qpaper-back" type="button">Back</button></div></div>';
       }
       function renderResult(r, t) {
         saveLastResult(r);
