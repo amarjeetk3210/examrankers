@@ -1099,6 +1099,10 @@
       .player-page[data-night="1"] .rough-box label { color: #cbd5e1; }
       .player-page[data-night="1"] .rough-box textarea { background: #141b28; color: #e2e8f0; border-color: #334155; }
       .player-page[data-night="1"] .rough-clear { background: #1e293b; color: #cbd5e1; border-color: #475569; }
+      /* highlight (11 Dec 2026): CBT highlighter jaisa — sawal ka hissa
+         select karke mark karo, resume par bhi rehta hai */
+      mark.er-hl { background: #fde68a; color: inherit; border-radius: 3px; padding: 0 1px; cursor: pointer; }
+      .player-page[data-night="1"] mark.er-hl { background: #92600a; color: #fff7e0; }
       .player-page[data-night="1"] .elim-btn { background: #1f2937; border-color: #3a4556; color: #9aa7b8; }
       .player-page[data-night="1"] .elim-btn.is-on { background: #3b1d1d; border-color: #7f1d1d; color: #fca5a5; }
       body.yct .elim-btn { border: 1.5px solid #E6E2D8; border-radius: 14px; }
@@ -2237,7 +2241,7 @@ html{scroll-behavior:auto}
           visited: (s.visited || []).slice(), qTimes: (s.qTimes || []).slice(),
           current: s.current, lang: s.lang || "both",
           rating: s.rating || 0, view: s.view || "q", filter: s.filter || "all",
-          reports: s.reports || {}, elim: s.elim || {}, rough: s.rough || {},
+          reports: s.reports || {}, elim: s.elim || {}, rough: s.rough || {}, hl: s.hl || {},
           firstAns: (s.firstAns || []).slice(), changes: (s.changes || []).slice(),
           timeLeft: Math.max(0, s.timeLeft), elapsed: s.elapsed || 0,
           total: t.questions.length, updatedAt: Date.now()
@@ -2310,6 +2314,19 @@ html{scroll-behavior:auto}
               Object.keys(raw.rough).forEach(function (k) {
                 var qi = parseInt(k, 10);
                 if (qi >= 0 && qi < n && typeof raw.rough[k] === "string" && raw.rough[k]) out[qi] = raw.rough[k].slice(0, 4000);
+              });
+            }
+            return out;
+          })(),
+          hl: (function () {
+            var out = {};
+            if (raw.hl && typeof raw.hl === "object" && !Array.isArray(raw.hl)) {
+              Object.keys(raw.hl).forEach(function (k) {
+                var qi = parseInt(k, 10);
+                if (qi >= 0 && qi < n && Array.isArray(raw.hl[k])) {
+                  var arr = raw.hl[k].filter(function (x) { return typeof x === "string" && x && x.length <= 200; }).slice(0, 20);
+                  if (arr.length) out[qi] = arr;
+                }
               });
             }
             return out;
@@ -4306,6 +4323,7 @@ html{scroll-behavior:auto}
           reports: resume && resume.reports ? Object.assign({}, resume.reports) : {},
           elim: resume && resume.elim ? JSON.parse(JSON.stringify(resume.elim)) : {},
           rough: resume && resume.rough ? Object.assign({}, resume.rough) : {}, roughOpen: false,
+          hl: resume && resume.hl ? JSON.parse(JSON.stringify(resume.hl)) : {},
           calcOpen: false, calcDisp: "0", calcAcc: null, calcOp: null, calcFresh: true,
           firstAns: resume && resume.firstAns ? resume.firstAns.slice() : t.questions.map(function () { return -1; }),
           changes: resume && resume.changes ? resume.changes.slice() : t.questions.map(function () { return 0; })
@@ -5305,6 +5323,7 @@ html{scroll-behavior:auto}
                 '<button class="tool-btn' + (_bkOn ? ' is-on' : '') + '" id="btn-bookmark" type="button">' + TB_ICONS.bookmark + (_bkOn ? 'बुकमार्क ✓' : 'बुकमार्क') + '</button>' +
                 '<button class="tool-btn' + ((s.rough && s.rough[i]) ? ' is-on' : '') + '" id="btn-rough" type="button" aria-expanded="' + (!!s.roughOpen) + '" title="इस सवाल के लिए रफ काम / हिसाब लिखें">✏️ रफ काम' + ((s.rough && s.rough[i]) ? ' ✓' : '') + '</button>' +
                 '<button class="tool-btn' + (s.calcOpen ? ' is-on' : '') + '" id="btn-calc" type="button" aria-expanded="' + (!!s.calcOpen) + '" title="अभ्यास के लिए कैलकुलेटर">🧮 कैलकुलेटर</button>' +
+                '<button class="tool-btn' + ((s.hl && s.hl[i] && s.hl[i].length) ? ' is-on' : '') + '" id="btn-highlight" type="button" title="सवाल का कोई हिस्सा select करके यह दबाएँ — वह highlight हो जाएगा। बिना select किए दबाने से इस सवाल के highlight हट जाएँगे">🖍️ हाईलाइट' + ((s.hl && s.hl[i] && s.hl[i].length) ? ' ✓' + s.hl[i].length : '') + '</button>' +
                 '<button class="tool-btn" id="btn-mark-next" type="button">Mark for Review &amp; Next</button>' +
                 '<button class="tool-text-btn" id="btn-clear" type="button">' + TB_ICONS.cross + 'Clear Response</button>' +
                 '<button class="tool-btn font-btn" id="btn-font-dec" type="button" title="अक्षर छोटा करें" aria-label="अक्षर छोटा करें">A-</button>' +
@@ -5531,6 +5550,67 @@ html{scroll-behavior:auto}
           bmToggle(k.pid, k.qi);
           renderQuestion(true);
         });
+        /* highlight: saved snippets ko q-text mein dobara mark karo */
+        (function applyHighlights() {
+          var list = (s.hl && s.hl[s.current]) || [];
+          if (!list.length) return;
+          var paras = document.querySelectorAll(".q-area .q-text");
+          list.forEach(function (snip) {
+            for (var p = 0; p < paras.length; p++) {
+              var walker = document.createTreeWalker(paras[p], NodeFilter.SHOW_TEXT);
+              var node, done = false;
+              while (!done && (node = walker.nextNode())) {
+                if (node.parentNode && node.parentNode.className === "er-hl") continue;
+                var idx = node.nodeValue.indexOf(snip);
+                if (idx < 0) continue;
+                var mid = node.splitText(idx);
+                mid.splitText(snip.length);
+                var mk = document.createElement("mark");
+                mk.className = "er-hl";
+                mk.title = "Highlight hatane ke liye click karein";
+                mid.parentNode.replaceChild(mk, mid);
+                mk.appendChild(mid);
+                done = true;
+              }
+              if (done) break;
+            }
+          });
+          document.querySelectorAll(".q-area mark.er-hl").forEach(function (mk) {
+            mk.addEventListener("click", function () {
+              var arr = (s.hl && s.hl[s.current]) || [];
+              var at = arr.indexOf(mk.textContent);
+              if (at >= 0) arr.splice(at, 1);
+              if (s.hl && !arr.length) delete s.hl[s.current];
+              saveProgress();
+              renderQuestion(true);
+            });
+          });
+        })();
+        var hlBtn = document.getElementById("btn-highlight");
+        if (hlBtn) hlBtn.addEventListener("click", function () {
+          var sel = window.getSelection ? window.getSelection() : null;
+          var text = sel ? String(sel).trim() : "";
+          var inQ = false;
+          if (sel && sel.rangeCount && text) {
+            var node = sel.anchorNode;
+            while (node) {
+              if (node.className && String(node.className).indexOf("q-text") >= 0) { inQ = true; break; }
+              node = node.parentNode;
+            }
+          }
+          s.hl = s.hl || {};
+          if (inQ && text.length <= 200) {
+            var arr = s.hl[s.current] || (s.hl[s.current] = []);
+            if (arr.indexOf(text) < 0 && arr.length < 20) arr.push(text);
+          } else if (!text) {
+            delete s.hl[s.current];
+          } else {
+            return;
+          }
+          if (sel) sel.removeAllRanges();
+          saveProgress();
+          renderQuestion(true);
+        });
         var calcBtn = document.getElementById("btn-calc");
         if (calcBtn) calcBtn.addEventListener("click", function () {
           s.calcOpen = !s.calcOpen;
@@ -5610,6 +5690,7 @@ html{scroll-behavior:auto}
           s.answers[s.current] = -1;
           if (s.elim) delete s.elim[s.current];
           if (s.rough) delete s.rough[s.current];
+          if (s.hl) delete s.hl[s.current];
           if (s.mode === "practice") s.checked[s.current] = false;
           renderQuestion(true);
         });
