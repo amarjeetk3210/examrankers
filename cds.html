@@ -5585,6 +5585,66 @@ html{scroll-behavior:auto}
           '<p class="yct-note">' + note +
           " ये आंकड़े आपके ही इस attempt से बने हैं।</p></section>";
       }
+      /* dateq (11 Dec 2026): tarikh/saal wale sawalon par sateekta
+         banam baaki — apne attempt se. */
+      var ER_DATEQ = 1;
+      function dateQHtml(r, t) {
+        if (!r || !t || !Array.isArray(t.questions) || !Array.isArray(r.answers)) return "";
+        function clean(s) {
+          return String(s == null ? "" : s).replace(/<[^>]*>/g, " ")
+            .replace(/[०-९]/g, function (d) { return "०१२३४५६७८९".indexOf(d); })
+            .replace(/\s+/g, " ").trim().toLowerCase();
+        }
+        var YEAR = /(^|[^0-9])(1[0-9]{3}|20[0-9]{2})([^0-9]|$)/;
+        var MONTH = /(जनवरी|फ़रवरी|फरवरी|मार्च|अप्रैल|मई|जून|जुलाई|अगस्त|सितंबर|सितम्बर|अक्टूबर|नवंबर|नवम्बर|दिसंबर|दिसम्बर|january|february|march|april|may|june|july|august|september|october|november|december)/;
+        var ASK = /(किस (वर्ष|साल|तारीख़|तारीख|दिन)|कब (हुआ|हुई|हुए|था|थी|गया|गई)|in which year|which year|when (was|did|were))/;
+        function isDate(q) {
+          var stem = clean(q.q) + " " + clean(q.qEn || "");
+          var yearOpts = 0;
+          (Array.isArray(q.o) ? q.o : []).forEach(function (o) {
+            var s = clean(o);
+            if (YEAR.test(s) || MONTH.test(s)) yearOpts++;
+          });
+          if (yearOpts >= 2) return true;
+          return ASK.test(stem) && (YEAR.test(stem) || MONTH.test(stem) || yearOpts >= 1);
+        }
+        var dTotal = 0, dAtt = 0, dRight = 0;
+        var restAtt = 0, restRight = 0, attempted = 0;
+        t.questions.forEach(function (q, i) {
+          if (!q || q.del) return;
+          var a = r.answers[i];
+          var att = typeof a === "number" && a >= 0;
+          if (att) attempted++;
+          if (isDate(q)) {
+            dTotal++;
+            if (att) { dAtt++; if (a === q.a) dRight++; }
+          } else if (att) {
+            restAtt++; if (a === q.a) restRight++;
+          }
+        });
+        if (dTotal < 4 || attempted < 10 || !dAtt) return "";
+        var dAcc = Math.round(dRight / dAtt * 100);
+        var restAcc = restAtt ? Math.round(restRight / restAtt * 100) : 0;
+        var dSkip = dTotal - dAtt;
+        var note;
+        if (restAtt && dAcc <= restAcc - 15) {
+          note = "ऐसे सवालों पर सटीकता बाक़ी सवालों से साफ़ कम है — साल रटने के बजाय घटनाओं को क्रम में जोड़कर याद करें, पास-पास के साल उलट-पुलट होना ही यहाँ सबसे आम गलती है।";
+        } else if (dSkip >= 2 && dSkip * 2 >= dTotal) {
+          note = "ऐसे सवाल आधे या उससे ज़्यादा छूट गए — पूरा साल याद न हो तो भी दशक या उस समय की दूसरी घटना से विकल्प घटाएँ, अंदाज़ा पूरी तरह छोड़ने से बेहतर रहता है।";
+        } else {
+          note = "ऐसे सवालों पर पकड़ संतुलित है — तारीख़ और साल याद रखने में साफ़ कमज़ोरी नहीं दिखी।";
+        }
+        return '<section class="tb-card"><h2>तारीख़ / साल वाले सवालों का हिसाब</h2>' +
+          '<div class="half-q"><span style="flex:1">ऐसे सवाल: <span class="num">' +
+          dTotal + '</span> · किए <span class="num">' + dAtt +
+          '</span> · छोड़े <span class="num">' + dSkip + '</span></span></div>' +
+          '<div class="half-q"><span style="flex:1">वहाँ सही <span class="num">' + dRight +
+          '</span> · सटीकता <span class="num">' + dAcc +
+          '%</span>' + (restAtt ? ' · बाक़ी सवालों पर सटीकता <span class="num">' + restAcc + '%</span>' : '') +
+          '</span></div>' +
+          '<p class="yct-note">' + note +
+          " ये आंकड़े आपके ही इस attempt से बने हैं।</p></section>";
+      }
       function ansChangeHtml(r, t) {
         if (!Array.isArray(r.firstAns) || !Array.isArray(r.changes)) return "";
         var changed = 0, gain = 0, loss = 0, totalChanges = 0;
@@ -8801,6 +8861,7 @@ html{scroll-behavior:auto}
           stmtHtml(r, t) +
           calcQHtml(r, t) +
           allNoneHtml(r, t) +
+          dateQHtml(r, t) +
           confHtml(r, t) +
           halfHtml(r, t) +
           timeSplitHtml(r, t) +
