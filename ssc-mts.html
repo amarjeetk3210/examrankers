@@ -5999,6 +5999,56 @@ html{scroll-behavior:auto}
           '<p class="yct-note">' + note +
           " ये आंकड़े आपके ही इस attempt से बने हैं।</p></section>";
       }
+      /* vocabq (11 Dec 2026): shabd-arth wale sawalon par
+         sateekta banam baaki — apne attempt se. */
+      var ER_VOCABQ = 1;
+      function vocabQHtml(r, t) {
+        if (!r || !t || !Array.isArray(t.questions) || !Array.isArray(r.answers)) return "";
+        function clean(s) {
+          return String(s == null ? "" : s).replace(/<[^>]*>/g, " ")
+            .replace(/\s+/g, " ").trim().toLowerCase();
+        }
+        var PAS = /(पर्यायवाची|विलोम|मुहावरा|मुहावरे|लोकोक्ति|शब्दार्थ|समानार्थी|\bsynonym\b|\bantonym\b|\bidiom\b|one word)/;
+        function isPas(q) {
+          return PAS.test(clean(q.q) + " " + clean(q.qEn || ""));
+        }
+        var pTotal = 0, pAtt = 0, pRight = 0;
+        var restAtt = 0, restRight = 0, attempted = 0;
+        t.questions.forEach(function (q, i) {
+          if (!q || q.del) return;
+          var a = r.answers[i];
+          var att = typeof a === "number" && a >= 0;
+          if (att) attempted++;
+          if (isPas(q)) {
+            pTotal++;
+            if (att) { pAtt++; if (a === q.a) pRight++; }
+          } else if (att) {
+            restAtt++; if (a === q.a) restRight++;
+          }
+        });
+        if (pTotal < 3 || attempted < 10 || !pAtt) return "";
+        var pAcc = Math.round(pRight / pAtt * 100);
+        var restAcc = restAtt ? Math.round(restRight / restAtt * 100) : 0;
+        var pSkip = pTotal - pAtt;
+        var note;
+        if (restAtt && pAcc <= restAcc - 15) {
+          note = "ऐसे सवालों पर सटीकता बाक़ी सवालों से साफ़ कम है — ग़लत हुए शब्दों की सूची बनाकर रोज़ दोहराएँ, पर्यायवाची और विलोम साथ-साथ याद करें, अंदाज़ से विकल्प न चुनें।";
+        } else if (pSkip >= 2 && pSkip * 2 >= pTotal) {
+          note = "ऐसे सवाल आधे या उससे ज़्यादा छूट गए — शब्द वाले सवाल कम समय में हल होते हैं, जाने-पहचाने शब्द पहले करके ही छोड़ने का फ़ैसला करें।";
+        } else {
+          note = "ऐसे सवालों पर पकड़ संतुलित है — शब्दों के अर्थ में साफ़ कमज़ोरी नहीं दिखी।";
+        }
+        return '<section class="tb-card"><h2>शब्द वाले सवालों का हिसाब</h2>' +
+          '<div class="half-q"><span style="flex:1">ऐसे सवाल: <span class="num">' +
+          pTotal + '</span> · किए <span class="num">' + pAtt +
+          '</span> · छोड़े <span class="num">' + pSkip + '</span></span></div>' +
+          '<div class="half-q"><span style="flex:1">वहाँ सही <span class="num">' + pRight +
+          '</span> · सटीकता <span class="num">' + pAcc +
+          '%</span>' + (restAtt ? ' · बाक़ी सवालों पर सटीकता <span class="num">' + restAcc + '%</span>' : '') +
+          '</span></div>' +
+          '<p class="yct-note">' + note +
+          " ये आंकड़े आपके ही इस attempt से बने हैं।</p></section>";
+      }
       function ansChangeHtml(r, t) {
         if (!Array.isArray(r.firstAns) || !Array.isArray(r.changes)) return "";
         var changed = 0, gain = 0, loss = 0, totalChanges = 0;
@@ -9223,6 +9273,7 @@ html{scroll-behavior:auto}
           figQHtml(r, t) +
           tableQHtml(r, t) +
           passageQHtml(r, t) +
+          vocabQHtml(r, t) +
           confHtml(r, t) +
           halfHtml(r, t) +
           timeSplitHtml(r, t) +
