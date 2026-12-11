@@ -1072,6 +1072,22 @@
       .opt-row.elim { opacity: .45; }
       .opt-row.elim .opt-text { text-decoration: line-through; }
       .elim-hint { margin: 8px 2px 0; font-size: 12.5px; color: #94a3b8; }
+      /* calculator (11 Dec 2026): CBT on-screen calculator jaisa,
+         sirf abhyaas ke liye — bina eval ke, safe state machine */
+      .calc-box { margin-top: 14px; max-width: 320px; border: 1.5px solid #c7d2e0; border-radius: 14px; background: #f8fafc; padding: 12px; }
+      .calc-box label { display: block; font-size: 13px; font-weight: 700; color: #475569; margin-bottom: 6px; }
+      .calc-disp { background: #0f172a; color: #e2e8f0; border-radius: 10px; padding: 12px; font-size: 26px; font-weight: 700; text-align: right; min-height: 34px; overflow-x: auto; white-space: nowrap; }
+      .calc-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 10px; }
+      .calc-key { min-height: 48px; border-radius: 10px; border: 1px solid #cbd5e1; background: #fff; color: #1e293b; font: inherit; font-size: 18px; font-weight: 700; cursor: pointer; }
+      .calc-key:hover { border-color: #38bdf8; }
+      .calc-key.op { background: #e0f2fe; color: #075985; }
+      .calc-key.eq { background: #0284c7; color: #fff; border-color: #0284c7; }
+      .calc-note { margin: 8px 0 0; font-size: 12px; color: #64748b; line-height: 1.5; }
+      .player-page[data-night="1"] .calc-box { background: #1c2433; border-color: #475569; }
+      .player-page[data-night="1"] .calc-box label { color: #cbd5e1; }
+      .player-page[data-night="1"] .calc-key { background: #1e293b; color: #e2e8f0; border-color: #334155; }
+      .player-page[data-night="1"] .calc-key.op { background: #0c2a3f; color: #7dd3fc; }
+      .player-page[data-night="1"] .calc-note { color: #94a3b8; }
       /* rough work (11 Dec 2026): har sawal ke liye alag note —
          CBT scratchpad jaisa, resume par bhi save rehta hai */
       .rough-box { margin-top: 14px; border: 1.5px dashed #c7d2e0; border-radius: 12px; background: #fffdf5; padding: 10px 12px; }
@@ -4572,6 +4588,7 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
           reports: resume && resume.reports ? Object.assign({}, resume.reports) : {},
           elim: resume && resume.elim ? JSON.parse(JSON.stringify(resume.elim)) : {},
           rough: resume && resume.rough ? Object.assign({}, resume.rough) : {}, roughOpen: false,
+          calcOpen: false, calcDisp: "0", calcAcc: null, calcOp: null, calcFresh: true,
           firstAns: resume && resume.firstAns ? resume.firstAns.slice() : t.questions.map(function () { return -1; }),
           changes: resume && resume.changes ? resume.changes.slice() : t.questions.map(function () { return 0; })
         };
@@ -4857,6 +4874,7 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
         if (e.ctrlKey || e.metaKey || e.altKey) return;
         var tg = e.target;
         if (tg && (tg.tagName === "INPUT" || tg.tagName === "TEXTAREA" || tg.tagName === "SELECT" || tg.isContentEditable)) return;
+        if (tg && tg.closest && tg.closest(".calc-box")) return;
         if (document.querySelector(".modal-overlay:not([hidden])")) return;
         var s = session, t = s.test;
         if (!t || !t.questions || s.view !== "q") return;
@@ -5568,6 +5586,7 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
                 '<button class="tool-btn' + (s.marked[i] ? ' is-on' : '') + '" id="btn-mark" type="button">' + TB_ICONS.flag + (s.marked[i] ? 'Marked for Review' : 'Mark for Review') + '</button>' +
                 '<button class="tool-btn' + (_bkOn ? ' is-on' : '') + '" id="btn-bookmark" type="button">' + TB_ICONS.bookmark + (_bkOn ? 'बुकमार्क ✓' : 'बुकमार्क') + '</button>' +
                 '<button class="tool-btn' + ((s.rough && s.rough[i]) ? ' is-on' : '') + '" id="btn-rough" type="button" aria-expanded="' + (!!s.roughOpen) + '" title="इस सवाल के लिए रफ काम / हिसाब लिखें">✏️ रफ काम' + ((s.rough && s.rough[i]) ? ' ✓' : '') + '</button>' +
+                '<button class="tool-btn' + (s.calcOpen ? ' is-on' : '') + '" id="btn-calc" type="button" aria-expanded="' + (!!s.calcOpen) + '" title="अभ्यास के लिए कैलकुलेटर">🧮 कैलकुलेटर</button>' +
                 '<button class="tool-btn" id="btn-mark-next" type="button">Mark for Review &amp; Next</button>' +
                 '<button class="tool-text-btn" id="btn-clear" type="button">' + TB_ICONS.cross + 'Clear Response</button>' +
                 '<button class="tool-btn font-btn" id="btn-font-dec" type="button" title="अक्षर छोटा करें" aria-label="अक्षर छोटा करें">A-</button>' +
@@ -5581,7 +5600,16 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
             bodyHtml + fbHtml +
             (s.roughOpen ? '<div class="rough-box" id="rough-box"><label for="rough-text">✏️ रफ काम — सवाल ' + (i + 1) + ' के लिए (हिसाब / नोट यहीं लिखें, अपने आप save होता है)</label>' +
               '<textarea id="rough-text" maxlength="4000" placeholder="यहाँ रफ काम लिखें… जैसे: 25 × 4 = 100"></textarea>' +
-              '<button class="rough-clear" id="rough-clear" type="button">रफ काम साफ़ करें</button></div>' : '');
+              '<button class="rough-clear" id="rough-clear" type="button">रफ काम साफ़ करें</button></div>' : '') +
+            (s.calcOpen ? '<div class="calc-box" id="calc-box"><label>🧮 कैलकुलेटर (अभ्यास के लिए)</label>' +
+              '<div class="calc-disp" id="calc-disp" aria-live="polite">' + esc(s.calcDisp || "0") + '</div>' +
+              '<div class="calc-grid">' +
+              ["C","⌫","%","/","7","8","9","*","4","5","6","-","1","2","3","+","+/-","0",".","="].map(function (k) {
+                var lbl = k === "*" ? "×" : (k === "/" ? "÷" : k);
+                var cls = k === "=" ? "calc-key eq" : ("0123456789.".indexOf(k) >= 0 ? "calc-key" : "calc-key op");
+                return '<button class="' + cls + '" type="button" data-calc="' + k + '" aria-label="calculator ' + lbl + '">' + lbl + '</button>';
+              }).join("") +
+              '</div><p class="calc-note">यह सिर्फ अभ्यास के लिए है — असली परीक्षा में calculator मिलेगा या नहीं, यह उस exam के नियमों पर निर्भर करता है।</p></div>' : '');
         }
 
         app.innerHTML =
@@ -5784,6 +5812,47 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
           var k = bmKey(t, s.current);
           bmToggle(k.pid, k.qi);
           renderQuestion(true);
+        });
+        var calcBtn = document.getElementById("btn-calc");
+        if (calcBtn) calcBtn.addEventListener("click", function () {
+          s.calcOpen = !s.calcOpen;
+          renderQuestion(true);
+        });
+        document.querySelectorAll("[data-calc]").forEach(function (kb) {
+          kb.addEventListener("click", function () {
+            var k = kb.getAttribute("data-calc");
+            if (s.calcDisp == null) { s.calcDisp = "0"; s.calcAcc = null; s.calcOp = null; s.calcFresh = true; }
+            function fmt(v) {
+              if (!isFinite(v)) return "Error";
+              var r = Math.round(v * 1e10) / 1e10;
+              return String(r);
+            }
+            function compute() {
+              var cur = parseFloat(s.calcDisp);
+              if (s.calcAcc == null || !s.calcOp) return cur;
+              if (s.calcOp === "+") return s.calcAcc + cur;
+              if (s.calcOp === "-") return s.calcAcc - cur;
+              if (s.calcOp === "*") return s.calcAcc * cur;
+              if (s.calcOp === "/") return cur === 0 ? NaN : s.calcAcc / cur;
+              return cur;
+            }
+            if (k === "C") { s.calcDisp = "0"; s.calcAcc = null; s.calcOp = null; s.calcFresh = true; }
+            else if (k === "⌫") { s.calcDisp = s.calcFresh ? "0" : (s.calcDisp.length > 1 ? s.calcDisp.slice(0, -1) : "0"); }
+            else if (k === "%") { s.calcDisp = fmt(parseFloat(s.calcDisp) / 100); s.calcFresh = true; }
+            else if (k === "+/-") { s.calcDisp = fmt(-parseFloat(s.calcDisp)); }
+            else if (k === "=") { s.calcDisp = fmt(compute()); s.calcAcc = null; s.calcOp = null; s.calcFresh = true; }
+            else if ("+-*/".indexOf(k) >= 0) {
+              var v = compute();
+              s.calcAcc = isFinite(v) ? v : null;
+              s.calcDisp = fmt(v); s.calcOp = isFinite(v) ? k : null; s.calcFresh = true;
+            } else {
+              if (s.calcDisp === "Error" || s.calcFresh) { s.calcDisp = k === "." ? "0." : k; s.calcFresh = false; }
+              else if (k === "." && s.calcDisp.indexOf(".") >= 0) { /* ek hi dot */ }
+              else if (s.calcDisp.replace(/[^0-9]/g, "").length < 15) s.calcDisp += k;
+            }
+            var d = document.getElementById("calc-disp");
+            if (d) d.textContent = s.calcDisp;
+          });
         });
         var roughBtn = document.getElementById("btn-rough");
         if (roughBtn) roughBtn.addEventListener("click", function () {
