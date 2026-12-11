@@ -551,7 +551,7 @@
       .fact span { font-size: 13.5px; color: var(--muted); font-weight: 600; }
       .rules { margin: 0 0 20px; padding-left: 20px; color: var(--ink); }
       .rules li { margin-bottom: 6px; }
-      .mode-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 22px; }
+      .mode-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 22px; } @media (max-width: 900px) { .mode-row { grid-template-columns: 1fr; } }
       @media (max-width: 560px) { .mode-row { grid-template-columns: 1fr; } }
       .mode-card {
         border: 2px solid var(--line); border-radius: 12px; padding: 14px 16px; cursor: pointer;
@@ -1103,6 +1103,29 @@
          select karke mark karo, resume par bhi rehta hai */
       mark.er-hl { background: #fde68a; color: inherit; border-radius: 3px; padding: 0 1px; cursor: pointer; }
       .player-page[data-night="1"] mark.er-hl { background: #92600a; color: #fff7e0; }
+      /* arrange-apply (11 Dec 2026): arrangement research ke bache sudhaar */
+      .series-filter { display: flex; gap: 8px; flex-wrap: wrap; margin: 14px 0 4px; }
+      .series-filter button { appearance: none; cursor: pointer; font: inherit; font-weight: 700; font-size: 13.5px;
+        min-height: 44px; padding: 8px 14px; border-radius: 999px; border: 1.5px solid var(--line);
+        background: #fff; color: #334155; }
+      .series-filter button[aria-pressed="true"] { background: #123a6d; border-color: #123a6d; color: #fff; }
+      .series-filter .num { font-weight: 800; }
+      .test-row[hidden], .year-divider[hidden] { display: none !important; }
+      .slowest-table td .slow-st { font-weight: 700; }
+      .pal-toggle { display: none; }
+      @media (max-width: 900px) {
+        .pal-toggle { display: inline-flex; }
+        .palette-rail[aria-label="Question palette"] {
+          position: fixed; left: 0; right: 0; bottom: 0; top: auto; z-index: 60;
+          max-height: 72dvh; overflow-y: auto; border-top: 1px solid var(--line);
+          border-radius: 18px 18px 0 0; box-shadow: 0 -12px 34px rgba(18,38,63,.28);
+          transform: translateY(105%); transition: transform .22s ease; visibility: hidden;
+        }
+        .palette-rail[aria-label="Question palette"].sheet-open { transform: translateY(0); visibility: visible; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .palette-rail[aria-label="Question palette"] { transition: none; }
+      }
       .player-page[data-night="1"] .elim-btn { background: #1f2937; border-color: #3a4556; color: #9aa7b8; }
       .player-page[data-night="1"] .elim-btn.is-on { background: #3b1d1d; border-color: #7f1d1d; color: #fca5a5; }
       body.yct .elim-btn { border: 1.5px solid #E6E2D8; border-radius: 14px; }
@@ -2127,7 +2150,7 @@ html{scroll-behavior:auto}
         function objOr(v) { return (v && typeof v === "object" && !Array.isArray(v)) ? v : {}; }
         return {
           testId: t.id, name: t.name, en: t.en || "",
-          mode: raw.mode === "practice" ? "practice" : "exam",
+          mode: (raw.mode === "practice" || raw.mode === "hall") ? raw.mode : "exam",
           lang: ["both", "hi", "en"].indexOf(raw.lang) >= 0 ? raw.lang : "both",
           score: numOr(raw.score, 0), max: numOr(raw.max, 0),
           correct: numOr(raw.correct, 0), wrong: numOr(raw.wrong, 0),
@@ -2273,7 +2296,7 @@ html{scroll-behavior:auto}
         current = Math.max(0, Math.min(current, n - 1));
         return {
           testId: t.id, name: t.name,
-          mode: raw.mode === "practice" ? "practice" : "exam",
+          mode: (raw.mode === "practice" || raw.mode === "hall") ? raw.mode : "exam",
           answers: answers, marked: marked, checked: checked, visited: visited, qTimes: qTimes,
           firstAns: answers.map(function (a, i) { var f = Array.isArray(raw.firstAns) ? raw.firstAns[i] : -1; return (typeof f === "number" && f >= 0 && f < 9) ? f : a; }),
           changes: answers.map(function (a, i) { var c = Array.isArray(raw.changes) ? raw.changes[i] : 0; return (typeof c === "number" && c > 0) ? Math.min(99, Math.floor(c)) : 0; }),
@@ -3332,6 +3355,7 @@ html{scroll-behavior:auto}
           var prog = savedById[c.id] || null;
           var yct = yctChapterOfId(c.id);
           var yctAttrs = yct ? ' data-yct-subject="' + yct.kind + '" data-yct-chapter="' + yct.chapter + '"' : '';
+          yctAttrs += ' data-row-type="' + (/similar/i.test(c.en || "") ? "memory" : "original") + '" data-row-done="' + (attempts.some(function (r) { return r.testId === c.id; }) ? "1" : "0") + '"';
           var enParts = (c.en || "").split("·");
           var dateLine = enParts.length > 1 ? enParts.slice(1).join("·").trim() : "";
           var marks = Math.round(effQuestions(c) * (c.marksEach || 1) * 100) / 100;
@@ -3476,7 +3500,7 @@ html{scroll-behavior:auto}
             '<section class="series-head"><span class="series-head-ic">' + items[0].c.icon + '</span>' +
             '<div class="series-head-main"><h1>' + esc(def.title) + ' Test Series</h1>' +
             '<div class="series-stats">' +
-              '<span>Last updated: <b>7 Dec 2026</b></span>' +
+              '<span>Last updated: <b>11 Dec 2026</b></span>' +
               '<span><b class="num">' + items.length + '</b> Total Tests</span>' +
               '<span class="free-pill num">' + items.length + ' FREE TESTS</span>' +
               '<span class="series-progress"><span class="num">' + done + '/' + items.length + ' Tests</span>' +
@@ -3496,7 +3520,20 @@ html{scroll-behavior:auto}
               '<div><dt>भाषा / Language</dt><dd>' + seriesLangLabel(items, def.key) + '</dd></div>' +
             '</dl></div>' +
             '</div></section>' +
-            (isYct ? yctSuggestHtml + yctJumpHtml + '<nav class="yct-jump yct-chapter-jump" id="yct-chapter-jump" aria-label="अध्याय चुनें" hidden></nav>' : '') + '<div class="test-list">' + rows + '</div>' +
+            (isYct ? yctSuggestHtml + yctJumpHtml + '<nav class="yct-jump yct-chapter-jump" id="yct-chapter-jump" aria-label="अध्याय चुनें" hidden></nav>' : '') +
+            (function () {
+              var nOrig = 0, nMem = 0;
+              items.forEach(function (it) { if (/similar/i.test(it.c.en || "")) nMem++; else nOrig++; });
+              function chip(v, label, n) {
+                return '<button type="button" data-series-filter="' + v + '" aria-pressed="' + (v === "all" ? "true" : "false") + '">' + label + ' <span class="num">(' + n + ')</span></button>';
+              }
+              return '<div class="series-filter" role="group" aria-label="टेस्ट छाँटें">' +
+                chip("all", "सभी टेस्ट", items.length) +
+                (nMem ? chip("original", "Original Paper", nOrig) + chip("memory", "Memory-Based", nMem) : "") +
+                chip("done", "किए हुए", done) + chip("todo", "बाकी", items.length - done) +
+                '</div>';
+            })() +
+            '<div class="test-list">' + rows + '</div>' +
             '</div>';
         }
 
@@ -3867,6 +3904,7 @@ html{scroll-behavior:auto}
                 '<div class="mode-row" style="margin-bottom:0;">' +
                   '<button class="mode-card" id="mode-exam" type="button" aria-pressed="true"><b>एग्ज़ाम मोड</b><span>टाइमर चलेगा, नेगेटिव मार्किंग लगेगी और रिज़ल्ट अंत में मिलेगा — बिल्कुल असली परीक्षा जैसा।</span></button>' +
                   '<button class="mode-card" id="mode-practice" type="button" aria-pressed="false"><b>प्रैक्टिस मोड</b><span>हर सवाल का सही जवाब और हल तुरंत दिखेगा। कोई नेगेटिव मार्किंग नहीं।</span></button>' +
+                  '<button class="mode-card" id="mode-hall" type="button" aria-pressed="false"><b>एग्ज़ाम हॉल मोड</b><span>टाइमर और नेगेटिव मार्किंग एग्ज़ाम मोड जैसी, लेकिन Pause नहीं मिलेगा — बिल्कुल असली परीक्षा हॉल जैसा।</span></button>' +
                 '</div>' +
               '</section>' +
 
@@ -3931,9 +3969,16 @@ html{scroll-behavior:auto}
 
         document.getElementById("back-home").addEventListener("click", renderHome);
         document.getElementById("instr-prev").addEventListener("click", renderHome);
-        var me = document.getElementById("mode-exam"), mp = document.getElementById("mode-practice");
-        me.addEventListener("click", function () { chosenMode = "exam"; me.setAttribute("aria-pressed", "true"); mp.setAttribute("aria-pressed", "false"); });
-        mp.addEventListener("click", function () { chosenMode = "practice"; mp.setAttribute("aria-pressed", "true"); me.setAttribute("aria-pressed", "false"); });
+        var me = document.getElementById("mode-exam"), mp = document.getElementById("mode-practice"), mh = document.getElementById("mode-hall");
+        function pickMode(m) {
+          chosenMode = m;
+          me.setAttribute("aria-pressed", m === "exam" ? "true" : "false");
+          mp.setAttribute("aria-pressed", m === "practice" ? "true" : "false");
+          if (mh) mh.setAttribute("aria-pressed", m === "hall" ? "true" : "false");
+        }
+        me.addEventListener("click", function () { pickMode("exam"); });
+        mp.addEventListener("click", function () { pickMode("practice"); });
+        if (mh) mh.addEventListener("click", function () { pickMode("hall"); });
         document.getElementById("begin-test").addEventListener("click", function () { startTest(t, chosenMode, null, chosenLang); });
         document.getElementById("ready-begin").addEventListener("click", function () { startTest(t, chosenMode, null, chosenLang); });
         document.getElementById("declare-check").addEventListener("change", function () {
@@ -4193,7 +4238,7 @@ html{scroll-behavior:auto}
          hi countdown ruk jata hai, taaki sochne mein time na kate;
          Cancel par timer wahin se dobara chalta hai. */
       function pauseTest() {
-        if (!session || session.finished) return;
+        if (!session || session.finished || session.mode === "hall") return;
         session.paused = true;
         saveProgress();
         var cm = document.getElementById("pause-confirm-modal");
@@ -4370,6 +4415,42 @@ html{scroll-behavior:auto}
         if (t.closest("#btn-pause-cancel")) { unpauseTest(); return; }
         if (t.closest("#btn-pause-tests")) { exitPausedToTests(); return; }
         if (t.closest("#btn-pause")) { pauseTest(); return; }
+        var sfBtn = t.closest("[data-series-filter]");
+        if (sfBtn) {
+          var sf = sfBtn.getAttribute("data-series-filter");
+          document.querySelectorAll("[data-series-filter]").forEach(function (b) {
+            b.setAttribute("aria-pressed", b === sfBtn ? "true" : "false");
+          });
+          document.querySelectorAll(".test-list .test-row").forEach(function (row) {
+            var show = sf === "all" ||
+              (sf === "done" && row.getAttribute("data-row-done") === "1") ||
+              (sf === "todo" && row.getAttribute("data-row-done") !== "1") ||
+              row.getAttribute("data-row-type") === sf;
+            row.hidden = !show;
+          });
+          document.querySelectorAll(".test-list .year-divider").forEach(function (div) {
+            var any = false, el = div.nextElementSibling;
+            while (el && !el.classList.contains("year-divider")) {
+              if (el.classList.contains("test-row") && !el.hidden) { any = true; break; }
+              el = el.nextElementSibling;
+            }
+            div.hidden = !any;
+          });
+          return;
+        }
+        var palTgl = t.closest("[data-pal-toggle]");
+        if (palTgl) {
+          var rail = document.querySelector('.palette-rail[aria-label="Question palette"]');
+          if (rail) {
+            var openSheet = rail.classList.toggle("sheet-open");
+            palTgl.setAttribute("aria-expanded", openSheet ? "true" : "false");
+          }
+          return;
+        }
+        if (t.closest("[data-pal]")) {
+          var rail2 = document.querySelector('.palette-rail[aria-label="Question palette"]');
+          if (rail2) rail2.classList.remove("sheet-open");
+        }
         var dq = t.closest("[data-daily]");
         if (dq && !dq.disabled) { if (erLoggedIn) enterFullScreenAuto(); startDailyQuiz(); return; }
         var bd = t.closest("[data-bm-drill]");
@@ -4776,6 +4857,27 @@ html{scroll-behavior:auto}
         if (!m) return "";
         return '<p class="worst-line">सबसे ज़्यादा समय: <b>' + esc(m.sec.name) + '</b> — <span class="num">' + fmtClock(m.time) + '</span> · कुल समय का <span class="num">' + Math.round(m.time / m.total * 100) + '%</span></p>';
       }
+      function slowestHtml(t, r) {
+        if (!Array.isArray(r.qTimes)) return "";
+        var rows = [];
+        t.questions.forEach(function (q, i) {
+          var tm = r.qTimes[i] || 0;
+          if (tm > 0 && !q.del) rows.push({ i: i, tm: tm, q: q });
+        });
+        if (rows.length < 3) return "";
+        rows.sort(function (a, b) { return b.tm - a.tm; });
+        var top = rows.slice(0, 5);
+        var trs = top.map(function (x) {
+          var ans = r.answers ? r.answers[x.i] : -1;
+          var st = ans == null || ans < 0 ? "छूटा" : (ans === x.q.a ? "सही" : "गलत");
+          return '<tr><td data-label="सवाल" class="num">Q.' + (x.i + 1) + '</td>' +
+            '<td data-label="समय" class="num">' + fmtTime(x.tm) + '</td>' +
+            '<td data-label="नतीजा"><span class="slow-st">' + st + '</span></td></tr>';
+        }).join("");
+        return '<section class="tb-card"><h2>सबसे धीमे 5 सवाल</h2>' +
+          '<p class="card-sub">जिन सवालों में सबसे ज़्यादा समय लगा — इनके हल दोबारा देखना सबसे फ़ायदेमंद रहेगा।</p>' +
+          '<table class="tb-table resp-table slowest-table"><thead><tr><th>सवाल</th><th>समय</th><th>नतीजा</th></tr></thead><tbody>' + trs + '</tbody></table></section>';
+      }
       function sectionTimeHtml(t, r) {
         var secs = getSections(t);
         if (!secs || secs.length < 2) return "";
@@ -5129,7 +5231,7 @@ html{scroll-behavior:auto}
               '</span>' +
               '<span class="q-timer num' + (s.timeLeft <= 60 ? ' low' : (s.timeLeft <= 300 && t.minutes * 60 > 300 ? ' warn' : '')) + '" id="timer-box">' + TB_ICONS.clock + 'Time Left: <span id="timer-val">' + fmtHMS(s.timeLeft) + '</span></span>' +
               '<span class="q-tools">' +
-                '<button class="tool-btn" id="btn-pause" type="button">' + TB_ICONS.pause + 'Pause</button>' +
+                (s.mode === "hall" ? '' : '<button class="tool-btn" id="btn-pause" type="button">' + TB_ICONS.pause + 'Pause</button>') +
                 '<button class="tool-btn' + (s.marked[i] ? ' is-on' : '') + '" id="btn-mark" type="button">' + TB_ICONS.flag + (s.marked[i] ? 'Marked for Review' : 'Mark for Review') + '</button>' +
                 '<button class="tool-btn' + (_bkOn ? ' is-on' : '') + '" id="btn-bookmark" type="button">' + TB_ICONS.bookmark + (_bkOn ? 'बुकमार्क ✓' : 'बुकमार्क') + '</button>' +
                 '<button class="tool-btn' + ((s.rough && s.rough[i]) ? ' is-on' : '') + '" id="btn-rough" type="button" aria-expanded="' + (!!s.roughOpen) + '" title="इस सवाल के लिए रफ काम / हिसाब लिखें">✏️ रफ काम' + ((s.rough && s.rough[i]) ? ' ✓' : '') + '</button>' +
@@ -5162,7 +5264,7 @@ html{scroll-behavior:auto}
 
         app.innerHTML =
           '<div class="player-page" data-qfont="' + qFontGet() + '" data-night="' + (nightGet() ? '1' : '0') + '">' +
-          playerTopbarHtml(t, s.rating, s.mode === "practice" ? "प्रैक्टिस मोड" : "एग्ज़ाम मोड") +
+          playerTopbarHtml(t, s.rating, s.mode === "practice" ? "प्रैक्टिस मोड" : (s.mode === "hall" ? "एग्ज़ाम हॉल मोड" : "एग्ज़ाम मोड")) +
           '<div class="q-prog" role="progressbar" aria-label="Answered ' + ansCount + ' of ' + t.questions.length + ' questions" aria-valuemin="0" aria-valuemax="' + t.questions.length + '" aria-valuenow="' + ansCount + '" title="Answered ' + ansCount + '/' + t.questions.length + '"><span style="width:' + ansPct + '%"></span></div>' +
           sectionsStripHtml(lang, t.langLock, s.filter, [
             ["all", "Filter: All"], ["answered", "Filter: Answered"], ["not-answered", "Filter: Not Answered"],
@@ -5187,6 +5289,7 @@ html{scroll-behavior:auto}
             '<button class="foot-btn foot-prev" id="btn-prev" type="button"' + (i === 0 ? " disabled" : "") + '>Previous</button>' +
             '<button class="foot-btn foot-next" id="btn-next" type="button">Save &amp; Next</button>' +
             '<span class="footer-time">Total Time Left: <b class="num" id="footer-time-val">' + fmtClock(s.timeLeft) + '</b></span>' +
+            '<button class="foot-btn foot-light pal-toggle" type="button" data-pal-toggle aria-expanded="false">सवाल सूची</button>' +
             '<button class="foot-btn foot-light" id="btn-qpaper" type="button">Question Paper</button>' +
             '<button class="foot-btn foot-submit" id="btn-submit-side" type="button">Submit Test</button>' +
             '<span class="kbd-hint">कीबोर्ड: <kbd>1</kbd>–<kbd>5</kbd> विकल्प · <kbd>←</kbd> पिछला · <kbd>→</kbd> अगला · <kbd>M</kbd> रिव्यू के लिए मार्क · <kbd>X</kbd> जवाब हटाएँ · <kbd>+</kbd>/<kbd>-</kbd> अक्षर छोटा-बड़ा</span>' +
@@ -5579,7 +5682,7 @@ html{scroll-behavior:auto}
           else if (s.answers[i] === q.a) correct++;
           else { wrong++; penalty += (q.neg != null ? q.neg : t.negEach); }
         });
-        var score = correct * t.marksEach - (s.mode === "exam" ? penalty : 0);
+        var score = correct * t.marksEach - (s.mode === "exam" || s.mode === "hall" ? penalty : 0);
         score = Math.round(score * 100) / 100;
         var maxScore = Math.round(t.questions.filter(function (q) { return !q.del; }).length * t.marksEach * 100) / 100;
         var attempted = correct + wrong;
@@ -6338,6 +6441,7 @@ html{scroll-behavior:auto}
           prevAttemptHtml(r) +
           resultSectionHtml +
           sectionTimeHtml(t, r) +
+          slowestHtml(t, r) +
           resultChapterHtml +
 
           '<section class="tb-card">' +
@@ -6537,6 +6641,7 @@ html{scroll-behavior:auto}
           '</section>' +
 
           ansChangeHtml(r, t) +
+          slowestHtml(t, r) +
           origSectionTableHtml(t, r) +
           chapterSummaryHtml +
           weakChaptersHtml +
