@@ -4644,6 +4644,70 @@ html{scroll-behavior:auto}
           '<p class="yct-note">' + lines.join("<br>") +
           " सिर्फ़ आपके इस attempt के आँकड़े हैं।</p></section>";
       }
+      /* ank ki pragati (11 Dec 2026): har block ke baad jama ank aur
+         us block ka net fayda/nuksan — apne hi jawabon se. */
+      var ER_PROGRESS = 1;
+      function progressHtml(r, t) {
+        if (!r || !t || !Array.isArray(t.questions)) return "";
+        var idx = [];
+        t.questions.forEach(function (q, i) { if (!q.del) idx.push(i); });
+        if (idx.length < 20) return "";
+        var marks = (typeof t.marksEach === "number" && t.marksEach > 0) ? t.marksEach : 1;
+        var penalise = (r.mode === "exam" || r.mode === "hall");
+        var bs = idx.length >= 50 ? 10 : 5;
+        var blocks = [], cum = 0, att = 0;
+        for (var s = 0; s < idx.length; s += bs) {
+          var part = idx.slice(s, s + bs), net = 0, ok = 0, bad = 0;
+          part.forEach(function (i) {
+            var q = t.questions[i];
+            var a = (r.answers && typeof r.answers[i] === "number") ? r.answers[i] : -1;
+            if (a === -1) return;
+            att++;
+            if (a === q.a) { ok++; net += marks; }
+            else { bad++; if (penalise) net -= (q.neg != null ? q.neg : (t.negEach || 0)); }
+          });
+          cum += net;
+          blocks.push({ from: s + 1, to: s + part.length, net: net, cum: cum, ok: ok, bad: bad });
+        }
+        if (att < 10) return "";
+        function fm(n) { return String(Math.round(n * 100) / 100); }
+        var totalMax = idx.length * marks;
+        var best = blocks[0], worst = blocks[0], negBlocks = 0;
+        blocks.forEach(function (b) {
+          if (b.net > best.net) best = b;
+          if (b.net < worst.net) worst = b;
+          if (b.net < 0) negBlocks++;
+        });
+        var rows = blocks.map(function (b) {
+          var pct = totalMax > 0 ? Math.max(0, Math.min(100, Math.round(b.cum / totalMax * 100))) : 0;
+          var col = b.net < 0 ? "#e23b3b" : (b.net === 0 ? "#f2b705" : "#12a150");
+          return '<div class="half-q"><span class="half-lbl" style="flex-basis:84px">सवाल ' +
+            '<span class="num">' + b.from + "–" + b.to + '</span></span>' +
+            '<span class="half-track"><span class="half-fill" style="display:block;width:' +
+            pct + '%;background:' + col + '"></span></span>' +
+            '<span class="half-val num">' + (b.net > 0 ? "+" : "") + fm(b.net) +
+            " अंक · जमा " + fm(b.cum) + "</span></div>";
+        }).join("");
+        var lines = [];
+        lines.push("सबसे अच्छा हिस्सा: सवाल <b class=\"num\">" + best.from + "–" + best.to +
+          "</b> (<b class=\"num\">+" + fm(best.net) + "</b> अंक)।");
+        if (worst.net < 0)
+          lines.push("⚠️ सवाल <b class=\"num\">" + worst.from + "–" + worst.to +
+            "</b> में अंक घटे (<b class=\"num\">" + fm(worst.net) +
+            "</b>) — इस हिस्से के गलत सवाल सबसे पहले देखें; वहाँ अंदाज़ा लगाने से बचना ही अंक बचाएगा।");
+        else if (worst !== best)
+          lines.push("सबसे कमज़ोर हिस्सा: सवाल <b class=\"num\">" + worst.from + "–" + worst.to +
+            "</b> (सिर्फ़ <b class=\"num\">+" + fm(worst.net) + "</b> अंक) — सुधार की सबसे बड़ी गुंजाइश यहीं है।");
+        if (negBlocks >= 2)
+          lines.push("कुल <b class=\"num\">" + negBlocks + "</b> हिस्सों में अंक घटे — कठिन सवाल छोड़कर आगे बढ़ने की आदत इन घटतों को रोकेगी।");
+        var last = blocks[blocks.length - 1];
+        if (last.net >= best.net && last.net > 0 && blocks.length > 2)
+          lines.push("अंत सबसे मज़बूत रहा — यही लय पूरे पेपर में रखनी है।");
+        return '<section class="tb-card"><h2>अंक की प्रगति — हर ' +
+          '<span class="num">' + bs + "</span> सवाल पर जमा अंक</h2>" + rows +
+          '<p class="yct-note">' + lines.join("<br>") +
+          " सिर्फ़ आपके इस attempt के आँकड़े हैं।</p></section>";
+      }
       function ansChangeHtml(r, t) {
         if (!Array.isArray(r.firstAns) || !Array.isArray(r.changes)) return "";
         var changed = 0, gain = 0, loss = 0, totalChanges = 0;
@@ -7855,6 +7919,7 @@ html{scroll-behavior:auto}
           confHtml(r, t) +
           halfHtml(r, t) +
           timeSplitHtml(r, t) +
+          progressHtml(r, t) +
           ansChangeHtml(r, t) +
           slowestHtml(t, r) +
           origSectionTableHtml(t, r) +
