@@ -5867,6 +5867,56 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
           '<p class="yct-note">' + note +
           " ये आंकड़े आपके ही इस attempt से बने हैं।</p></section>";
       }
+      /* placeq (11 Dec 2026): sthan/bhugol wale sawalon par sateekta
+         banam baaki — apne attempt se. */
+      var ER_PLACEQ = 1;
+      function placeQHtml(r, t) {
+        if (!r || !t || !Array.isArray(t.questions) || !Array.isArray(r.answers)) return "";
+        function clean(s) {
+          return String(s == null ? "" : s).replace(/<[^>]*>/g, " ")
+            .replace(/\s+/g, " ").trim().toLowerCase();
+        }
+        var PLACE = /(कहाँ|कहां|किस राज्य|किस शहर|किस ज़िले|किस जिले|किस नदी|किस पर्वत|राजधानी|स्थित है|स्थित हैं|अवस्थित|which (state|city|river|district|mountain)|capital of|where is|where are|located|situated)/;
+        function isPlace(q) {
+          return PLACE.test(clean(q.q) + " " + clean(q.qEn || ""));
+        }
+        var pTotal = 0, pAtt = 0, pRight = 0;
+        var restAtt = 0, restRight = 0, attempted = 0;
+        t.questions.forEach(function (q, i) {
+          if (!q || q.del) return;
+          var a = r.answers[i];
+          var att = typeof a === "number" && a >= 0;
+          if (att) attempted++;
+          if (isPlace(q)) {
+            pTotal++;
+            if (att) { pAtt++; if (a === q.a) pRight++; }
+          } else if (att) {
+            restAtt++; if (a === q.a) restRight++;
+          }
+        });
+        if (pTotal < 4 || attempted < 10 || !pAtt) return "";
+        var pAcc = Math.round(pRight / pAtt * 100);
+        var restAcc = restAtt ? Math.round(restRight / restAtt * 100) : 0;
+        var pSkip = pTotal - pAtt;
+        var note;
+        if (restAtt && pAcc <= restAcc - 15) {
+          note = "ऐसे सवालों पर सटीकता बाक़ी सवालों से साफ़ कम है — नाम रटने के बजाय हर जगह को मानचित्र पर उसकी स्थिति और पड़ोसी राज्य से जोड़कर याद करें, मिलती-जुलती जगहों का उलट-पुलट होना ही यहाँ सबसे आम गलती है।";
+        } else if (pSkip >= 2 && pSkip * 2 >= pTotal) {
+          note = "ऐसे सवाल आधे या उससे ज़्यादा छूट गए — ठीक जगह याद न हो तो भी राज्य या क्षेत्र से विकल्प घटाएँ, अंदाज़ा पूरी तरह छोड़ने से बेहतर रहता है।";
+        } else {
+          note = "ऐसे सवालों पर पकड़ संतुलित है — जगह और स्थिति याद रखने में साफ़ कमज़ोरी नहीं दिखी।";
+        }
+        return '<section class="tb-card"><h2>स्थान / भूगोल वाले सवालों का हिसाब</h2>' +
+          '<div class="half-q"><span style="flex:1">ऐसे सवाल: <span class="num">' +
+          pTotal + '</span> · किए <span class="num">' + pAtt +
+          '</span> · छोड़े <span class="num">' + pSkip + '</span></span></div>' +
+          '<div class="half-q"><span style="flex:1">वहाँ सही <span class="num">' + pRight +
+          '</span> · सटीकता <span class="num">' + pAcc +
+          '%</span>' + (restAtt ? ' · बाक़ी सवालों पर सटीकता <span class="num">' + restAcc + '%</span>' : '') +
+          '</span></div>' +
+          '<p class="yct-note">' + note +
+          " ये आंकड़े आपके ही इस attempt से बने हैं।</p></section>";
+      }
       function ansChangeHtml(r, t) {
         if (!Array.isArray(r.firstAns) || !Array.isArray(r.changes)) return "";
         var changed = 0, gain = 0, loss = 0, totalChanges = 0;
@@ -9084,6 +9134,7 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
           calcQHtml(r, t) +
           allNoneHtml(r, t) +
           dateQHtml(r, t) +
+          placeQHtml(r, t) +
           confHtml(r, t) +
           halfHtml(r, t) +
           timeSplitHtml(r, t) +
