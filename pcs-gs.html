@@ -19334,5 +19334,149 @@ html{scroll-behavior:auto}
     })();
     </script>
 
+
+    <!-- er-a11y: पढ़ने की सुविधा (12 Dec 2026) -->
+    <style id="er-a11y-style">
+      html.er-a11y-big body{zoom:1.12}
+      html.er-a11y-huge body{zoom:1.25}
+      html.er-a11y-spacing body p,html.er-a11y-spacing .q-text,html.er-a11y-spacing .opt-row,html.er-a11y-spacing li,html.er-a11y-spacing .menu-item{line-height:1.75!important;letter-spacing:.02em;word-spacing:.08em}
+      html.er-a11y-contrast body{background:#fff!important;color:#000!important}
+      html.er-a11y-contrast a{color:#0033cc!important;text-decoration:underline!important}
+      html.er-a11y-contrast button,html.er-a11y-contrast input,html.er-a11y-contrast select,html.er-a11y-contrast textarea{border-color:#000!important}
+      html.er-a11y-contrast .q-text,html.er-a11y-contrast .opt-row,html.er-a11y-contrast p,html.er-a11y-contrast li{color:#000!important}
+      html.er-a11y-motion *,html.er-a11y-motion *::before,html.er-a11y-motion *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+      html.er-a11y-focus :focus-visible{outline:3px solid #b45309!important;outline-offset:2px!important}
+      .er-a11y-back{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:9998;display:flex;align-items:center;justify-content:center;padding:16px}
+      .er-a11y-panel{background:#fff;color:#111;max-width:460px;width:100%;max-height:90vh;overflow:auto;border-radius:16px;padding:20px;box-shadow:0 18px 50px rgba(0,0,0,.35);font-family:system-ui,sans-serif}
+      .er-a11y-panel h2{margin:0 0 6px;font-size:22px}
+      .er-a11y-panel p{margin:0 0 14px;color:#444}
+      .er-a11y-row{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;text-align:left;padding:13px 14px;margin:8px 0;border:1.5px solid #cbd5e1;border-radius:12px;background:#f8fafc;color:#111;font:700 16px/1.35 system-ui,sans-serif;cursor:pointer}
+      .er-a11y-row[aria-pressed="true"]{border-color:#0c7a43;background:#e8f7ee}
+      .er-a11y-state{font-weight:800;color:#0c7a43;white-space:nowrap}
+      .er-a11y-preview{border:1.5px dashed #94a3b8;border-radius:12px;padding:12px;margin:14px 0;font-size:17px}
+      .er-a11y-actions{display:flex;gap:10px;margin-top:14px}
+      .er-a11y-actions button{flex:1;padding:12px;border-radius:12px;border:1.5px solid #0c7a43;font:800 16px system-ui,sans-serif;cursor:pointer}
+      .er-a11y-close{background:#0c7a43;color:#fff}
+      .er-a11y-reset{background:#fff;color:#0c7a43}
+    </style>
+    <script id="er-a11y">
+    (function () {
+      var KEY = "erA11y";
+      var DEF = { size: 0, spacing: false, contrast: false, motion: false, focus: true };
+      function load() {
+        try {
+          var v = JSON.parse(localStorage.getItem(KEY) || "{}");
+          return { size: (v.size === 1 || v.size === 2) ? v.size : 0,
+            spacing: !!v.spacing, contrast: !!v.contrast,
+            motion: !!v.motion, focus: v.focus !== false };
+        } catch (e) { return { size:0, spacing:false, contrast:false, motion:false, focus:true }; }
+      }
+      var st = load();
+      function save() { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} }
+      function apply() {
+        var h = document.documentElement;
+        h.classList.toggle("er-a11y-big", st.size === 1);
+        h.classList.toggle("er-a11y-huge", st.size === 2);
+        h.classList.toggle("er-a11y-spacing", st.spacing);
+        h.classList.toggle("er-a11y-contrast", st.contrast);
+        h.classList.toggle("er-a11y-motion", st.motion);
+        h.classList.toggle("er-a11y-focus", st.focus);
+        paintMenu(); paintPanel();
+      }
+      window.erA11yState = function () { return JSON.parse(JSON.stringify(st)); };
+      function sizeText() { return st.size === 2 ? "बहुत बड़ा" : st.size === 1 ? "बड़ा" : "सामान्य"; }
+      function summary() {
+        var on = [];
+        if (st.size) on.push("अक्षर " + sizeText());
+        if (st.spacing) on.push("अधिक अंतर");
+        if (st.contrast) on.push("तेज़ रंग अंतर");
+        if (st.motion) on.push("गति कम");
+        return on.length ? on.join(" · ") : "सामान्य रूप";
+      }
+      function paintMenu() {
+        var menu = document.getElementById("profile-menu");
+        if (!menu) return;
+        var btn = document.getElementById("er-a11y-open");
+        if (!btn) {
+          btn = document.createElement("button");
+          btn.className = "menu-item"; btn.id = "er-a11y-open"; btn.type = "button";
+          var note = document.createElement("p");
+          note.className = "menu-note"; note.id = "er-a11y-note";
+          note.setAttribute("aria-live", "polite");
+          var anchor = document.getElementById("er-ld-note") || document.getElementById("profile-backup-load");
+          if (anchor && anchor.parentNode === menu) {
+            menu.insertBefore(btn, anchor.nextSibling);
+            menu.insertBefore(note, btn.nextSibling);
+          } else { menu.appendChild(btn); menu.appendChild(note); }
+        }
+        btn.textContent = "👁 पढ़ने की सुविधा";
+        var n = document.getElementById("er-a11y-note");
+        if (n) n.textContent = "अभी: " + summary() + "। पूरे पृष्ठ पर लागू होता है।";
+      }
+      function row(id, label, state) {
+        return '<button type="button" class="er-a11y-row" id="' + id + '" aria-pressed="' + state + '"><span>' + label + '</span><span class="er-a11y-state">' + (state === "size" ? sizeText() : state ? "चालू ✓" : "बंद") + '</span></button>';
+      }
+      function paintPanel() {
+        var p = document.getElementById("er-a11y-panel");
+        if (!p) return;
+        p.querySelector("#er-a11y-size").setAttribute("aria-pressed", st.size ? "true" : "false");
+        p.querySelector("#er-a11y-size .er-a11y-state").textContent = sizeText();
+        [["spacing","अधिक अंतर — पंक्तियों में जगह"],["contrast","तेज़ रंग अंतर — काला-सफ़ेद स्पष्ट"],["motion","गति कम — हिलना-डुलना बंद"],["focus","चुना हुआ बटन साफ़ दिखे"]].forEach(function (x) {
+          var b = p.querySelector("#er-a11y-" + x[0]);
+          b.setAttribute("aria-pressed", st[x[0]] ? "true" : "false");
+          b.querySelector(".er-a11y-state").textContent = st[x[0]] ? "चालू ✓" : "बंद";
+        });
+        p.querySelector(".er-a11y-preview").textContent = "नमूना: " + summary() + " — सवाल ऐसे दिखेगा।";
+      }
+      function openPanel() {
+        if (document.getElementById("er-a11y-back")) return;
+        var back = document.createElement("div");
+        back.className = "er-a11y-back"; back.id = "er-a11y-back";
+        back.innerHTML = '<div class="er-a11y-panel" id="er-a11y-panel" role="dialog" aria-modal="true" aria-labelledby="er-a11y-title">' +
+          '<h2 id="er-a11y-title">👁 पढ़ने की सुविधा</h2><p>जो सुविधा चाहिए, उसे दबाकर चालू करें। पसंद याद रहेगी और हर पृष्ठ पर लागू होगी।</p>' +
+          row("er-a11y-size", "अक्षर का आकार", "size") +
+          row("er-a11y-spacing", "अधिक अंतर — पंक्तियों में जगह", st.spacing) +
+          row("er-a11y-contrast", "तेज़ रंग अंतर — काला-सफ़ेद स्पष्ट", st.contrast) +
+          row("er-a11y-motion", "गति कम — हिलना-डुलना बंद", st.motion) +
+          row("er-a11y-focus", "चुना हुआ बटन साफ़ दिखे", st.focus) +
+          '<div class="er-a11y-preview" aria-live="polite"></div>' +
+          '<div class="er-a11y-actions"><button type="button" class="er-a11y-reset" id="er-a11y-reset">सामान्य करें</button>' +
+          '<button type="button" class="er-a11y-close" id="er-a11y-close">हो गया</button></div></div>';
+        document.body.appendChild(back);
+        paintPanel();
+        var c = document.getElementById("er-a11y-close");
+        if (c && c.focus) c.focus();
+      }
+      function closePanel() {
+        var b = document.getElementById("er-a11y-back");
+        if (b) b.remove();
+      }
+      document.addEventListener("click", function (ev) {
+        var t = ev.target; if (!t || !t.closest) return;
+        if (t.closest("#er-a11y-open")) { openPanel(); return; }
+        if (t.closest("#er-a11y-close")) { closePanel(); return; }
+        if (t.id === "er-a11y-back") { closePanel(); return; }
+        if (t.closest("#er-a11y-size")) { st.size = (st.size + 1) % 3; save(); apply(); return; }
+        var keys = ["spacing", "contrast", "motion", "focus"];
+        for (var i = 0; i < keys.length; i++) {
+          if (t.closest("#er-a11y-" + keys[i])) { st[keys[i]] = !st[keys[i]]; save(); apply(); return; }
+        }
+        if (t.closest("#er-a11y-reset")) {
+          st = { size:0, spacing:false, contrast:false, motion:false, focus:true };
+          save(); apply(); return;
+        }
+      });
+      document.addEventListener("keydown", function (ev) {
+        if (ev.key === "Escape") closePanel();
+      });
+      var app = document.getElementById("app");
+      if (app && window.MutationObserver) {
+        new MutationObserver(function () { paintMenu(); })
+          .observe(app, { childList: true, subtree: false });
+      }
+      apply();
+    })();
+    </script>
+
 </body>
 </html>
