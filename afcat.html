@@ -6400,6 +6400,14 @@ html{scroll-behavior:auto}
         var co = t.closest("[data-custom-open]");
         if (co && !co.disabled) { renderCustomBuilder(); return; }
         if (t.closest("[data-custom-back]")) { renderHome(); return; }
+        var dso = t.closest("[data-dash-open]");
+        if (dso && !dso.disabled) { renderDashboard(); return; }
+        if (t.closest("[data-dash-back]")) { renderAttempts(); return; }
+        if (t.closest("[data-dash-home]")) { renderHome(); return; }
+        var dsr = t.closest("[data-dash-range]");
+        if (dsr) { erDashRange = +dsr.getAttribute("data-dash-range"); renderDashboard(); return; }
+        var dsd = t.closest("[data-dash-drill]");
+        if (dsd && !dsd.disabled) { dashDrill(dsd.getAttribute("data-dash-drill")); return; }
         var syo = t.closest("[data-syllabus-open]");
         if (syo && !syo.disabled) { renderSyllabus(); return; }
         if (t.closest("[data-syl-back]")) { renderHome(); return; }
@@ -8535,7 +8543,9 @@ html{scroll-behavior:auto}
           '<p><b><span class="num">' + cur.tests + '</span> टेस्ट</b> · <b><span class="num">' + cur.q + '</span> सवाल</b> · Accuracy <b><span class="num">' + acc + '%</span></b>' +
           (cur.time ? ' · कुल समय <b>' + timeTxt + '</b>' : '') + cmp + '</p>' +
           '<div style="display:flex;align-items:end;gap:6px;margin-top:10px;">' + bars + '</div>' +
-          erHeatmapHtml(today.getTime()) + '</section>';
+          erHeatmapHtml(today.getTime()) +
+          '<p style="margin-top:12px"><button class="btn btn-primary" '
+          + 'type="button" data-dash-open>मेरी प्रगति देखो</button></p></section>';
       }
 
       /* Bookmark flashcard (11 Dec 2026): Anki/Quizlet-style flip-card
@@ -9670,6 +9680,216 @@ html{scroll-behavior:auto}
         return '<div class="qpaper-plain"><h2>Question Paper — ' + esc(sec.name) +
           '</h2><p class="lang-note">सेक्शन टाइमर मोड में सिर्फ़ चालू सेक्शन के सवाल दिखते हैं।</p>' +
           items + '<div class="qpaper-back-row"><button class="cyan-btn" id="qpaper-back" type="button">Back</button></div></div>';
+      }
+      /* मेरी प्रगति (11 Dec 2026): सारे अपने attempts जोड़कर
+         Accuracy, score trend, कमज़ोर/मज़बूत क्षेत्र और अगला कदम।
+         सिर्फ़ अपना डेटा — दूसरों का कोई आँकड़ा नहीं। */
+      var ER_DASHBOARD = 1;
+      var erDashRange = 0; /* 0 = सभी समय, 30 / 7 = दिन */
+      function dashAttempts() {
+        var list = (attempts || []).slice();
+        if (erDashRange > 0) {
+          var from = Date.now() - erDashRange * 86400000;
+          list = list.filter(function (r) { return r.attemptedAt >= from; });
+        }
+        return list;
+      }
+      function dashGroupOf(r) {
+        var cat = findCat(r.testId);
+        if (cat) {
+          var subj = customSubjectOf(cat);
+          if (subj) {
+            var ch = customChapterOf(cat);
+            return { key: "s||" + subj + "||" + ch,
+              label: subj + " — " + ch, drill: "subject||" + subj + "||" + ch };
+          }
+          var ek = examKeyOf(cat.id), title = ek;
+          customExamList().forEach(function (e) {
+            if (e.key === ek) title = e.title;
+          });
+          return { key: "e||" + ek, label: title, drill: "exam||" + ek };
+        }
+        return { key: "n||" + r.name, label: r.name, drill: "" };
+      }
+      function dashStats(list) {
+        var st = { tests: list.length, correct: 0, wrong: 0, skipped: 0,
+          time: 0, scorePctSum: 0, scoreN: 0, best: null, groups: {},
+          modes: {} };
+        list.forEach(function (r) {
+          st.correct += r.correct || 0;
+          st.wrong += r.wrong || 0;
+          st.skipped += r.skipped || 0;
+          st.time += r.timeUsed || 0;
+          if (r.max > 0) {
+            var pct = Math.round(r.score / r.max * 100);
+            st.scorePctSum += pct; st.scoreN++;
+            if (!st.best || pct > st.best.pct) st.best = { pct: pct, name: r.name };
+          }
+          var g = dashGroupOf(r);
+          if (!st.groups[g.key]) st.groups[g.key] = { label: g.label,
+            drill: g.drill, correct: 0, wrong: 0, tests: 0 };
+          st.groups[g.key].correct += r.correct || 0;
+          st.groups[g.key].wrong += r.wrong || 0;
+          st.groups[g.key].tests++;
+          var mk = r.mode || "exam";
+          if (!st.modes[mk]) st.modes[mk] = { tests: 0, correct: 0, wrong: 0 };
+          st.modes[mk].tests++;
+          st.modes[mk].correct += r.correct || 0;
+          st.modes[mk].wrong += r.wrong || 0;
+        });
+        st.done = st.correct + st.wrong;
+        st.acc = st.done ? Math.round(st.correct * 100 / st.done) : 0;
+        st.avgPct = st.scoreN ? Math.round(st.scorePctSum / st.scoreN) : 0;
+        st.groupList = Object.keys(st.groups).map(function (k) {
+          var g = st.groups[k];
+          g.done = g.correct + g.wrong;
+          g.acc = g.done ? Math.round(g.correct * 100 / g.done) : 0;
+          return g;
+        }).filter(function (g) { return g.done >= 5; });
+        st.weak = st.groupList.slice().sort(function (a, b) {
+          return a.acc - b.acc || b.wrong - a.wrong;
+        }).slice(0, 8);
+        st.strong = st.groupList.slice().sort(function (a, b) {
+          return b.acc - a.acc || b.done - a.done;
+        }).slice(0, 3);
+        return st;
+      }
+      function dashBar(pct, color) {
+        return '<div style="height:10px;border-radius:99px;background:var(--line);' +
+          'overflow:hidden;margin:6px 0" role="progressbar" aria-valuenow="' + pct +
+          '" aria-valuemin="0" aria-valuemax="100" aria-label="Accuracy ' + pct + '%">' +
+          '<div style="height:100%;width:' + Math.max(0, Math.min(100, pct)) +
+          '%;background:' + color + ';border-radius:99px"></div></div>';
+      }
+      function dashKpi(label, value) {
+        return '<div style="flex:1 1 130px;border:1px solid var(--line);' +
+          'border-radius:12px;padding:12px"><div style="color:var(--muted);' +
+          'font-size:13px">' + label + '</div><div style="font-size:22px;' +
+          'font-weight:800">' + value + '</div></div>';
+      }
+      function dashGroupRow(g, weak) {
+        var color = g.acc >= 70 ? "#15803d" : (g.acc >= 45 ? "#b45309" : "#b91c1c");
+        return '<div class="er-dash-row" style="padding:12px 0;' +
+          'border-bottom:1px solid var(--line)">' +
+          '<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;' +
+          'justify-content:space-between"><div style="flex:1 1 220px;min-width:0">' +
+          '<b>' + esc(g.label) + '</b><br><span class="num">' + g.tests +
+          '</span> टेस्ट · सही <span class="num">' + g.correct +
+          '</span> · गलत <span class="num">' + g.wrong +
+          '</span> · Accuracy <b class="num">' + g.acc + '%</b></div>' +
+          (weak && g.drill
+            ? '<button type="button" class="btn btn-primary" data-dash-drill="' +
+              esc(g.drill).replace(/"/g, "&quot;") + '">अभ्यास टेस्ट बनाओ</button>'
+            : '') + '</div>' + dashBar(g.acc, color) + '</div>';
+      }
+      function renderDashboard() {
+        if (!erRequireLogin(function () { renderDashboard(); })) return;
+        clearLastResult();
+        setPlayerMode(false);
+        setInstrMode(false);
+        setTabs("results");
+        var list = dashAttempts();
+        var st = dashStats(list);
+        var chips = [[0, "सभी समय"], [30, "30 दिन"], [7, "7 दिन"]].map(function (c) {
+          return '<button type="button" class="er-cat-pill' +
+            (erDashRange === c[0] ? " active" : "") + '" data-dash-range="' + c[0] +
+            '" aria-pressed="' + (erDashRange === c[0] ? "true" : "false") + '">' +
+            c[1] + '</button>';
+        }).join("");
+        var body;
+        if (!list.length) {
+          body = '<section class="tb-card" aria-label="मेरी प्रगति">' +
+            '<h2>मेरी प्रगति</h2>' +
+            '<p>इस समय में कोई टेस्ट नहीं दिया गया है। टेस्ट देने के बाद ' +
+            'यहाँ Accuracy, कमज़ोर क्षेत्र और अगला कदम दिखेगा।</p>' +
+            '<p><button class="btn btn-primary" type="button" data-dash-home>' +
+            'टेस्ट सूची देखें</button></p></section>';
+        } else {
+          var trend = list.slice(0, 10).reverse();
+          var maxPct = 1;
+          trend.forEach(function (r) {
+            if (r.max > 0) maxPct = Math.max(maxPct, Math.round(r.score / r.max * 100));
+          });
+          var trendHtml = '<div style="display:flex;align-items:end;gap:6px;' +
+            'margin-top:10px">' + trend.map(function (r) {
+              var pct = r.max > 0 ? Math.round(r.score / r.max * 100) : 0;
+              var h = pct > 0 ? Math.max(8, Math.round(pct * 72 / maxPct)) : 3;
+              var d = new Date(r.attemptedAt);
+              var dl = d.getDate() + "/" + (d.getMonth() + 1);
+              return '<div style="flex:1;text-align:center;min-width:0">' +
+                '<div class="num" style="font-size:12px;font-weight:700">' + pct + '%</div>' +
+                '<div role="img" aria-label="' + esc(r.name).replace(/"/g, "&quot;") +
+                ': ' + pct + '%" style="height:' + h + 'px;margin:4px auto;width:70%;' +
+                'max-width:36px;border-radius:5px 5px 0 0;background:var(--accent,#0e7490)"></div>' +
+                '<div class="num" style="font-size:12px;color:var(--muted)">' + dl + '</div></div>';
+            }).join("") + '</div>';
+          var modeNames = { exam: "Exam mode", practice: "Practice mode", hall: "Exam Hall mode" };
+          var modeHtml = Object.keys(st.modes).map(function (mk) {
+            var m = st.modes[mk], md = m.correct + m.wrong;
+            return '<p style="margin:6px 0"><b>' + (modeNames[mk] || mk) +
+              '</b> · <span class="num">' + m.tests + '</span> टेस्ट · Accuracy ' +
+              '<b class="num">' + (md ? Math.round(m.correct * 100 / md) : 0) + '%</b></p>';
+          }).join("");
+          var nextHtml = "";
+          if (st.weak.length && st.weak[0].acc < 70) {
+            var w0 = st.weak[0];
+            nextHtml = '<section class="tb-card" aria-label="अगला कदम" ' +
+              'style="margin-bottom:16px"><h2>अगला कदम</h2>' +
+              '<p>सबसे कमज़ोर क्षेत्र <b>' + esc(w0.label) + '</b> है — Accuracy ' +
+              '<b class="num">' + w0.acc + '%</b>। पहले इसी का अभ्यास करो।</p>' +
+              (w0.drill ? '<p><button class="btn btn-primary" type="button" ' +
+                'data-dash-drill="' + esc(w0.drill).replace(/"/g, "&quot;") +
+                '">इसी क्षेत्र का टेस्ट बनाओ</button></p>' : '') + '</section>';
+          }
+          body = nextHtml +
+            '<section class="tb-card" aria-label="मेरी प्रगति" style="margin-bottom:16px">' +
+            '<h2>मेरी प्रगति</h2>' +
+            '<div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:10px">' +
+            dashKpi("टेस्ट दिए", '<span class="num">' + st.tests + '</span>') +
+            dashKpi("सवाल किए", '<span class="num">' + st.done + '</span>') +
+            dashKpi("Accuracy", '<span class="num">' + st.acc + '%</span>') +
+            dashKpi("औसत स्कोर", '<span class="num">' + st.avgPct + '%</span>') +
+            dashKpi("सबसे अच्छा स्कोर", st.best
+              ? '<span class="num">' + st.best.pct + '%</span>' : "—") +
+            dashKpi("छूटे सवाल", '<span class="num">' + st.skipped + '</span>') +
+            dashKpi("कुल समय", '<span class="num">' + fmtClock(st.time) + '</span>') +
+            dashKpi("औसत समय / सवाल", st.done
+              ? '<span class="num">' + Math.round(st.time / st.done) + '</span> सेकंड' : "—") +
+            '</div>' +
+            (st.best ? '<p style="margin-top:10px">सबसे अच्छा टेस्ट: <b>' +
+              esc(st.best.name) + '</b></p>' : '') +
+            '<h3 style="margin-top:18px">पिछले टेस्टों का स्कोर</h3>' + trendHtml +
+            '<h3 style="margin-top:18px">Mode के हिसाब से</h3>' + modeHtml +
+            '</section>' +
+            '<section class="tb-card" aria-label="कमज़ोर क्षेत्र" style="margin-bottom:16px">' +
+            '<h2>कमज़ोर क्षेत्र</h2>' +
+            (st.weak.length
+              ? st.weak.map(function (g) { return dashGroupRow(g, true); }).join("")
+              : '<p>अभी इतना डेटा नहीं है — कुछ टेस्ट और दो।</p>') + '</section>' +
+            '<section class="tb-card" aria-label="मज़बूत क्षेत्र">' +
+            '<h2>मज़बूत क्षेत्र</h2>' +
+            (st.strong.length
+              ? st.strong.map(function (g) { return dashGroupRow(g, false); }).join("")
+              : '<p>अभी इतना डेटा नहीं है — कुछ टेस्ट और दो।</p>') + '</section>';
+        }
+        app.innerHTML =
+          '<div class="wrap" style="max-width:760px;margin:0 auto;padding:16px">' +
+          '<p><button class="btn btn-ghost" type="button" data-dash-back>← वापस जाएँ</button></p>' +
+          '<div class="er-cat-pills" role="group" aria-label="समय चुनो" ' +
+          'style="margin:10px 0 16px">' + chips + '</div>' + body + '</div>';
+        window.scrollTo(0, 0);
+      }
+      function dashDrill(spec) {
+        var parts = String(spec || "").split("||");
+        var cfg = customCfgLoad();
+        if (parts[0] === "subject" && parts[1]) {
+          cfg.src = "subject"; cfg.subject = parts[1]; cfg.chapter = parts[2] || "";
+        } else if (parts[0] === "exam" && parts[1]) {
+          cfg.src = "exam"; cfg.exam = parts[1];
+        } else return;
+        erCustomError = "";
+        customCfgSave();
+        renderCustomBuilder();
       }
       function renderResult(r, t) {
         saveLastResult(r);
@@ -10994,7 +11214,9 @@ html{scroll-behavior:auto}
           '</div>';
         }).join("");
         app.innerHTML = '<div class="view-in"><h2 class="section-title">Attempted Tests</h2>' +
-          '<p class="section-sub">दिए गए टेस्ट (सबसे नया सबसे ऊपर)।</p>' + adhureHtml + rows + '</div>';
+          '<p class="section-sub">दिए गए टेस्ट (सबसे नया सबसे ऊपर)।</p>' +
+          '<p><button class="btn btn-primary" type="button" data-dash-open>मेरी प्रगति देखो</button></p>' +
+          adhureHtml + rows + '</div>';
         app.querySelectorAll("[data-att-reattempt]").forEach(function (b) {
           b.addEventListener("click", function () {
             renderInstructions(attempts[parseInt(b.getAttribute("data-att-reattempt"), 10)].testId);
