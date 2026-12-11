@@ -3782,6 +3782,7 @@ html{scroll-behavior:auto}
           '<div id="test-sections"></div>' +
           '<div class="no-results" id="no-results" hidden><b>कोई टेस्ट नहीं मिला</b><p>खोज थोड़ी बदलकर देखें — सिर्फ़ परीक्षा का नाम (ALP, CGL, NTPC, IBPS) या साल लिखकर फिर कोशिश करें।</p><button class="btn btn-ghost btn-sm" id="no-results-clear" type="button">खोज साफ़ करें</button></div>' +
           erPopularHtml +
+          (openExamKey ? "" : goalHtml()) +
           (openExamKey ? "" : dailyQuizHtml()) +
           (openExamKey ? "" : mistakesHtml()) +
           (openExamKey ? "" : bookmarksHtml()) +
@@ -4498,6 +4499,12 @@ html{scroll-behavior:auto}
         if (mdu && !mdu.disabled) { if (erLoggedIn) enterFullScreenAuto(); startMistakeDrill(null, true); return; }
         var mc = t.closest("[data-mist-clear]");
         if (mc && !mc.disabled) { mistClearPaper(mc.getAttribute("data-mist-clear")); return; }
+        var gs = t.closest("[data-goal-save]");
+        if (gs && !gs.disabled) { goalSetFromForm(); return; }
+        var ge = t.closest("[data-goal-edit]");
+        if (ge && !ge.disabled) { window.__erGoalEdit = goalLoad(); goalSave(null); renderHome(); return; }
+        var gc = t.closest("[data-goal-clear]");
+        if (gc && !gc.disabled) { goalSave(null); renderHome(); return; }
         var bc = t.closest("[data-bm-clear]");
         if (bc && !bc.disabled) { bmClearPaper(bc.getAttribute("data-bm-clear")); return; }
         var sb = t.closest("[data-start]");
@@ -6125,6 +6132,74 @@ html{scroll-behavior:auto}
           }
           ensureTestData(pids[step], function (ok) { if (!ok) { renderHome(); return; } step++; loadNext(); });
         })();
+      }
+      /* Mera Lakshya (11 Dec 2026): pariksha countdown + roz ka
+         sawal-lakshya. localStorage "erGoal" {name,date,daily} —
+         sirf isi browser me, dusre students ka koi data nahi.
+         Aaj ki pragati aaj ke attempts ke diye gaye jawabon se. */
+      function goalLoad() {
+        try { var g = JSON.parse(localStorage.getItem("erGoal") || "null"); return (g && typeof g === "object" && g.date) ? g : null; } catch (e) { return null; }
+      }
+      function goalSave(g) { try { if (g) localStorage.setItem("erGoal", JSON.stringify(g)); else localStorage.removeItem("erGoal"); } catch (e) {} }
+      function goalTodayQ() {
+        var start = new Date(); start.setHours(0, 0, 0, 0);
+        var q = 0, tests = 0;
+        (attempts || []).forEach(function (r) {
+          if (!r || !(r.attemptedAt >= start.getTime())) return;
+          tests++;
+          (r.answers || []).forEach(function (a) { if (typeof a === "number" && a >= 0) q++; });
+        });
+        return { q: q, tests: tests };
+      }
+      function goalHtml() {
+        var g = goalLoad();
+        if (!g) {
+          var pre = window.__erGoalEdit || {};
+          return '<section class="tb-card" id="er-goal-card" aria-label="मेरा लक्ष्य">' +
+            '<h2>🎯 मेरा लक्ष्य</h2>' +
+            '<p>अपनी परीक्षा की तारीख़ और रोज़ के सवालों का लक्ष्य तय करो — हर दिन कितने दिन बचे और आज का लक्ष्य पूरा हुआ या नहीं, यहीं दिखेगा।</p>' +
+            '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:end;">' +
+            '<label style="flex:2;min-width:160px;">परीक्षा का नाम<br><input id="er-goal-name" type="text" maxlength="60" placeholder="जैसे SSC CGL" value="' + esc(pre.name || "") + '" style="width:100%;padding:9px;border:1px solid var(--line);border-radius:8px;background:var(--card,#fff);color:inherit;"></label>' +
+            '<label style="flex:1;min-width:150px;">परीक्षा की तारीख़<br><input id="er-goal-date" type="date" value="' + esc(pre.date || "") + '" style="width:100%;padding:9px;border:1px solid var(--line);border-radius:8px;background:var(--card,#fff);color:inherit;"></label>' +
+            '<label style="flex:1;min-width:130px;">रोज़ के सवाल<br><input id="er-goal-daily" type="number" min="10" max="500" step="10" value="' + (pre.daily || 50) + '" style="width:100%;padding:9px;border:1px solid var(--line);border-radius:8px;background:var(--card,#fff);color:inherit;"></label>' +
+            '<button class="btn btn-primary" type="button" data-goal-save="1">लक्ष्य तय करें</button></div>' +
+            '<p id="er-goal-err" style="color:#c0392b;margin:6px 0 0;" hidden></p></section>';
+        }
+        var today = new Date(); today.setHours(0, 0, 0, 0);
+        var exam = new Date(g.date + "T00:00:00");
+        var days = Math.round((exam.getTime() - today.getTime()) / 86400000);
+        var daily = Math.max(10, Math.min(500, parseInt(g.daily, 10) || 50));
+        var done = goalTodayQ();
+        var pct = Math.min(100, Math.round(done.q * 100 / daily));
+        var when = days > 1 ? ('<b><span class="num">' + days + '</span> दिन बचे हैं</b>') :
+          days === 1 ? '<b>कल परीक्षा है!</b>' :
+          days === 0 ? '<b>आज ही परीक्षा है — शुभकामनाएँ!</b>' :
+          '<b>परीक्षा की तारीख़ निकल गई</b> — नई तारीख़ तय करो।';
+        return '<section class="tb-card" id="er-goal-card" aria-label="मेरा लक्ष्य">' +
+          '<h2>🎯 मेरा लक्ष्य — ' + esc(g.name || "मेरी परीक्षा") + '</h2>' +
+          '<p>' + when + ' <span style="color:var(--muted);">(तारीख़: <span class="num">' + esc(g.date) + '</span>)</span></p>' +
+          '<p>आज का लक्ष्य: <b><span class="num">' + done.q + '</span> / <span class="num">' + daily + '</span> सवाल</b>' +
+          (done.tests ? ' · आज <span class="num">' + done.tests + '</span> टेस्ट दिए' : '') +
+          (pct >= 100 ? ' · <b>आज का लक्ष्य पूरा! 🎉</b>' : ' · <span class="num">' + Math.max(0, daily - done.q) + '</span> सवाल और') + '</p>' +
+          '<div role="progressbar" aria-valuenow="' + pct + '" aria-valuemin="0" aria-valuemax="100" aria-label="आज के लक्ष्य की प्रगति" style="height:10px;border-radius:6px;background:var(--line);overflow:hidden;margin:8px 0;"><div style="height:100%;width:' + pct + '%;background:var(--accent,#0e7490);border-radius:6px;"></div></div>' +
+          '<div style="display:flex;gap:8px;flex-wrap:wrap;"><button class="outline-cyan-btn" type="button" data-goal-edit="1">लक्ष्य बदलें</button>' +
+          '<button class="outline-cyan-btn" type="button" data-goal-clear="1">हटाएँ</button></div></section>';
+      }
+      function goalSetFromForm() {
+        var nameEl = document.getElementById("er-goal-name");
+        var dateEl = document.getElementById("er-goal-date");
+        var dailyEl = document.getElementById("er-goal-daily");
+        var err = document.getElementById("er-goal-err");
+        var date = dateEl ? dateEl.value : "";
+        var daily = dailyEl ? parseInt(dailyEl.value, 10) : 50;
+        function fail(msg) { if (err) { err.textContent = msg; err.hidden = false; } }
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(date || "")) { fail("परीक्षा की तारीख़ चुनो।"); return; }
+        var today = new Date(); today.setHours(0, 0, 0, 0);
+        if (new Date(date + "T00:00:00").getTime() < today.getTime()) { fail("तारीख़ आज या आगे की होनी चाहिए।"); return; }
+        if (!(daily >= 10 && daily <= 500)) { fail("रोज़ के सवाल 10 से 500 के बीच रखो।"); return; }
+        window.__erGoalEdit = null;
+        goalSave({ name: (nameEl ? nameEl.value.trim().slice(0, 60) : ""), date: date, daily: daily });
+        renderHome();
       }
       function bookmarksHtml() {
         var m = bmLoad();
