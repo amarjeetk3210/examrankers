@@ -3121,7 +3121,7 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
          pehle ka data leak nahi hota. */
       var ER_PERSONAL_KEYS = ["test-book-attempts-v1", "test-book-progress-v1",
         "erBookmarks", "erMistakes", "erGoal", "erFocus", "erDaily",
-        "erNightMode", "erQFont"];
+        "erNightMode", "erQFont", "erCustomCfg"];
       /* Pragati ki prati (11 Dec 2026): saari pragati sirf isi browser
          me hai — ek file me sahej lo, dusre device par wapas la lo.
          Profile/email prati me nahi jata. */
@@ -4254,6 +4254,7 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
           (openExamKey ? "" : goalHtml()) +
           (openExamKey ? "" : focusHtml()) +
           (openExamKey ? "" : weeklyHtml()) +
+          (openExamKey ? "" : customCardHtml()) +
           (openExamKey ? "" : dailyQuizHtml()) +
           (openExamKey ? "" : mistakesHtml()) +
           (openExamKey ? "" : bookmarksHtml()) +
@@ -6589,6 +6590,9 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
           var rail2 = document.querySelector('.palette-rail[aria-label="Question palette"]');
           if (rail2) rail2.classList.remove("sheet-open");
         }
+        var co = t.closest("[data-custom-open]");
+        if (co && !co.disabled) { renderCustomBuilder(); return; }
+        if (t.closest("[data-custom-back]")) { renderHome(); return; }
         var dq = t.closest("[data-daily]");
         if (dq && !dq.disabled) { if (erLoggedIn) enterFullScreenAuto(); startDailyQuiz(); return; }
         var bf = t.closest("[data-bm-flash]");
@@ -9177,6 +9181,354 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
           '</div>' +
           '<p class="card-sub" style="margin-top:8px;">\u0938\u093f\u0930\u094d\u092b\u093c \u0906\u092a\u0915\u0947 \u0905\u092a\u0928\u0947 attempts \u0938\u0947 \u2014 \u0907\u0938 \u091f\u0947\u0938\u094d\u091f \u0915\u093e \u092a\u093f\u091b\u0932\u093e attempt\u0964</p>' +
         '</section>';
+      }
+      /* अपना टेस्ट खुद बनाओ (11 Dec 2026): परीक्षा/विषय/अध्याय,
+         सवाल, समय, mode और भाषा खुद चुनो — सवाल मौजूदा पेपरों से
+         ही आते हैं, नए सवाल नहीं बनते। */
+      var ER_CUSTOM_BUILDER = 1;
+      var erCustomCfg = null;
+      function customCfgLoad() {
+        if (erCustomCfg) return erCustomCfg;
+        var d = { src: "exam", exam: "", subject: "", chapter: "",
+          count: 25, minutes: 0, mode: "exam", lang: "both" };
+        try {
+          var s = JSON.parse(localStorage.getItem("erCustomCfg") || "null");
+          if (s && typeof s === "object") {
+            for (var k in d) if (s[k] != null) d[k] = s[k];
+          }
+        } catch (e) {}
+        erCustomCfg = d;
+        return d;
+      }
+      function customCfgSave() {
+        try { localStorage.setItem("erCustomCfg", JSON.stringify(erCustomCfg)); } catch (e) {}
+      }
+      function customExamList() {
+        var out = [];
+        EXAM_CATALOG.forEach(function (cat) {
+          cat.exams.forEach(function (def) {
+            var tests = 0, qs = 0;
+            CATEGORIES.forEach(function (c) {
+              if (examKeyOf(c.id) === def.key) {
+                tests++; qs += (c.__eff != null ? c.__eff : c.questions.length);
+              }
+            });
+            if (tests) out.push({ key: def.key, title: def.title, tests: tests, qs: qs });
+          });
+        });
+        return out;
+      }
+      function customSubjectOf(c) {
+        if (c.id.indexOf("yct-") !== 0) return "";
+        return (c.sections && c.sections[0] && c.sections[0].name) || "";
+      }
+      function customChapterOf(c) {
+        var n = String(c.name || "");
+        var p = n.split(" — ");
+        var last = p[p.length - 1];
+        last = last.replace(/\s*·\s*(भाग|Part)\s*[0-9]+\s*$/, "").trim();
+        return last;
+      }
+      function customSubjectList() {
+        var map = {}, order = [];
+        CATEGORIES.forEach(function (c) {
+          var s = customSubjectOf(c);
+          if (!s) return;
+          if (!map[s]) { map[s] = { name: s, tests: 0, qs: 0 }; order.push(s); }
+          map[s].tests++;
+          map[s].qs += (c.__eff != null ? c.__eff : c.questions.length);
+        });
+        return order.map(function (s) { return map[s]; });
+      }
+      function customChapterList(subject) {
+        var map = {}, order = [];
+        CATEGORIES.forEach(function (c) {
+          if (customSubjectOf(c) !== subject) return;
+          var ch = customChapterOf(c);
+          if (!ch) return;
+          if (!map[ch]) { map[ch] = { name: ch, tests: 0, qs: 0 }; order.push(ch); }
+          map[ch].tests++;
+          map[ch].qs += (c.__eff != null ? c.__eff : c.questions.length);
+        });
+        return order.map(function (s) { return map[s]; });
+      }
+      function customPool(cfg) {
+        if (cfg.src === "subject") {
+          return CATEGORIES.filter(function (c) {
+            return customSubjectOf(c) === cfg.subject &&
+              (!cfg.chapter || customChapterOf(c) === cfg.chapter);
+          });
+        }
+        return CATEGORIES.filter(function (c) { return examKeyOf(c.id) === cfg.exam; });
+      }
+      function customSourceLabel(cfg) {
+        if (cfg.src === "subject") {
+          return cfg.subject + (cfg.chapter ? " — " + cfg.chapter : "");
+        }
+        var list = customExamList();
+        for (var i = 0; i < list.length; i++) {
+          if (list[i].key === cfg.exam) return list[i].title;
+        }
+        return "परीक्षा";
+      }
+      function customCardHtml() {
+        if (!CATEGORIES.length) return "";
+        return '<section class="tb-card" id="er-custom-card" aria-label="अपना टेस्ट खुद बनाओ">' +
+          '<h2>अपना टेस्ट खुद बनाओ</h2>' +
+          '<p>परीक्षा या विषय चुनो, सवाल और समय तय करो — टेस्ट तुम्हारे हिसाब से बनेगा।</p>' +
+          '<p><button class="btn btn-primary" type="button" data-custom-open>टेस्ट बनाओ</button></p>' +
+          '</section>';
+      }
+      function customChip(group, value, label, on) {
+        return '<button type="button" class="er-cat-pill' + (on ? " active" : "") +
+          '" data-custom-chip="' + group + ":" + value + '" aria-pressed="' +
+          (on ? "true" : "false") + '">' + label + '</button>';
+      }
+      function customSelect(id, label, options, value) {
+        var opts = options.map(function (o) {
+          return '<option value="' + esc(o.value).replace(/"/g, "&quot;") + '"' +
+            (o.value === value ? " selected" : "") + '>' + esc(o.label) + '</option>';
+        }).join("");
+        return '<label style="display:block;margin:14px 0 6px;font-weight:700">' + label + '</label>' +
+          '<select id="' + id + '" aria-label="' + label + '" style="width:100%;max-width:560px;' +
+          'min-height:48px;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;' +
+          'background:var(--surface);color:var(--ink);font:inherit">' + opts + '</select>';
+      }
+      var erCustomError = "";
+      function renderCustomBuilder() {
+        if (!erRequireLogin(function () { renderCustomBuilder(); })) return;
+        clearLastResult();
+        setPlayerMode(false);
+        setInstrMode(false);
+        var cfg = customCfgLoad();
+        var exams = customExamList();
+        var subjects = customSubjectList();
+        if (!cfg.exam && exams.length) cfg.exam = exams[0].key;
+        if (!cfg.subject && subjects.length) cfg.subject = subjects[0].name;
+        var chapters = cfg.src === "subject" ? customChapterList(cfg.subject) : [];
+        if (cfg.chapter && !chapters.some(function (c) { return c.name === cfg.chapter; })) {
+          cfg.chapter = "";
+        }
+        var pool = customPool(cfg);
+        var poolQ = 0;
+        pool.forEach(function (c) { poolQ += (c.__eff != null ? c.__eff : c.questions.length); });
+        var minutes = cfg.minutes || cfg.count;
+        var srcHtml =
+          '<div class="er-cat-pills" role="group" aria-label="स्रोत चुनो">' +
+          customChip("src", "exam", "परीक्षा से", cfg.src === "exam") +
+          customChip("src", "subject", "विषय से", cfg.src === "subject") +
+          '</div>';
+        var pickHtml = "";
+        if (cfg.src === "exam") {
+          pickHtml = customSelect("er-custom-exam", "परीक्षा चुनो",
+            exams.map(function (e) {
+              return { value: e.key, label: e.title + " · " + e.tests + " टेस्ट · " + e.qs + " सवाल" };
+            }), cfg.exam);
+        } else {
+          pickHtml = customSelect("er-custom-subject", "विषय चुनो",
+            subjects.map(function (s) {
+              return { value: s.name, label: s.name + " · " + s.tests + " टेस्ट · " + s.qs + " सवाल" };
+            }), cfg.subject);
+          pickHtml += customSelect("er-custom-chapter", "अध्याय चुनो",
+            [{ value: "", label: "सभी अध्याय" }].concat(chapters.map(function (c) {
+              return { value: c.name, label: c.name + " · " + c.qs + " सवाल" };
+            })), cfg.chapter);
+        }
+        var countHtml = '<label style="display:block;margin:14px 0 6px;font-weight:700">कितने सवाल</label>' +
+          '<div class="er-cat-pills" role="group" aria-label="सवालों की संख्या">' +
+          [10, 25, 50, 100].map(function (n) {
+            return customChip("count", n, String(n), cfg.count === n);
+          }).join("") + '</div>';
+        var timeHtml = '<label style="display:block;margin:14px 0 6px;font-weight:700">समय</label>' +
+          '<div class="er-cat-pills" role="group" aria-label="समय चुनो">' +
+          customChip("minutes", 0, "स्वतः (" + cfg.count + " मिनट)", !cfg.minutes) +
+          [10, 20, 30, 60, 90].map(function (n) {
+            return customChip("minutes", n, n + " मिनट", cfg.minutes === n);
+          }).join("") + '</div>';
+        var modeHtml = '<label style="display:block;margin:14px 0 6px;font-weight:700">तरीका</label>' +
+          '<div class="er-cat-pills" role="group" aria-label="तरीका चुनो">' +
+          customChip("mode", "practice", "अभ्यास", cfg.mode === "practice") +
+          customChip("mode", "exam", "परीक्षा", cfg.mode === "exam") +
+          customChip("mode", "hall", "Exam Hall", cfg.mode === "hall") +
+          '</div>';
+        var langHtml = '<label style="display:block;margin:14px 0 6px;font-weight:700">भाषा</label>' +
+          '<div class="er-cat-pills" role="group" aria-label="भाषा चुनो">' +
+          customChip("lang", "both", "दोनों", cfg.lang === "both") +
+          customChip("lang", "hi", "हिंदी", cfg.lang === "hi") +
+          customChip("lang", "en", "English", cfg.lang === "en") +
+          '</div>';
+        var enough = poolQ >= 5;
+        app.innerHTML =
+          '<div class="wrap" style="max-width:760px;margin:0 auto;padding:16px">' +
+          '<p><button class="btn btn-ghost" type="button" data-custom-back>← वापस जाएँ</button></p>' +
+          '<section class="tb-card" aria-label="अपना टेस्ट खुद बनाओ">' +
+          '<h2>अपना टेस्ट खुद बनाओ</h2>' +
+          srcHtml + pickHtml + countHtml + timeHtml + modeHtml + langHtml +
+          '<p style="margin-top:16px"><b>' + esc(customSourceLabel(cfg)) + '</b> से ' +
+          '<span class="num">' + Math.min(cfg.count, poolQ) + '</span> सवाल · ' +
+          '<span class="num">' + minutes + '</span> मिनट' +
+          (poolQ < cfg.count ? ' · इस स्रोत में कुल <span class="num">' + poolQ + '</span> सवाल हैं' : '') +
+          '</p>' +
+          (erCustomError ? '<p role="alert" style="color:#b91c1c;font-weight:700">' + esc(erCustomError) + '</p>' : '') +
+          '<p><button class="btn btn-primary" type="button" id="er-custom-start"' +
+          (enough ? '' : ' disabled') + '>टेस्ट शुरू करो</button></p>' +
+          '</section></div>';
+        window.scrollTo(0, 0);
+        app.querySelectorAll("[data-custom-chip]").forEach(function (b) {
+          b.addEventListener("click", function () {
+            var p = b.getAttribute("data-custom-chip").split(":");
+            var key = p[0], val = p.slice(1).join(":");
+            if (key === "count" || key === "minutes") val = +val;
+            cfg[key] = val;
+            if (key === "src" || key === "subject") cfg.chapter = "";
+            erCustomError = "";
+            customCfgSave();
+            renderCustomBuilder();
+          });
+        });
+        var exSel = document.getElementById("er-custom-exam");
+        if (exSel) exSel.addEventListener("change", function () {
+          cfg.exam = exSel.value; erCustomError = ""; customCfgSave(); renderCustomBuilder();
+        });
+        var subSel = document.getElementById("er-custom-subject");
+        if (subSel) subSel.addEventListener("change", function () {
+          cfg.subject = subSel.value; cfg.chapter = ""; erCustomError = "";
+          customCfgSave(); renderCustomBuilder();
+        });
+        var chSel = document.getElementById("er-custom-chapter");
+        if (chSel) chSel.addEventListener("change", function () {
+          cfg.chapter = chSel.value; erCustomError = ""; customCfgSave(); renderCustomBuilder();
+        });
+        var startBtn = document.getElementById("er-custom-start");
+        if (startBtn) startBtn.addEventListener("click", function () {
+          if (erLoggedIn) enterFullScreenAuto();
+          startCustomTest();
+        });
+      }
+      function customShuffle(arr) {
+        for (var i = arr.length - 1; i > 0; i--) {
+          var j = Math.floor(Math.random() * (i + 1));
+          var tmp = arr[i]; arr[i] = arr[j]; arr[j] = tmp;
+        }
+        return arr;
+      }
+      function customSecName(entry, idx, fallback) {
+        var secs = entry.sections;
+        if (secs) {
+          for (var i = 0; i < secs.length; i++) {
+            if (idx >= secs[i].from && idx <= secs[i].to) return secs[i].name;
+          }
+        }
+        return fallback;
+      }
+      function startCustomTest() {
+        var cfg = customCfgLoad();
+        customCfgSave();
+        var pool = customPool(cfg);
+        if (!pool.length) {
+          erCustomError = "इस स्रोत में टेस्ट नहीं मिला — दूसरा स्रोत चुनो।";
+          renderCustomBuilder();
+          return;
+        }
+        var label = customSourceLabel(cfg);
+        var order = customShuffle(pool.slice());
+        var collected = [], seen = {}, usedSrc = [];
+        showTestLoading({ name: "अपना टेस्ट बन रहा है" });
+        var i = 0, loaded = 0;
+        function finish() {
+          if (collected.length < 5) {
+            erCustomError = "इतने सवाल नहीं मिले — दूसरा स्रोत या कम सवाल चुनो।";
+            renderCustomBuilder();
+            return;
+          }
+          var groups = {}, groupOrder = [];
+          collected.forEach(function (it) {
+            if (!groups[it.sec]) { groups[it.sec] = []; groupOrder.push(it.sec); }
+            groups[it.sec].push(it.q);
+          });
+          var qs = [], sections = [];
+          groupOrder.forEach(function (sec) {
+            var from = qs.length;
+            customShuffle(groups[sec]).forEach(function (q) { qs.push(q); });
+            sections.push({ name: sec, from: from, to: qs.length - 1 });
+          });
+          var negCount = {}, marksCount = {}, negLabelOf = {};
+          usedSrc.forEach(function (c) {
+            var neg = (c.neg != null ? c.neg : 0.25);
+            negCount[neg] = (negCount[neg] || 0) + 1;
+            negLabelOf[neg] = (c.negLabel != null ? c.negLabel : String(neg));
+            var mk = (c.marksEach != null ? c.marksEach : 1);
+            marksCount[mk] = (marksCount[mk] || 0) + 1;
+          });
+          function mostCommon(map, dflt) {
+            var best = dflt, bestN = -1;
+            Object.keys(map).forEach(function (k) {
+              if (map[k] > bestN) { bestN = map[k]; best = k; }
+            });
+            return best;
+          }
+          var neg = +mostCommon(negCount, 0.25);
+          var test = {
+            id: "custom-" + Date.now(),
+            name: "अपना टेस्ट — " + label,
+            en: "Custom Test · " + label,
+            questions: qs,
+            minutes: cfg.minutes || qs.length,
+            marksEach: +mostCommon(marksCount, 1),
+            negEach: neg,
+            negLabel: negLabelOf[neg] || String(neg),
+            sections: sections,
+            retryOnly: true,
+            __opts: qs.map(function (q) {
+              return String((q.o && q.o.length) || 4);
+            }).join("")
+          };
+          startTest(test, cfg.mode, null, cfg.lang);
+        }
+        function next() {
+          if (!document.getElementById("tb-loading")) return;
+          if (collected.length >= cfg.count || i >= order.length || loaded >= 14) {
+            finish();
+            return;
+          }
+          var entry = order[i++];
+          ensureTestData(entry.id, function (ok) {
+            loaded++;
+            if (ok) {
+              var full = findCat(entry.id);
+              if (full && full.questions) {
+                var valid = [];
+                full.questions.forEach(function (q, qi) {
+                  if (!q || q.del || q.unv) return;
+                  if (!q.o || q.o.length < 2) return;
+                  if (typeof q.a !== "number" || q.a < 0 || q.a >= q.o.length) return;
+                  valid.push(qi);
+                });
+                customShuffle(valid);
+                var remainingTests = Math.max(1, Math.min(4, order.length - i + 1));
+                var take = Math.max(2, Math.ceil((cfg.count - collected.length) / remainingTests));
+                var added = 0;
+                for (var vi = 0; vi < valid.length && added < take &&
+                     collected.length < cfg.count; vi++) {
+                  var q = full.questions[valid[vi]];
+                  var key = String(q.q || "").replace(/\s+/g, " ").trim().slice(0, 140) +
+                    "|" + (q.o || []).join("|").slice(0, 80);
+                  if (seen[key]) continue;
+                  seen[key] = 1;
+                  collected.push({
+                    q: q,
+                    sec: cfg.src === "subject" ? cfg.subject
+                      : customSecName(full, valid[vi], label)
+                  });
+                  added++;
+                }
+                if (added) usedSrc.push(full);
+              }
+            }
+            next();
+          });
+        }
+        next();
       }
       function renderResult(r, t) {
         saveLastResult(r);
