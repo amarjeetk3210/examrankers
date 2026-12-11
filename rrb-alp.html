@@ -11160,6 +11160,12 @@ html{scroll-behavior:auto}
         var qso = t.closest("[data-qs-open-page]");
         if (qso && !qso.disabled) { renderQSearch(); return; }
         if (t.closest("[data-qs-back]")) { renderHome(); return; }
+        var qsec = t.closest("[data-qs-sec]");
+        if (qsec && !qsec.disabled) {
+          erQsState.sec = qsec.getAttribute("data-qs-sec") || "";
+          erQsState.shown = 50;
+          qsPaintResults(); return;
+        }
         if (t.closest("[data-qs-more]")) {
           erQsState.shown = (erQsState.shown || 50) + 50;
           qsPaintResults(); return;
@@ -15346,7 +15352,7 @@ html{scroll-behavior:auto}
          के सभी टेस्टों के सवालों में खोज। सूची assets/qs/<exam>.js से
          सिर्फ़ चुनी परीक्षा की आती है, पेज हल्का रहता है। */
       var ER_QSEARCH = 1;
-      var erQsState = { exam: "cgl", q: "", loading: {}, failed: {}, shown: 50, seq: 0 };
+      var erQsState = { exam: "cgl", q: "", sec: "", loading: {}, failed: {}, shown: 50, seq: 0 };
       function qsIndex(exam) { return window["__ER_QS_" + exam] || null; }
       function qsLoad(exam, cb) {
         if (qsIndex(exam)) { cb(true); return; }
@@ -15402,6 +15408,28 @@ html{scroll-behavior:auto}
         }
         next();
       }
+      /* खंड छँटाई (12 Dec 2026): har hit ka asal khand */
+      var ER_QSSEC = 1;
+      var qsSecCache = {};
+      function qsSecOf(testId, qi) {
+        var secs = qsSecCache[testId];
+        if (!secs) {
+          var cat = findCat(testId);
+          secs = [];
+          if (cat) {
+            var list = getSections(cat);
+            if (list.length > 1 || (list[0] && list[0].name !== "Test")) secs = list;
+            else {
+              var subj = paperSubjectName(cat.id) || customSubjectOf(cat);
+              if (subj) secs = [{ name: subj, from: 0, to: 1e9 }];
+            }
+          }
+          qsSecCache[testId] = secs;
+        }
+        for (var i = 0; i < secs.length; i++)
+          if (qi >= secs[i].from && qi <= secs[i].to) return secs[i].name;
+        return "बिना खंड";
+      }
       function qsResultsHtml() {
         var all = erQsState.exam === "__all";
         var exams = customExamList().filter(function (e) {
@@ -15439,7 +15467,8 @@ html{scroll-behavior:auto}
             var dk = r[2] + "|" + r[3];
             if (seen[dk]) continue;
             seen[dk] = 1;
-            hits.push({ r: r, idx: idx, exam: e.key });
+            hits.push({ r: r, idx: idx, exam: e.key,
+              sec: qsSecOf(idx.tests[r[0]], r[1]) });
             perExam[e.key] = (perExam[e.key] || 0) + 1;
           }
         });
@@ -15451,12 +15480,37 @@ html{scroll-behavior:auto}
           return progress +
             "<p>कोई सवाल नहीं मिला। दूसरा शब्द लिखकर देखो।</p>";
         }
-        var shown = hits.slice(0, erQsState.shown || 50);
-        var html = progress + "<p><b class=\"num\">" + erFmt(hits.length) +
+        var perSec = {}, secOrder = [];
+        hits.forEach(function (h) {
+          if (!perSec[h.sec]) { perSec[h.sec] = 0; secOrder.push(h.sec); }
+          perSec[h.sec]++;
+        });
+        secOrder.sort(function (a, b) { return perSec[b] - perSec[a]; });
+        if (erQsState.sec && !perSec[erQsState.sec]) erQsState.sec = "";
+        var view = erQsState.sec
+          ? hits.filter(function (h) { return h.sec === erQsState.sec; })
+          : hits;
+        var shown = view.slice(0, erQsState.shown || 50);
+        var html = progress + "<p><b class=\"num\">" + erFmt(view.length) +
           "</b> सवाल मिले" +
-          (hits.length > shown.length
+          (erQsState.sec ? " — खंड: <b>" + esc(erQsState.sec) + "</b> (कुल <b class=\"num\">" + erFmt(hits.length) + "</b>)" : "") +
+          (view.length > shown.length
             ? " — पहले <b class=\"num\">" + shown.length + "</b> दिख रहे हैं"
             : "") + "।</p>";
+        if (secOrder.length > 1) {
+          html += '<p style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">' +
+            "<b>खंड:</b>" +
+            '<button type="button" class="er-sf-chip' + (!erQsState.sec ? " active" : "") +
+            '" data-qs-sec="" aria-pressed="' + (!erQsState.sec) + '">सभी खंड<small>' +
+            erFmt(hits.length) + "</small></button>" +
+            secOrder.map(function (sn) {
+              return '<button type="button" class="er-sf-chip' +
+                (erQsState.sec === sn ? " active" : "") +
+                '" data-qs-sec="' + esc(sn).replace(/"/g, "&quot;") +
+                '" aria-pressed="' + (erQsState.sec === sn) + '">' +
+                esc(sn) + "<small>" + erFmt(perSec[sn]) + "</small></button>";
+            }).join("") + "</p>";
+        }
         if (all) {
           var chips = Object.keys(perExam).map(function (k) {
             return esc(qsExamTitle(k)) + ": <b class=\"num\">" +
@@ -15478,7 +15532,8 @@ html{scroll-behavior:auto}
             '<p style="margin:0 0 8px">' +
             (all ? "<b>" + esc(qsExamTitle(h.exam)) + "</b> · " : "") +
             "<b>" + esc(cat ? cat.name : testId) +
-            '</b> · सवाल <span class="num">' + (r[1] + 1) + "</span></p>" +
+            '</b> · सवाल <span class="num">' + (r[1] + 1) +
+            "</span> · खंड: <b>" + esc(h.sec) + "</b></p>" +
             '<span style="display:flex;gap:6px;flex-wrap:wrap">' +
             '<button type="button" class="btn btn-primary" data-qs-ans="' +
             esc(testId).replace(/"/g, "&quot;") + ":" + r[1] +
@@ -15488,10 +15543,10 @@ html{scroll-behavior:auto}
             '">टेस्ट खोलो</button></span>' +
             '<div class="er-qs-sol" hidden></div></div>';
         }).join("");
-        if (hits.length > shown.length) {
+        if (view.length > shown.length) {
           html += '<p style="margin-top:14px"><button type="button" ' +
             'class="btn btn-primary" data-qs-more>और सवाल दिखाओ (' +
-            erFmt(hits.length - shown.length) + " बचे)</button></p>";
+            erFmt(view.length - shown.length) + " बचे)</button></p>";
         }
         return html;
       }
@@ -15541,6 +15596,7 @@ html{scroll-behavior:auto}
         var sel = document.getElementById("er-qs-exam");
         if (sel) sel.addEventListener("change", function () {
           erQsState.exam = sel.value;
+          erQsState.sec = "";
           erQsState.shown = 50;
           erQsState.seq++;
           delete erQsState.failed[sel.value];
@@ -15556,6 +15612,7 @@ html{scroll-behavior:auto}
           var timer = null;
           inp.addEventListener("input", function () {
             erQsState.q = inp.value;
+            erQsState.sec = "";
             erQsState.shown = 50;
             clearTimeout(timer);
             timer = setTimeout(function () {
