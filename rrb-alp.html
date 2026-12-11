@@ -5290,6 +5290,55 @@ html{scroll-behavior:auto}
           "ज़्यादा अंक मिले। <b>" + esc(last.name) + "</b> आख़िर में रखें और उसमें समय की " +
           "सीमा पहले से तय करें। क्रम आपके ही इस attempt से बना है।</p></section>";
       }
+      /* vikalp-pattern (11 Dec 2026): apne hi attempt se A/B/C/D
+         chunne ki aadat + har vikalp par sateekta. Sirf apne aankde. */
+      var ER_OPTPATTERN = 1;
+      function optPatternHtml(r, t) {
+        if (!r || !t || !Array.isArray(t.questions) || !Array.isArray(r.answers)) return "";
+        var letters = ["A", "B", "C", "D", "E"];
+        var picked = [0, 0, 0, 0, 0], right = [0, 0, 0, 0, 0], keyCount = [0, 0, 0, 0, 0];
+        var attempted = 0, correct = 0, maxOpt = 0;
+        t.questions.forEach(function (q, i) {
+          if (!q || !Array.isArray(q.o)) return;
+          maxOpt = Math.max(maxOpt, Math.min(q.o.length, 5));
+          var a = r.answers[i];
+          if (typeof a !== "number" || a < 0 || a >= q.o.length) return;
+          attempted++;
+          picked[a]++;
+          if (typeof q.a === "number" && q.a >= 0 && q.a < 5) keyCount[q.a]++;
+          if (a === q.a) { right[a]++; correct++; }
+        });
+        if (attempted < 10 || maxOpt < 3) return "";
+        var overall = Math.round(correct / attempted * 100);
+        var rows = "", most = 0, missed = -1;
+        for (var k = 0; k < maxOpt; k++) {
+          if (picked[k] > picked[most]) most = k;
+          if (keyCount[k] >= 4 && picked[k] * 2 < keyCount[k] &&
+              (missed < 0 || keyCount[k] - picked[k] > keyCount[missed] - picked[missed])) missed = k;
+          var acc = picked[k] ? Math.round(right[k] / picked[k] * 100) : 0;
+          rows += '<div class="half-q"><span class="half-lbl" style="flex-basis:64px">विकल्प ' +
+            '<span class="num">' + letters[k] + "</span></span>" +
+            '<span style="flex:1">चुना <span class="num">' + picked[k] + "</span> बार · सही " +
+            '<span class="num">' + right[k] + '</span> · सटीकता <span class="num">' + acc +
+            '%</span> · सही जवाब इसमें <span class="num">' + keyCount[k] + "</span> बार था</span></div>";
+        }
+        var mostAcc = picked[most] ? Math.round(right[most] / picked[most] * 100) : 0;
+        var note;
+        if (picked[most] >= 5 && mostAcc <= overall - 15) {
+          note = "विकल्प <b>" + letters[most] + "</b> सबसे ज़्यादा चुना, पर वहाँ सटीकता सिर्फ़ " +
+            '<span class="num">' + mostAcc + '%</span> रही (कुल <span class="num">' + overall +
+            "%</span>)। अंदाज़ा लगाते समय एक ही विकल्प बार-बार न चुनें — पहले ग़लत विकल्प हटाएँ।";
+        } else if (missed >= 0) {
+          note = "सही जवाब विकल्प <b>" + letters[missed] + '</b> में <span class="num">' +
+            keyCount[missed] + '</span> बार था, पर आपने उसे सिर्फ़ <span class="num">' +
+            picked[missed] + "</span> बार चुना। उस विकल्प को बिना पढ़े ख़ारिज न करें।";
+        } else {
+          note = "विकल्प चुनने का ढंग संतुलित है — किसी एक विकल्प की तरफ़ झुकाव नहीं दिखा।";
+        }
+        return '<section class="tb-card"><h2>विकल्प चुनने का ढंग — A, B, C, D का हिसाब</h2>' +
+          rows + '<p class="yct-note">' + note +
+          " ये आंकड़े आपके ही इस attempt से बने हैं।</p></section>";
+      }
       function ansChangeHtml(r, t) {
         if (!Array.isArray(r.firstAns) || !Array.isArray(r.changes)) return "";
         var changed = 0, gain = 0, loss = 0, totalChanges = 0;
@@ -8500,6 +8549,7 @@ html{scroll-behavior:auto}
 
           nextStepHtml(r, t) +
           secOrderHtml(r, t) +
+          optPatternHtml(r, t) +
           confHtml(r, t) +
           halfHtml(r, t) +
           timeSplitHtml(r, t) +
