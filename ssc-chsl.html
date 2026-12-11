@@ -5189,6 +5189,70 @@ html{scroll-behavior:auto}
           "समय देकर छूटे = 1 मिनट से ज़्यादा देकर भी जवाब नहीं।" + slowLine +
           "</p></section>";
       }
+      /* agla kadam (11 Dec 2026): analysis ke upar prathmikta wali
+         3-kadam soochi — pehle kya sudhaarein, har kadam par button.
+         Sirf apne attempt ke jawab/samaya/bookmark se. */
+      var ER_NEXTSTEP = 1;
+      function nextStepHtml(r, t) {
+        if (!r || !t || !Array.isArray(t.questions) || !Array.isArray(r.answers)) return "";
+        var wrong = 0, skipped = 0, hasty = 0, total = 0;
+        t.questions.forEach(function (q, i) {
+          if (!q || q.del) return;
+          total++;
+          var a = (typeof r.answers[i] === "number") ? r.answers[i] : -1;
+          var qt = (Array.isArray(r.qTimes) && typeof r.qTimes[i] === "number") ? r.qTimes[i] : 0;
+          if (a === -1) skipped++;
+          else if (a !== q.a) { wrong++; if (qt > 0 && qt <= 20) hasty++; }
+        });
+        if (total < 5) return "";
+        var pid = (t.__srcId || t.id) || "";
+        var bm = 0;
+        try { bm = pid ? ((bmLoad()[pid] || []).length) : 0; } catch (e) { bm = 0; }
+        var steps = [];
+        if (wrong > 0) steps.push({
+          txt: "<b class=\"num\">" + wrong + "</b> गलत सवालों के हल पढ़ें, फिर वही सवाल दोबारा करें — गलती दोहराने से ही छूटती है।",
+          btn: "गलत सवाल फिर से", act: "wrong" });
+        if (skipped > 0) steps.push({
+          txt: "<b class=\"num\">" + skipped + "</b> छूटे सवाल बिना समय-दबाव के करें — पता चलेगा कि जानकारी नहीं थी या समय कम पड़ा।",
+          btn: "छूटे सवाल फिर से", act: "skipped" });
+        if (bm > 0) steps.push({
+          txt: "बुकमार्क किए <b class=\"num\">" + bm + "</b> सवाल दोहराएँ — ये आपने खुद चुने थे, इन्हें पक्का करना सबसे आसान अंक है।",
+          btn: "बुकमार्क वाले सवाल", act: "bm" });
+        if (hasty >= 2) steps.push({
+          txt: "<b class=\"num\">" + hasty + "</b> सवाल 20 सेकंड से कम में गलत हुए — अगली बार सवाल पूरा पढ़कर ही विकल्प चुनें।",
+          btn: "", act: "" });
+        steps = steps.slice(0, 3);
+        if (!steps.length) {
+          return '<section class="tb-card"><h2>अगला कदम</h2>' +
+            '<p class="yct-note">इस टेस्ट में कोई गलत या छूटा सवाल नहीं — बहुत बढ़िया। ' +
+            'अब इसी परीक्षा का अगला टेस्ट दें या यही टेस्ट एग्ज़ाम मोड में दोहराकर समय भी जाँचें।</p>' +
+            '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;">' +
+            '<button class="outline-cyan-btn er-next-btn" data-act="home" type="button">टेस्ट सूची</button>' +
+            "</div></section>";
+        }
+        var rows = steps.map(function (s, i) {
+          return '<div class="half-q"><span class="half-lbl" style="flex-basis:64px">कदम ' +
+            '<span class="num">' + (i + 1) + "</span></span>" +
+            '<span style="flex:1">' + s.txt + "</span>" +
+            (s.btn ? '<button class="outline-cyan-btn er-next-btn" data-act="' + s.act +
+              '" type="button">' + s.btn + "</button>" : "") + "</div>";
+        }).join("");
+        return '<section class="tb-card"><h2>अगला कदम — पहले ये करें</h2>' + rows +
+          '<p class="yct-note">क्रम आपके ही इस attempt से बना है — सबसे ज़्यादा अंक जहाँ से ' +
+          "वापस मिल सकते हैं, वह कदम पहले है।</p></section>";
+      }
+      function bindNextStep(r, t) {
+        var btns = document.querySelectorAll(".er-next-btn");
+        Array.prototype.forEach.call(btns, function (b) {
+          b.addEventListener("click", function () {
+            var act = b.getAttribute("data-act");
+            if (act === "wrong") startWrongRetry(r, t);
+            else if (act === "skipped") startSkippedRetry(r, t);
+            else if (act === "bm") startBookmarkDrill(t.__srcId || t.id);
+            else if (act === "home") renderHome();
+          });
+        });
+      }
       function ansChangeHtml(r, t) {
         if (!Array.isArray(r.firstAns) || !Array.isArray(r.changes)) return "";
         var changed = 0, gain = 0, loss = 0, totalChanges = 0;
@@ -8397,6 +8461,7 @@ html{scroll-behavior:auto}
             '<div class="stacked-bar" aria-hidden="true">' + seg(r.correct, "#12a150") + seg(r.wrong, "#e23b3b") + seg(r.skipped, "#cbd5e1") + '</div>' +
           '</section>' +
 
+          nextStepHtml(r, t) +
           confHtml(r, t) +
           halfHtml(r, t) +
           timeSplitHtml(r, t) +
@@ -8443,6 +8508,7 @@ html{scroll-behavior:auto}
         var bpr2 = document.getElementById("btn-print-result");
         if (bpr2) bpr2.addEventListener("click", function () { window.print(); });
         document.getElementById("btn-attempted").addEventListener("click", renderAttempts);
+        bindNextStep(r, t);
         window.scrollTo(0, 0);
       }
 
