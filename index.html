@@ -2066,20 +2066,12 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
 .tb-home .er-final-cta{padding:18px 16px}
 }
 
-      /* ---------- direct links (sab ke liye alag link) ---------- */
-      .copy-link-btn{appearance:none;border:1.5px solid #bcd8f5;background:#eef5ff;color:var(--primary);border-radius:9px;padding:6px 10px;min-height:34px;font:700 13px "Hind",sans-serif;cursor:pointer;display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
-      .copy-link-btn:hover{background:#dcecff}
-      .copy-link-btn.copied{background:var(--teal-soft);border-color:#9fd8c9;color:var(--teal)}
+      /* ---------- card layout ---------- */
       .cat-card-main{appearance:none;border:0;background:none;padding:0;margin:0;width:100%;display:flex;flex-direction:column;gap:8px;text-align:left;font:inherit;color:inherit;cursor:pointer;flex:1}
-      .cat-card>.copy-link-btn{align-self:flex-end}
       .test-row-actions-main{display:flex;gap:8px;width:100%}
       .test-row-actions-main .start-now{flex:1;width:auto}
       .bank-row-actions{display:flex;gap:8px;width:100%}
       .bank-row-actions .btn{flex:1;width:auto}
-      .er-copy-toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,16px);background:#123a9e;color:#fff;font:700 14.5px "Hind",sans-serif;padding:10px 18px;border-radius:99px;box-shadow:0 10px 28px rgba(18,38,63,.28);opacity:0;pointer-events:none;transition:opacity .18s ease,transform .18s ease;z-index:9999;max-width:92vw;text-align:center}
-      .er-copy-toast.show{opacity:1;transform:translate(-50%,0)}
-      .yct-subject-head .copy-link-btn,.yct-chapter-head .copy-link-btn{margin-left:auto}
-      @media (max-width:560px){.instr-top-right .copy-link-btn{padding:5px 8px;font-size:12.5px}.test-row-actions-main .copy-link-btn{padding:6px 8px}}
     </style>
     <script src="https://accounts.google.com/gsi/client" async defer></script>
   </head>
@@ -2616,191 +2608,34 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
       function applyYctTheme(on) { document.body.classList.toggle("yct", !!on); }
 
 
-      /* ================= DIRECT LINKS (sab ke liye alag link) =================
-         Har test / exam / section-subject / chapter ka apna stable link:
-           index.html#test=<testId>
-           index.html#exam=<examKey>
-           index.html#section=<examKey>|<subject>
-           index.html#chapter=<examKey>|<subjectKind>|<chapterKey>
-           index.html#bank=<examKey>  (prashn bank mein wahi exam)
-         Link khulne par wahi view khulta hai; login na ho to pehle login,
-         phir wahi test/view (pending action). Copy button har test card,
-         test row, bank row aur instructions par hai. */
-      var erCurrentRoute = null;
-      var erRouteSuppress = false;
-      function erEncSeg(v) { return encodeURIComponent(String(v == null ? "" : v)); }
-      function erRouteHash(kind, parts) {
-        return "#" + kind + "=" + (parts || []).map(erEncSeg).join("|");
-      }
-      function erDeepUrl(kind, parts) {
-        var base = window.location.href.split("#")[0].split("?")[0];
-        base = base.replace(/[^\/]*$/, "index.html");
-        return base + erRouteHash(kind, parts);
-      }
-      function erTestUrl(id) { return erDeepUrl("test", [id]); }
-      function erExamUrl(key) { return erDeepUrl("exam", [key]); }
-      function erSectionUrl(key, subject) { return erDeepUrl("section", [key, subject]); }
-      function erChapterUrl(key, subject, chapter) { return erDeepUrl("chapter", [key, subject, chapter]); }
-      function erCopyBtnHtml(kind, parts, label) {
-        var v = kind + ":" + (parts || []).map(erEncSeg).join("|");
-        return '<button class="copy-link-btn" type="button" data-copy-link="' + v + '" aria-label="' + (label || "Link copy karo") + '">🔗 ' + (label || "Link copy karo") + '</button>';
-      }
-      function erShowCopyToast(msg) {
-        var el = document.getElementById("er-copy-toast");
-        if (!el) {
-          el = document.createElement("div");
-          el.id = "er-copy-toast"; el.className = "er-copy-toast";
-          el.setAttribute("role", "status"); el.setAttribute("aria-live", "polite");
-          document.body.appendChild(el);
-        }
-        el.textContent = msg;
-        el.classList.add("show");
-        clearTimeout(el.__hideT);
-        el.__hideT = setTimeout(function () { el.classList.remove("show"); }, 2200);
-      }
-      function erCopyText(text, btn) {
-        function done(ok) {
-          if (btn) {
-            var old = btn.innerHTML;
-            btn.classList.toggle("copied", ok);
-            btn.innerHTML = ok ? "✓ Link copy ho gaya" : "Link copy nahi hua";
-            setTimeout(function () { if (btn.isConnected) { btn.innerHTML = old; btn.classList.remove("copied"); } }, 2000);
-          }
-          erShowCopyToast(ok ? "Link copy ho gaya — kahin bhi paste kar sakte ho" : "Link copy nahi ho paya — address bar se copy karo");
-        }
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(text).then(function () { done(true); }, function () { fallback(); });
-        } else fallback();
-        function fallback() {
-          try {
-            var ta = document.createElement("textarea");
-            ta.value = text; ta.setAttribute("readonly", "");
-            ta.style.position = "fixed"; ta.style.opacity = "0";
-            document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, text.length);
-            var ok = document.execCommand("copy");
-            document.body.removeChild(ta); done(!!ok);
-          } catch (e) { done(false); }
-        }
-      }
-      document.addEventListener("click", function (e) {
-        var t = e.target; if (!t || !t.closest) return;
-        var b = t.closest("[data-copy-link]");
-        if (!b) return;
-        e.preventDefault(); e.stopPropagation();
-        var raw = b.getAttribute("data-copy-link") || "";
-        var i = raw.indexOf(":");
-        var kind = i >= 0 ? raw.slice(0, i) : "test";
-        var parts = i >= 0 && raw.slice(i + 1) ? raw.slice(i + 1).split("|").map(function (x) { try { return decodeURIComponent(x); } catch (err) { return x; } }) : [];
-        erCopyText(erDeepUrl(kind, parts), b);
-      }, true);
-      function erSetRoute(hash, replace) {
-        if (erRouteSuppress) return;
-        hash = hash || "";
-        if (erCurrentRoute === hash && window.location.hash === hash) return;
-        erCurrentRoute = hash;
+      /* Direct link auto-open band hai (Amarjeet, 11 Dec 2026:
+         "link copy karne wala hatao" + "koi bhi link direct nahi
+         khulenge"). #test=/#exam=/#section=/#chapter=/#bank= wala URL
+         khulne par kuch auto-open nahi hota — route hash saaf karke
+         normal page khulta hai; test sirf site ke andar jaakar, login
+         ke baad khulta hai. */
+      function erStripRouteHash() {
         try {
-          var url = window.location.pathname + window.location.search.replace(/[?&]test=[^&]*/g, "").replace(/^\?$/, "") + hash;
-          if (replace || !window.history || !history.pushState) history.replaceState(null, "", url);
-          else history.pushState(null, "", url);
+          var h = window.location.hash || "";
+          if (/^#(test|exam|section|chapter|bank|result|papers)(=|$)/.test(h) ||
+              /[?&]test=/.test(window.location.search || "")) {
+            history.replaceState(null, "", window.location.pathname);
+            return true;
+          }
         } catch (e) {}
-      }
-      function erParseRoute() {
-        var raw = (window.location.hash || "").replace(/^#/, "");
-        if (!raw) {
-          try {
-            var qid = new URLSearchParams(window.location.search).get("test");
-            if (qid) return { kind: "test", parts: [qid], hash: erRouteHash("test", [qid]) };
-          } catch (e) {}
-          return { kind: "", parts: [], hash: "" };
-        }
-        var eq = raw.indexOf("=");
-        if (eq < 0) return { kind: "", parts: [], hash: window.location.hash };
-        var kind = raw.slice(0, eq);
-        var rest = raw.slice(eq + 1);
-        var year = null;
-        var amp = rest.indexOf("&year=");
-        if (amp >= 0) { year = parseInt(rest.slice(amp + 6), 10) || null; rest = rest.slice(0, amp); }
-        var parts = rest ? rest.split("|").map(function (x) { try { return decodeURIComponent(x); } catch (e) { return x; } }) : [];
-        return { kind: kind, parts: parts, year: year, hash: window.location.hash };
-      }
-      function erExamExists(key) {
-        return CATEGORIES.some(function (c) { return examKeyOf(c.id) === key; });
-      }
-      function erPageExamKey() {
-        var el = document.querySelector("[data-examlink][data-current]");
-        return el ? el.getAttribute("data-examlink") : null;
-      }
-      function erIsIndexPage() {
-        var p = window.location.pathname || "";
-        return /(^|\/)index\.html$/.test(p) || /\/$/.test(p);
-      }
-      function erApplyRoute(route) {
-        route = route || erParseRoute();
-        erCurrentRoute = route.hash || "";
-        var kind = route.kind, parts = route.parts || [];
-        /* exam page par dusre exam/test ka link aaye to canonical index
-           link par bhejo — wahan saare 971 test hain. */
-        if (!erIsIndexPage() && kind) {
-          var pageKey = erPageExamKey();
-          var targetKey = kind === "test" ? (findCat(parts[0]) ? examKeyOf(parts[0]) : null) : parts[0];
-          if (targetKey && pageKey && targetKey !== pageKey) {
-            window.location.replace(erDeepUrl(kind, parts) + (route.year ? "&year=" + route.year : ""));
-            return true;
-          }
-          if (kind === "test" && !findCat(parts[0])) {
-            window.location.replace(erDeepUrl(kind, parts));
-            return true;
-          }
-        }
-        if (kind === "test" && parts[0] && findCat(parts[0])) {
-          closeDropdowns(); closeSidebar();
-          if (getProgress(parts[0])) resumeTest(parts[0]);
-          else renderInstructions(parts[0]);
-          return true;
-        }
-        if (kind === "result" && parts[0] && findCat(parts[0])) {
-          var lr = readLastResult();
-          if (lr && lr.testId === parts[0]) {
-            withTestData(parts[0], function () {
-              var t = getTest(parts[0]);
-              if (t) renderResult(lr, t); else renderInstructions(parts[0]);
-            });
-          } else renderInstructions(parts[0]);
-          return true;
-        }
-        if (kind === "exam" && parts[0] && erExamExists(parts[0])) {
-          renderHome(parts[0]); return true;
-        }
-        if (kind === "bank" && parts[0]) {
-          renderPyqBank(parts[0], undefined, undefined, route.year || null); return true;
-        }
-        if (kind === "section" && parts[0] && parts[1]) {
-          renderPyqBank(parts[0], parts[1], undefined, route.year || null); return true;
-        }
-        if (kind === "chapter" && parts[0] && parts[1] && parts[2]) {
-          renderPyqBank(parts[0], parts[1], parts[2], null); return true;
-        }
-        if (kind === "papers") { renderHome(null, true); return true; }
         return false;
       }
-      window.addEventListener("hashchange", function () {
-        var route = erParseRoute();
-        if ((route.hash || "") === erCurrentRoute) return;
-        if (typeof session !== "undefined" && session && !session.finished) {
-          saveProgress(); stopTimer(); session = null;
-        }
-        if (!erApplyRoute(route)) renderHome();
-      });
       function erBootRoute() {
-        var route = erParseRoute();
-        if (route.kind && erApplyRoute(route)) return;
-        var lr = readLastResult();
-        if (lr && findCat(lr.testId)) {
-          withTestData(lr.testId, function () {
-            var t = getTest(lr.testId);
-            if (t) renderResult(lr, t); else renderHome();
-          });
-          return;
+        var hadRoute = erStripRouteHash();
+        if (!hadRoute) {
+          var lr = readLastResult();
+          if (lr && findCat(lr.testId)) {
+            withTestData(lr.testId, function () {
+              var t = getTest(lr.testId);
+              if (t) renderResult(lr, t); else renderHome();
+            });
+            return;
+          }
         }
         var goto = null;
         try { goto = sessionStorage.getItem("tb-goto"); sessionStorage.removeItem("tb-goto"); } catch (e) {}
@@ -3527,9 +3362,6 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
 
       function renderHome(examKey, allPapers) {
         clearLastResult();
-        if (examKey && erExamExists(examKey)) erSetRoute(erRouteHash("exam",[examKey]));
-        else if (allPapers) erSetRoute("#papers");
-        else erSetRoute("");
         openExamKey = examKey || null;
         showAllPapers = !!allPapers && !openExamKey;
         setInstrMode(false);
@@ -3635,13 +3467,13 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
               '<span class="card-foot card-foot-resume">' +
                 '<button class="btn btn-primary btn-sm" type="button" data-resume="' + c.id + '">Resume karein</button>' +
                 '<button class="btn btn-ghost btn-sm" type="button" data-fresh="' + c.id + '">Naye se shuru karein</button>' +
-                erCopyBtnHtml("test",[c.id]) +
+                
               '</span></article>';
           }
           return '<article class="cat-card" data-yg="' + yg + '" data-search="' + escAttr(hay) + '">' +
             '<button class="cat-card-main" type="button" data-start="' + c.id + '">' + cardBody +
             '<span class="card-foot"><span class="card-lang">' + icGlobe + (c.enOnly ? 'English only' : (c.hiOnly ? 'केवल हिंदी' : 'हिंदी + English · Bilingual')) + '</span><span class="cat-go"><span>Start Test</span><span aria-hidden="true">→</span></span></span></button>' +
-            erCopyBtnHtml("test",[c.id]) + '</article>';
+            '</article>';
         }
 
         function examHtml(def, catTitle) {
@@ -3744,12 +3576,12 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
               '<div class="test-row-actions">' +
                 '<button class="btn btn-primary btn-sm" type="button" data-resume="' + c.id + '">Resume karein</button>' +
                 '<button class="btn btn-ghost btn-sm" type="button" data-fresh="' + c.id + '">Naye se shuru karein</button>' +
-                erCopyBtnHtml("test",[c.id]) +
+                
               '</div></article>';
           }
           return '<article class="test-row"' + yctAttrs + '>' + main + '</div>' +
             '<div class="test-row-actions-main"><button class="start-now" type="button" data-start="' + c.id + '">Start Now</button>' +
-            erCopyBtnHtml("test",[c.id]) + '</div></article>';
+            '</div></article>';
         }
 
         /* series page: breadcrumb, H1, stats row, Sections Info, test list */
@@ -3806,7 +3638,7 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
             if (next) {
               var isRetry = !!attemptedIds[next.c.id];
               yctSuggestHtml = '<div class="yct-suggest"><div><b>' + (isRetry ? 'दोहराएँ — सबसे कम स्कोर' : 'अगला टेस्ट') + '</b><br><span>' + esc(next.c.name) + '</span><br><span class="yct-suggest-meta"><span class="num">' + next.c.questions.length + '</span> सवाल · <span class="num">' + (next.c.minutes || 10) + '</span> मिनट · ' + (isRetry ? 'पिछला स्कोर <span class="num">' + worstAcc + '%</span>' : 'अभी तक नहीं दिया') + ' · ' + (next.c.enOnly ? 'English only' : next.c.hiOnly ? 'हिंदी + English' : 'हिंदी only') + '</span></div>' +
-                '<button class="btn btn-primary" type="button" data-start="' + next.c.id + '">Start Now</button>' + erCopyBtnHtml("test",[next.c.id]) + '</div>';
+                '<button class="btn btn-primary" type="button" data-start="' + next.c.id + '">Start Now</button>' + '</div>';
             }
             var chQ = {};
             items.forEach(function (it) {
@@ -3833,13 +3665,13 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
               subItems.forEach(function (it) { var k = yctChapterOfId(it.c.id).chapter; if (!chSeen[k]) { chSeen[k] = true; chKeys.push(k); } });
               rows += '<section class="yct-subject" id="yct-sub-' + sd[0] + '">' +
                 '<div class="yct-subject-head"><h2>' + esc(sd[1]) + ' <span class="yct-subject-en">(' + sd[2] + ')</span></h2>' +
-                '<span class="yct-subject-count num">' + subItems.length + ' भाग · ' + subQ + ' सवाल · ' + chKeys.length + ' अध्याय</span>' + erCopyBtnHtml("section",[def.key,sd[0]],"Section link copy karo") + '</div>';
+                '<span class="yct-subject-count num">' + subItems.length + ' भाग · ' + subQ + ' सवाल · ' + chKeys.length + ' अध्याय</span>' + '</div>';
               chKeys.forEach(function (ck) {
                 var chItems = subItems.filter(function (it) { return yctChapterOfId(it.c.id).chapter === ck; });
                 var chQ = 0;
                 chItems.forEach(function (it) { chQ += it.c.questions.length; });
                 rows += '<div class="yct-chapter" data-yct-chapter="' + ck + '">' +
-                  '<div class="year-divider yct-chapter-head"><b class="num">' + esc(yctChapterLabel(chItems[0])) + '</b><span>' + chItems.length + ' भाग · ' + chQ + ' सवाल</span>' + erCopyBtnHtml("chapter",[def.key,sd[0],ck],"Chapter link copy karo") + '</div>';
+                  '<div class="year-divider yct-chapter-head"><b class="num">' + esc(yctChapterLabel(chItems[0])) + '</b><span>' + chItems.length + ' भाग · ' + chQ + ' सवाल</span>' + '</div>';
                 chItems.forEach(function (it) { rows += testRowHtml(it, def); });
                 rows += '</div>';
               });
@@ -3874,7 +3706,7 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
               avgAccHtml +
               '<button class="sections-info-btn" type="button" id="sections-info-btn" aria-expanded="false">Sections Info ' + icChev + '</button>' +
               '<span class="series-lang">' + icTranslate + seriesLangLabel(items, def.key) + '</span>' +
-              erCopyBtnHtml("exam",[def.key],"Exam link copy karo") +
+              
             '</div>' +
             '<div class="sections-info" id="sections-info" hidden><dl>' +
               '<div><dt>कुल टेस्ट / Total Tests</dt><dd class="num">' + items.length + ' (' + totalQ + ' सवाल)</dd></div>' +
@@ -4163,14 +3995,7 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
       var chosenMode = "exam";
       function renderInstructions(testId) {
         clearLastResult();
-        erSetRoute(erRouteHash("test",[testId]));
-        if (!erLoggedIn) {
-          erPendingAction = function () { renderInstructions(testId); };
-          erRouteSuppress = true; renderHome(examKeyOf(testId)); erRouteSuppress = false;
-          erCurrentRoute = erRouteHash("test",[testId]);
-          try { history.replaceState(null, "", window.location.pathname + erCurrentRoute); } catch (e) {}
-          erOpenLogin(); return;
-        }
+        if (!erRequireLogin(function () { renderInstructions(testId); })) return;
         var entry = findCat(testId);
         if (entry && !entryLoaded(entry)) {
           withTestData(testId, function () { renderInstructions(testId); });
@@ -4219,7 +4044,7 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
               '<button class="instr-tab" id="instr-tab-qpaper" type="button">Question Paper</button>' +
             '</nav>' +
             '<div class="instr-top-right">' +
-              erCopyBtnHtml("test",[testId]) +
+              
               '<select class="instr-lang-select" id="instr-lang-top" aria-label="भाषा चुनें / Choose language"' + langDisabled + '>' + langOptions + '</select>' +
               '<span class="instr-avatar" aria-hidden="true">' + personIc + '</span>' +
             '</div>' +
@@ -4703,14 +4528,7 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
 
       var resumeStarting = false;
       function resumeTest(testId) {
-        erSetRoute(erRouteHash("test",[testId]));
-        if (!erLoggedIn) {
-          erPendingAction = function () { resumeTest(testId); };
-          erRouteSuppress = true; renderHome(examKeyOf(testId)); erRouteSuppress = false;
-          erCurrentRoute = erRouteHash("test",[testId]);
-          try { history.replaceState(null, "", window.location.pathname + erCurrentRoute); } catch (e) {}
-          erOpenLogin(); return;
-        }
+        if (!erRequireLogin(function () { resumeTest(testId); })) return;
         if (resumeStarting) return;
         var entry = findCat(testId);
         if (entry && !entryLoaded(entry) && getProgress(testId)) {
@@ -4735,14 +4553,7 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
 
       /* purani progress clear karke wahi mode mein fresh test shuru karo */
       function freshStart(testId) {
-        erSetRoute(erRouteHash("test",[testId]));
-        if (!erLoggedIn) {
-          erPendingAction = function () { freshStart(testId); };
-          erRouteSuppress = true; renderHome(examKeyOf(testId)); erRouteSuppress = false;
-          erCurrentRoute = erRouteHash("test",[testId]);
-          try { history.replaceState(null, "", window.location.pathname + erCurrentRoute); } catch (e) {}
-          erOpenLogin(); return;
-        }
+        if (!erRequireLogin(function () { freshStart(testId); })) return;
         if (resumeStarting) return;
         var entry = findCat(testId);
         if (entry && !entryLoaded(entry)) {
@@ -6649,7 +6460,7 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
       }
       function renderResult(r, t) {
         saveLastResult(r);
-        erSetRoute(erRouteHash("result",[t.id]));
+        try { if (window.history && history.replaceState) history.replaceState(null, "", window.location.pathname); } catch (e) {}
         setInstrMode(false);
         setPlayerMode(false);
         applyYctTheme(t.theme === "yct" || isYctPage());
@@ -7594,7 +7405,7 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
         }
         return '<div class="bank-row"><div class="bank-row-main"><b>' + esc(c.name) + '</b>' +
           '<span>' + (dateLine ? esc(dateLine) + ' · ' : '') + '<span class="num">' + c.questions.length + '</span> सवाल · <span class="num">' + (c.minutes || 10) + '</span> मिनट' + (c.negLabel ? ' · −' + esc(c.negLabel) + ' नेगेटिव' : ' · कोई नेगेटिव नहीं') + '</span>' + brHtml + '</div>' +
-          '<div class="bank-row-actions"><button class="btn btn-primary btn-sm" type="button" data-pyq-bank-start="' + c.id + '">शुरू करो</button>' + erCopyBtnHtml("test",[c.id]) + '</div></div>';
+          '<div class="bank-row-actions"><button class="btn btn-primary btn-sm" type="button" data-pyq-bank-start="' + c.id + '">शुरू करो</button>' + '</div></div>';
       }
       function renderPyqBank(examKey, subject, chapter, year) {
         clearLastResult();
@@ -7620,10 +7431,6 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
           }
           if (!chLabel) chLabel = chapter;
         }
-        if (chapter && examKey && subject) erSetRoute(erRouteHash("chapter",[examKey,subject,chapter]));
-        else if (subject && examKey) erSetRoute(erRouteHash("section",[examKey,subject]) + (year ? "&year=" + year : ""));
-        else if (examKey) erSetRoute(erRouteHash("bank",[examKey]) + (year ? "&year=" + year : ""));
-        else erSetRoute("#bank" + (year ? "&year=" + year : ""));
         var crumb = '<div class="crumb"><button type="button" data-pyq-bank-nav="">प्रश्न बैंक</button>';
         if (ex) crumb += '<span class="sep">›</span><button type="button" data-pyq-bank-nav="' + ex.key + (year ? '||' + year : '') + '">' + esc(ex.title) + '</button>';
         if (subject) crumb += '<span class="sep">›</span><button type="button" data-pyq-bank-nav="' + ex.key + '|' + subject + (year ? '|' + year : '') + '">' + esc(subName) + '</button>';
@@ -7656,7 +7463,7 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
               '<p class="pyq-meta">' + _meta + '</p>' +
               (_yl && !year ? '<p class="pyq-meta">साल: ' + _yl + '</p>' : '') +
               (_br ? '<p class="pyq-meta">सेक्शन: ' + _br + '</p>' : '') +
-              '<div class="pyq-actions"><button class="btn btn-primary btn-sm" type="button" data-pyq-bank-exam="' + e.key + '"' + _yAttr + '>विषय देखें</button>' + erCopyBtnHtml("exam",[e.key],"Exam link copy karo") + '</div></div>';
+              '<div class="pyq-actions"><button class="btn btn-primary btn-sm" type="button" data-pyq-bank-exam="' + e.key + '"' + _yAttr + '>विषय देखें</button>' + '</div></div>';
           }).join("");
           body = bankYearChipsHtml(_allY.years, _allY.counts, year) +
             '<div class="pyq-grid">' + examCards + '</div>' +
@@ -7668,7 +7475,7 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
             body = yctSubjectChapterCounts(examKey).map(function (s) {
               return '<div class="pyq-card"><h3>' + esc(s.subject) + '</h3>' +
                 '<p class="pyq-meta"><span class="num">' + s.chapters + '</span> अध्याय · <span class="num">' + s.tests + '</span> टेस्ट · <span class="num">' + erFmt(s.questions) + '</span> सवाल</p>' +
-                '<div class="pyq-actions"><button class="btn btn-primary btn-sm" type="button" data-pyq-bank-subject="' + s.kind + '">अध्याय देखें</button>' + erCopyBtnHtml("section",[examKey,s.kind],"Section link copy karo") + '</div></div>';
+                '<div class="pyq-actions"><button class="btn btn-primary btn-sm" type="button" data-pyq-bank-subject="' + s.kind + '">अध्याय देखें</button>' + '</div></div>';
             }).join("");
             body = '<div class="pyq-grid">' + body + '</div>';
           } else {
@@ -7681,7 +7488,7 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
               var total = s[1] * _n;
               return '<div class="pyq-card"><h3>' + esc(s[0]) + '</h3>' +
                 '<p class="pyq-meta">प्रति पेपर <span class="num">' + erFmt(s[1]) + '</span> सवाल · <span class="num">' + erFmt(_n) + '</span> पेपर · कुल <span class="num">' + erFmt(total) + '</span> सवाल</p>' +
-                '<div class="pyq-actions"><button class="btn btn-primary btn-sm" type="button" data-pyq-bank-subject="' + esc(s[0]) + '"' + (year ? ' data-pyq-bank-year="' + year + '"' : '') + '>पेपर देखें</button>' + erCopyBtnHtml("section",[examKey,s[0]],"Section link copy karo") + '</div></div>';
+                '<div class="pyq-actions"><button class="btn btn-primary btn-sm" type="button" data-pyq-bank-subject="' + esc(s[0]) + '"' + (year ? ' data-pyq-bank-year="' + year + '"' : '') + '>पेपर देखें</button>' + '</div></div>';
             }).join("");
             body = bankYearChipsHtml(_exYc.years, _exYc.counts, year) +
               '<div class="pyq-grid">' + body + '</div>' +
@@ -7700,7 +7507,7 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
           body = chOrder.map(function (ch) {
             return '<div class="pyq-card"><h3>' + esc(ch.label) + '</h3>' +
               '<p class="pyq-meta"><span class="num">' + ch.tests + '</span> भाग · <span class="num">' + erFmt(ch.questions) + '</span> सवाल</p>' +
-              '<div class="pyq-actions"><button class="btn btn-primary btn-sm" type="button" data-pyq-bank-chapter="' + ch.key + '">भाग देखें</button>' + erCopyBtnHtml("chapter",[examKey,subject,ch.key],"Chapter link copy karo") + '</div></div>';
+              '<div class="pyq-actions"><button class="btn btn-primary btn-sm" type="button" data-pyq-bank-chapter="' + ch.key + '">भाग देखें</button>' + '</div></div>';
           }).join("");
           body = '<div class="pyq-grid">' + body + '</div>';
         } else if (isYct && chapter) {
