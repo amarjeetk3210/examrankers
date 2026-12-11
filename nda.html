@@ -4,16 +4,22 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light" />
-    <link rel="icon" href="data:," />
+    <link rel="icon" type="image/png" href="assets/icon-192.png" />
     <title>NDA मॉक टेस्ट — ExamRankers</title>
     <meta name="description" content="NDA के असली पिछले साल के पेपर — फ्री मॉक टेस्ट, हिंदी व English, विश्लेषण के साथ।" />
     <meta name="theme-color" content="#0c1a36" />
-    <link rel="canonical" href="https://amarjeetk3210.github.io/question-bank/nda.html" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="assets/icon-192.png" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="ExamRankers" />
+    <link rel="canonical" href="https://examrankers.github.io/examrankers/nda.html" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="ExamRankers" />
     <meta property="og:title" content="NDA मॉक टेस्ट — ExamRankers" />
     <meta property="og:description" content="NDA के असली पिछले साल के पेपर — फ्री मॉक टेस्ट, हिंदी व English, विश्लेषण के साथ।" />
-    <meta property="og:url" content="https://amarjeetk3210.github.io/question-bank/nda.html" />
+    <meta property="og:url" content="https://examrankers.github.io/examrankers/nda.html" />
     <meta name="twitter:card" content="summary" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -10655,5 +10661,59 @@ html{scroll-behavior:auto}
       erBootRoute();
     </script>
   <style>.tb-home .er-final-cta{margin-top:14px;padding:18px 22px}.tb-home .site-foot{margin-top:16px}.tb-home .er-faq summary{padding:8px 0}</style>
-</body>
+
+    <script id="er-pwa">
+    (function () {
+      var deferred = null;
+      function el(tag, id, css, text) {
+        var n = document.createElement(tag);
+        n.id = id; n.style.cssText = css; if (text) n.textContent = text;
+        document.body.appendChild(n); return n;
+      }
+      var banner = el("div", "er-offline-banner",
+        "display:none;position:fixed;top:0;left:0;right:0;z-index:99999;" +
+        "background:#b45309;color:#fff;text-align:center;padding:8px 12px;" +
+        "font:600 14px/1.4 system-ui,sans-serif",
+        "इंटरनेट बंद है — खुले हुए पेज और टेस्ट ऑफ़लाइन चलेंगे");
+      function netState() {
+        banner.style.display = navigator.onLine ? "none" : "block";
+      }
+      window.addEventListener("offline", netState);
+      window.addEventListener("online", netState);
+      netState();
+      var standalone = window.matchMedia &&
+        window.matchMedia("(display-mode: standalone)").matches;
+      var btn = el("button", "er-install-btn",
+        "display:none;position:fixed;right:14px;bottom:14px;z-index:99999;" +
+        "background:#0c1a36;color:#fff;border:2px solid #f5b301;border-radius:999px;" +
+        "padding:12px 18px;font:700 15px/1 system-ui,sans-serif;cursor:pointer;" +
+        "box-shadow:0 6px 20px rgba(0,0,0,.35)",
+        "📲 ऐप इंस्टॉल करें");
+      btn.type = "button";
+      btn.setAttribute("aria-label", "ExamRankers ऐप इंस्टॉल करें");
+      window.addEventListener("beforeinstallprompt", function (e) {
+        e.preventDefault(); deferred = e;
+        if (!standalone) btn.style.display = "block";
+      });
+      btn.addEventListener("click", function () {
+        if (!deferred) { btn.style.display = "none"; return; }
+        deferred.prompt();
+        deferred.userChoice.then(function () {
+          deferred = null; btn.style.display = "none";
+        });
+      });
+      window.addEventListener("appinstalled", function () {
+        deferred = null; btn.style.display = "none";
+      });
+      if ("serviceWorker" in navigator &&
+          (location.protocol === "https:" ||
+           location.hostname === "localhost")) {
+        window.addEventListener("load", function () {
+          navigator.serviceWorker.register("sw.js").catch(function () {});
+        });
+      }
+      window.__erPwa = { version: 1 };
+    })();
+    </script>
+  </body>
 </html>
