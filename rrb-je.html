@@ -11160,6 +11160,12 @@ html{scroll-behavior:auto}
         var qso = t.closest("[data-qs-open-page]");
         if (qso && !qso.disabled) { renderQSearch(); return; }
         if (t.closest("[data-qs-back]")) { renderHome(); return; }
+        var qyr = t.closest("[data-qs-yr]");
+        if (qyr && !qyr.disabled) {
+          erQsState.yr = qyr.getAttribute("data-qs-yr") || "";
+          erQsState.shown = 50;
+          qsPaintResults(); return;
+        }
         var qsec = t.closest("[data-qs-sec]");
         if (qsec && !qsec.disabled) {
           erQsState.sec = qsec.getAttribute("data-qs-sec") || "";
@@ -15352,7 +15358,7 @@ html{scroll-behavior:auto}
          के सभी टेस्टों के सवालों में खोज। सूची assets/qs/<exam>.js से
          सिर्फ़ चुनी परीक्षा की आती है, पेज हल्का रहता है। */
       var ER_QSEARCH = 1;
-      var erQsState = { exam: "cgl", q: "", sec: "", loading: {}, failed: {}, shown: 50, seq: 0 };
+      var erQsState = { exam: "cgl", q: "", sec: "", yr: "", loading: {}, failed: {}, shown: 50, seq: 0 };
       function qsIndex(exam) { return window["__ER_QS_" + exam] || null; }
       function qsLoad(exam, cb) {
         if (qsIndex(exam)) { cb(true); return; }
@@ -15430,6 +15436,16 @@ html{scroll-behavior:auto}
           if (qi >= secs[i].from && qi <= secs[i].to) return secs[i].name;
         return "बिना खंड";
       }
+      /* साल छँटाई (12 Dec 2026): har hit ka asal paper saal */
+      var ER_QSYR = 1;
+      var qsYrCache = {};
+      function qsYrOf(testId) {
+        if (!(testId in qsYrCache)) {
+          var cat = findCat(testId);
+          qsYrCache[testId] = cat ? (paperYear(cat) || 0) : 0;
+        }
+        return qsYrCache[testId];
+      }
       function qsResultsHtml() {
         var all = erQsState.exam === "__all";
         var exams = customExamList().filter(function (e) {
@@ -15468,7 +15484,8 @@ html{scroll-behavior:auto}
             if (seen[dk]) continue;
             seen[dk] = 1;
             hits.push({ r: r, idx: idx, exam: e.key,
-              sec: qsSecOf(idx.tests[r[0]], r[1]) });
+              sec: qsSecOf(idx.tests[r[0]], r[1]),
+              yr: qsYrOf(idx.tests[r[0]]) });
             perExam[e.key] = (perExam[e.key] || 0) + 1;
           }
         });
@@ -15480,35 +15497,69 @@ html{scroll-behavior:auto}
           return progress +
             "<p>कोई सवाल नहीं मिला। दूसरा शब्द लिखकर देखो।</p>";
         }
+        if (erQsState.sec && !hits.some(function (h) {
+          return h.sec === erQsState.sec; })) erQsState.sec = "";
+        if (erQsState.yr && !hits.some(function (h) {
+          return String(h.yr) === erQsState.yr; })) erQsState.yr = "";
+        var secBase = erQsState.yr ? hits.filter(function (h) {
+          return String(h.yr) === erQsState.yr; }) : hits;
+        var yrBase = erQsState.sec ? hits.filter(function (h) {
+          return h.sec === erQsState.sec; }) : hits;
         var perSec = {}, secOrder = [];
-        hits.forEach(function (h) {
+        secBase.forEach(function (h) {
           if (!perSec[h.sec]) { perSec[h.sec] = 0; secOrder.push(h.sec); }
           perSec[h.sec]++;
         });
         secOrder.sort(function (a, b) { return perSec[b] - perSec[a]; });
-        if (erQsState.sec && !perSec[erQsState.sec]) erQsState.sec = "";
-        var view = erQsState.sec
-          ? hits.filter(function (h) { return h.sec === erQsState.sec; })
-          : hits;
+        var perYr = {}, yrOrder = [];
+        yrBase.forEach(function (h) {
+          var yk = String(h.yr);
+          if (!perYr[yk]) { perYr[yk] = 0; yrOrder.push(yk); }
+          perYr[yk]++;
+        });
+        yrOrder.sort(function (a, b) { return (+b) - (+a); });
+        var view = hits.filter(function (h) {
+          return (!erQsState.sec || h.sec === erQsState.sec) &&
+            (!erQsState.yr || String(h.yr) === erQsState.yr);
+        });
         var shown = view.slice(0, erQsState.shown || 50);
         var html = progress + "<p><b class=\"num\">" + erFmt(view.length) +
           "</b> सवाल मिले" +
-          (erQsState.sec ? " — खंड: <b>" + esc(erQsState.sec) + "</b> (कुल <b class=\"num\">" + erFmt(hits.length) + "</b>)" : "") +
+          (erQsState.sec ? " — खंड: <b>" + esc(erQsState.sec) + "</b>" : "") +
+          (erQsState.yr ? " — साल: <b class=\"num\">" +
+            (erQsState.yr === "0" ? "बिना साल" : erQsState.yr) + "</b>" : "") +
+          ((erQsState.sec || erQsState.yr)
+            ? " (कुल <b class=\"num\">" + erFmt(hits.length) + "</b>)" : "") +
           (view.length > shown.length
             ? " — पहले <b class=\"num\">" + shown.length + "</b> दिख रहे हैं"
             : "") + "।</p>";
-        if (secOrder.length > 1) {
+        if (secOrder.length > 1 || erQsState.sec) {
           html += '<p style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">' +
             "<b>खंड:</b>" +
             '<button type="button" class="er-sf-chip' + (!erQsState.sec ? " active" : "") +
             '" data-qs-sec="" aria-pressed="' + (!erQsState.sec) + '">सभी खंड<small>' +
-            erFmt(hits.length) + "</small></button>" +
+            erFmt(secBase.length) + "</small></button>" +
             secOrder.map(function (sn) {
               return '<button type="button" class="er-sf-chip' +
                 (erQsState.sec === sn ? " active" : "") +
                 '" data-qs-sec="' + esc(sn).replace(/"/g, "&quot;") +
                 '" aria-pressed="' + (erQsState.sec === sn) + '">' +
                 esc(sn) + "<small>" + erFmt(perSec[sn]) + "</small></button>";
+            }).join("") + "</p>";
+        }
+        if (yrOrder.length > 1 || erQsState.yr) {
+          html += '<p style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">' +
+            "<b>साल:</b>" +
+            '<button type="button" class="er-sf-chip' + (!erQsState.yr ? " active" : "") +
+            '" data-qs-yr="" aria-pressed="' + (!erQsState.yr) + '">सभी साल<small>' +
+            erFmt(yrBase.length) + "</small></button>" +
+            yrOrder.map(function (yk) {
+              return '<button type="button" class="er-sf-chip' +
+                (erQsState.yr === yk ? " active" : "") +
+                '" data-qs-yr="' + yk +
+                '" aria-pressed="' + (erQsState.yr === yk) + '">' +
+                (yk === "0" ? "बिना साल" : yk) +
+                "<small>" + erFmt(perYr[yk]) + "</small></button>";
             }).join("") + "</p>";
         }
         if (all) {
@@ -15533,7 +15584,9 @@ html{scroll-behavior:auto}
             (all ? "<b>" + esc(qsExamTitle(h.exam)) + "</b> · " : "") +
             "<b>" + esc(cat ? cat.name : testId) +
             '</b> · सवाल <span class="num">' + (r[1] + 1) +
-            "</span> · खंड: <b>" + esc(h.sec) + "</b></p>" +
+            "</span> · खंड: <b>" + esc(h.sec) + "</b>" +
+            (h.yr ? " · साल: <b class=\"num\">" + h.yr + "</b>" : "") +
+            "</p>" +
             '<span style="display:flex;gap:6px;flex-wrap:wrap">' +
             '<button type="button" class="btn btn-primary" data-qs-ans="' +
             esc(testId).replace(/"/g, "&quot;") + ":" + r[1] +
@@ -15597,6 +15650,7 @@ html{scroll-behavior:auto}
         if (sel) sel.addEventListener("change", function () {
           erQsState.exam = sel.value;
           erQsState.sec = "";
+          erQsState.yr = "";
           erQsState.shown = 50;
           erQsState.seq++;
           delete erQsState.failed[sel.value];
@@ -15613,6 +15667,7 @@ html{scroll-behavior:auto}
           inp.addEventListener("input", function () {
             erQsState.q = inp.value;
             erQsState.sec = "";
+            erQsState.yr = "";
             erQsState.shown = 50;
             clearTimeout(timer);
             timer = setTimeout(function () {
