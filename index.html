@@ -6642,6 +6642,10 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
         var qso = t.closest("[data-qs-open-page]");
         if (qso && !qso.disabled) { renderQSearch(); return; }
         if (t.closest("[data-qs-back]")) { renderHome(); return; }
+        if (t.closest("[data-qs-more]")) {
+          erQsState.shown = (erQsState.shown || 50) + 50;
+          qsPaintResults(); return;
+        }
         var qst = t.closest("[data-qs-open]");
         if (qst && !qst.disabled) {
           renderInstructions(qst.getAttribute("data-qs-open")); return;
@@ -10390,7 +10394,7 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
          के सभी टेस्टों के सवालों में खोज। सूची assets/qs/<exam>.js से
          सिर्फ़ चुनी परीक्षा की आती है, पेज हल्का रहता है। */
       var ER_QSEARCH = 1;
-      var erQsState = { exam: "cgl", q: "", loading: {}, failed: {} };
+      var erQsState = { exam: "cgl", q: "", loading: {}, failed: {}, shown: 50, seq: 0 };
       function qsIndex(exam) { return window["__ER_QS_" + exam] || null; }
       function qsLoad(exam, cb) {
         if (qsIndex(exam)) { cb(true); return; }
@@ -10425,39 +10429,91 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
         });
         return out;
       }
-      function qsResultsHtml() {
-        var exam = erQsState.exam, idx = qsIndex(exam);
-        if (!idx) {
-          return erQsState.failed[exam]
-            ? "<p>सवाल सूची नहीं खुली। फिर कोशिश करो।</p>"
-            : "<p>सवाल सूची खुल रही है, थोड़ा इंतज़ार करो…</p>";
+      var ER_QSALL = 1;
+      function qsExamTitle(key) {
+        var list = customExamList();
+        for (var i = 0; i < list.length; i++) {
+          if (list[i].key === key) return list[i].title;
         }
+        return key;
+      }
+      function qsLoadAll() {
+        var seq = ++erQsState.seq;
+        var keys = customExamList().map(function (e) { return e.key; });
+        var i = 0;
+        function next() {
+          if (seq !== erQsState.seq || erQsState.exam !== "__all") return;
+          if (i >= keys.length) { qsPaintResults(); return; }
+          var key = keys[i++];
+          if (qsIndex(key) || erQsState.failed[key]) { next(); return; }
+          qsLoad(key, function () { qsPaintResults(); next(); });
+        }
+        next();
+      }
+      function qsResultsHtml() {
+        var all = erQsState.exam === "__all";
+        var exams = customExamList().filter(function (e) {
+          return all || e.key === erQsState.exam;
+        });
+        var totalQs = 0, loaded = 0;
+        exams.forEach(function (e) {
+          totalQs += e.qs;
+          if (qsIndex(e.key)) loaded++;
+        });
         var terms = erQsState.q.toLowerCase().split(/\s+/)
           .filter(function (w) { return w.length >= 2; });
         if (!terms.length) {
-          return "<p>ऊपर शब्द लिखो — इस परीक्षा के <b class=\"num\">" +
-            erFmt(idx.n) + "</b> सवालों में खोज होगी।</p>";
+          return "<p>ऊपर शब्द लिखो — " +
+            (all ? "सभी परीक्षाओं के" : "इस परीक्षा के") +
+            " <b class=\"num\">" + erFmt(totalQs) +
+            "</b> सवालों में खोज होगी।" +
+            (all ? " शब्द लिखते ही परीक्षाएँ एक-एक करके खोजी जाएँगी।" : "") +
+            "</p>";
         }
-        var hits = [];
-        for (var i = 0; i < idx.rows.length; i++) {
-          var r = idx.rows[i];
-          var hay = (r[2] + " " + r[3]).toLowerCase(), ok = true;
-          for (var j = 0; j < terms.length; j++) {
-            if (hay.indexOf(terms[j]) < 0) { ok = false; break; }
+        if (!loaded) {
+          return "<p>सवाल सूची खुल रही है, थोड़ा इंतज़ार करो…</p>";
+        }
+        var hits = [], seen = {}, perExam = {};
+        exams.forEach(function (e) {
+          var idx = qsIndex(e.key);
+          if (!idx) return;
+          for (var i = 0; i < idx.rows.length; i++) {
+            var r = idx.rows[i];
+            var hay = (r[2] + " " + r[3]).toLowerCase(), ok = true;
+            for (var j = 0; j < terms.length; j++) {
+              if (hay.indexOf(terms[j]) < 0) { ok = false; break; }
+            }
+            if (!ok) continue;
+            var dk = r[2] + "|" + r[3];
+            if (seen[dk]) continue;
+            seen[dk] = 1;
+            hits.push({ r: r, idx: idx, exam: e.key });
+            perExam[e.key] = (perExam[e.key] || 0) + 1;
           }
-          if (ok) hits.push(r);
-        }
+        });
+        var progress = (all && loaded < exams.length)
+          ? "<p>अभी <b class=\"num\">" + loaded + "/" + exams.length +
+            "</b> परीक्षा खोजी गईं — बाकी खुल रही हैं, result बढ़ता रहेगा।</p>"
+          : "";
         if (!hits.length) {
-          return "<p>कोई सवाल नहीं मिला। दूसरा शब्द लिखकर देखो।</p>";
+          return progress +
+            "<p>कोई सवाल नहीं मिला। दूसरा शब्द लिखकर देखो।</p>";
         }
-        var shown = hits.slice(0, 50);
-        var html = "<p><b class=\"num\">" + erFmt(hits.length) +
+        var shown = hits.slice(0, erQsState.shown || 50);
+        var html = progress + "<p><b class=\"num\">" + erFmt(hits.length) +
           "</b> सवाल मिले" +
           (hits.length > shown.length
-            ? " — पहले <b class=\"num\">" + shown.length + "</b> दिख रहे हैं, शब्द और लिखकर खोज छोटी करो"
+            ? " — पहले <b class=\"num\">" + shown.length + "</b> दिख रहे हैं"
             : "") + "।</p>";
-        html += shown.map(function (r) {
-          var testId = idx.tests[r[0]];
+        if (all) {
+          var chips = Object.keys(perExam).map(function (k) {
+            return esc(qsExamTitle(k)) + ": <b class=\"num\">" +
+              perExam[k] + "</b>";
+          }).join(" · ");
+          if (chips) html += "<p>" + chips + "</p>";
+        }
+        html += shown.map(function (h) {
+          var r = h.r, testId = h.idx.tests[r[0]];
           var cat = findCat(testId);
           var qText = qsHighlight(r[2], terms);
           if (r[3] && r[3] !== r[2]) {
@@ -10467,9 +10523,10 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
           return '<div class="er-qs-row" style="padding:12px 0;' +
             'border-bottom:1px solid var(--line)">' +
             "<p style=\"margin:0 0 6px\">" + qText + "</p>" +
-            '<p style="margin:0 0 8px"><b>' +
-            esc(cat ? cat.name : testId) + '</b> · सवाल <span class="num">' +
-            (r[1] + 1) + "</span></p>" +
+            '<p style="margin:0 0 8px">' +
+            (all ? "<b>" + esc(qsExamTitle(h.exam)) + "</b> · " : "") +
+            "<b>" + esc(cat ? cat.name : testId) +
+            '</b> · सवाल <span class="num">' + (r[1] + 1) + "</span></p>" +
             '<span style="display:flex;gap:6px;flex-wrap:wrap">' +
             '<button type="button" class="btn btn-primary" data-qs-ans="' +
             esc(testId).replace(/"/g, "&quot;") + ":" + r[1] +
@@ -10479,6 +10536,11 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
             '">टेस्ट खोलो</button></span>' +
             '<div class="er-qs-sol" hidden></div></div>';
         }).join("");
+        if (hits.length > shown.length) {
+          html += '<p style="margin-top:14px"><button type="button" ' +
+            'class="btn btn-primary" data-qs-more>और सवाल दिखाओ (' +
+            erFmt(hits.length - shown.length) + " बचे)</button></p>";
+        }
         return html;
       }
       function qsPaintResults() {
@@ -10488,9 +10550,14 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
       function renderQSearch() {
         if (!erRequireLogin(function () { renderQSearch(); })) return;
         var exams = customExamList();
-        if (!exams.some(function (e) { return e.key === erQsState.exam; }) &&
+        if (erQsState.exam !== "__all" &&
+            !exams.some(function (e) { return e.key === erQsState.exam; }) &&
             exams.length) erQsState.exam = exams[0].key;
-        var opts = exams.map(function (e) {
+        var totalAll = exams.reduce(function (a, e) { return a + e.qs; }, 0);
+        var opts = '<option value="__all"' +
+          (erQsState.exam === "__all" ? " selected" : "") +
+          ">सभी परीक्षा · " + erFmt(totalAll) + " सवाल</option>" +
+          exams.map(function (e) {
           return '<option value="' + esc(e.key) + '"' +
             (e.key === erQsState.exam ? " selected" : "") + ">" +
             esc(e.title) + " · " + erFmt(e.qs) + " सवाल</option>";
@@ -10501,7 +10568,7 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
           "← वापस जाएँ</button></p>" +
           '<section class="tb-card" aria-label="सवाल खोजो">' +
           "<h2>सवाल खोजो</h2>" +
-          "<p>परीक्षा चुनो और शब्द लिखो — उस परीक्षा के सभी टेस्टों के " +
+          "<p>सभी परीक्षा या एक परीक्षा चुनो और शब्द लिखो — सभी टेस्टों के " +
           "सवालों में खोज होगी, हिंदी या English दोनों में।</p>" +
           '<p><label>परीक्षा<br><select id="er-qs-exam" ' +
           'style="max-width:100%;padding:8px">' + opts + "</select></label></p>" +
@@ -10514,21 +10581,36 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
           "</section></div>";
         window.scrollTo(0, 0);
         qsPaintResults();
-        qsLoad(erQsState.exam, function () { qsPaintResults(); });
+        if (erQsState.exam === "__all") {
+          if (erQsState.q.trim().length >= 2) qsLoadAll();
+        } else {
+          qsLoad(erQsState.exam, function () { qsPaintResults(); });
+        }
         var sel = document.getElementById("er-qs-exam");
         if (sel) sel.addEventListener("change", function () {
           erQsState.exam = sel.value;
+          erQsState.shown = 50;
+          erQsState.seq++;
           delete erQsState.failed[sel.value];
           qsPaintResults();
-          qsLoad(sel.value, function () { qsPaintResults(); });
+          if (sel.value === "__all") {
+            if (erQsState.q.trim().length >= 2) qsLoadAll();
+          } else {
+            qsLoad(sel.value, function () { qsPaintResults(); });
+          }
         });
         var inp = document.getElementById("er-qs-input");
         if (inp) {
           var timer = null;
           inp.addEventListener("input", function () {
             erQsState.q = inp.value;
+            erQsState.shown = 50;
             clearTimeout(timer);
-            timer = setTimeout(qsPaintResults, 200);
+            timer = setTimeout(function () {
+              qsPaintResults();
+              if (erQsState.exam === "__all" &&
+                  erQsState.q.trim().length >= 2) qsLoadAll();
+            }, 200);
           });
           inp.focus();
         }
