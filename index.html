@@ -5610,6 +5610,50 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
           '<p class="yct-note">' + note +
           " ये आंकड़े आपके ही इस attempt से बने हैं।</p></section>";
       }
+      /* ulte-sawal (11 Dec 2026): "sahi nahi hai / NOT" wale sawalon
+         par sateekta banam baaki sawal — apne hi attempt se. */
+      var ER_NEGSTEM = 1;
+      function negStemHtml(r, t) {
+        if (!r || !t || !Array.isArray(t.questions) || !Array.isArray(r.answers)) return "";
+        var NEG = /(सही नहीं|गलत कथन|गलत है|असत्य|नहीं है|नहीं हैं|उचित नहीं|मेल नहीं|संबंधित नहीं|शामिल नहीं|\bNOT\b|\bincorrect\b|\bexcept\b|false statement)/i;
+        var negTotal = 0, negAtt = 0, negRight = 0;
+        var restAtt = 0, restRight = 0, attempted = 0;
+        t.questions.forEach(function (q, i) {
+          if (!q || q.del) return;
+          var stem = String(q.q || "") + " " + String(q.qe || q.q_en || "");
+          var a = r.answers[i];
+          var att = typeof a === "number" && a >= 0;
+          if (att) attempted++;
+          if (NEG.test(stem)) {
+            negTotal++;
+            if (att) { negAtt++; if (a === q.a) negRight++; }
+          } else if (att) {
+            restAtt++; if (a === q.a) restRight++;
+          }
+        });
+        if (negTotal < 5 || attempted < 10 || !negAtt) return "";
+        var negAcc = Math.round(negRight / negAtt * 100);
+        var restAcc = restAtt ? Math.round(restRight / restAtt * 100) : 0;
+        var negSkip = negTotal - negAtt;
+        var note;
+        if (restAtt && negAcc <= restAcc - 15) {
+          note = "उल्टे सवालों पर सटीकता बाक़ी सवालों से साफ़ कम है — जवाब चुनने से पहले \u2018नहीं\u2019 / NOT वाले शब्द को मन में दोहरा लें, फिर विकल्प पढ़ें।";
+        } else if (negSkip >= 3 && negSkip * 2 >= negTotal) {
+          note = "उल्टे सवाल आधे से ज़्यादा छूट गए — ऐसे सवालों में पहले सही लगने वाले विकल्प हटाएँ, बचा हुआ ही अक्सर जवाब होता है।";
+        } else {
+          note = "उल्टे सवालों पर पकड़ संतुलित है — उल्टा पढ़ने की गलती साफ़ नहीं दिखी।";
+        }
+        return '<section class="tb-card"><h2>उल्टे सवालों का हिसाब</h2>' +
+          '<div class="half-q"><span style="flex:1">\u2018सही नहीं है\u2019 / NOT जैसे उल्टे ढंग से पूछे गए सवाल: <span class="num">' +
+          negTotal + '</span> · किए <span class="num">' + negAtt +
+          '</span> · छोड़े <span class="num">' + negSkip + '</span></span></div>' +
+          '<div class="half-q"><span style="flex:1">वहाँ सही <span class="num">' + negRight +
+          '</span> · सटीकता <span class="num">' + negAcc +
+          '%</span>' + (restAtt ? ' · बाक़ी सवालों पर सटीकता <span class="num">' + restAcc + '%</span>' : '') +
+          '</span></div>' +
+          '<p class="yct-note">' + note +
+          " ये आंकड़े आपके ही इस attempt से बने हैं।</p></section>";
+      }
       function ansChangeHtml(r, t) {
         if (!Array.isArray(r.firstAns) || !Array.isArray(r.changes)) return "";
         var changed = 0, gain = 0, loss = 0, totalChanges = 0;
@@ -8822,6 +8866,7 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
           secOrderHtml(r, t) +
           optPatternHtml(r, t) +
           longOptHtml(r, t) +
+          negStemHtml(r, t) +
           confHtml(r, t) +
           halfHtml(r, t) +
           timeSplitHtml(r, t) +
