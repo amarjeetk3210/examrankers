@@ -1518,6 +1518,12 @@
       .er-sec-head{margin:36px 0 4px}
       .er-sec-head h2{margin:0;font-family:"Tiro Devanagari Hindi","Poppins","Hind",serif;font-size:24px;font-weight:400;color:#141a24}
       .er-sec-head p{margin:4px 0 0;color:var(--muted);font-size:15px;max-width:76ch}
+.tb-home .er-cat-pills{display:flex;gap:8px;overflow-x:auto;padding:10px 2px 2px;scrollbar-width:none}
+.tb-home .cat-block{margin-top:14px}
+.tb-home .er-final-cta{margin-top:16px;padding:20px 22px}
+.tb-home .er-cat-pills::-webkit-scrollbar{display:none}
+.tb-home .er-cat-pill{flex:0 0 auto;min-height:44px;padding:10px 18px;border-radius:999px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-weight:700;font-size:14.5px;cursor:pointer}
+.tb-home .er-cat-pill.active{background:var(--primary);border-color:var(--primary);color:#fff}
       .er-cat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:16px}
       @media(max-width:1100px){.er-cat-grid{grid-template-columns:repeat(2,1fr)}}
       @media(max-width:520px){.er-cat-grid{grid-template-columns:1fr}}
@@ -3776,10 +3782,27 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
           var band = '<div class="cat-band"><span class="cat-band-ic">' + (catIcons[cat.cat] || bookIc) + '</span>' +
             '<div class="cat-band-text"><h2>' + esc(cat.title) + '</h2><p>' + esc(cat.sub) + '</p></div>' +
             '<span class="cat-band-count num">' + tn + ' टेस्ट<br>' + qn + ' सवाल</span></div>';
-          catInfos.push({ cat: cat, band: band, defs: defs });
-          seriesHtml += '<section class="cat-block cat-' + cat.cat + '" id="cat-' + cat.cat + '">' + band +
-            '<div class="series-grid">' + cards + '</div></section>';
+          catInfos.push({ cat: cat, band: band, defs: defs, cards: cards });
         });
+        /* homepage arrangement (arrangement research): bade exam
+           pehle, vishayvaar teesra; catalogue ke upar category-pill
+           filter — pill dabane par wahi shreni dikhti hai. */
+        var catPriority = { ssc: 0, railway: 1, yct: 2, defence: 3, banking: 4, state: 5, other: 6 };
+        catInfos.sort(function (a, b) {
+          var pa = catPriority[a.cat.cat] != null ? catPriority[a.cat.cat] : 9;
+          var pb = catPriority[b.cat.cat] != null ? catPriority[b.cat.cat] : 9;
+          return pa - pb;
+        });
+        seriesHtml = catInfos.map(function (info) {
+          return '<section class="cat-block cat-' + info.cat.cat + '" id="cat-' + info.cat.cat + '">' + info.band +
+            '<div class="series-grid">' + info.cards + '</div></section>';
+        }).join("");
+        var catPillLabels = { ssc: "SSC", railway: "Railway", yct: "विषयवार", defence: "Defence", banking: "Banking", state: "BPSC", other: "अन्य" };
+        var erPillHtml = '<nav class="er-cat-pills" data-home-extra aria-label="श्रेणी चुनो">' +
+          '<button type="button" class="er-cat-pill active" data-cat-filter="all" aria-pressed="true">सभी</button>' +
+          catInfos.map(function (info) {
+            return '<button type="button" class="er-cat-pill" data-cat-filter="' + info.cat.cat + '" aria-pressed="false">' + esc(catPillLabels[info.cat.cat] || info.cat.title) + '</button>';
+          }).join("") + '</nav>';
         /* saare 428 paper cards (search / Previous Year Papers) tabhi
            banao jab dikhane hon — home khulte hi banane se phone atak
            jata tha, jabki default view mein woh chhupe rehte hain */
@@ -3893,19 +3916,14 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
             '<div class="er-rank-labels"><span>Quant</span><span>Reasoning</span><span>एक्यूरेसी</span><span>हल किए</span></div>' +
             '<div class="er-rank-foot"><span>स्कोर पहले</span><span>सेक्शन-वार एनालिसिस</span></div>' +
           '</div></div>' +
-          '</section>' +
-          '<section class="er-trust" data-home-extra aria-label="ExamRank के आँकड़े">' +
-            '<div><b class="num">' + erFmt(erTotalTests) + '</b><span>टेस्ट</span></div>' +
-            '<div><b class="num">' + erFmt(erTotalQ) + '</b><span>सवाल</span></div>' +
-            '<div><b class="er-green">100%</b><span>अभी फ्री — कोई पेमेंट नहीं</span></div>' +
-            '<div><b>Google लॉगिन</b><span>लॉगिन के बाद ही टेस्ट खुलेगा</span></div>' +
-          '</section>';
+          '</section>'; /* trust strip hatayi (11 Dec): wahi counts/free/login hero mein pehle se hain */
         var erCatDefs = [
           { title: "SSC", exams: "CGL · CHSL · GD Constable · MTS", icon: catIcons.ssc, counts: erCountCat("ssc"), bm: bmCountCat("ssc"), attr: 'data-er-scroll="cat-ssc"' },
           { title: "Railway", exams: "RRB ALP · NTPC · Group D · JE · Technician", icon: catIcons.railway, counts: erCountCat("railway"), bm: bmCountCat("railway"), attr: 'data-er-scroll="cat-railway"' },
+          { title: "विषयवार टेस्ट", exams: "सामान्य विज्ञान · GK · कंप्यूटर · English Tests", icon: catIcons.yct, counts: erCountCat("yct"), bm: bmCountCat("yct"), attr: 'data-er-scroll="cat-yct"' },
+          { title: "Defence", exams: "CDS · NDA · AFCAT · Agniveer", icon: catIcons.defence, counts: erCountCat("defence"), bm: bmCountCat("defence"), attr: 'data-er-scroll="cat-defence"' },
           { title: "Banking", exams: "IBPS Clerk · IBPS PO", icon: catIcons.banking, counts: erCountCat("banking"), bm: bmCountCat("banking"), attr: 'data-er-scroll="cat-banking"' },
           { title: "BPSC", exams: "BPSC CCE Prelims", icon: catIcons.state, counts: erCountCat("state"), bm: bmCountCat("state"), attr: 'data-er-scroll="cat-state"' },
-          { title: "Defence", exams: "CDS · NDA · AFCAT · Agniveer", icon: catIcons.defence, counts: erCountCat("defence"), bm: bmCountCat("defence"), attr: 'data-er-scroll="cat-defence"' },
           { title: "AFCAT", exams: "Air Force Common Admission Test", icon: (byExam.afcat && byExam.afcat[0] ? byExam.afcat[0].c.icon : catIcons.defence), counts: erCountExam("afcat"), bm: bmCountKeys(["afcat"]), attr: 'data-open-exam="afcat"' },
           { title: "RPF SI", exams: "Railway Protection Force SI", icon: (byExam.rpfsi && byExam.rpfsi[0] ? byExam.rpfsi[0].c.icon : catIcons.railway), counts: erCountExam("rpfsi"), bm: bmCountKeys(["rpfsi"]), attr: 'data-open-exam="rpfsi"' },
           { title: "सभी परीक्षाएँ", exams: "सारे Previous-Year Papers एक जगह", icon: bookIc, counts: { t: erTotalTests, q: erTotalQ }, bm: bmTotal(), attr: "data-er-allpapers" }
@@ -3977,18 +3995,19 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
         app.innerHTML =
           '<div class="view-in tb-home">' +
           erHeroHtml +
-          (openExamKey ? "" : dailyQuizHtml()) +
-          (openExamKey ? "" : mistakesHtml()) +
-          (openExamKey ? "" : bookmarksHtml()) +
           adhureHtml +
           '<p class="search-count num" id="search-count" aria-live="polite"></p>' +
           erCatHtml +
-          erHowHtml +
-          erPopularHtml +
           (openExamKey && openDef ? seriesPageHtml(openDef, openCat, openItems) : '<div id="series-page" style="display:none"></div>') +
+          erPillHtml +
           '<div id="series-sections">' + seriesHtml + '</div>' +
           '<div id="test-sections"></div>' +
           '<div class="no-results" id="no-results" hidden><b>कोई टेस्ट नहीं मिला</b><p>खोज थोड़ी बदलकर देखें — सिर्फ़ परीक्षा का नाम (ALP, CGL, NTPC, IBPS) या साल लिखकर फिर कोशिश करें।</p><button class="btn btn-ghost btn-sm" id="no-results-clear" type="button">खोज साफ़ करें</button></div>' +
+          erPopularHtml +
+          (openExamKey ? "" : dailyQuizHtml()) +
+          (openExamKey ? "" : mistakesHtml()) +
+          (openExamKey ? "" : bookmarksHtml()) +
+          erHowHtml +
           erWhyHtml +
           erFaqHtml +
           erFinalHtml +
@@ -3999,6 +4018,19 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
 
         app.querySelectorAll("[data-open-exam]").forEach(function (b) {
           b.addEventListener("click", function () { renderHome(b.getAttribute("data-open-exam")); });
+        });
+        app.querySelectorAll("[data-cat-filter]").forEach(function (b) {
+          b.addEventListener("click", function () {
+            var f = b.getAttribute("data-cat-filter");
+            app.querySelectorAll("[data-cat-filter]").forEach(function (x) {
+              var on = x === b;
+              x.classList.toggle("active", on);
+              x.setAttribute("aria-pressed", on ? "true" : "false");
+            });
+            app.querySelectorAll("#series-sections .cat-block").forEach(function (blk) {
+              blk.style.display = (f === "all" || blk.id === "cat-" + f) ? "" : "none";
+            });
+          });
         });
         var backBtn = document.getElementById("exam-back");
         if (backBtn) backBtn.addEventListener("click", function () {
@@ -6330,7 +6362,7 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
             '<div style="display:flex;gap:8px;flex-wrap:wrap;"><button class="btn btn-primary" type="button" data-bm-drill="' + esc(pid) + '">फिर से करें</button>' +
             '<button class="outline-cyan-btn" type="button" data-bm-clear="' + esc(pid) + '">हटाएँ</button></div></div>';
         }).join("");
-        return '<section class="tb-card" id="er-bookmarks-card" aria-label="मेरे बुकमार्क">' +
+        return '<section class="tb-card" id="er-bookmarks-card" data-home-extra aria-label="मेरे बुकमार्क">' +
           '<h2>मेरे बुकमार्क — <span class="num">' + total + '</span> सवाल</h2>' +
           '<p>टेस्ट या Solutions में बुकमार्क किए सवाल यहाँ मिलेंगे — जब चाहो सिर्फ़ इन्हीं सवालों की प्रैक्टिस कर सकते हो। बुकमार्क सिर्फ़ तुम्हारे ब्राउज़र में सहेजा जाता है।</p>' +
           rows + '</section>';
@@ -6635,7 +6667,7 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
         var statusLine = today
           ? '<p>आज का क्विज़ पूरा ✓ — <span class="num">' + today.correct + '/' + today.total + '</span> सही' + (streak >= 2 ? ' · लगातार <span class="num">' + streak + '</span> दिन की स्ट्रीक' : '') + '</p>'
           : (streak >= 2 ? '<p>लगातार <span class="num">' + streak + '</span> दिन की स्ट्रीक — आज का सेट अभी बाकी है।</p>' : '');
-        return '<section class="tb-card" id="er-daily-card" aria-label="आज का क्विज़">' +
+        return '<section class="tb-card" id="er-daily-card" data-home-extra aria-label="आज का क्विज़">' +
           '<h2>आज का क्विज़ — ' + dailyQuizDateLabel(pick.key) + '</h2>' +
           '<p>रोज़ <span class="num">10</span> सवाल · <span class="num">10</span> मिनट · हर दिन नया सेट — आज के सवाल <b>' + esc(cat ? cat.name : "") + '</b> से।</p>' +
           statusLine +
@@ -8043,5 +8075,6 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
   enhance();
 })();
 </script>
+<style>.tb-home .er-final-cta{margin-top:14px;padding:18px 22px}.tb-home .site-foot{margin-top:16px}.tb-home .er-faq summary{padding:8px 0}</style>
 </body>
 </html>
