@@ -4446,12 +4446,30 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
       function qEnOpts(q) { return q.opts_en || q.oe || null; }
       function qEnExp(q) { return q.e_en || q.ee || ""; }
       /* Bilingual (both) mode: English Hindi ke bagal mein hi, alag block
-         mein nahi. Hindi/English ek jaise hon to ek hi baar dikhta hai. */
+         mein nahi. Hindi/English ek jaise hon to ek hi baar dikhta hai.
+         English-only sawal (jaise comprehension) mein Hindi field mein bhi
+         wahi English text hota hai — use do column mein do baar mat dikhao. */
+      function normLangText(x) {
+        return String(x == null ? "" : x).replace(/\s+/g, " ").trim();
+      }
+      function sameLangText(a, b) {
+        var x = normLangText(a), y = normLangText(b);
+        return !x || !y || x === y;
+      }
       function bilingualHtml(hi, en, enCls) {
         var h = String(hi == null ? "" : hi), e = String(en == null ? "" : en);
-        if (!e || e.trim() === h.trim()) return esc(h);
+        if (sameLangText(h, e)) return esc(normLangText(h) ? h : e);
         return esc(h) + ' <span class="lang-slash" aria-hidden="true">/</span> ' +
           '<span class="' + enCls + '" lang="en">' + esc(e) + '</span>';
+      }
+      /* Both mode ka sawal-stem: dono text ek jaise hon (ya ek khaali ho)
+         to ek hi column mein ek baar; asli bilingual ho to do column. */
+      function qBothStemHtml(hi, en) {
+        if (sameLangText(hi, en)) {
+          return '<p class="q-text">' + esc(normLangText(hi) ? hi : en) + '</p>';
+        }
+        return '<div class="q-both"><p class="q-text q-hi">' + esc(hi) +
+          '</p><p class="q-text q-en" lang="en">' + esc(en) + '</p></div>';
       }
 
 
@@ -5356,7 +5374,7 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
           bodyHtml = (lang === "en" ? '<p class="lang-note">English उपलब्ध नहीं है — यह सवाल हिंदी में दिखाया गया है।</p>' : '') +
             '<p class="q-text">' + esc(q.q) + '</p>' + optsList(q.o);
         } else {
-          bodyHtml = '<div class="q-both"><p class="q-text q-hi">' + esc(q.q) + '</p><p class="q-text q-en" lang="en">' + esc(enQ) + '</p></div>' +
+          bodyHtml = qBothStemHtml(q.q, enQ) +
             optsList(q.o, enOpts);
         }
 
@@ -5375,7 +5393,7 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
           } else if (lang === "hi") {
             fbLines = detailedSolHtml(q, false);
           } else {
-            fbLines = detailedSolHtml(q, false) + (enExp ? '<br><span class="en-chip">EN</span><b>Solution:</b> ' + esc(enExp) : '');
+            fbLines = detailedSolHtml(q, false) + (enExp && !sameLangText(q.e, enExp) ? '<br><span class="en-chip">EN</span><b>Solution:</b> ' + esc(enExp) : '');
           }
           fbHtml = '<div class="feedback show ' + (right ? "ok" : "bad") + '"><b>' +
             (right ? "सही जवाब! +" + (Math.round(t.marksEach * 100) / 100) + " अंक" : (s.answers[i] === -1 ? "आपने यह सवाल छोड़ा।" : "गलत जवाब।")) +
@@ -6911,7 +6929,7 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
           bodyHtml = (lang === "en" ? '<p class="lang-note">English उपलब्ध नहीं है — यह सवाल हिंदी में दिखाया गया है।</p>' : '') +
             '<p class="q-text">' + esc(q.q) + '</p>' + solOpts(q.o);
         } else {
-          bodyHtml = '<div class="q-both"><p class="q-text q-hi">' + esc(q.q) + '</p><p class="q-text q-en" lang="en">' + esc(enQ) + '</p></div>' +
+          bodyHtml = qBothStemHtml(q.q, enQ) +
             solOpts(q.o, enOpts);
         }
 
@@ -6925,7 +6943,7 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
         if (!q.del) {
           if (lang === "en" && hasEn) correctLine = "The correct answer is (" + letters[q.a] + ") " + esc(enList[q.a]);
           else if (lang === "hi" || !hasEn) correctLine = "सही उत्तर है — विकल्प (" + letters[q.a] + "): " + esc(q.o[q.a]);
-          else correctLine = "The correct answer is (" + letters[q.a] + ") " + esc(q.o[q.a]) + (enOpts ? " · " + esc(enList[q.a]) : "");
+          else correctLine = "The correct answer is (" + letters[q.a] + ") " + esc(q.o[q.a]) + (enOpts && !sameLangText(q.o[q.a], enList[q.a]) ? " · " + esc(enList[q.a]) : "");
         }
         var keyPoints = steps.map(function (st) { return '<li>' + esc(st) + '</li>'; }).join("");
         if (steps.length === 1 && !q.del) {
@@ -6933,7 +6951,7 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
         }
         var fm = String(q.e || "").match(/[^।;]*=[^।;]*/);
         if (fm && isCalc) keyPoints += '<li><b>मुख्य गणना / नियम:</b> ' + esc(fm[0].trim()) + '</li>';
-        if (enExp && lang !== "hi") keyPoints += '<li><span class="en-chip">EN</span><b>Solution:</b> ' + esc(enExp) + '</li>';
+        if (enExp && lang !== "hi" && !sameLangText(q.e, enExp)) keyPoints += '<li><span class="en-chip">EN</span><b>Solution:</b> ' + esc(enExp) + '</li>';
         keyPoints += '<li><b>याद रखें:</b> परीक्षा में पहले स्वयं हल करें, फिर यह विस्तृत हल पढ़कर अपनी विधि से मिलाएँ — जहाँ गलती हुई हो, वही चरण दोबारा अभ्यास करें।</li>';
         if (state === "ok" && qTime > 0 && t.minutes > 0 && t.questions.length && qTime > 2 * (t.minutes * 60 / t.questions.length)) {
           keyPoints += '<li>यह सही हुआ, पर इसमें <b class="num">' + fmtTime(qTime) + '</b> लगे — औसत बजट लगभग <b class="num">' + fmtTime(Math.round(t.minutes * 60 / t.questions.length)) + '</b> प्रति सवाल है। ऐसे सवालों को समय-सीमा के साथ दोहराएँ, ताकि परीक्षा में समय बचे।</li>';
@@ -6970,7 +6988,7 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
           if (enExp && lang === "en") {
             var eSteps = solStepsOf(enExp).filter(function (st) { return String(st || "").trim(); }).map(function (st) { return '<li>' + esc(st) + '</li>'; }).join("");
             if (eSteps) ySteps = eSteps;
-          } else if (enExp && lang !== "hi") {
+          } else if (enExp && lang !== "hi" && !sameLangText(q.e, enExp)) {
             enSolHtml = '<h3 class="sol-subhead"><span class="en-chip">EN</span>Solution</h3>' +
               '<ul class="key-points"><li>' + esc(enExp) + '</li></ul>';
           }
