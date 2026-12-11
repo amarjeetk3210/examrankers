@@ -4880,6 +4880,8 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
         if (mdu && !mdu.disabled) { if (erLoggedIn) enterFullScreenAuto(); startMistakeDrill(null, true); return; }
         var mc = t.closest("[data-mist-clear]");
         if (mc && !mc.disabled) { mistClearPaper(mc.getAttribute("data-mist-clear")); return; }
+        var mwd = t.closest("[data-mist-why-drill]");
+        if (mwd && !mwd.disabled) { if (erLoggedIn) enterFullScreenAuto(); startMistakeWhyDrill(mwd.getAttribute("data-mist-why-drill")); return; }
         var gs = t.closest("[data-goal-save]");
         if (gs && !gs.disabled) { goalSetFromForm(); return; }
         var ge = t.closest("[data-goal-edit]");
@@ -6462,12 +6464,12 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
           var paper = m[k.pid] || (m[k.pid] = {});
           var e = paper[k.qi];
           if (ans !== q.a) {
-            paper[k.qi] = { n: (e && e.n ? e.n : 0) + 1, gap: 1, due: now + DAY, last: now };
+            paper[k.qi] = { n: (e && e.n ? e.n : 0) + 1, gap: 1, due: now + DAY, last: now, why: (e && e.why) || "" };
             changed = true;
           } else if (e) {
             var gap = (e.gap || 1) * 2;
             if (gap >= 32) delete paper[k.qi];
-            else paper[k.qi] = { n: e.n || 1, gap: gap, due: now + gap * DAY, last: now };
+            else paper[k.qi] = { n: e.n || 1, gap: gap, due: now + gap * DAY, last: now, why: e.why || "" };
             changed = true;
           }
           if (!Object.keys(paper).length) delete m[k.pid];
@@ -6502,16 +6504,145 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
           var qidx = Object.keys(m[pid]).map(function (x) { return +x; }).sort(function (a, b) { return a - b; });
           var dueN = qidx.filter(function (qi) { return ((m[pid][qi] || {}).due || 0) <= now; }).length;
           var nums = qidx.slice(0, 30).map(function (qi) { return qi + 1; }).join(", ") + (qidx.length > 30 ? " …" : "");
+          var tagSel = mistWhyTagHtml(pid, qidx, m);
           return '<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;padding:10px 0;border-top:1px solid var(--line);">' +
             '<div style="min-width:200px;flex:1;"><b>' + esc(cat ? cat.name : pid) + '</b><br><span style="color:var(--muted);"><span class="num">' + qidx.length + '</span> गलत सवाल · प्रश्न <span class="num">' + esc(nums) + '</span>' + (dueN ? ' · <b>आज रिवीजन: <span class="num">' + dueN + '</span></b>' : '') + '</span></div>' +
             '<div style="display:flex;gap:8px;flex-wrap:wrap;"><button class="btn btn-primary" type="button" data-mist-drill="' + esc(pid) + '">फिर से करें</button>' +
-            '<button class="outline-cyan-btn" type="button" data-mist-clear="' + esc(pid) + '">हटाएँ</button></div></div>';
+            '<button class="outline-cyan-btn" type="button" data-mist-clear="' + esc(pid) + '">हटाएँ</button></div>' + tagSel + '</div>';
         }).join("");
         return '<section class="tb-card" id="er-mistakes-card" aria-label="मेरी गलती नोटबुक">' +
           '<h2>📓 मेरी गलती नोटबुक — <span class="num">' + c.total + '</span> सवाल</h2>' +
           '<p>गलत सवाल यहाँ सहेज जाते हैं।</p>' +
           (c.due ? '<div style="margin:10px 0;"><button class="btn btn-primary" type="button" data-mist-due="1">आज का रिवीजन शुरू करें (<span class="num">' + Math.min(c.due, 50) + '</span> सवाल)</button></div>' : '<p style="color:var(--muted);">आज रिवीजन नहीं है।</p>') +
-          rows + '</section>';
+          mistWhyHtml(m) + rows + '</section>';
+      }
+      /* Galti ka Karan (11 Dec 2026): galat sawal ka kaaran tag karo —
+         concept / ganana / galat padha / samay / andaaza. Summary se
+         pata chalta hai sabse zyada galti kahan hoti hai, aur kaaran
+         ke hisaab se drill bhi hota hai. Sirf apna data. */
+      var ER_MIST_WHY = [
+        ["concept", "जानकारी / तरीका नहीं पता था", "उस विषय की जानकारी फिर से पढ़ें, फिर सवाल करें।"],
+        ["calc", "गणना की गलती", "हर चरण लिखकर हल करें, आख़िर में उत्तर जाँचें।"],
+        ["misread", "सवाल गलत पढ़ा", "सवाल के मुख्य शब्दों को ध्यान से पढ़ें — क्या पूछा है, पहले वही तय करें।"],
+        ["time", "समय कम / जल्दबाज़ी", "आसान सवाल पहले करें, कठिन पर अटको मत — समय बाँटकर चलें।"],
+        ["guess", "अंदाज़ा लगाया", "पक्का न हो तो विकल्प घटाकर सोचें; अंदाज़े से अंक कटते हैं।"]
+      ];
+      function mistWhyLabel(code) {
+        for (var i = 0; i < ER_MIST_WHY.length; i++) if (ER_MIST_WHY[i][0] === code) return ER_MIST_WHY[i][1];
+        return "";
+      }
+      function mistWhyCounts(m) {
+        var counts = {}, untagged = 0, tagged = 0;
+        Object.keys(m).forEach(function (pid) {
+          Object.keys(m[pid]).forEach(function (qi) {
+            var w = (m[pid][qi] || {}).why || "";
+            if (mistWhyLabel(w)) { counts[w] = (counts[w] || 0) + 1; tagged++; }
+            else untagged++;
+          });
+        });
+        return { counts: counts, tagged: tagged, untagged: untagged };
+      }
+      function mistWhyHtml(m) {
+        var s = mistWhyCounts(m);
+        var head = '<div data-mist-why-summary="1" style="margin:12px 0;padding:12px;border:1px solid var(--line);border-radius:12px;">' +
+          '<b>🧭 गलती का कारण</b>';
+        if (!s.tagged) {
+          return head + '<p style="color:var(--muted);margin:6px 0 0;">नीचे हर सवाल के सामने कारण चुनो — जानकारी नहीं थी, गणना की गलती, सवाल गलत पढ़ा, समय की कमी या अंदाज़ा। कारण पता चलेगा तो सुधार भी सही जगह होगा।</p></div>';
+        }
+        var top = null;
+        ER_MIST_WHY.forEach(function (w) {
+          if (s.counts[w[0]] && (!top || s.counts[w[0]] > s.counts[top[0]])) top = w;
+        });
+        var bars = ER_MIST_WHY.map(function (w) {
+          var n = s.counts[w[0]] || 0;
+          if (!n) return "";
+          var pct = Math.round(n * 100 / s.tagged);
+          return '<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px;">' +
+            '<span style="min-width:190px;flex:1;">' + esc(w[1]) + ' — <b class="num">' + n + '</b> (<span class="num">' + pct + '%</span>)</span>' +
+            '<span aria-hidden="true" style="flex:2;min-width:120px;height:10px;border-radius:6px;background:var(--line);overflow:hidden;"><span style="display:block;height:100%;width:' + pct + '%;background:var(--tb-cyan,#0891b2);"></span></span>' +
+            '<button class="outline-cyan-btn" type="button" data-mist-why-drill="' + w[0] + '">ये सवाल फिर से करें</button></div>';
+        }).join("");
+        return head + bars +
+          (top ? '<p style="margin:10px 0 0;">सबसे ज़्यादा गलती: <b>' + esc(top[1]) + '</b>। ' + esc(top[2]) + '</p>' : '') +
+          (s.untagged ? '<p style="color:var(--muted);margin:6px 0 0;"><span class="num">' + s.untagged + '</span> सवालों का कारण अभी नहीं चुना — नीचे से चुनो।</p>' : '') +
+          '</div>';
+      }
+      function mistWhyTagHtml(pid, qidx, m) {
+        var sorted = qidx.slice().sort(function (a, b) {
+          var wa = mistWhyLabel((m[pid][a] || {}).why || "") ? 1 : 0;
+          var wb = mistWhyLabel((m[pid][b] || {}).why || "") ? 1 : 0;
+          return wa - wb || a - b;
+        });
+        var show = sorted.slice(0, 8);
+        var opts = function (cur) {
+          return '<option value="">कारण चुनें…</option>' + ER_MIST_WHY.map(function (w) {
+            return '<option value="' + w[0] + '"' + (cur === w[0] ? ' selected' : '') + '>' + esc(w[1]) + '</option>';
+          }).join("");
+        };
+        return '<div style="flex-basis:100%;display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">' +
+          show.map(function (qi) {
+            var cur = (m[pid][qi] || {}).why || "";
+            return '<label style="display:inline-flex;gap:6px;align-items:center;">प्रश्न <span class="num">' + (qi + 1) + '</span>' +
+              '<select data-mist-why="' + esc(pid) + '|' + qi + '" aria-label="प्रश्न ' + (qi + 1) + ' की गलती का कारण" style="max-width:220px;padding:6px;border:1px solid var(--line);border-radius:8px;background:inherit;color:inherit;">' +
+              opts(cur) + '</select></label>';
+          }).join("") +
+          (sorted.length > show.length ? '<span style="color:var(--muted);align-self:center;">और <span class="num">' + (sorted.length - show.length) + '</span> सवाल — ये चुनने के बाद अगले दिखेंगे।</span>' : '') +
+          '</div>';
+      }
+      function mistWhySet(pid, qi, why) {
+        var m = mistLoad();
+        if (!m[pid] || !m[pid][qi]) return;
+        if (mistWhyLabel(why)) m[pid][qi].why = why; else delete m[pid][qi].why;
+        mistSave(m);
+        renderHome();
+      }
+      document.addEventListener("change", function (e) {
+        var sel = e.target && e.target.closest ? e.target.closest("[data-mist-why]") : null;
+        if (!sel) return;
+        var parts = String(sel.getAttribute("data-mist-why") || "").split("|");
+        if (parts.length === 2) mistWhySet(parts[0], +parts[1], sel.value);
+      });
+      function startMistakeWhyDrill(why) {
+        if (!mistWhyLabel(why)) return;
+        if (!erRequireLogin(function () { startMistakeWhyDrill(why); })) return;
+        var m = mistLoad(), entries = [];
+        Object.keys(m).forEach(function (p) {
+          Object.keys(m[p]).forEach(function (qi) {
+            var e = m[p][qi] || {};
+            if (e.why === why) entries.push({ pid: p, qi: +qi, due: e.due || 0 });
+          });
+        });
+        entries.sort(function (a, b) { return a.due - b.due; });
+        entries = entries.slice(0, 50);
+        if (!entries.length) { renderHome(); return; }
+        var pids = [];
+        entries.forEach(function (e) { if (pids.indexOf(e.pid) < 0) pids.push(e.pid); });
+        var step = 0;
+        (function loadNext() {
+          if (step >= pids.length) {
+            var qs = [], srcIds = [], origIdx = [], src0 = null;
+            entries.forEach(function (e) {
+              var src = getTest(e.pid);
+              if (!src || !src.questions) return;
+              if (!src0) src0 = src;
+              if (e.qi >= 0 && e.qi < src.questions.length) { qs.push(src.questions[e.qi]); srcIds.push(e.pid); origIdx.push(e.qi); }
+            });
+            if (!qs.length || !src0) { renderHome(); return; }
+            var bt = Object.assign({}, src0, {
+              id: "all-mistakes-why-" + why,
+              questions: qs,
+              minutes: Math.max(5, qs.length),
+              sections: [{ name: "गलती नोटबुक", from: 0, to: qs.length - 1 }],
+              name: "गलती नोटबुक — कारण: " + mistWhyLabel(why),
+              retryOnly: true,
+              __srcIds: srcIds,
+              __origIdx: origIdx
+            });
+            startTest(bt, "practice", null, "both");
+            return;
+          }
+          ensureTestData(pids[step], function (ok) { if (!ok) { renderHome(); return; } step++; loadNext(); });
+        })();
       }
       function mistClearPaper(pid) {
         var m = mistLoad();
