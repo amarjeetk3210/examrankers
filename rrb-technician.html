@@ -2044,6 +2044,8 @@ html{scroll-behavior:smooth}
           skipped: numOr(raw.skipped, 0), accuracy: numOr(raw.accuracy, 0),
           timeUsed: numOr(raw.timeUsed, 0), answers: answers, auto: !!raw.auto,
           qTimes: qTimes, marked: marked,
+          firstAns: answers.map(function (a, i) { var f = Array.isArray(raw.firstAns) ? raw.firstAns[i] : -1; return (typeof f === "number" && f >= 0 && f < 9) ? f : a; }),
+          changes: answers.map(function (a, i) { var c = Array.isArray(raw.changes) ? raw.changes[i] : 0; return (typeof c === "number" && c > 0) ? Math.min(99, Math.floor(c)) : 0; }),
           totalQ: t.questions.length, effQ: numOr(raw.effQ, t.questions.length),
           minutes: numOr(raw.minutes, t.minutes),
           marksEach: numOr(raw.marksEach, t.marksEach),
@@ -2142,6 +2144,7 @@ html{scroll-behavior:smooth}
           current: s.current, lang: s.lang || "both",
           rating: s.rating || 0, view: s.view || "q", filter: s.filter || "all",
           reports: s.reports || {}, elim: s.elim || {},
+          firstAns: (s.firstAns || []).slice(), changes: (s.changes || []).slice(),
           timeLeft: Math.max(0, s.timeLeft), elapsed: s.elapsed || 0,
           total: t.questions.length, updatedAt: Date.now()
         };
@@ -2182,6 +2185,8 @@ html{scroll-behavior:smooth}
           testId: t.id, name: t.name,
           mode: raw.mode === "practice" ? "practice" : "exam",
           answers: answers, marked: marked, checked: checked, visited: visited, qTimes: qTimes,
+          firstAns: answers.map(function (a, i) { var f = Array.isArray(raw.firstAns) ? raw.firstAns[i] : -1; return (typeof f === "number" && f >= 0 && f < 9) ? f : a; }),
+          changes: answers.map(function (a, i) { var c = Array.isArray(raw.changes) ? raw.changes[i] : 0; return (typeof c === "number" && c > 0) ? Math.min(99, Math.floor(c)) : 0; }),
           current: current,
           lang: ["both", "hi", "en"].indexOf(raw.lang) >= 0 ? raw.lang : "both",
           rating: (typeof raw.rating === "number" && raw.rating >= 0 && raw.rating <= 5) ? Math.floor(raw.rating) : 0,
@@ -3938,6 +3943,38 @@ html{scroll-behavior:smooth}
           '<span class="' + enCls + '" lang="en">' + esc(e) + '</span>';
       }
 
+
+      /* jawab badalne ka record: pehla jawab (firstAns) + kitni baar
+         badla (changes) — analysis mein 'pehla andaza sahi tha ya
+         badalna faydemand raha' dikhane ke liye. Sirf apna data. */
+      function noteAnswerPick(s, i, oi) {
+        if (!s.firstAns) s.firstAns = s.test.questions.map(function () { return -1; });
+        if (!s.changes) s.changes = s.test.questions.map(function () { return 0; });
+        if (s.firstAns[i] === -1) s.firstAns[i] = oi;
+        else if (s.answers[i] !== -1 && s.answers[i] !== oi) s.changes[i]++;
+      }
+      function ansChangeHtml(r, t) {
+        if (!Array.isArray(r.firstAns) || !Array.isArray(r.changes)) return "";
+        var changed = 0, gain = 0, loss = 0, totalChanges = 0;
+        t.questions.forEach(function (q, i) {
+          if (q.del || !(r.changes[i] > 0)) return;
+          changed++; totalChanges += r.changes[i];
+          var firstRight = r.firstAns[i] === q.a, finalRight = r.answers[i] === q.a;
+          if (!firstRight && finalRight) gain++;
+          else if (firstRight && !finalRight) loss++;
+        });
+        if (!changed) return "";
+        var verdict = loss > gain
+          ? "पहला अंदाज़ा ज़्यादा सही था — बिना पक्की वजह के जवाब बदलने से बचें।"
+          : (gain > loss
+            ? "जवाब बदलना फ़ायदेमंद रहा — दोबारा सोचकर बदलने की आदत काम कर रही है।"
+            : "जवाब बदलने का कुल असर बराबर रहा।");
+        return '<section class="tb-card"><h2>जवाब बदलने का असर (Answer Changes)</h2>' +
+          '<div class="yct-weak-row"><span>जिन सवालों में जवाब बदला</span><span><b class="num">' + changed + '</b> सवाल · कुल <span class="num">' + totalChanges + '</span> बार</span></div>' +
+          '<div class="yct-weak-row"><span>बदलकर सही हुआ</span><b class="num c-green">' + gain + '</b></div>' +
+          '<div class="yct-weak-row"><span>पहला जवाब सही था, बदलकर गलत/छूट गया</span><b class="num c-red">' + loss + '</b></div>' +
+          '<p class="yct-note">' + verdict + ' सिर्फ़ आपके इस attempt के आँकड़े हैं।</p></section>';
+      }
       /* ================= TEST ENGINE ================= */
       var timerId = null;
       function stopTimer() { if (timerId) { clearInterval(timerId); timerId = null; } }
@@ -3972,7 +4009,9 @@ html{scroll-behavior:smooth}
           filter: resume && resume.filter ? resume.filter : "all",
           rating: resume && resume.rating ? resume.rating : 0,
           reports: resume && resume.reports ? Object.assign({}, resume.reports) : {},
-          elim: resume && resume.elim ? JSON.parse(JSON.stringify(resume.elim)) : {}
+          elim: resume && resume.elim ? JSON.parse(JSON.stringify(resume.elim)) : {},
+          firstAns: resume && resume.firstAns ? resume.firstAns.slice() : t.questions.map(function () { return -1; }),
+          changes: resume && resume.changes ? resume.changes.slice() : t.questions.map(function () { return 0; })
         };
         saveProgress();
         renderQuestion();
@@ -4250,6 +4289,7 @@ html{scroll-behavior:smooth}
         else if (/^[a-eA-E]$/.test(k)) oi = k.toLowerCase().charCodeAt(0) - 97;
         if (oi >= 0) {
           if (q && q.o && oi < q.o.length && !(s.mode === "practice" && s.checked[i])) {
+            noteAnswerPick(s, i, oi);
             s.answers[i] = oi;
             if (s.mode === "practice") s.checked[i] = true;
             renderQuestion(true);
@@ -5106,6 +5146,7 @@ html{scroll-behavior:smooth}
         app.querySelectorAll("[data-opt]").forEach(function (b) {
           b.addEventListener("click", function () {
             var oi = parseInt(b.getAttribute("data-opt"), 10);
+            noteAnswerPick(s, s.current, oi);
             s.answers[s.current] = oi;
             if (s.elim && s.elim[s.current]) {
               s.elim[s.current] = s.elim[s.current].filter(function (x) { return x !== oi; });
@@ -5265,6 +5306,7 @@ html{scroll-behavior:smooth}
           correct: correct, wrong: wrong, skipped: skipped, accuracy: accuracy,
           timeUsed: s.elapsed, answers: s.answers.slice(), auto: auto,
           qTimes: (s.qTimes || []).slice(), marked: (s.marked || []).slice(),
+          firstAns: (s.firstAns || []).slice(), changes: (s.changes || []).slice(),
           totalQ: t.questions.length, effQ: t.questions.filter(function (q) { return !q.del; }).length,
           minutes: t.minutes, marksEach: t.marksEach, negLabel: t.negLabel,
           attemptedAt: Date.now(), attemptNo: attemptNo, rating: s.rating || 0,
@@ -6209,6 +6251,7 @@ html{scroll-behavior:smooth}
             '<div class="stacked-bar" aria-hidden="true">' + seg(r.correct, "#12a150") + seg(r.wrong, "#e23b3b") + seg(r.skipped, "#cbd5e1") + '</div>' +
           '</section>' +
 
+          ansChangeHtml(r, t) +
           origSectionTableHtml(t, r) +
           chapterSummaryHtml +
           weakChaptersHtml +
