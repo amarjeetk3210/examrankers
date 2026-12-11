@@ -11193,6 +11193,12 @@ html{scroll-behavior:auto}
           erQsState.shown = 50;
           qsPaintResults(); return;
         }
+        var qmine = t.closest("[data-qs-mine]");
+        if (qmine && !qmine.disabled) {
+          erQsState.mine = qmine.getAttribute("data-qs-mine") || "";
+          erQsState.shown = 50;
+          qsPaintResults(); return;
+        }
         var qtyp = t.closest("[data-qs-typ]");
         if (qtyp && !qtyp.disabled) {
           erQsState.typ = qtyp.getAttribute("data-qs-typ") || "";
@@ -15403,7 +15409,7 @@ html{scroll-behavior:auto}
          के सभी टेस्टों के सवालों में खोज। सूची assets/qs/<exam>.js से
          सिर्फ़ चुनी परीक्षा की आती है, पेज हल्का रहता है। */
       var ER_QSEARCH = 1;
-      var erQsState = { exam: "cgl", q: "", sec: "", yr: "", sort: "", typ: "", loading: {}, failed: {}, shown: 50, seq: 0 };
+      var erQsState = { exam: "cgl", q: "", sec: "", yr: "", sort: "", typ: "", mine: "", loading: {}, failed: {}, shown: 50, seq: 0 };
       function qsIndex(exam) { return window["__ER_QS_" + exam] || null; }
       function qsLoad(exam, cb) {
         if (qsIndex(exam)) { cb(true); return; }
@@ -15583,7 +15589,8 @@ html{scroll-behavior:auto}
             return { q: String(x.q).slice(0, 80),
               exam: String(x.exam || "cgl"),
               sec: String(x.sec || ""), yr: String(x.yr || ""),
-              typ: String(x.typ || "") };
+              typ: String(x.typ || ""),
+              mine: String(x.mine || "") };
           });
         } catch (e) { return []; }
       }
@@ -15593,12 +15600,14 @@ html{scroll-behavior:auto}
       function qsCurrentItem() {
         return { q: String(erQsState.q || "").trim().slice(0, 80),
           exam: erQsState.exam, sec: erQsState.sec || "",
-          yr: erQsState.yr || "", typ: erQsState.typ || "" };
+          yr: erQsState.yr || "", typ: erQsState.typ || "",
+          mine: erQsState.mine || "" };
       }
       function qsSameItem(a, b) {
         return a.q === b.q && a.exam === b.exam &&
           a.sec === b.sec && a.yr === b.yr &&
-          (a.typ || "") === (b.typ || "");
+          (a.typ || "") === (b.typ || "") &&
+          (a.mine || "") === (b.mine || "");
       }
       function qsIsSaved() {
         var cur = qsCurrentItem();
@@ -15642,6 +15651,7 @@ html{scroll-behavior:auto}
         if (x.sec) bits.push(x.sec);
         if (x.yr) bits.push(x.yr === "0" ? "बिना साल" : x.yr);
         if (x.typ && qsTypeLabel(x.typ)) bits.push(qsTypeLabel(x.typ));
+        if (x.mine && qsMineLabel(x.mine)) bits.push(qsMineLabel(x.mine));
         return bits.join(" · ");
       }
       function qsSavedHtml() {
@@ -15689,6 +15699,7 @@ html{scroll-behavior:auto}
         erQsState.sec = x.sec || "";
         erQsState.yr = x.yr || "";
         erQsState.typ = x.typ || "";
+        erQsState.mine = x.mine || "";
         erQsState.shown = 50;
         erQsState.seq++;
         renderQSearch();
@@ -15732,6 +15743,57 @@ html{scroll-behavior:auto}
       }
       function qsHasType(h, key) {
         return !key || qsTypesOf(h).indexOf(key) >= 0;
+      }
+      /* खोज में मेरी स्थिति (12 Dec 2026) */
+      var ER_QSMINE = 1;
+      var QS_MINE = [
+        ["wrong", "मेरे गलत"],
+        ["saved", "सहेजे हुए"],
+        ["skipped", "छोड़े हुए"],
+        ["done", "किए हुए टेस्ट"],
+        ["fresh", "बिना किए टेस्ट"]
+      ];
+      function qsMineLabel(key) {
+        for (var i = 0; i < QS_MINE.length; i++)
+          if (QS_MINE[i][0] === key) return QS_MINE[i][1];
+        return "";
+      }
+      function qsMineMaps() {
+        var bm = (typeof bmLoad === "function") ? bmLoad() : {};
+        var mist = (typeof mistLoad === "function") ? mistLoad() : {};
+        var latest = {};
+        (attempts || []).forEach(function (a) {
+          if (a && a.testId && !latest[a.testId]) latest[a.testId] = a;
+        });
+        return { bm: bm, mist: mist, latest: latest,
+          has: Object.keys(bm).length || Object.keys(mist).length ||
+            Object.keys(latest).length };
+      }
+      function qsMineStatus(h, maps) {
+        if (!h.mst) {
+          var tid = h.idx.tests[h.r[0]], qi = h.r[1];
+          var att = maps.latest[tid] || null;
+          h.mst = {
+            wrong: !!(maps.mist[tid] && maps.mist[tid][qi] != null),
+            saved: Array.isArray(maps.bm[tid]) &&
+              maps.bm[tid].indexOf(qi) >= 0,
+            skipped: !!(att && Array.isArray(att.answers) &&
+              att.answers[qi] === -1),
+            done: !!att,
+            fresh: !att
+          };
+        }
+        return h.mst;
+      }
+      function qsMineOk(h, key, maps) {
+        return !key || !!qsMineStatus(h, maps)[key];
+      }
+      function qsMineBadges(h, maps) {
+        var s = qsMineStatus(h, maps), out = "";
+        if (s.wrong) out += " · <b>गलत किया था</b>";
+        if (s.saved) out += " · <b>सहेजा हुआ</b>";
+        if (s.skipped) out += " · <b>छोड़ा था</b>";
+        return out;
       }
       function qsResultsHtml() {
         var all = erQsState.exam === "__all";
@@ -15790,15 +15852,30 @@ html{scroll-behavior:auto}
           return String(h.yr) === erQsState.yr; })) erQsState.yr = "";
         if (erQsState.typ && !hits.some(function (h) {
           return qsHasType(h, erQsState.typ); })) erQsState.typ = "";
+        var mineMaps = qsMineMaps();
         var secBase = hits.filter(function (h) {
           return (!erQsState.yr || String(h.yr) === erQsState.yr) &&
-            qsHasType(h, erQsState.typ); });
+            qsHasType(h, erQsState.typ) &&
+            qsMineOk(h, erQsState.mine, mineMaps); });
         var yrBase = hits.filter(function (h) {
           return (!erQsState.sec || h.sec === erQsState.sec) &&
-            qsHasType(h, erQsState.typ); });
+            qsHasType(h, erQsState.typ) &&
+            qsMineOk(h, erQsState.mine, mineMaps); });
         var typBase = hits.filter(function (h) {
           return (!erQsState.sec || h.sec === erQsState.sec) &&
-            (!erQsState.yr || String(h.yr) === erQsState.yr); });
+            (!erQsState.yr || String(h.yr) === erQsState.yr) &&
+            qsMineOk(h, erQsState.mine, mineMaps); });
+        var mineBase = hits.filter(function (h) {
+          return (!erQsState.sec || h.sec === erQsState.sec) &&
+            (!erQsState.yr || String(h.yr) === erQsState.yr) &&
+            qsHasType(h, erQsState.typ); });
+        var perMine = {};
+        mineBase.forEach(function (h) {
+          var st = qsMineStatus(h, mineMaps);
+          QS_MINE.forEach(function (x) {
+            if (st[x[0]]) perMine[x[0]] = (perMine[x[0]] || 0) + 1;
+          });
+        });
         var perTyp = {};
         typBase.forEach(function (h) {
           qsTypesOf(h).forEach(function (k) {
@@ -15821,7 +15898,8 @@ html{scroll-behavior:auto}
         var view = hits.filter(function (h) {
           return (!erQsState.sec || h.sec === erQsState.sec) &&
             (!erQsState.yr || String(h.yr) === erQsState.yr) &&
-            qsHasType(h, erQsState.typ);
+            qsHasType(h, erQsState.typ) &&
+            qsMineOk(h, erQsState.mine, mineMaps);
         });
         if (erQsState.sort === "new") {
           view.sort(function (a, b) { return (b.yr || 0) - (a.yr || 0); });
@@ -15846,7 +15924,10 @@ html{scroll-behavior:auto}
             (erQsState.yr === "0" ? "बिना साल" : erQsState.yr) + "</b>" : "") +
           (erQsState.typ ? " — प्रकार: <b>" +
             esc(qsTypeLabel(erQsState.typ)) + "</b>" : "") +
-          ((erQsState.sec || erQsState.yr || erQsState.typ)
+          (erQsState.mine ? " — स्थिति: <b>" +
+            esc(qsMineLabel(erQsState.mine)) + "</b>" : "") +
+          ((erQsState.sec || erQsState.yr || erQsState.typ ||
+            erQsState.mine)
             ? " (कुल <b class=\"num\">" + erFmt(hits.length) + "</b>)" : "") +
           (view.length > shown.length
             ? " — पहले <b class=\"num\">" + shown.length + "</b> दिख रहे हैं"
@@ -15932,6 +16013,30 @@ html{scroll-behavior:auto}
                 "</small></button>";
             }).join("") + "</p>";
         }
+        if (mineMaps.has || erQsState.mine) {
+          var mineChips = QS_MINE.filter(function (x) {
+            return perMine[x[0]] || erQsState.mine === x[0];
+          });
+          html += '<p style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">' +
+            "<b>मेरी स्थिति:</b>" +
+            '<button type="button" class="er-sf-chip' +
+            (!erQsState.mine ? " active" : "") +
+            '" data-qs-mine="" aria-pressed="' + (!erQsState.mine) +
+            '">सभी सवाल<small>' + erFmt(mineBase.length) +
+            "</small></button>" +
+            mineChips.map(function (x) {
+              return '<button type="button" class="er-sf-chip' +
+                (erQsState.mine === x[0] ? " active" : "") +
+                '" data-qs-mine="' + x[0] + '" aria-pressed="' +
+                (erQsState.mine === x[0]) + '">' + x[1] +
+                "<small>" + erFmt(perMine[x[0]] || 0) +
+                "</small></button>";
+            }).join("") + "</p>";
+        }
+        if (!view.length) {
+          html += "<p>इस छँटाई में कोई सवाल नहीं मिला — " +
+            "ऊपर से छँटाई बदलकर देखो।</p>";
+        }
         if (all) {
           var chips = Object.keys(perExam).map(function (k) {
             return esc(qsExamTitle(k)) + ": <b class=\"num\">" +
@@ -15956,6 +16061,7 @@ html{scroll-behavior:auto}
             '</b> · सवाल <span class="num">' + (r[1] + 1) +
             "</span> · खंड: <b>" + esc(h.sec) + "</b>" +
             (h.yr ? " · साल: <b class=\"num\">" + h.yr + "</b>" : "") +
+            qsMineBadges(h, mineMaps) +
             "</p>" +
             '<span style="display:flex;gap:6px;flex-wrap:wrap">' +
             '<button type="button" class="btn btn-primary" data-qs-ans="' +
