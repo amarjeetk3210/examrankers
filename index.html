@@ -3133,7 +3133,7 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
          pehle ka data leak nahi hota. */
       var ER_PERSONAL_KEYS = ["test-book-attempts-v1", "test-book-progress-v1",
         "erBookmarks", "erMistakes", "erGoal", "erFocus", "erDaily",
-        "erNightMode", "erQFont", "erCustomCfg", "erSyllabus"];
+        "erNightMode", "erQFont", "erCustomCfg", "erSyllabus", "erPlan"];
       /* Pragati ki prati (11 Dec 2026): saari pragati sirf isi browser
          me hai — ek file me sahej lo, dusre device par wapas la lo.
          Profile/email prati me nahi jata. */
@@ -6622,6 +6622,45 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
         var co = t.closest("[data-custom-open]");
         if (co && !co.disabled) { renderCustomBuilder(); return; }
         if (t.closest("[data-custom-back]")) { renderHome(); return; }
+        var plo = t.closest("[data-plan-open]");
+        if (plo && !plo.disabled) { renderPlan(); return; }
+        if (t.closest("[data-plan-back]")) { renderHome(); return; }
+        var plc = t.closest("[data-plan-chip]");
+        if (plc) {
+          var pp = String(plc.getAttribute("data-plan-chip")).split(":");
+          if (pp[0] === "days") erPlanDraft.days = +pp[1];
+          if (pp[0] === "per") erPlanDraft.per = +pp[1];
+          renderPlan(); return;
+        }
+        if (t.closest("[data-plan-create]")) {
+          var sel = document.getElementById("er-plan-exam");
+          if (sel && sel.value) erPlanDraft.exam = sel.value;
+          planSave(planBuild(erPlanDraft.exam, erPlanDraft.days,
+            erPlanDraft.per));
+          renderPlan(); return;
+        }
+        if (t.closest("[data-plan-clear]")) {
+          if (window.confirm("पुरानी योजना हटाकर नई बनाओगे?")) {
+            planSave(null); renderPlan();
+          }
+          return;
+        }
+        var pls = t.closest("[data-plan-start]");
+        if (pls && !pls.disabled) {
+          renderInstructions(pls.getAttribute("data-plan-start")); return;
+        }
+        var pld = t.closest("[data-plan-done]");
+        if (pld && !pld.disabled) {
+          var cur = planLoad();
+          if (cur) {
+            var pid = pld.getAttribute("data-plan-done");
+            cur.done = cur.done || {};
+            if (cur.done[pid]) delete cur.done[pid];
+            else cur.done[pid] = 1;
+            planSave(cur); renderPlan();
+          }
+          return;
+        }
         var dso = t.closest("[data-dash-open]");
         if (dso && !dso.disabled) { renderDashboard(); return; }
         if (t.closest("[data-dash-back]")) { renderAttempts(); return; }
@@ -9355,7 +9394,8 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
         return '<section class="tb-card" id="er-custom-card" aria-label="अपना टेस्ट खुद बनाओ">' +
           '<h2>अपना टेस्ट खुद बनाओ</h2>' +
           '<p>परीक्षा या विषय चुनो, सवाल और समय तय करो — टेस्ट तुम्हारे हिसाब से बनेगा।</p>' +
-          '<p><button class="btn btn-primary" type="button" data-custom-open>टेस्ट बनाओ</button></p>' +
+          '<p style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-primary" type="button" data-custom-open>टेस्ट बनाओ</button>' +
+          '<button class="btn btn-ghost" type="button" data-plan-open>अध्ययन योजना</button></p>' +
           '</section>';
       }
       function customChip(group, value, label, on) {
@@ -10112,6 +10152,194 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
         erCustomError = "";
         customCfgSave();
         renderCustomBuilder();
+      }
+      /* अध्ययन योजना (11 Dec 2026): परीक्षा + दिन + रोज़ का समय
+         चुनो, असली टेस्टों से दिन-वार योजना बनती है। सिर्फ़ अपना
+         डेटा — दूसरों का कोई आँकड़ा नहीं। */
+      var ER_PLAN = 1;
+      var erPlanDraft = { exam: "", days: 15, per: 60 };
+      function planLoad() {
+        try {
+          var p = JSON.parse(localStorage.getItem("erPlan") || "null");
+          return (p && p.exam && Array.isArray(p.plan)) ? p : null;
+        } catch (e) { return null; }
+      }
+      function planSave(p) {
+        try {
+          if (p) localStorage.setItem("erPlan", JSON.stringify(p));
+          else localStorage.removeItem("erPlan");
+        } catch (e) {}
+      }
+      function planDateStr(d) {
+        return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") +
+          "-" + String(d.getDate()).padStart(2, "0");
+      }
+      function planDayDate(start, i) {
+        var p = String(start).split("-");
+        var d = new Date(+p[0], +p[1] - 1, +p[2]);
+        d.setDate(d.getDate() + i);
+        return d;
+      }
+      function planTodayIdx(p) {
+        var start = planDayDate(p.start, 0); start.setHours(0, 0, 0, 0);
+        var today = new Date(); today.setHours(0, 0, 0, 0);
+        var i = Math.round((today - start) / 86400000);
+        return Math.max(0, Math.min(p.plan.length - 1, i));
+      }
+      function planBuild(exam, days, per) {
+        var doneIds = {};
+        (attempts || []).forEach(function (r) { doneIds[r.testId] = 1; });
+        var pool = CATEGORIES.filter(function (c) {
+          return examKeyOf(c.id) === exam;
+        }).sort(function (a, b) {
+          var da = doneIds[a.id] ? 1 : 0, db = doneIds[b.id] ? 1 : 0;
+          if (da !== db) return da - db;
+          return String(a.name).localeCompare(String(b.name), "hi");
+        });
+        var plan = [], idx = 0;
+        for (var d = 0; d < days; d++) {
+          if (days >= 7 && (d + 1) % 7 === 0) { plan.push([]); continue; }
+          var day = [], used = 0;
+          while (idx < pool.length && day.length < 4) {
+            var c = pool[idx];
+            var mins = c.minutes || 30;
+            if (day.length && used + mins > per) break;
+            day.push(c.id); used += mins; idx++;
+            if (used >= per) break;
+          }
+          plan.push(day);
+        }
+        var title = exam;
+        customExamList().forEach(function (e) {
+          if (e.key === exam) title = e.title;
+        });
+        return { exam: exam, title: title, days: days, per: per,
+          start: planDateStr(new Date()), plan: plan, done: {} };
+      }
+      function planIsDone(p, id) {
+        if (p.done && p.done[id]) return true;
+        return (attempts || []).some(function (r) { return r.testId === id; });
+      }
+      function planTestRow(p, id) {
+        var c = findCat(id);
+        if (!c) return "";
+        var done = planIsDone(p, id);
+        var q = c.__eff != null ? c.__eff : c.questions.length;
+        return '<div class="er-plan-row" style="display:flex;flex-wrap:wrap;' +
+          'gap:8px;align-items:center;justify-content:space-between;' +
+          'padding:10px 0;border-bottom:1px solid var(--line)">' +
+          '<div style="flex:1 1 220px;min-width:0">' +
+          (done ? "✓ " : "") + "<b>" + esc(c.name) + "</b><br>" +
+          '<span class="num">' + q + "</span> सवाल · " +
+          '<span class="num">' + (c.minutes || 30) + "</span> मिनट" +
+          (done ? " · हो गया" : "") + "</div>" +
+          '<span style="display:flex;gap:6px;flex-wrap:wrap">' +
+          '<button type="button" class="btn btn-primary" data-plan-start="' +
+          esc(id).replace(/"/g, "&quot;") + '">शुरू करो</button>' +
+          '<button type="button" class="btn btn-ghost" data-plan-done="' +
+          esc(id).replace(/"/g, "&quot;") + '" aria-pressed="' +
+          (done ? "true" : "false") + '">' +
+          (done ? "हो गया ✓" : "हो गया") + "</button></span></div>";
+      }
+      function planDayHtml(p, i, todayIdx) {
+        var d = planDayDate(p.start, i);
+        var label = "दिन " + (i + 1) + " · " + d.getDate() + "/" +
+          (d.getMonth() + 1) + (i === todayIdx ? " · आज" : "");
+        var ids = p.plan[i] || [];
+        var inner;
+        if (p.days >= 7 && (i + 1) % 7 === 0) {
+          inner = "<p>दोहराव का दिन — नया टेस्ट नहीं। कमज़ोर क्षेत्र देखकर " +
+            "उन्हीं का अभ्यास करो।</p>" +
+            '<p><button type="button" class="btn btn-primary" data-dash-open>' +
+            "मेरी प्रगति देखो</button></p>";
+        } else if (!ids.length) {
+          inner = "<p>इस दिन के लिए टेस्ट नहीं बचा — हल्का दिन, पुराने " +
+            "टेस्ट दोहरा लो।</p>";
+        } else {
+          inner = ids.map(function (id) { return planTestRow(p, id); }).join("");
+        }
+        return '<section class="tb-card er-plan-day" aria-label="' + label +
+          '" style="margin-bottom:12px' +
+          (i === todayIdx ? ";outline:2px solid var(--accent,#0e7490)" : "") +
+          '"><h3 style="margin:0 0 6px">' + label + "</h3>" + inner + "</section>";
+      }
+      function renderPlan() {
+        if (!erRequireLogin(function () { renderPlan(); })) return;
+        clearLastResult();
+        setPlayerMode(false);
+        setInstrMode(false);
+        setTabs("results");
+        var p = planLoad();
+        var body;
+        if (!p) {
+          var exams = customExamList();
+          if (!erPlanDraft.exam && exams.length) erPlanDraft.exam = exams[0].key;
+          var opts = exams.map(function (e) {
+            return '<option value="' + esc(e.key).replace(/"/g, "&quot;") + '"' +
+              (e.key === erPlanDraft.exam ? " selected" : "") + ">" +
+              esc(e.title) + " (" + e.tests + " टेस्ट)</option>";
+          }).join("");
+          function chips(group, vals, cur, suffix) {
+            return vals.map(function (v) {
+              return '<button type="button" class="er-cat-pill' +
+                (cur === v ? " active" : "") + '" data-plan-chip="' + group +
+                ":" + v + '" aria-pressed="' + (cur === v ? "true" : "false") +
+                '">' + v + suffix + "</button>";
+            }).join("");
+          }
+          body = '<section class="tb-card" aria-label="अध्ययन योजना बनाओ">' +
+            "<h2>अध्ययन योजना बनाओ</h2>" +
+            "<p>परीक्षा, दिन और रोज़ का समय चुनो — रोज़ का काम तय हो जाएगा। " +
+            "बिना दिए टेस्ट पहले आएँगे, हर सातवाँ दिन दोहराव का होगा।</p>" +
+            '<label style="display:block;margin:14px 0 6px;font-weight:700" ' +
+            'for="er-plan-exam">परीक्षा</label>' +
+            '<select id="er-plan-exam" style="width:100%;padding:10px;' +
+            'border-radius:10px;border:1px solid var(--line);' +
+            'background:var(--card,#fff);color:inherit">' + opts + "</select>" +
+            '<p style="margin:16px 0 6px;font-weight:700">कितने दिन</p>' +
+            '<div class="er-cat-pills" role="group" aria-label="कितने दिन">' +
+            chips("days", [7, 15, 30], erPlanDraft.days, " दिन") + "</div>" +
+            '<p style="margin:16px 0 6px;font-weight:700">रोज़ कितना समय</p>' +
+            '<div class="er-cat-pills" role="group" aria-label="रोज़ कितना समय">' +
+            chips("per", [30, 60, 120], erPlanDraft.per, " मिनट") + "</div>" +
+            '<p style="margin-top:18px"><button type="button" ' +
+            'class="btn btn-primary" data-plan-create>योजना बनाओ</button></p>' +
+            "</section>";
+        } else {
+          var todayIdx = planTodayIdx(p);
+          var total = 0, doneN = 0;
+          p.plan.forEach(function (ids) {
+            ids.forEach(function (id) {
+              total++; if (planIsDone(p, id)) doneN++;
+            });
+          });
+          var pct = total ? Math.round(doneN * 100 / total) : 0;
+          var order = [todayIdx];
+          for (var i = 0; i < p.plan.length; i++) {
+            if (i !== todayIdx) order.push(i);
+          }
+          body = '<section class="tb-card" aria-label="मेरी अध्ययन योजना" ' +
+            'style="margin-bottom:16px"><h2>मेरी अध्ययन योजना</h2>' +
+            "<p><b>" + esc(p.title) + "</b> · " + p.days + " दिन · रोज़ " +
+            p.per + " मिनट · आज दिन " + (todayIdx + 1) + "</p>" +
+            '<div style="height:10px;border-radius:99px;background:var(--line);' +
+            'overflow:hidden;margin:8px 0" role="progressbar" aria-valuenow="' +
+            pct + '" aria-valuemin="0" aria-valuemax="100" ' +
+            'aria-label="योजना की प्रगति ' + pct + '%">' +
+            '<div style="height:100%;width:' + pct +
+            '%;background:var(--accent,#0e7490);border-radius:99px"></div></div>' +
+            "<p>" + doneN + " / " + total + " टेस्ट हो गए (" + pct + "%)</p>" +
+            '<p><button type="button" class="btn btn-ghost" data-plan-clear>' +
+            "योजना बदलो</button></p></section>" +
+            order.map(function (i) {
+              return planDayHtml(p, i, todayIdx);
+            }).join("");
+        }
+        app.innerHTML =
+          '<div class="wrap" style="max-width:760px;margin:0 auto;padding:16px">' +
+          '<p><button class="btn btn-ghost" type="button" data-plan-back>' +
+          "← वापस जाएँ</button></p>" + body + "</div>";
+        window.scrollTo(0, 0);
       }
       function renderResult(r, t) {
         saveLastResult(r);
@@ -11437,7 +11665,8 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
         }).join("");
         app.innerHTML = '<div class="view-in"><h2 class="section-title">Attempted Tests</h2>' +
           '<p class="section-sub">दिए गए टेस्ट (सबसे नया सबसे ऊपर)।</p>' +
-          '<p><button class="btn btn-primary" type="button" data-dash-open>मेरी प्रगति देखो</button></p>' +
+          '<p style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-primary" type="button" data-dash-open>मेरी प्रगति देखो</button>' +
+          '<button class="btn btn-ghost" type="button" data-plan-open>अध्ययन योजना</button></p>' +
           adhureHtml + rows + '</div>';
         app.querySelectorAll("[data-att-reattempt]").forEach(function (b) {
           b.addEventListener("click", function () {
