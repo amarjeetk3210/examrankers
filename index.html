@@ -7821,7 +7821,7 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
          pehle ka data leak nahi hota. */
       var ER_PERSONAL_KEYS = ["test-book-attempts-v1", "test-book-progress-v1",
         "erBookmarks", "erMistakes", "erGoal", "erFavTests", "erFocus", "erDaily",
-        "erNightMode", "erQFont", "erCustomCfg", "erSyllabus", "erPlan", "erNotesDone", "erVocabDone", "erDrillBest", "erDrillHist", "erTypeBest", "erTypeHist", "erReasonBest", "erReasonHist", "erMathBest", "erMathHist", "erGramBest", "erGramHist", "erCompBest", "erCompHist", "erGkBest", "erGkHist", "erSciBest", "erSciHist", "erHinBest", "erHinHist"];
+        "erNightMode", "erQFont", "erCustomCfg", "erSyllabus", "erPlan", "erNotesDone", "erVocabDone", "erDrillBest", "erDrillHist", "erTypeBest", "erTypeHist", "erReasonBest", "erReasonHist", "erMathBest", "erMathHist", "erGramBest", "erGramHist", "erCompBest", "erCompHist", "erGkBest", "erGkHist", "erSciBest", "erSciHist", "erHinBest", "erHinHist", "erQsSaved", "erQsRecent"];
       /* Pragati ki prati (11 Dec 2026): saari pragati sirf isi browser
          me hai — ek file me sahej lo, dusre device par wapas la lo.
          Profile/email prati me nahi jata. */
@@ -11382,6 +11382,39 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
         var qso = t.closest("[data-qs-open-page]");
         if (qso && !qso.disabled) { renderQSearch(); return; }
         if (t.closest("[data-qs-back]")) { renderHome(); return; }
+        var qsdel = t.closest("[data-qs-saved-del]");
+        if (qsdel && !qsdel.disabled) {
+          var savedList = qsListLoad("erQsSaved");
+          savedList.splice(+qsdel.getAttribute("data-qs-saved-del"), 1);
+          qsListSave("erQsSaved", savedList);
+          qsPaintSaved(); qsPaintResults(); return;
+        }
+        if (t.closest("[data-qs-recent-clear]")) {
+          qsListSave("erQsRecent", []);
+          qsPaintSaved(); return;
+        }
+        var qsv = t.closest("[data-qs-saved]");
+        if (qsv && !qsv.disabled) {
+          qsApplyItem(qsListLoad("erQsSaved")[
+            +qsv.getAttribute("data-qs-saved")]);
+          return;
+        }
+        var qrc = t.closest("[data-qs-recent]");
+        if (qrc && !qrc.disabled) {
+          qsApplyItem(qsListLoad("erQsRecent")[
+            +qrc.getAttribute("data-qs-recent")]);
+          return;
+        }
+        if (t.closest("[data-qs-save]")) {
+          qsSaveCurrent(); qsRecordRecent();
+          qsPaintSaved(); qsPaintResults(); return;
+        }
+        var qsort = t.closest("[data-qs-sort]");
+        if (qsort && !qsort.disabled) {
+          erQsState.sort = qsort.getAttribute("data-qs-sort") || "";
+          erQsState.shown = 50;
+          qsPaintResults(); return;
+        }
         var qyr = t.closest("[data-qs-yr]");
         if (qyr && !qyr.disabled) {
           erQsState.yr = qyr.getAttribute("data-qs-yr") || "";
@@ -15586,7 +15619,7 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
          के सभी टेस्टों के सवालों में खोज। सूची assets/qs/<exam>.js से
          सिर्फ़ चुनी परीक्षा की आती है, पेज हल्का रहता है। */
       var ER_QSEARCH = 1;
-      var erQsState = { exam: "cgl", q: "", sec: "", yr: "", loading: {}, failed: {}, shown: 50, seq: 0 };
+      var erQsState = { exam: "cgl", q: "", sec: "", yr: "", sort: "", loading: {}, failed: {}, shown: 50, seq: 0 };
       function qsIndex(exam) { return window["__ER_QS_" + exam] || null; }
       function qsLoad(exam, cb) {
         if (qsIndex(exam)) { cb(true); return; }
@@ -15754,6 +15787,124 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
         }
         next();
       }
+      /* सहेजी खोज + हाल की खोज + क्रम (12 Dec 2026) */
+      var ER_QSSAVED = 1;
+      function qsListLoad(key) {
+        try {
+          var s = JSON.parse(localStorage.getItem(key) || "null");
+          if (!Array.isArray(s)) return [];
+          return s.filter(function (x) {
+            return x && typeof x.q === "string" && x.q.trim().length >= 2;
+          }).map(function (x) {
+            return { q: String(x.q).slice(0, 80),
+              exam: String(x.exam || "cgl"),
+              sec: String(x.sec || ""), yr: String(x.yr || "") };
+          });
+        } catch (e) { return []; }
+      }
+      function qsListSave(key, list) {
+        try { localStorage.setItem(key, JSON.stringify(list)); } catch (e) {}
+      }
+      function qsCurrentItem() {
+        return { q: String(erQsState.q || "").trim().slice(0, 80),
+          exam: erQsState.exam, sec: erQsState.sec || "",
+          yr: erQsState.yr || "" };
+      }
+      function qsSameItem(a, b) {
+        return a.q === b.q && a.exam === b.exam &&
+          a.sec === b.sec && a.yr === b.yr;
+      }
+      function qsIsSaved() {
+        var cur = qsCurrentItem();
+        return qsListLoad("erQsSaved").some(function (x) {
+          return qsSameItem(x, cur);
+        });
+      }
+      function qsSaveCurrent() {
+        var cur = qsCurrentItem();
+        if (cur.q.length < 2) return;
+        var list = qsListLoad("erQsSaved").filter(function (x) {
+          return !qsSameItem(x, cur);
+        });
+        list.unshift(cur);
+        qsListSave("erQsSaved", list.slice(0, 20));
+      }
+      function qsRecordRecent() {
+        var cur = qsCurrentItem();
+        if (cur.q.length < 2) return;
+        var list = qsListLoad("erQsRecent").filter(function (x) {
+          return !qsSameItem(x, cur);
+        });
+        list.unshift(cur);
+        qsListSave("erQsRecent", list.slice(0, 10));
+        qsPaintSaved();
+      }
+      var qsRecentTimer = null;
+      function qsRecordSoon() {
+        clearTimeout(qsRecentTimer);
+        var q = String(erQsState.q || "").trim();
+        if (q.length < 2) return;
+        qsRecentTimer = setTimeout(function () {
+          if (String(erQsState.q || "").trim() === q &&
+              (erQsState.viewHits || []).length) qsRecordRecent();
+        }, 1500);
+      }
+      function qsItemLabel(x) {
+        var bits = [x.q];
+        if (x.exam && x.exam !== "__all") bits.push(qsExamTitle(x.exam));
+        else if (x.exam === "__all") bits.push("सभी परीक्षा");
+        if (x.sec) bits.push(x.sec);
+        if (x.yr) bits.push(x.yr === "0" ? "बिना साल" : x.yr);
+        return bits.join(" · ");
+      }
+      function qsSavedHtml() {
+        var saved = qsListLoad("erQsSaved");
+        var recent = qsListLoad("erQsRecent");
+        var html = "";
+        if (saved.length) {
+          html += '<p style="display:flex;gap:6px;flex-wrap:wrap;' +
+            'align-items:center"><b>सहेजी खोज:</b>' +
+            saved.map(function (x, i) {
+              return '<span style="display:inline-flex;gap:2px">' +
+                '<button type="button" class="er-sf-chip" ' +
+                'data-qs-saved="' + i + '">' + esc(qsItemLabel(x)) +
+                '</button><button type="button" class="er-sf-chip" ' +
+                'data-qs-saved-del="' + i + '" aria-label="सहेजी खोज ' +
+                'हटाएँ: ' + esc(x.q).replace(/"/g, "&quot;") +
+                '" title="हटाएँ">×</button></span>';
+            }).join("") + "</p>";
+        }
+        if (recent.length) {
+          html += '<p style="display:flex;gap:6px;flex-wrap:wrap;' +
+            'align-items:center"><b>हाल की खोज:</b>' +
+            recent.map(function (x, i) {
+              return '<button type="button" class="er-sf-chip" ' +
+                'data-qs-recent="' + i + '">' + esc(qsItemLabel(x)) +
+                "</button>";
+            }).join("") +
+            '<button type="button" class="er-sf-chip" ' +
+            'data-qs-recent-clear>साफ़ करो</button></p>';
+        }
+        return html;
+      }
+      function qsPaintSaved() {
+        var box = document.getElementById("er-qs-saved");
+        if (box) box.innerHTML = qsSavedHtml();
+      }
+      function qsQlen(h) {
+        return h.r[2].length +
+          (h.r[3] && h.r[3] !== h.r[2] ? h.r[3].length + 3 : 0);
+      }
+      function qsApplyItem(x) {
+        if (!x) return;
+        erQsState.exam = x.exam || "cgl";
+        erQsState.q = x.q;
+        erQsState.sec = x.sec || "";
+        erQsState.yr = x.yr || "";
+        erQsState.shown = 50;
+        erQsState.seq++;
+        renderQSearch();
+      }
       function qsResultsHtml() {
         var all = erQsState.exam === "__all";
         var exams = customExamList().filter(function (e) {
@@ -15830,6 +15981,21 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
           return (!erQsState.sec || h.sec === erQsState.sec) &&
             (!erQsState.yr || String(h.yr) === erQsState.yr);
         });
+        if (erQsState.sort === "new") {
+          view.sort(function (a, b) { return (b.yr || 0) - (a.yr || 0); });
+        } else if (erQsState.sort === "old") {
+          view.sort(function (a, b) {
+            return (a.yr || 9999) - (b.yr || 9999);
+          });
+        } else if (erQsState.sort === "short") {
+          view.sort(function (a, b) {
+            return qsQlen(a) - qsQlen(b);
+          });
+        } else if (erQsState.sort === "long") {
+          view.sort(function (a, b) {
+            return qsQlen(b) - qsQlen(a);
+          });
+        }
         var shown = view.slice(0, erQsState.shown || 50);
         var html = progress + "<p><b class=\"num\">" + erFmt(view.length) +
           "</b> सवाल मिले" +
@@ -15858,6 +16024,21 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
             }).join("") +
             "<span>हर सवाल के बाद सही जवाब और हल तुरंत दिखेगा।</span></p>";
         }
+        html += '<p style="display:flex;gap:6px;flex-wrap:wrap;' +
+          'align-items:center"><b>क्रम:</b>' +
+          [["", "सामान्य"], ["new", "नया साल पहले"],
+           ["old", "पुराना साल पहले"], ["short", "छोटा सवाल पहले"],
+           ["long", "लंबा सवाल पहले"]].map(function (o) {
+            return '<button type="button" class="er-sf-chip' +
+              ((erQsState.sort || "") === o[0] ? " active" : "") +
+              '" data-qs-sort="' + o[0] + '" aria-pressed="' +
+              ((erQsState.sort || "") === o[0]) + '">' + o[1] +
+              "</button>";
+          }).join("") +
+          (qsIsSaved()
+            ? '<span><b>यह खोज सहेजी हुई है ✓</b></span>'
+            : '<button type="button" class="btn btn-ghost" ' +
+              'data-qs-save>यह खोज सहेजो</button>') + "</p>";
         if (secOrder.length > 1 || erQsState.sec) {
           html += '<p style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">' +
             "<b>खंड:</b>" +
@@ -15962,6 +16143,7 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
           'placeholder="शब्द लिखो — जैसे: प्रकाश संश्लेषण / photosynthesis" ' +
           'aria-label="सवाल खोजने का शब्द" ' +
           'style="width:100%;box-sizing:border-box;padding:10px"></p>' +
+          '<div id="er-qs-saved">' + qsSavedHtml() + '</div>' +
           '<div id="er-qs-results"></div>' +
           "</section></div>";
         window.scrollTo(0, 0);
@@ -15996,7 +16178,7 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
             erQsState.shown = 50;
             clearTimeout(timer);
             timer = setTimeout(function () {
-              qsPaintResults();
+              qsPaintResults(); qsRecordSoon();
               if (erQsState.exam === "__all" &&
                   erQsState.q.trim().length >= 2) qsLoadAll();
             }, 200);
