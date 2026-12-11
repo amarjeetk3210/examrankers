@@ -4816,6 +4816,56 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
           '<p class="yct-note">' + lines.join("<br>") +
           " सिर्फ़ आपके इस attempt के आँकड़े हैं।</p></section>";
       }
+      /* samay kahan gaya (11 Dec 2026): sahi, galat aur chhoote sawalon
+         par kul samay, hissa aur ausat — apne hi qTimes se. */
+      var ER_TIMESPLIT = 1;
+      function timeSplitHtml(r, t) {
+        if (!r || !t || !Array.isArray(t.questions) || !Array.isArray(r.qTimes)) return "";
+        var g = {
+          ok: { n: 0, time: 0, lbl: "सही सवाल", col: "#12a150" },
+          bad: { n: 0, time: 0, lbl: "गलत सवाल", col: "#e23b3b" },
+          skip: { n: 0, time: 0, lbl: "छूटे सवाल", col: "#f2b705" }
+        };
+        var timed = 0;
+        t.questions.forEach(function (q, i) {
+          if (q.del) return;
+          var a = (r.answers && typeof r.answers[i] === "number") ? r.answers[i] : -1;
+          var k = a === -1 ? "skip" : (a === q.a ? "ok" : "bad");
+          var qt = (typeof r.qTimes[i] === "number" && r.qTimes[i] > 0) ? r.qTimes[i] : 0;
+          g[k].n++; g[k].time += qt;
+          if (qt > 0) timed++;
+        });
+        var total = g.ok.time + g.bad.time + g.skip.time;
+        if (total <= 0 || timed < 5 || g.ok.n + g.bad.n < 5) return "";
+        function avg(x) { return x.n ? Math.round(x.time / x.n) : null; }
+        function row(x) {
+          var pct = Math.round(x.time / total * 100);
+          return '<div class="half-q"><span class="half-lbl" style="flex-basis:84px">' + x.lbl +
+            '</span><span class="half-track"><span class="half-fill" style="display:block;width:' +
+            pct + '%;background:' + x.col + '"></span></span>' +
+            '<span class="half-val num">' + x.n + " सवाल · " + fmtClock(x.time) +
+            " · " + pct + "%" + (avg(x) !== null ? " · औसत " + avg(x) + " सेकंड" : "") +
+            "</span></div>";
+        }
+        var lines = [];
+        var aOk = avg(g.ok), aBad = avg(g.bad), aSkip = avg(g.skip);
+        var badPct = Math.round(g.bad.time / total * 100);
+        if (g.bad.n >= 3 && badPct >= 40)
+          lines.push("⚠️ कुल समय का <b class=\"num\">" + badPct + "%</b> गलत सवालों पर गया — ये सबसे महँगा समय है; कठिन सवाल पर अटकने के बजाय निशान लगाकर आगे बढ़ें और अंत में लौटें।");
+        if (aOk !== null && aBad !== null && g.ok.n >= 3 && g.bad.n >= 3 && aBad >= aOk * 1.5 && aBad - aOk >= 20)
+          lines.push("गलत सवालों पर औसतन <b class=\"num\">" + aBad + "</b> सेकंड लगे, सही पर <b class=\"num\">" + aOk + "</b> सेकंड — जहाँ समय खिंच रहा है, वहीं अक्सर जवाब भी बिगड़ रहा है; अपने लिए एक समय-सीमा तय करें।");
+        if (g.skip.n >= 3 && aSkip !== null && aSkip >= 45)
+          lines.push("छूटे सवालों को पढ़ने में ही औसतन <b class=\"num\">" + aSkip + "</b> सेकंड गए — सवाल देखते ही तय करें: आता है तो करें, नहीं तो तुरंत आगे बढ़ें।");
+        if (!lines.length)
+          lines.push("समय का बँटवारा संतुलित रहा — ज़्यादातर समय सही सवालों पर गया, यही अच्छी लय है।");
+        var per10 = total >= 60 ? Math.round(g.ok.n / (total / 600) * 10) / 10 : null;
+        if (per10 !== null)
+          lines.push("गति: हर <b class=\"num\">10</b> मिनट में औसतन <b class=\"num\">" + per10 + "</b> सही सवाल।");
+        return '<section class="tb-card"><h2>समय कहाँ गया — सही, गलत और छूटे सवाल</h2>' +
+          row(g.ok) + row(g.bad) + row(g.skip) +
+          '<p class="yct-note">' + lines.join("<br>") +
+          " सिर्फ़ आपके इस attempt के आँकड़े हैं।</p></section>";
+      }
       function ansChangeHtml(r, t) {
         if (!Array.isArray(r.firstAns) || !Array.isArray(r.changes)) return "";
         var changed = 0, gain = 0, loss = 0, totalChanges = 0;
@@ -8026,6 +8076,7 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
 
           confHtml(r, t) +
           halfHtml(r, t) +
+          timeSplitHtml(r, t) +
           ansChangeHtml(r, t) +
           slowestHtml(t, r) +
           origSectionTableHtml(t, r) +
