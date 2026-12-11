@@ -18214,5 +18214,400 @@ html{scroll-behavior:auto}
       window.__erPwa = { version: 1 };
     })();
     </script>
-  </body>
+  
+    <!-- er-offline-pack: ऑफ़लाइन के लिए टेस्ट सहेजें (12 Dec 2026) -->
+    <style id="er-offline-style">
+      .er-off-panel{border:2px dashed #0c7a43;border-radius:14px;padding:14px 16px;margin:14px 0;background:rgba(12,122,67,.06)}
+      .er-off-panel h2{margin:0 0 6px;font-size:18px}
+      .er-off-panel p{margin:0 0 10px}
+      .er-off-btn{background:#0c7a43;color:#fff;border:0;border-radius:999px;padding:11px 20px;font:700 15px/1.2 system-ui,sans-serif;cursor:pointer}
+      .er-off-btn[disabled]{opacity:.55;cursor:wait}
+      .er-off-btn-ghost{background:transparent;color:#b3261e;border:1.5px solid #b3261e;border-radius:999px;padding:10px 16px;font:700 14px/1.2 system-ui,sans-serif;cursor:pointer;margin-left:8px}
+      .er-off-status{font-weight:700;margin-top:8px}
+      .er-off-dl{margin-left:6px;border:1.5px solid #0c7a43;color:#0c7a43;background:transparent;border-radius:999px;padding:8px 11px;font:700 14px/1 system-ui,sans-serif;cursor:pointer;vertical-align:middle}
+      .er-off-dl.is-saved{background:#0c7a43;color:#fff}
+      .er-off-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;border:1px solid rgba(128,128,128,.35);border-radius:12px;padding:12px 14px;margin:10px 0}
+      .er-off-row-meta{opacity:.85;font-size:14px}
+    </style>
+    <script id="er-offline-pack">
+    (function () {
+      var ER_OFFLINE = 1;
+      window.ER_OFFLINE = ER_OFFLINE;
+      var CACHE_NAME = "examrankers-v1";
+      var META_KEY = "erOfflinePacks";
+      var curTestId = null;
+
+      function metaGet() {
+        try { return JSON.parse(localStorage.getItem(META_KEY) || "{}") || {}; }
+        catch (e) { return {}; }
+      }
+      function metaSet(m) {
+        try { localStorage.setItem(META_KEY, JSON.stringify(m)); } catch (e) {}
+      }
+      function fmtSize(bytes) {
+        if (!bytes) return "0 KB";
+        if (bytes < 1024 * 1024) return Math.max(1, Math.round(bytes / 1024)) + " KB";
+        return (bytes / (1024 * 1024)).toFixed(1) + " MB";
+      }
+      function fmtDate(ts) {
+        try {
+          return new Date(ts).toLocaleDateString("hi-IN",
+            { day: "numeric", month: "short", year: "numeric" });
+        } catch (e) { return ""; }
+      }
+      function escOff(s) {
+        return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+          return { "&": "&amp;", "<": "&lt;", ">": "&gt;",
+                   '"': "&quot;", "'": "&#39;" }[c];
+        });
+      }
+      function catOf(id) {
+        try {
+          for (var i = 0; i < CATEGORIES.length; i++)
+            if (CATEGORIES[i].id === id) return CATEGORIES[i];
+        } catch (e) {}
+        return null;
+      }
+      function imgPaths(cat) {
+        var out = {}, list = [];
+        function add(v) {
+          if (!v) return;
+          if (Array.isArray(v)) { v.forEach(add); return; }
+          if (typeof v === "string" && v && v.indexOf("data:") !== 0 &&
+              !out[v]) { out[v] = 1; list.push(v); }
+        }
+        (cat && cat.questions || []).forEach(function (q) {
+          if (!q) return;
+          add(q.img); add(q.imgE); add(q.oi); add(q.oiE);
+        });
+        return list;
+      }
+      function cacheOne(cache, url) {
+        return fetch(url).then(function (res) {
+          if (!res || !res.ok) throw new Error("bad " + url);
+          var forSize = res.clone ? res.clone() : res;
+          var put = cache ? cache.put(url, res) : Promise.resolve();
+          return Promise.resolve(put).then(function () {
+            return forSize.blob ? forSize.blob() : null;
+          }).then(function (b) { return b ? b.size : 0; });
+        });
+      }
+      function savePack(testId, onProgress) {
+        var cat = catOf(testId);
+        if (!cat) return Promise.reject(new Error("test nahi mila"));
+        var src = null;
+        try { src = TB_SOURCES[cat.__src]; } catch (e) {}
+        var page = location.pathname.split("/").pop() || "index.html";
+        var urls = [page, "index.html", "manifest.webmanifest",
+                    "assets/icon-192.png", "assets/icon-512.png"];
+        if (src && src.file) urls.push(src.file);
+        var seen = {};
+        urls = urls.filter(function (u) {
+          if (seen[u]) return false; seen[u] = 1; return true;
+        });
+        var cacheP = (window.caches && caches.open)
+          ? caches.open(CACHE_NAME) : Promise.resolve(null);
+        return cacheP.then(function (cache) {
+          var bytes = 0, done = 0, imgs = [], imgOk = 0, imgFail = 0;
+          function step(url) {
+            return cacheOne(cache, url).then(function (n) {
+              bytes += n; done++;
+              if (onProgress) onProgress(done, urls.length + imgs.length);
+            }).catch(function () {
+              done++;
+              if (onProgress) onProgress(done, urls.length + imgs.length);
+            });
+          }
+          var chain = Promise.resolve();
+          urls.forEach(function (u) {
+            chain = chain.then(function () { return step(u); });
+          });
+          return chain.then(function () {
+            return new Promise(function (resolve) {
+              var doneFlag = false;
+              function fin() {
+                if (!doneFlag) { doneFlag = true; resolve(); }
+              }
+              /* dheema network: 12 sec baad tasveeron ke bina aage badho,
+                 sahjna atke nahi */
+              setTimeout(fin, 12000);
+              try {
+                if (typeof ensureTestData === "function")
+                  ensureTestData(testId, fin);
+                else fin();
+              } catch (e) { fin(); }
+            });
+          }).then(function () {
+            imgs = imgPaths(catOf(testId));
+            var c2 = Promise.resolve();
+            imgs.forEach(function (u) {
+              c2 = c2.then(function () {
+                return cacheOne(cache, u).then(function (n) {
+                  bytes += n; imgOk++; done++;
+                  if (onProgress) onProgress(done, urls.length + imgs.length);
+                }).catch(function () {
+                  imgFail++; done++;
+                  if (onProgress) onProgress(done, urls.length + imgs.length);
+                });
+              });
+            });
+            return c2;
+          }).then(function () {
+            var m = metaGet();
+            m[testId] = { name: cat.name || testId,
+              src: cat.__src || "", file: src ? src.file : "",
+              page: page, bytes: bytes, imgs: imgOk, imgFail: imgFail,
+              at: Date.now() };
+            metaSet(m);
+            return m[testId];
+          });
+        });
+      }
+      function removePack(testId) {
+        var m = metaGet(), pack = m[testId];
+        delete m[testId]; metaSet(m);
+        if (!pack || !pack.file || !window.caches || !caches.open)
+          return Promise.resolve();
+        var shared = Object.keys(m).some(function (k) {
+          return m[k] && m[k].file === pack.file;
+        });
+        if (shared) return Promise.resolve();
+        return caches.open(CACHE_NAME).then(function (cache) {
+          return cache.delete(pack.file);
+        }).catch(function () {});
+      }
+      window.erOfflineSave = savePack;
+      window.erOfflineRemove = removePack;
+      window.erOfflineMeta = metaGet;
+
+      /* Instructions page par panel */
+      function panelHtml(testId) {
+        var pack = metaGet()[testId];
+        if (pack) {
+          return '<h2>📥 ऑफ़लाइन सहेजा है ✓</h2>' +
+            '<p>यह टेस्ट बिना इंटरनेट भी खुलेगा। आकार: <b>' +
+            fmtSize(pack.bytes) + '</b>' +
+            (pack.imgs ? ' · तस्वीरें: <b>' + pack.imgs + '</b>' : '') +
+            ' · सहेजा: ' + escOff(fmtDate(pack.at)) + '</p>' +
+            '<button class="er-off-btn" type="button" data-er-off-open>मेरे ऑफ़लाइन टेस्ट</button>' +
+            '<button class="er-off-btn-ghost" type="button" data-er-off-remove="' +
+            escOff(testId) + '">हटाएँ</button>' +
+            '<div class="er-off-status" data-er-off-status></div>';
+        }
+        return '<h2>📥 ऑफ़लाइन के लिए सहेजें</h2>' +
+          '<p>इंटरनेट बंद होने पर भी यह टेस्ट देने के लिए अभी सहेज लें।</p>' +
+          '<button class="er-off-btn" type="button" data-er-off-save="' +
+          escOff(testId) + '">ऑफ़लाइन सहेजें</button>' +
+          '<div class="er-off-status" data-er-off-status></div>';
+      }
+      function paintPanel() {
+        var main = document.getElementById("instr-main");
+        if (!main || !curTestId) return;
+        var panel = main.querySelector(".er-off-panel");
+        if (!panel) {
+          panel = document.createElement("section");
+          panel.className = "er-off-panel";
+          panel.setAttribute("aria-label", "ऑफ़लाइन के लिए सहेजें");
+          main.insertBefore(panel, main.firstChild);
+        }
+        var html = panelHtml(curTestId);
+        if (panel.__erOffHtml !== html) {
+          panel.__erOffHtml = html; panel.innerHTML = html;
+        }
+      }
+      /* Test cards ke paas chhota button */
+      function paintCardButtons() {
+        var m = metaGet();
+        document.querySelectorAll("[data-start]").forEach(function (btn) {
+          var id = btn.getAttribute("data-start");
+          if (!id || btn.id === "begin-test" ||
+              btn.classList.contains("cat-card-main")) return;
+          var next = btn.nextElementSibling;
+          var dl = (next && next.hasAttribute &&
+                    next.hasAttribute("data-er-off-dl")) ? next : null;
+          if (!dl) {
+            dl = document.createElement("button");
+            dl.type = "button";
+            dl.className = "er-off-dl";
+            dl.setAttribute("data-er-off-dl", id);
+            btn.parentNode.insertBefore(dl, btn.nextSibling);
+          }
+          var saved = !!m[id];
+          dl.classList.toggle("is-saved", saved);
+          var label = saved ? "✓ ऑफ़लाइन" : "📥 ऑफ़लाइन";
+          if (dl.textContent !== label) dl.textContent = label;
+          dl.title = saved ? "ऑफ़लाइन सहेजा है — हटाने के लिए दबाएँ"
+                           : "ऑफ़लाइन के लिए सहेजें";
+          dl.setAttribute("aria-label", dl.title);
+        });
+      }
+      /* Home par compact card */
+      function paintHomeCard() {
+        var home = document.querySelector(".tb-home");
+        if (!home) return;
+        var m = metaGet(), n = Object.keys(m).length;
+        var card = document.getElementById("er-offline-card");
+        if (!card) {
+          card = document.createElement("section");
+          card.className = "tb-card";
+          card.id = "er-offline-card";
+          card.setAttribute("data-home-extra", "");
+          var hub = document.getElementById("er-hub-card");
+          if (hub && hub.parentNode)
+            hub.parentNode.insertBefore(card, hub.nextSibling);
+          else home.appendChild(card);
+        }
+        var total = Object.keys(m).reduce(function (s, k) {
+          return s + (m[k].bytes || 0);
+        }, 0);
+        var cardHtml = '<h2>📥 मेरे ऑफ़लाइन टेस्ट' +
+          (n ? ' — <span class="num">' + n + '</span>' : '') + '</h2>' +
+          '<p>' + (n
+            ? 'बिना इंटरनेट देने के लिए <b>' + n + '</b> टेस्ट सहेजे हैं (' +
+              fmtSize(total) + ')।'
+            : 'किसी टेस्ट के पास 📥 दबाकर उसे बिना इंटरनेट के लिए सहेज लें।') +
+          '</p><button class="er-off-btn" type="button" data-er-off-open>' +
+          'ऑफ़लाइन टेस्ट खोलें</button>';
+        if (card.__erOffHtml !== cardHtml) {
+          card.__erOffHtml = cardHtml; card.innerHTML = cardHtml;
+        }
+      }
+      function paintAll() {
+        try { paintPanel(); } catch (e) {}
+        try { paintCardButtons(); } catch (e) {}
+        try { paintHomeCard(); } catch (e) {}
+      }
+      /* "मेरे ऑफ़लाइन टेस्ट" page */
+      function renderOfflinePage() {
+        var app = document.getElementById("app");
+        if (!app) return;
+        var m = metaGet(), ids = Object.keys(m);
+        ids.sort(function (a, b) { return (m[b].at || 0) - (m[a].at || 0); });
+        var total = ids.reduce(function (s, k) {
+          return s + (m[k].bytes || 0);
+        }, 0);
+        var rows = ids.map(function (id) {
+          var p = m[id];
+          return '<div class="er-off-row"><div><b>' + escOff(p.name) +
+            '</b><br><span class="er-off-row-meta">आकार ' +
+            fmtSize(p.bytes) +
+            (p.imgs ? ' · तस्वीरें ' + p.imgs : '') +
+            ' · सहेजा ' + escOff(fmtDate(p.at)) + '</span></div>' +
+            '<div><button class="er-off-btn" type="button" data-start="' +
+            escOff(id) + '">शुरू करें</button>' +
+            '<button class="er-off-btn-ghost" type="button" data-er-off-remove="' +
+            escOff(id) + '">हटाएँ</button></div></div>';
+        }).join("");
+        app.innerHTML = '<section class="tb-card" id="er-offline-page">' +
+          '<h2>📥 मेरे ऑफ़लाइन टेस्ट</h2>' +
+          '<p>' + (ids.length
+            ? 'कुल <b>' + ids.length + '</b> टेस्ट · कुल आकार <b>' +
+              fmtSize(total) + '</b>। इंटरनेट बंद हो तो भी ये टेस्ट खुलेंगे।'
+            : 'अभी कोई टेस्ट ऑफ़लाइन सहेजा नहीं है। किसी टेस्ट के पास 📥 दबाकर सहेज लें।') +
+          '</p><p class="er-off-row-meta" id="er-off-storage"></p>' +
+          rows +
+          '<p><button class="er-off-btn" type="button" data-er-off-back>← वापस</button>' +
+          (ids.length
+            ? '<button class="er-off-btn-ghost" type="button" data-er-off-clear>सब हटाएँ</button>'
+            : '') + '</p></section>';
+        window.scrollTo(0, 0);
+        if (navigator.storage && navigator.storage.estimate) {
+          navigator.storage.estimate().then(function (est) {
+            var el = document.getElementById("er-off-storage");
+            if (el && est && est.usage != null)
+              el.textContent = "इस browser में साइट का कुल उपयोग: " +
+                fmtSize(est.usage) +
+                (est.quota ? " / " + fmtSize(est.quota) : "");
+          }).catch(function () {});
+        }
+      }
+      window.erOfflinePage = renderOfflinePage;
+
+      document.addEventListener("click", function (ev) {
+        var t = ev.target;
+        if (!t || !t.closest) return;
+        var save = t.closest("[data-er-off-save]");
+        var dl = t.closest("[data-er-off-dl]");
+        var rem = t.closest("[data-er-off-remove]");
+        if (t.closest("[data-er-off-open]")) { renderOfflinePage(); return; }
+        if (t.closest("[data-er-off-back]")) {
+          if (typeof renderHome === "function") renderHome();
+          return;
+        }
+        if (t.closest("[data-er-off-clear]")) {
+          var ids = Object.keys(metaGet());
+          var chain = Promise.resolve();
+          ids.forEach(function (id) {
+            chain = chain.then(function () { return removePack(id); });
+          });
+          chain.then(function () { renderOfflinePage(); paintAll(); });
+          return;
+        }
+        if (rem) {
+          removePack(rem.getAttribute("data-er-off-remove")).then(function () {
+            if (document.getElementById("er-offline-page"))
+              renderOfflinePage();
+            paintAll();
+          });
+          return;
+        }
+        var btn = save || dl;
+        if (!btn || btn.disabled) return;
+        var testId = btn.getAttribute("data-er-off-save") ||
+                     btn.getAttribute("data-er-off-dl");
+        if (dl && metaGet()[testId]) {
+          removePack(testId).then(paintAll);
+          return;
+        }
+        btn.disabled = true;
+        var status = document.querySelector("[data-er-off-status]");
+        if (status) status.textContent = "सहेजा जा रहा है…";
+        if (dl) btn.textContent = "सहेजा जा रहा है…";
+        savePack(testId, function (done, total) {
+          if (status)
+            status.textContent = "सहेजा जा रहा है… " + done + "/" + total;
+        }).then(function (pack) {
+          paintAll();
+          var st = document.querySelector("[data-er-off-status]");
+          if (st) st.textContent = "✓ सहेज लिया — " + fmtSize(pack.bytes) +
+            (pack.imgFail ? " · " + pack.imgFail + " तस्वीरें नहीं आईं" : "");
+        }).catch(function () {
+          btn.disabled = false;
+          paintAll();
+          var st = document.querySelector("[data-er-off-status]");
+          if (st) st.textContent =
+            "सहेजा नहीं गया — इंटरनेट जाँचकर फिर दबाएँ।";
+        });
+      });
+
+      /* current test yaad rakho (login flow nahi chheda) */
+      try {
+        if (typeof renderInstructions === "function" &&
+            !renderInstructions.__erOffWrapped) {
+          var orig = renderInstructions;
+          var wrapped = function (testId) {
+            curTestId = testId;
+            var r = orig(testId);
+            setTimeout(paintAll, 60);
+            return r;
+          };
+          wrapped.__erOffWrapped = 1;
+          renderInstructions = wrapped;
+        }
+      } catch (e) {}
+
+      var app = document.getElementById("app");
+      if (app && window.MutationObserver) {
+        var queued = false;
+        new MutationObserver(function () {
+          if (queued) return;
+          queued = true;
+          setTimeout(function () { queued = false; paintAll(); }, 80);
+        }).observe(app, { childList: true, subtree: true });
+      }
+      paintAll();
+    })();
+    </script>
+
+</body>
 </html>
