@@ -250,6 +250,7 @@
       .er-sf-chip.active { background: var(--tb-cyan); border-color: var(--tb-cyan); color: #fff; }
       .er-sf-chip.active small { color: #e0f7ff; }
       .er-sf-clear { margin-left: auto; border-color: var(--bad); color: var(--bad); }
+      .card-pace { background: var(--primary-soft); color: var(--primary); border-radius: 99px; padding: 1px 8px; font-weight: 700; }
       @media (max-width: 560px) { .er-sf { padding: 10px; } .er-sf-label { min-width: 100%; } .er-sf-chip { min-height: 40px; } .er-sf-clear { margin-left: 0; } }
 
       .top-icons { margin-left: auto; display: flex; align-items: center; gap: 6px; flex: 0 0 auto; }
@@ -2922,13 +2923,13 @@ html{scroll-behavior:auto}
          सब असली डेटा से; स्थिति अपने attempts/progress से। */
       var ER_SF = 1;
       var ER_SF2 = 1;
-      var erSf = { year: "all", cat: "all", dur: "all", qty: "all", status: "all", lang: "all", type: "all", sort: "default" };
+      var erSf = { year: "all", cat: "all", dur: "all", qty: "all", status: "all", lang: "all", type: "all", pace: "all", sort: "default" };
       function erSfActive() {
         return erSf.year !== "all" || erSf.cat !== "all" || erSf.dur !== "all" || erSf.qty !== "all" || erSf.status !== "all" ||
-          erSf.lang !== "all" || erSf.type !== "all" || erSf.sort !== "default";
+          erSf.lang !== "all" || erSf.type !== "all" || erSf.pace !== "all" || erSf.sort !== "default";
       }
       function erSfReset() {
-        erSf = { year: "all", cat: "all", dur: "all", qty: "all", status: "all", lang: "all", type: "all", sort: "default" };
+        erSf = { year: "all", cat: "all", dur: "all", qty: "all", status: "all", lang: "all", type: "all", pace: "all", sort: "default" };
         erSfSync();
       }
       function erSfSync() {
@@ -2953,6 +2954,9 @@ html{scroll-behavior:auto}
       }
       function erSfDurBucket(m) { return m <= 30 ? "d30" : m <= 60 ? "d60" : m <= 120 ? "d120" : "d121"; }
       function erSfQtyBucket(q) { return q <= 25 ? "q25" : q <= 50 ? "q50" : q <= 100 ? "q100" : "q101"; }
+      /* गति: asal second/sawaal (12 Dec 2026) */
+      function erSfPaceSec(min, q) { return q > 0 ? (min || 10) * 60 / q : 999; }
+      function erSfPaceBucket(min, q) { var s = erSfPaceSec(min, q); return s < 40 ? "p40" : s < 60 ? "p60" : "p61"; }
       function erSfBarHtml() {
         var counts = {};
         CATEGORIES.forEach(function (c) {
@@ -2960,7 +2964,7 @@ html{scroll-behavior:auto}
           if (y) counts[y] = (counts[y] || 0) + 1;
         });
         var years = Object.keys(counts).sort(function (a, b) { return b - a; });
-        var catCounts = {}, durCounts = {}, qtyCounts = {};
+        var catCounts = {}, durCounts = {}, qtyCounts = {}, paceCounts = {};
         CATEGORIES.forEach(function (c) {
           var ck = erCatOfExam(examKeyOf(c.id));
           catCounts[ck] = (catCounts[ck] || 0) + 1;
@@ -2968,6 +2972,8 @@ html{scroll-behavior:auto}
           durCounts[dk] = (durCounts[dk] || 0) + 1;
           var qk = erSfQtyBucket((c.questions || []).length);
           qtyCounts[qk] = (qtyCounts[qk] || 0) + 1;
+          var pk = erSfPaceBucket(c.minutes || 10, (c.questions || []).length);
+          paceCounts[pk] = (paceCounts[pk] || 0) + 1;
         });
         function cnt(map, k) { return '<small class="num">' + (map[k] || 0) + "</small>"; }
         var catLabels = [["ssc", "SSC"], ["railway", "Railway"], ["yct", "विषयवार"],
@@ -2995,6 +3001,11 @@ html{scroll-behavior:auto}
             erSfChip("qty", "q50", '<span class="num">26–50</span>' + cnt(qtyCounts, "q50")) +
             erSfChip("qty", "q100", '<span class="num">51–100</span>' + cnt(qtyCounts, "q100")) +
             erSfChip("qty", "q101", '<span class="num">100</span> से ज़्यादा' + cnt(qtyCounts, "q101")) + "</div>" +
+          '<div class="er-sf-row"><span class="er-sf-label">गति</span>' +
+            erSfChip("pace", "all", "सभी गति") +
+            erSfChip("pace", "p61", 'आरामदायक · <span class="num">60</span> सेकंड/सवाल से ज़्यादा' + cnt(paceCounts, "p61")) +
+            erSfChip("pace", "p60", 'तेज़ · <span class="num">40–59</span> सेकंड/सवाल' + cnt(paceCounts, "p60")) +
+            erSfChip("pace", "p40", 'बहुत तेज़ · <span class="num">40</span> सेकंड/सवाल से कम' + cnt(paceCounts, "p40")) + "</div>" +
           '<div class="er-sf-row"><span class="er-sf-label">स्थिति</span>' +
             erSfChip("status", "all", "सभी") + erSfChip("status", "todo", "बाकी") +
             erSfChip("status", "done", "किए हुए") + erSfChip("status", "resume", "अधूरे") +
@@ -3009,7 +3020,9 @@ html{scroll-behavior:auto}
           '<div class="er-sf-row"><span class="er-sf-label">क्रम</span>' +
             erSfChip("sort", "default", "सामान्य क्रम") + erSfChip("sort", "year-desc", "नया साल पहले") +
             erSfChip("sort", "year-asc", "पुराना साल पहले") + erSfChip("sort", "q-asc", "कम सवाल") +
-            erSfChip("sort", "q-desc", "ज़्यादा सवाल") + erSfChip("sort", "min-asc", "कम समय") + "</div>" +
+            erSfChip("sort", "q-desc", "ज़्यादा सवाल") + erSfChip("sort", "min-asc", "कम समय") +
+            erSfChip("sort", "pace-asc", "तेज़ गति पहले") +
+            erSfChip("sort", "pace-desc", "आरामदायक गति पहले") + "</div>" +
           "</section>";
       }
       /* सूत्र और शॉर्ट नोट्स (11 Dec 2026): ६ विषय, मूल नोट्स,
@@ -7487,6 +7500,7 @@ html{scroll-behavior:auto}
             if (show && erSf.qty !== "all" && erSfQtyBucket(+card.getAttribute("data-sf-q") || 0) !== erSf.qty) show = false;
             if (show && erSf.lang !== "all" && card.getAttribute("data-sf-lang") !== erSf.lang) show = false;
             if (show && erSf.type !== "all" && card.getAttribute("data-sf-type") !== erSf.type) show = false;
+            if (show && erSf.pace !== "all" && erSfPaceBucket(+card.getAttribute("data-sf-min") || 10, +card.getAttribute("data-sf-q") || 0) !== erSf.pace) show = false;
             if (show && erSf.status === "done" && card.getAttribute("data-sf-done") !== "1") show = false;
             if (show && erSf.status === "todo" && card.getAttribute("data-sf-done") === "1") show = false;
             if (show && erSf.status === "resume" && card.getAttribute("data-sf-resume") !== "1") show = false;
@@ -7512,6 +7526,9 @@ html{scroll-behavior:auto}
               if (erSf.sort === "q-asc" && qa !== qb) return qa - qb;
               if (erSf.sort === "q-desc" && qa !== qb) return qb - qa;
               if (erSf.sort === "min-asc" && ma !== mb) return ma - mb;
+              var pa = erSfPaceSec(ma, qa), pb = erSfPaceSec(mb, qb);
+              if (erSf.sort === "pace-asc" && pa !== pb) return pa - pb;
+              if (erSf.sort === "pace-desc" && pa !== pb) return pb - pa;
               return (+a.getAttribute("data-sf-idx") || 0) - (+b.getAttribute("data-sf-idx") || 0);
             });
             cards.forEach(function (c) { grid.appendChild(c); });
@@ -8244,7 +8261,7 @@ html{scroll-behavior:auto}
             '<span class="card-top"><span class="card-ic">' + c.icon + '</span><span class="card-tags"><span class="tag-type">' + (/similar/i.test(c.en || "") ? "MEMORY-BASED" : "ORIGINAL PAPER") + '</span><span class="tag-free">FREE</span></span></span>' +
             '<h3>' + esc(c.name) + '</h3>' +
             (dateLine ? '<p class="card-date">' + icCal + esc(dateLine) + '</p>' : '') +
-            '<span class="card-meta2"><span>' + icFile + '<span class="num">' + c.questions.length + '</span> सवाल</span><span>' + icClock + '<span class="num">' + (c.minutes || 10) + '</span> मिनट</span><span>' + icAward + '<span class="num">' + (Math.round(effQuestions(c) * (c.marksEach || 1) * 100) / 100) + '</span> अंक</span>' + (c.negLabel ? '<span class="neg">−' + esc(c.negLabel) + ' नेगेटिव</span>' : '<span class="neg-none">कोई नेगेटिव नहीं</span>') + '</span>' + testSectionLineHtml(c);
+            '<span class="card-meta2"><span>' + icFile + '<span class="num">' + c.questions.length + '</span> सवाल</span><span>' + icClock + '<span class="num">' + (c.minutes || 10) + '</span> मिनट</span><span class="card-pace"><span class="num">' + Math.round((c.minutes || 10) * 60 / Math.max(1, c.questions.length)) + '</span> सेकंड/सवाल</span><span>' + icAward + '<span class="num">' + (Math.round(effQuestions(c) * (c.marksEach || 1) * 100) / 100) + '</span> अंक</span>' + (c.negLabel ? '<span class="neg">−' + esc(c.negLabel) + ' नेगेटिव</span>' : '<span class="neg-none">कोई नेगेटिव नहीं</span>') + '</span>' + testSectionLineHtml(c);
           if (prog) {
             var pctDone = prog.total ? Math.round(prog.answered / prog.total * 100) : 0;
             return '<article class="cat-card has-resume" data-yg="' + yg + '" data-search="' + escAttr(hay) + '"' + sfAttrs + '>' +
