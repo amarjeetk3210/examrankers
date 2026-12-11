@@ -4896,6 +4896,114 @@ html{scroll-behavior:auto}
           '<p class="yct-note">' + lines.join("<br>") +
           " सिर्फ़ आपके इस attempt के आँकड़े हैं।</p></section>";
       }
+      /* ank prati minute (11 Dec 2026): kul aur section-wise marks
+         per minute, galat sawalon par gaya samay/negative ka asar —
+         apne hi answers/qTimes se. */
+      var ER_MPM = 1;
+      function mpmHtml(r, t) {
+        if (!r || !t || !Array.isArray(t.questions) || !Array.isArray(r.qTimes)) return "";
+        var marks = (typeof t.marksEach === "number" && t.marksEach > 0) ? t.marksEach : 1;
+        var penalise = (r.mode === "exam" || r.mode === "hall");
+        var total = 0, att = 0, correct = 0, wrong = 0;
+        var gross = 0, negLost = 0, timeAll = 0, timeWrong = 0, timedAtt = 0;
+        t.questions.forEach(function (q, i) {
+          if (!q || q.del) return;
+          total++;
+          var qt = (typeof r.qTimes[i] === "number" && r.qTimes[i] > 0) ? r.qTimes[i] : 0;
+          timeAll += qt;
+          var a = (r.answers && typeof r.answers[i] === "number") ? r.answers[i] : -1;
+          if (a === -1) return;
+          att++;
+          if (qt > 0) timedAtt++;
+          if (a === q.a) { correct++; gross += marks; }
+          else {
+            wrong++; timeWrong += qt;
+            if (penalise) negLost += (q.neg != null ? q.neg : (t.negEach || 0));
+          }
+        });
+        if (total < 20 || att < 10 || timedAtt < 10 || timeAll < 300) return "";
+        var net = gross - negLost;
+        var mins = timeAll / 60;
+        var mpm = net / mins;
+        function fm(n) { return String(Math.round(n * 100) / 100); }
+        var maxMarks = total * marks;
+        var fullPace = (typeof t.minutes === "number" && t.minutes > 0)
+          ? maxMarks / t.minutes : 0;
+        var rows = "";
+        function bar(lbl, val, maxVal, col, valTxt) {
+          var pct = maxVal > 0 ? Math.max(0, Math.min(100, Math.round(val / maxVal * 100))) : 0;
+          return '<div class="half-q"><span class="half-lbl" style="flex-basis:150px">' + lbl +
+            '</span><span class="half-track"><span class="half-fill" style="display:block;width:' +
+            Math.max(pct, 3) + '%;background:' + col + '"></span></span>' +
+            '<span class="half-val num">' + valTxt + "</span></div>";
+        }
+        rows += bar("आपकी गति", Math.max(mpm, 0), Math.max(fullPace, mpm, 0.01),
+          mpm <= 0 ? "#e23b3b" : "#12a150",
+          fm(mpm) + " अंक/मिनट");
+        if (fullPace > 0)
+          rows += bar("पूरे अंक की गति", fullPace, Math.max(fullPace, mpm, 0.01),
+            "#94a3b8", fm(fullPace) + " अंक/मिनट");
+        var secs = (typeof getSections === "function") ? getSections(t) : [];
+        var secRows = [], bestSec = null, worstSec = null;
+        if (secs && secs.length >= 2) {
+          secs.forEach(function (sec) {
+            var sNet = 0, sTime = 0, sAtt = 0;
+            for (var i = sec.from; i <= sec.to && i < t.questions.length; i++) {
+              var q = t.questions[i];
+              if (!q || q.del) continue;
+              var qt = (typeof r.qTimes[i] === "number" && r.qTimes[i] > 0) ? r.qTimes[i] : 0;
+              sTime += qt;
+              var a = (r.answers && typeof r.answers[i] === "number") ? r.answers[i] : -1;
+              if (a === -1) continue;
+              sAtt++;
+              if (a === q.a) sNet += marks;
+              else if (penalise) sNet -= (q.neg != null ? q.neg : (t.negEach || 0));
+            }
+            if (sTime < 60 || sAtt < 3) return;
+            var sMpm = sNet / (sTime / 60);
+            var rec = { name: sec.name, mpm: sMpm, net: sNet, time: sTime };
+            secRows.push(rec);
+            if (!bestSec || sMpm > bestSec.mpm) bestSec = rec;
+            if (!worstSec || sMpm < worstSec.mpm) worstSec = rec;
+          });
+        }
+        if (secRows.length >= 2) {
+          var maxSec = Math.max.apply(null, secRows.map(function (x) { return Math.max(x.mpm, 0); }).concat([0.01]));
+          secRows.forEach(function (x) {
+            rows += bar(esc(x.name), Math.max(x.mpm, 0), maxSec,
+              x.mpm <= 0 ? "#e23b3b" : (worstSec && x.name === worstSec.name ? "#f2b705" : "#12a150"),
+              fm(x.mpm) + " अंक/मिनट · " + fm(x.net) + " अंक");
+          });
+        }
+        var lines = [];
+        lines.push("कुल <b class=\"num\">" + fmtClock(timeAll) + "</b> में शुद्ध <b class=\"num\">" +
+          fm(net) + "</b> अंक — यानी हर मिनट <b class=\"num\">" + fm(mpm) +
+          "</b> अंक। असली लक्ष्य ज़्यादा attempt नहीं, हर मिनट ज़्यादा अंक है।");
+        if (fullPace > 0 && mpm > 0)
+          lines.push("पूरे अंक के लिए <b class=\"num\">" + fm(fullPace) +
+            "</b> अंक/मिनट चाहिए; आप उस गति के <b class=\"num\">" +
+            Math.round(mpm / fullPace * 100) + "%</b> पर हैं।");
+        if (wrong >= 3 && timeWrong > 0) {
+          var wrongPct = Math.round(timeWrong / timeAll * 100);
+          lines.push("गलत सवालों पर <b class=\"num\">" + fmtClock(timeWrong) +
+            "</b> (" + wrongPct + "% समय) गया" +
+            (negLost > 0 ? " और नेगेटिव में <b class=\"num\">" + fm(negLost) + "</b> अंक कटे" : "") +
+            " — वही सवाल छोड़ देते तो गति <b class=\"num\">" +
+            fm(gross / Math.max((timeAll - timeWrong) / 60, 0.01)) +
+            "</b> अंक/मिनट होती। अंदाज़ा तभी लगाएँ जब दो विकल्प काट पाएँ।");
+        }
+        if (bestSec && worstSec && bestSec.name !== worstSec.name &&
+            bestSec.mpm > 0 && worstSec.mpm < bestSec.mpm * 0.5)
+          lines.push("⚠️ <b>" + esc(worstSec.name) + "</b> में गति सबसे कम है (<b class=\"num\">" +
+            fm(worstSec.mpm) + "</b> अंक/मिनट), जबकि <b>" + esc(bestSec.name) +
+            "</b> में <b class=\"num\">" + fm(bestSec.mpm) +
+            "</b> है — अगले टेस्ट में कम गति वाले हिस्से को समय कम और तैयारी ज़्यादा दें।");
+        if (mpm <= 0)
+          lines.push("⚠️ शुद्ध अंक शून्य या उससे कम हैं — पहले सटीकता बढ़ाएँ, गति बाद में अपने आप आएगी।");
+        return '<section class="tb-card"><h2>अंक प्रति मिनट — समय का असली फ़ायदा</h2>' + rows +
+          '<p class="yct-note">' + lines.join("<br>") +
+          " सिर्फ़ आपके इस attempt के आँकड़े हैं।</p></section>";
+      }
       function ansChangeHtml(r, t) {
         if (!Array.isArray(r.firstAns) || !Array.isArray(r.changes)) return "";
         var changed = 0, gain = 0, loss = 0, totalChanges = 0;
@@ -8111,6 +8219,7 @@ html{scroll-behavior:auto}
           speedHtml(r, t) +
           skippedHtml(r, t) +
           streakHtml(r, t) +
+          mpmHtml(r, t) +
           ansChangeHtml(r, t) +
           slowestHtml(t, r) +
           origSectionTableHtml(t, r) +
