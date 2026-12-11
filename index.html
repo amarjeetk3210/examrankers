@@ -1760,6 +1760,89 @@ html{scroll-behavior:smooth}
           .sec-test-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:2px 0 14px}
       .sec-test-row .btn{box-shadow:0 6px 16px rgba(30,86,216,.22)}
       .sec-test-note{color:var(--muted);font-size:13.5px;font-weight:600}
+
+/* ---------- homepage compact (11 Dec 2026): Amarjeet "home page ko
+   chhota karo" — banner waise ka waisa, baaki homepage tight.
+   Sirf .tb-home scope, koi data/count/link change nahi. ---------- */
+.tb-home .er-trust{margin-top:14px;padding:12px 8px}
+.tb-home .er-trust b{font-size:20px}
+.tb-home .er-trust span{font-size:12.5px}
+.tb-home .tb-card{padding:16px 18px;margin-top:12px}
+.tb-home .resume-section{margin-top:12px;padding:12px 14px}
+.tb-home .er-sec-head{margin:22px 0 2px}
+.tb-home .er-sec-head h2{font-size:20px}
+.tb-home .er-sec-head p{font-size:14px}
+.tb-home .section-head{margin:22px 0 2px}
+.tb-home .er-cat-grid{gap:10px;margin-top:10px}
+.tb-home .er-cat-card{padding:14px;gap:5px;border-radius:16px}
+.tb-home .er-cat-ic{width:36px;height:36px}
+.tb-home .er-cat-ic svg{width:19px;height:19px}
+.tb-home .er-cat-card h3{font-size:16px}
+.tb-home .er-cat-card .er-cat-counts{padding-top:7px;font-size:13.5px}
+.tb-home .er-sec-grid{gap:10px;margin-top:10px}
+.tb-home .er-sec-card{padding:12px 14px;border-radius:14px}
+.tb-home .er-sec-card h3{font-size:15.5px}
+.tb-home .er-sec-card p{margin-bottom:8px;font-size:13px}
+.tb-home .er-sec-chips{gap:6px}
+.tb-home .er-sec-chip{padding:5px 10px;min-height:32px;font-size:13px}
+.tb-home .er-year-chip{padding:5px 10px;min-height:32px;font-size:13px}
+.tb-home .pyq-note{margin-top:10px;font-size:12.5px}
+.tb-home .how{gap:10px;margin-top:10px}
+.tb-home .how>div{padding:14px;border-radius:16px}
+.tb-home .how .step-num{width:34px;height:34px;font-size:15px;margin-bottom:8px}
+.tb-home .how p{font-size:13.5px}
+.tb-home .er-pyq-strip{margin-top:10px;padding:12px 14px;border-radius:14px}
+.tb-home .cat-block{margin-top:22px}
+.tb-home .cat-band-ic{width:36px;height:36px}
+.tb-home .cat-band-ic svg{width:20px;height:20px}
+.tb-home .cat-band-text h2{font-size:18px}
+.tb-home .series-grid{gap:12px;margin-top:10px}
+.tb-home .series-card{border-radius:16px}
+.tb-home .series-band{padding:9px 14px}
+.tb-home .series-badge{width:40px;height:40px}
+.tb-home .series-badge svg{width:21px;height:21px}
+.tb-home .series-body{gap:5px;padding:11px 14px 2px}
+.tb-home .series-card h3{font-size:15.5px;min-height:2.6em}
+.tb-home .series-counts{font-size:13.5px}
+.tb-home .series-counts b{font-size:15px}
+.tb-home .series-lang{font-size:13px}
+.tb-home .series-bullets{gap:3px}
+.tb-home .series-bullets>span{font-size:13px;line-height:1.35}
+.tb-home .series-bullets>span:nth-child(3):not(.series-more){display:none}
+.tb-home .series-cta{margin:9px 14px 13px;height:41px;font-size:14.5px;border-radius:11px}
+.tb-home .er-free-banner{margin-top:12px;padding:18px;border-radius:18px;gap:12px 22px}
+.tb-home .er-free-banner .er-zero{font-size:34px}
+.tb-home .er-free-banner ul{gap:7px 22px}
+.tb-home .er-free-banner li{line-height:1.35;font-size:14.5px}
+.tb-home .er-why-grid{gap:10px;margin-top:12px}
+.tb-home .er-why{padding:14px;border-radius:16px}
+.tb-home .er-why .er-cat-ic{margin-bottom:7px}
+.tb-home .er-why b{font-size:15px}
+.tb-home .er-why p{font-size:13.5px}
+.tb-home .er-faq{margin-top:10px;gap:8px}
+.tb-home .er-faq details{padding:2px 16px;border-radius:14px}
+.tb-home .er-faq summary{padding:10px 0;font-size:15px}
+.tb-home .er-final-cta{margin-top:24px;padding:26px 22px;border-radius:22px}
+.tb-home .er-final-cta p{margin-bottom:14px}
+.tb-home .site-foot{margin-top:26px;padding-top:16px}
+.tb-home .site-foot .foot-line{margin-bottom:9px}
+@media(min-width:1200px){
+.tb-home .series-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media(max-width:640px){
+.tb-home .er-trust{padding:10px 4px;gap:10px 0}
+.tb-home .er-trust b{font-size:18px}
+.tb-home .tb-card{padding:14px}
+}
+@media(max-width:520px){
+.tb-home .er-cat-grid{grid-template-columns:repeat(2,1fr)}
+.tb-home .er-cat-card{padding:12px}
+.tb-home .er-cat-card .er-cat-exams{font-size:12.5px}
+.tb-home .er-why-grid{grid-template-columns:repeat(2,1fr)}
+.tb-home .er-why{padding:12px}
+.tb-home .how{grid-template-columns:1fr}
+.tb-home .series-card h3{min-height:0}
+}
 </style>
     <script src="https://accounts.google.com/gsi/client" async defer></script>
   </head>
