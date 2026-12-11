@@ -4858,6 +4858,402 @@ html{scroll-behavior:auto}
         v.byCat[v.q.cat].total++;
         if (ok) v.byCat[v.q.cat].ok++;
       }
+      /* English व्याकरण अभ्यास (12 Dec 2026): सारे सवाल यहीं लिखे हैं,
+         हर सवाल के साथ हिंदी में व्याख्या भी यहीं है।
+         हर सवाल: [star, sawaal, sahi, galat1, galat2, galat3, vyakhya]
+         star: 0 aasan, 1 madhyam, 2 kathin */
+      var ER_GRAM = 1;
+      var ER_GRAM_CATS = ["रिक्त स्थान", "त्रुटि पहचान", "सही वाक्य",
+        "एक शब्द", "मुहावरे", "वाक्य सुधार", "मिश्रित"];
+      var ER_GRAM_LEVELS = ["आसान", "मध्यम", "कठिन"];
+      var ER_GRAM_BANK = {
+        "रिक्त स्थान": [
+          [0, "She ___ to school every day.", "goes", "go", "going", "gone",
+            "She, He, It के साथ verb में s/es जुड़ता है — She goes।"],
+          [0, "I have lived here ___ 2015.", "since", "for", "from", "at",
+            "निश्चित समय (2015) के साथ since लगता है।"],
+          [0, "He is good ___ mathematics.", "at", "in", "on", "for",
+            "good at का अर्थ है किसी विषय में अच्छा होना।"],
+          [0, "The book is ___ the table.", "on", "in", "at", "of",
+            "किसी सतह के ऊपर रखी वस्तु के लिए on लगता है।"],
+          [1, "If I ___ rich, I would help the poor.", "were", "was", "am", "will be",
+            "काल्पनिक स्थिति में If I were का प्रयोग होता है।"],
+          [1, "He has been working here ___ five years.", "for", "since", "from", "at",
+            "अवधि (five years) के साथ for लगता है, निश्चित समय के साथ since।"],
+          [1, "She is taller ___ her sister.", "than", "then", "from", "to",
+            "तुलना (comparative) के बाद than आता है।"],
+          [1, "The train had left before we ___ the station.", "reached", "reach", "reaches", "reaching",
+            "पहले हुई क्रिया had left है, बाद वाली क्रिया past simple में — reached।"],
+          [2, "Hardly had he entered the room ___ the phone rang.", "when", "than", "then", "that",
+            "Hardly/Scarcely के साथ when आता है, No sooner के साथ than।"],
+          [2, "He is one of those men who ___ never satisfied.", "are", "is", "was", "has",
+            "who यहाँ men की ओर संकेत करता है, इसलिए plural verb are।"],
+          [2, "Neither the teacher nor the students ___ present.", "were", "was", "is", "has",
+            "nor के बाद वाला subject (students) plural है, इसलिए were।"],
+          [2, "No sooner did he see me ___ he ran away.", "than", "when", "then", "that",
+            "No sooner के साथ हमेशा than आता है।"]
+        ],
+        "त्रुटि पहचान": [
+          [0, "त्रुटि वाला भाग चुनो: He / go / to school / daily.", "go", "He", "to school", "daily",
+            "He के साथ goes होगा, go नहीं।"],
+          [0, "त्रुटि वाला भाग चुनो: She / don't / like / tea.", "don't", "She", "like", "tea",
+            "She के साथ doesn't आता है, don't नहीं।"],
+          [0, "त्रुटि वाला भाग चुनो: I / have went / to / Delhi.", "have went", "I", "to", "Delhi",
+            "have के बाद gone आता है, went नहीं।"],
+          [0, "त्रुटि वाला भाग चुनो: They / was / playing / cricket.", "was", "They", "playing", "cricket",
+            "They plural है, इसलिए were होगा।"],
+          [1, "त्रुटि वाला भाग चुनो: He is / more smarter / than / me.", "more smarter", "He is", "than", "me",
+            "smarter स्वयं comparative है, more नहीं लगेगा।"],
+          [1, "त्रुटि वाला भाग चुनो: She has been working / here / since / five years.", "since", "She has been working", "here", "five years",
+            "अवधि के साथ for लगता है, since नहीं।"],
+          [1, "त्रुटि वाला भाग चुनो: One of / my friend / is / a doctor.", "my friend", "One of", "is", "a doctor",
+            "One of के बाद plural noun आता है — my friends।"],
+          [1, "त्रुटि वाला भाग चुनो: He did not / went / to school / yesterday.", "went", "He did not", "to school", "yesterday",
+            "did के बाद verb का पहला रूप (go) आता है।"],
+          [2, "त्रुटि वाला भाग चुनो: Neither of / the two boys / have done / the work.", "have done", "Neither of", "the two boys", "the work",
+            "Neither singular माना जाता है, इसलिए has done।"],
+          [2, "त्रुटि वाला भाग चुनो: The quality / of these mangoes / are / not good.", "are", "The quality", "of these mangoes", "not good",
+            "Subject quality singular है, इसलिए is होगा।"],
+          [2, "त्रुटि वाला भाग चुनो: He / is suffering / from fever / since Monday.", "is suffering", "He", "from fever", "since Monday",
+            "since के साथ has been suffering आएगा।"],
+          [2, "त्रुटि वाला भाग चुनो: Scarcely had I / reached the station / than / the train left.", "than", "Scarcely had I", "reached the station", "the train left",
+            "Scarcely के साथ when आता है, than नहीं।"]
+        ],
+        "सही वाक्य": [
+          [0, "सही वाक्य चुनो:", "She sings very well.", "She sing very well.", "She sings very good.", "She is sing very well.",
+            "She के साथ sings और क्रिया-विशेषण well सही है।"],
+          [0, "सही वाक्य चुनो:", "I am going to the market.", "I is going to the market.", "I going to the market.", "I am go to the market.",
+            "I के साथ am + going सही रूप है।"],
+          [0, "सही वाक्य चुनो:", "They play football every evening.", "They plays football every evening.", "They playing football every evening.", "They is play football every evening.",
+            "They plural है, इसलिए play आएगा।"],
+          [0, "सही वाक्य चुनो:", "He has a new bicycle.", "He have a new bicycle.", "He is have a new bicycle.", "He having a new bicycle.",
+            "He के साथ has आता है।"],
+          [1, "सही वाक्य चुनो:", "She has been reading since morning.", "She is reading since morning.", "She has reading since morning.", "She reads since morning.",
+            "since के साथ has been + verb-ing आता है।"],
+          [1, "सही वाक्य चुनो:", "If you work hard, you will pass.", "If you will work hard, you will pass.", "If you work hard, you would passed.", "If you works hard, you will pass.",
+            "If वाले भाग में present simple और दूसरे भाग में will आता है।"],
+          [1, "सही वाक्य चुनो:", "He is the tallest boy in the class.", "He is tallest boy in the class.", "He is more tallest boy in the class.", "He is the most tallest boy in the class.",
+            "Superlative से पहले the लगता है और more/most दोहरा नहीं लगता।"],
+          [1, "सही वाक्य चुनो:", "I prefer tea to coffee.", "I prefer tea than coffee.", "I prefer tea from coffee.", "I prefer tea then coffee.",
+            "prefer के बाद to आता है, than नहीं।"],
+          [2, "सही वाक्य चुनो:", "Hardly had I sat down when the bell rang.", "Hardly I had sat down than the bell rang.", "Hardly had I sat down than the bell rang.", "Hardly did I sat down when the bell rang.",
+            "Hardly had + subject + verb का तीसरा रूप, फिर when।"],
+          [2, "सही वाक्य चुनो:", "The teacher, along with his students, was present.", "The teacher, along with his students, were present.", "The teacher, along with his students, are present.", "The teacher, along with his students, have present.",
+            "along with से subject नहीं बदलता; teacher singular है, इसलिए was।"],
+          [2, "सही वाक्य चुनो:", "She is one of the best singers in the city.", "She is one of the best singer in the city.", "She is one of the bestest singers in the city.", "She is one of the most best singers in the city.",
+            "one of the के बाद plural noun (singers) आता है।"],
+          [2, "सही वाक्य चुनो:", "No sooner did he arrive than it started raining.", "No sooner he arrived than it started raining.", "No sooner did he arrived than it started raining.", "No sooner did he arrive when it started raining.",
+            "No sooner did + verb का पहला रूप, फिर than।"]
+        ],
+        "एक शब्द": [
+          [0, "A person who writes poems — एक शब्द चुनो:", "Poet", "Singer", "Actor", "Painter",
+            "कविता लिखने वाले को Poet कहते हैं।"],
+          [0, "A place where books are kept — एक शब्द चुनो:", "Library", "School", "Hospital", "Market",
+            "पुस्तकें रखी जाने वाली जगह Library है।"],
+          [0, "A person who treats patients — एक शब्द चुनो:", "Doctor", "Teacher", "Farmer", "Driver",
+            "रोगियों का इलाज करने वाला Doctor होता है।"],
+          [0, "One who cannot read or write — एक शब्द चुनो:", "Illiterate", "Literate", "Scholar", "Graduate",
+            "पढ़-लिख न सकने वाले को Illiterate कहते हैं।"],
+          [1, "One who speaks many languages — एक शब्द चुनो:", "Polyglot", "Orator", "Translator", "Poet",
+            "कई भाषाएँ बोलने वाले को Polyglot कहते हैं।"],
+          [1, "A speech given without preparation — एक शब्द चुनो:", "Extempore", "Debate", "Lecture", "Dialogue",
+            "बिना तैयारी के दिया गया भाषण Extempore कहलाता है।"],
+          [1, "One who loves his country — एक शब्द चुनो:", "Patriot", "Traitor", "Citizen", "Leader",
+            "देश से प्रेम करने वाला Patriot होता है।"],
+          [1, "A book written by a person about his own life — एक शब्द चुनो:", "Autobiography", "Biography", "Novel", "Diary",
+            "अपने जीवन पर स्वयं लिखी पुस्तक Autobiography है।"],
+          [2, "One who is all powerful — एक शब्द चुनो:", "Omnipotent", "Omnipresent", "Omniscient", "Immortal",
+            "सर्वशक्तिमान को Omnipotent कहते हैं।"],
+          [2, "One who knows everything — एक शब्द चुनो:", "Omniscient", "Omnipotent", "Omnipresent", "Scholar",
+            "सब कुछ जानने वाले को Omniscient कहते हैं।"],
+          [2, "Government by the people — एक शब्द चुनो:", "Democracy", "Monarchy", "Dictatorship", "Aristocracy",
+            "जनता द्वारा चलाया गया शासन Democracy है।"],
+          [2, "One who looks at the bright side of things — एक शब्द चुनो:", "Optimist", "Pessimist", "Realist", "Idealist",
+            "हर बात का अच्छा पक्ष देखने वाला Optimist होता है।"]
+        ],
+        "मुहावरे": [
+          [0, "मुहावरे का अर्थ चुनो: Break the ice", "बातचीत शुरू करना", "बर्फ तोड़ना", "झगड़ा करना", "चुप रहना",
+            "Break the ice का अर्थ है बातचीत की शुरुआत करना।"],
+          [0, "मुहावरे का अर्थ चुनो: Once in a blue moon", "बहुत कम", "हर रोज़", "रात को", "चाँद पर",
+            "Once in a blue moon का अर्थ है बहुत ही कम।"],
+          [0, "मुहावरे का अर्थ चुनो: A piece of cake", "बहुत आसान काम", "मिठाई", "कठिन काम", "छोटा हिस्सा",
+            "A piece of cake का अर्थ है बहुत आसान काम।"],
+          [0, "मुहावरे का अर्थ चुनो: Under the weather", "तबीयत ठीक न होना", "मौसम खराब होना", "बारिश में भीगना", "बाहर जाना",
+            "Under the weather का अर्थ है तबीयत ठीक न होना।"],
+          [1, "मुहावरे का अर्थ चुनो: Hit the books", "पढ़ाई शुरू करना", "किताब मारना", "किताब खरीदना", "किताब फेंकना",
+            "Hit the books का अर्थ है पढ़ाई शुरू करना।"],
+          [1, "मुहावरे का अर्थ चुनो: Cost an arm and a leg", "बहुत महँगा होना", "शरीर का अंग", "सस्ता होना", "मुफ्त मिलना",
+            "Cost an arm and a leg का अर्थ है बहुत महँगा होना।"],
+          [1, "मुहावरे का अर्थ चुनो: Break a leg", "शुभकामना देना", "पैर तोड़ना", "गिर जाना", "दौड़ना",
+            "Break a leg परीक्षा या प्रदर्शन से पहले शुभकामना देने के लिए कहते हैं।"],
+          [1, "मुहावरे का अर्थ चुनो: Spill the beans", "रहस्य बता देना", "खाना गिराना", "झूठ बोलना", "चुप रहना",
+            "Spill the beans का अर्थ है रहस्य बता देना।"],
+          [2, "मुहावरे का अर्थ चुनो: Bite the bullet", "कठिन स्थिति का सामना करना", "गोली खाना", "हार मानना", "भाग जाना",
+            "Bite the bullet का अर्थ है कठिन स्थिति का सामना करना।"],
+          [2, "मुहावरे का अर्थ चुनो: The ball is in your court", "अब निर्णय तुम्हारे हाथ में है", "गेंद तुम्हारे पास है", "खेल खत्म हो गया", "तुम्हारी हार हुई",
+            "इसका अर्थ है अब अगला कदम या निर्णय तुम्हारे हाथ में है।"],
+          [2, "मुहावरे का अर्थ चुनो: Burn the midnight oil", "देर रात तक काम या पढ़ाई करना", "तेल जलाना", "सो जाना", "बिजली बचाना",
+            "Burn the midnight oil का अर्थ है देर रात तक काम या पढ़ाई करना।"],
+          [2, "मुहावरे का अर्थ चुनो: Let the cat out of the bag", "रहस्य खोल देना", "बिल्ली छोड़ना", "थैला खोलना", "जानवर पालना",
+            "Let the cat out of the bag का अर्थ है रहस्य खोल देना।"]
+        ],
+        "वाक्य सुधार": [
+          [0, "वाक्य सुधारो: She don't like coffee. — don't के स्थान पर सही चुनो:", "doesn't", "do not", "is not", "not",
+            "She के साथ doesn't आता है।"],
+          [0, "वाक्य सुधारो: I have went home. — have went के स्थान पर सही चुनो:", "have gone", "has gone", "have go", "having gone",
+            "have के बाद gone आता है।"],
+          [0, "वाक्य सुधारो: He is more taller than me. — more taller के स्थान पर सही चुनो:", "taller", "most tall", "more tall", "tallest",
+            "taller स्वयं comparative है, more नहीं लगेगा।"],
+          [0, "वाक्य सुधारो: They was happy. — was के स्थान पर सही चुनो:", "were", "is", "be", "been",
+            "They plural है, इसलिए were।"],
+          [1, "वाक्य सुधारो: She has been working since three years. — since के स्थान पर सही चुनो:", "for", "from", "at", "by",
+            "अवधि के साथ for लगता है।"],
+          [1, "वाक्य सुधारो: He is good in English. — in के स्थान पर सही चुनो:", "at", "on", "for", "with",
+            "good at सही प्रयोग है।"],
+          [1, "वाक्य सुधारो: I prefer tea than coffee. — than के स्थान पर सही चुनो:", "to", "from", "then", "against",
+            "prefer के बाद to आता है।"],
+          [1, "वाक्य सुधारो: One of my friends are a doctor. — are के स्थान पर सही चुनो:", "is", "were", "have", "be",
+            "One of ... में verb singular (is) आता है।"],
+          [2, "वाक्य सुधारो: Hardly had he reached than it rained. — than के स्थान पर सही चुनो:", "when", "then", "that", "and",
+            "Hardly के साथ when आता है।"],
+          [2, "वाक्य सुधारो: The furniture are new. — are के स्थान पर सही चुनो:", "is", "were", "have", "be",
+            "furniture uncountable है, इसलिए is।"],
+          [2, "वाक्य सुधारो: He is senior than me. — than के स्थान पर सही चुनो:", "to", "from", "then", "over",
+            "senior, junior आदि के बाद to आता है, than नहीं।"],
+          [2, "वाक्य सुधारो: Neither Ram nor Shyam have come. — have के स्थान पर सही चुनो:", "has", "are", "were", "be",
+            "nor के बाद वाला subject singular है, इसलिए has।"]
+        ]
+      };
+      var erGramView = { cat: "मिश्रित", level: "आसान", dur: 120,
+        running: false, finished: false, q: null, picked: -1, lastKey: "",
+        score: 0, wrong: 0, skipped: 0, byCat: {}, startedAt: 0,
+        endsAt: 0, timer: null, saved: false, secs: 0 };
+      function erGramLoad(key, fallback) {
+        try {
+          var s = JSON.parse(localStorage.getItem(key) || "null");
+          if (s && typeof s === "object") return s;
+        } catch (e) {}
+        return fallback;
+      }
+      function erGramSave(key, value) {
+        try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) {}
+      }
+      function erGramPick(list) {
+        return list[Math.floor(Math.random() * list.length)];
+      }
+      function erGramShuffle(list) {
+        var a = list.slice();
+        for (var i = a.length - 1; i > 0; i--) {
+          var j = Math.floor(Math.random() * (i + 1));
+          var t = a[i]; a[i] = a[j]; a[j] = t;
+        }
+        return a;
+      }
+      function erGramNewQuestion() {
+        var v = erGramView;
+        var cat = v.cat === "मिश्रित"
+          ? erGramPick(ER_GRAM_CATS.slice(0, 6)) : v.cat;
+        var lvl = ER_GRAM_LEVELS.indexOf(v.level);
+        var pool = ER_GRAM_BANK[cat].filter(function (it) {
+          return it[0] === lvl;
+        });
+        var item = erGramPick(pool);
+        var guard = 0;
+        while (pool.length > 1 && cat + "|" + item[1] === v.lastKey &&
+               guard++ < 10) item = erGramPick(pool);
+        v.lastKey = cat + "|" + item[1];
+        var opts = erGramShuffle([item[2], item[3], item[4], item[5]]);
+        v.q = { cat: cat, q: item[1], opts: opts,
+          ans: opts.indexOf(item[2]), why: item[6] };
+        v.picked = -1;
+      }
+      function grammarCardHtml() {
+        var hist = erGramLoad("erGramHist", []);
+        var line = hist.length
+          ? '<p><b><span class="num">' + hist.length + '</span> अभ्यास पूरे</b>' +
+            ' · पिछला स्कोर <span class="num">' + hist[0].score +
+            "</span> सही · शुद्धता <span class=\"num\">" + hist[0].acc + "%</span></p>"
+          : "<p>रिक्त स्थान, त्रुटि पहचान, सही वाक्य, एक शब्द, मुहावरे और वाक्य सुधार — हर सवाल के साथ हिंदी में व्याख्या।</p>";
+        return '<section class="tb-card" id="er-gram-card" aria-label="English व्याकरण अभ्यास">' +
+          "<h2>English व्याकरण अभ्यास (Grammar)</h2>" + line +
+          '<p><button class="btn btn-primary" type="button" data-gram-open>English व्याकरण अभ्यास खोलो</button></p>' +
+          "</section>";
+      }
+      function erGramChip(group, value, label, active) {
+        return '<button type="button" class="er-sf-chip' + (active ? " active" : "") +
+          '" data-gram-chip="' + group + ":" + value + '" aria-pressed="' +
+          (active ? "true" : "false") + '">' + label + "</button>";
+      }
+      function erGramTimeText(sec) {
+        var m = Math.floor(sec / 60), s = sec % 60;
+        return m + ":" + (s < 10 ? "0" : "") + s;
+      }
+      function erGramStopTimer() {
+        if (erGramView.timer) {
+          clearInterval(erGramView.timer);
+          erGramView.timer = null;
+        }
+      }
+      function erGramAnswered() {
+        var v = erGramView;
+        return v.score + v.wrong + v.skipped;
+      }
+      function erGramAcc() {
+        var v = erGramView, done = v.score + v.wrong;
+        return done ? Math.round(v.score * 100 / done) : 0;
+      }
+      function erGramFinish() {
+        var v = erGramView;
+        if (!v.running) return;
+        v.running = false;
+        v.finished = true;
+        erGramStopTimer();
+        v.secs = Math.max(1, Math.round((Date.now() - v.startedAt) / 1000));
+        if (v.dur) v.secs = Math.min(v.dur, v.secs);
+        if (!v.saved && erGramAnswered() > 0) {
+          v.saved = true;
+          var all = erGramLoad("erGramBest", {});
+          var key = v.cat + "|" + v.level + "|" + v.dur;
+          if (!all[key] || v.score > all[key].score)
+            all[key] = { score: v.score, acc: erGramAcc() };
+          erGramSave("erGramBest", all);
+          var hist = erGramLoad("erGramHist", []);
+          hist.unshift({ cat: v.cat, level: v.level, dur: v.dur,
+            score: v.score, wrong: v.wrong, skipped: v.skipped,
+            acc: erGramAcc() });
+          erGramSave("erGramHist", hist.slice(0, 20));
+        }
+        renderGrammar(true);
+      }
+      function renderGrammar(keepScroll) {
+        if (!erRequireLogin(function () { renderGrammar(); })) return;
+        clearLastResult();
+        setPlayerMode(false);
+        setInstrMode(false);
+        var y = keepScroll ? window.scrollY : 0;
+        var v = erGramView;
+        var head = '<p><button class="btn btn-ghost" type="button" data-gram-back>← वापस जाएँ</button></p>' +
+          '<section class="tb-card" aria-label="English व्याकरण अभ्यास">' +
+          "<h2>English व्याकरण अभ्यास (Grammar)</h2>";
+        var body = "";
+        if (v.running && v.q) {
+          var left = v.dur
+            ? Math.max(0, Math.ceil((v.endsAt - Date.now()) / 1000)) : 0;
+          var opts = v.q.opts.map(function (o, i) {
+            var cls = "btn btn-ghost er-reason-opt";
+            var mark = "";
+            if (v.picked !== -1 && i === v.q.ans) { cls += " right"; mark = " ✓"; }
+            else if (v.picked === i) { cls += " wrong"; mark = " ✗"; }
+            return '<button type="button" class="' + cls +
+              '" data-gram-opt="' + i + '"' +
+              (v.picked !== -1 ? " disabled" : "") + ">" +
+              esc(o) + mark + "</button>";
+          }).join("");
+          body = '<div class="er-reason-stat">' +
+            "<span>" + esc(v.q.cat) + " · " + esc(v.level) + "</span>" +
+            (v.dur ? '<span>समय: <b class="num" id="er-gram-time">' +
+              erGramTimeText(left) + "</b></span>" : "") +
+            '<span>सही: <b class="num">' + v.score + "</b></span>" +
+            '<span>गलत: <b class="num">' + v.wrong + "</b></span>" +
+            '<span>छोड़े: <b class="num">' + v.skipped + "</b></span></div>" +
+            '<p class="er-reason-q">' + esc(v.q.q) + "</p>" +
+            '<div class="er-reason-opts">' + opts + "</div>" +
+            (v.picked === -1
+              ? '<p><button class="btn btn-ghost" type="button" data-gram-skip>सवाल छोड़ो</button> ' +
+                '<button class="btn btn-ghost" type="button" data-gram-stop>अभ्यास बंद करो</button></p>'
+              : "<p><b>" + (v.picked === v.q.ans
+                  ? "सही जवाब ✓"
+                  : (v.picked === -2 ? "सवाल छोड़ा — सही जवाब ऊपर हरे रंग में है"
+                                     : "गलत — सही जवाब ऊपर हरे रंग में है")) +
+                "</b></p>" +
+                '<div class="er-reason-why"><b>व्याख्या:</b> ' + esc(v.q.why) + "</div>" +
+                '<p><button class="btn btn-primary" type="button" data-gram-next>अगला सवाल</button> ' +
+                '<button class="btn btn-ghost" type="button" data-gram-stop>अभ्यास बंद करो</button></p>');
+        } else {
+          var all = erGramLoad("erGramBest", {});
+          var best = all[v.cat + "|" + v.level + "|" + v.dur] || null;
+          var hist = erGramLoad("erGramHist", []);
+          var catChips = ER_GRAM_CATS.map(function (c) {
+            return erGramChip("cat", c, esc(c), v.cat === c);
+          }).join("");
+          var levelChips = ER_GRAM_LEVELS.map(function (c) {
+            return erGramChip("level", c, esc(c), v.level === c);
+          }).join("");
+          var durChips = [[60, "1 मिनट"], [120, "2 मिनट"], [300, "5 मिनट"],
+            [0, "बिना समय"]].map(function (d) {
+              return erGramChip("dur", d[0], d[1], v.dur === d[0]);
+            }).join("");
+          var perMin = v.secs
+            ? Math.round(v.score * 600 / v.secs) / 10 : 0;
+          var breakdown = "";
+          if (v.finished) {
+            var rows = Object.keys(v.byCat).map(function (c) {
+              var b = v.byCat[c];
+              return "<li>" + esc(c) + ' — सही <span class="num">' + b.ok +
+                '</span> / कुल <span class="num">' + b.total + "</span></li>";
+            }).join("");
+            if (rows) breakdown = "<h3>विषय के अनुसार</h3>" +
+              '<ul class="er-reason-hist">' + rows + "</ul>";
+          }
+          body = (v.finished
+            ? "<p><b>अभ्यास पूरा ✓</b></p>" +
+              '<div class="er-reason-stat">' +
+              '<span>सही: <b class="num">' + v.score + "</b></span>" +
+              '<span>गलत: <b class="num">' + v.wrong + "</b></span>" +
+              '<span>छोड़े: <b class="num">' + v.skipped + "</b></span>" +
+              '<span>शुद्धता: <b class="num">' + erGramAcc() + "%</b></span>" +
+              '<span>सही प्रति मिनट: <b class="num">' + perMin + "</b></span></div>" +
+              breakdown
+            : "<p>विषय, स्तर और समय चुनकर अभ्यास शुरू करो। हर सवाल के बाद हिंदी में व्याख्या मिलेगी।</p>") +
+            (best
+              ? '<p>इस चुनाव में सर्वश्रेष्ठ: <b><span class="num">' + best.score +
+                " सही</span></b> · शुद्धता <span class=\"num\">" + best.acc + "%</span></p>"
+              : "") +
+            '<div class="er-sf-row">' + catChips + "</div>" +
+            '<div class="er-sf-row">' + levelChips + "</div>" +
+            '<div class="er-sf-row">' + durChips + "</div>" +
+            '<p><button class="btn btn-primary" type="button" data-gram-start>' +
+            (v.finished ? "फिर से शुरू करो" : "अभ्यास शुरू करो") + "</button></p>" +
+            (hist.length
+              ? "<h3>पिछले अभ्यास</h3><ul class=\"er-reason-hist\">" +
+                hist.slice(0, 5).map(function (h) {
+                  return "<li>" + esc(h.cat) + " · " + esc(h.level) +
+                    ' · सही <span class="num">' + h.score + "</span>" +
+                    ' · शुद्धता <span class="num">' + h.acc + "%</span></li>";
+                }).join("") + "</ul>"
+              : "");
+        }
+        app.innerHTML = '<div class="wrap" style="max-width:980px;margin:0 auto;padding:16px">' +
+          head + body + "</section></div>";
+        window.scrollTo(0, y);
+        erGramStopTimer();
+        if (v.running && v.dur) {
+          v.timer = setInterval(function () {
+            var left = Math.max(0,
+              Math.ceil((v.endsAt - Date.now()) / 1000));
+            var el = document.getElementById("er-gram-time");
+            if (el) el.textContent = erGramTimeText(left);
+            if (left <= 0) erGramFinish();
+          }, 500);
+        }
+      }
+      function erGramStart() {
+        var v = erGramView;
+        v.running = true;
+        v.finished = false;
+        v.score = 0; v.wrong = 0; v.skipped = 0; v.byCat = {};
+        v.saved = false; v.secs = 0; v.lastKey = "";
+        v.startedAt = Date.now();
+        v.endsAt = Date.now() + v.dur * 1000;
+        erGramNewQuestion();
+        renderGrammar();
+      }
+      function erGramRecord(ok) {
+        var v = erGramView;
+        if (!v.byCat[v.q.cat]) v.byCat[v.q.cat] = { ok: 0, total: 0 };
+        v.byCat[v.q.cat].total++;
+        if (ok) v.byCat[v.q.cat].ok++;
+      }
       function applyHomeSearch() {
         var input = document.getElementById("header-search");
         var clearBtn = document.getElementById("header-search-clear");
@@ -4992,7 +5388,7 @@ html{scroll-behavior:auto}
          pehle ka data leak nahi hota. */
       var ER_PERSONAL_KEYS = ["test-book-attempts-v1", "test-book-progress-v1",
         "erBookmarks", "erMistakes", "erGoal", "erFocus", "erDaily",
-        "erNightMode", "erQFont", "erCustomCfg", "erSyllabus", "erPlan", "erNotesDone", "erVocabDone", "erDrillBest", "erDrillHist", "erTypeBest", "erTypeHist", "erReasonBest", "erReasonHist", "erMathBest", "erMathHist"];
+        "erNightMode", "erQFont", "erCustomCfg", "erSyllabus", "erPlan", "erNotesDone", "erVocabDone", "erDrillBest", "erDrillHist", "erTypeBest", "erTypeHist", "erReasonBest", "erReasonHist", "erMathBest", "erMathHist", "erGramBest", "erGramHist"];
       /* Pragati ki prati (11 Dec 2026): saari pragati sirf isi browser
          me hai — ek file me sahej lo, dusre device par wapas la lo.
          Profile/email prati me nahi jata. */
@@ -6140,6 +6536,7 @@ html{scroll-behavior:auto}
           (openExamKey ? "" : typingCardHtml()) +
           (openExamKey ? "" : reasoningCardHtml()) +
           (openExamKey ? "" : mathCardHtml()) +
+          (openExamKey ? "" : grammarCardHtml()) +
           (openExamKey ? "" : dailyQuizHtml()) +
           (openExamKey ? "" : mistakesHtml()) +
           (openExamKey ? "" : bookmarksHtml()) +
@@ -8709,6 +9106,50 @@ html{scroll-behavior:auto}
             erTypeView.typed = "";
             erTypeBuildText();
             renderTyping(true);
+          }
+          return;
+        }
+        var gro = t.closest("[data-gram-open]");
+        if (gro && !gro.disabled) { renderGrammar(); return; }
+        if (t.closest("[data-gram-back]")) {
+          erGramStopTimer();
+          erGramView.running = false;
+          renderHome();
+          return;
+        }
+        if (t.closest("[data-gram-start]")) { erGramStart(); return; }
+        if (t.closest("[data-gram-stop]")) { erGramFinish(); return; }
+        if (t.closest("[data-gram-next]") && erGramView.running) {
+          erGramNewQuestion();
+          renderGrammar(true);
+          return;
+        }
+        if (t.closest("[data-gram-skip]") && erGramView.running &&
+            erGramView.picked === -1) {
+          erGramView.picked = -2;
+          erGramView.skipped++;
+          erGramRecord(false);
+          renderGrammar(true);
+          return;
+        }
+        var gop = t.closest("[data-gram-opt]");
+        if (gop && erGramView.running && erGramView.picked === -1) {
+          var gi = +gop.getAttribute("data-gram-opt");
+          erGramView.picked = gi;
+          if (gi === erGramView.q.ans) erGramView.score++;
+          else erGramView.wrong++;
+          erGramRecord(gi === erGramView.q.ans);
+          renderGrammar(true);
+          return;
+        }
+        var gch = t.closest("[data-gram-chip]");
+        if (gch && !erGramView.running) {
+          var gp = (gch.getAttribute("data-gram-chip") || "").split(":");
+          if (gp.length >= 2) {
+            var gv = gp.slice(1).join(":");
+            erGramView[gp[0]] = gp[0] === "dur" ? +gv : gv;
+            erGramView.finished = false;
+            renderGrammar(true);
           }
           return;
         }
