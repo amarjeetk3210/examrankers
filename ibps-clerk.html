@@ -3885,6 +3885,13 @@ html{scroll-behavior:smooth}
       /* resume diya ho to wahi sawal, jawab, marks, language aur bacha
          hua time lekar shuru karo — timer reset nahi hota */
       function startTest(t, mode, resume, lang) {
+        /* auto Full Screen: sirf user ke click (transient
+           activation) par; page-load deep-link par nahi.
+           userActivation na ho to bhi koshish karo. */
+        try {
+          var ua = navigator.userActivation;
+          if (!ua || ua.isActive) enterFullScreenAuto();
+        } catch (e) {}
         clearLastResult();
         setInstrMode(false);
         setPlayerMode(true);
@@ -4035,6 +4042,15 @@ html{scroll-behavior:smooth}
           }
         } catch (e) { /* in-page mode chalu rahega */ }
       }
+      /* Test shuru hote hi auto Full Screen (Amarjeet, 11 Dec):
+         pehle se on ho to kuch nahi — kabhi toggle off nahi hoga.
+         Native mana ho jaye to in-page mode chalu rahega aur test
+         aaram se chalega; submit par auto-exit nahi, Esc/button
+         se band karna pehle jaisa hi hai. */
+      function enterFullScreenAuto() {
+        if (fsOn) return;
+        toggleFullScreen();
+      }
       function handleFsChange() {
         if (fsElement()) {
           fsNativeActive = true;
@@ -4115,13 +4131,13 @@ html{scroll-behavior:smooth}
         if (t.closest("#btn-pause-tests")) { exitPausedToTests(); return; }
         if (t.closest("#btn-pause")) { pauseTest(); return; }
         var dq = t.closest("[data-daily]");
-        if (dq && !dq.disabled) { startDailyQuiz(); return; }
+        if (dq && !dq.disabled) { if (erLoggedIn) enterFullScreenAuto(); startDailyQuiz(); return; }
         var bd = t.closest("[data-bm-drill]");
-        if (bd && !bd.disabled) { startBookmarkDrill(bd.getAttribute("data-bm-drill")); return; }
+        if (bd && !bd.disabled) { if (erLoggedIn) enterFullScreenAuto(); startBookmarkDrill(bd.getAttribute("data-bm-drill")); return; }
         var bds = t.closest("[data-bm-sec-drill]");
-        if (bds && !bds.disabled) { startBookmarkDrillSection(bds.getAttribute("data-bm-sec-drill"), decodeURIComponent(bds.getAttribute("data-bm-sec") || "")); return; }
+        if (bds && !bds.disabled) { if (erLoggedIn) enterFullScreenAuto(); startBookmarkDrillSection(bds.getAttribute("data-bm-sec-drill"), decodeURIComponent(bds.getAttribute("data-bm-sec") || "")); return; }
         var bch = t.closest("[data-bm-ch-drill]");
-        if (bch && !bch.disabled) { startBookmarkDrillChapter(bch.getAttribute("data-bm-ch-drill")); return; }
+        if (bch && !bch.disabled) { if (erLoggedIn) enterFullScreenAuto(); startBookmarkDrillChapter(bch.getAttribute("data-bm-ch-drill")); return; }
         var bc = t.closest("[data-bm-clear]");
         if (bc && !bc.disabled) { bmClearPaper(bc.getAttribute("data-bm-clear")); return; }
         var sb = t.closest("[data-start]");
@@ -4131,6 +4147,7 @@ html{scroll-behavior:smooth}
         var btn = rb || fb;
         if (!btn || btn.disabled) return;
         var testId = btn.getAttribute(rb ? "data-resume" : "data-fresh");
+        if (erLoggedIn) enterFullScreenAuto();
         var oldText = btn.textContent;
         btn.disabled = true;
         btn.textContent = "Khul raha hai…";
@@ -6873,7 +6890,7 @@ html{scroll-behavior:smooth}
           b.addEventListener("click", function () {
             var v = b.getAttribute("data-sec-test") || "";
             var p = v.split("|");
-            if (p.length === 2) startSectionTest(p[0], p[1]);
+            if (p.length === 2) { if (erLoggedIn) enterFullScreenAuto(); startSectionTest(p[0], p[1]); }
           });
         });
         app.querySelectorAll("[data-pyq-bank-chapter]").forEach(function (b) {
