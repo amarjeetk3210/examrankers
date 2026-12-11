@@ -3346,8 +3346,8 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
           document.getElementById("bell-menu").innerHTML =
             '<p class="menu-label">नोटिफ़िकेशन</p>' +
             (n
-              ? '<p class="menu-note">आपके <b>' + n + ' adhure test</b> resume के लिए तैयार हैं।</p>' +
-                '<button class="menu-item" type="button" id="bell-resume"><span>Adhure Tests देखें</span></button>'
+              ? '<p class="menu-note">आपके <b>' + n + ' अधूरे टेस्ट</b> जारी रखने के लिए तैयार हैं।</p>' +
+                '<button class="menu-item" type="button" id="bell-resume"><span>अधूरे टेस्ट देखें</span></button>'
               : '<p class="menu-note">कोई नया नोटिफ़िकेशन नहीं है।</p>') +
             '<p class="menu-note">कुल <b>' + CATEGORIES.length + ' टेस्ट</b> · <b>' + totalQuestions() + ' सवाल</b> — सभी बिल्कुल मुफ़्त (FREE)।</p>';
           var rb = document.getElementById("bell-resume");
@@ -3524,11 +3524,11 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
             var pctDone = prog.total ? Math.round(prog.answered / prog.total * 100) : 0;
             return '<article class="cat-card has-resume" data-yg="' + yg + '" data-search="' + escAttr(hay) + '">' +
               cardBody +
-              '<p class="resume-info"><span class="num">' + prog.answered + '/' + prog.total + '</span> sawal, <span class="num">' + fmtTime(prog.timeLeft) + '</span> bacha · ' + (prog.mode === "practice" ? "Practice mode" : "Exam mode") + '</p>' +
+              '<p class="resume-info"><span class="num">' + prog.answered + '/' + prog.total + '</span> सवाल, <span class="num">' + fmtTime(prog.timeLeft) + '</span> बचा · ' + (prog.mode === "practice" ? "Practice mode" : "Exam mode") + '</p>' +
               '<span class="resume-track" aria-hidden="true"><span style="width:' + pctDone + '%"></span></span>' +
               '<span class="card-foot card-foot-resume">' +
-                '<button class="btn btn-primary btn-sm" type="button" data-resume="' + c.id + '">Resume karein</button>' +
-                '<button class="btn btn-ghost btn-sm" type="button" data-fresh="' + c.id + '">Naye se shuru karein</button>' +
+                '<button class="btn btn-primary btn-sm" type="button" data-resume="' + c.id + '">जारी रखें</button>' +
+                '<button class="btn btn-ghost btn-sm" type="button" data-fresh="' + c.id + '">नए सिरे से शुरू करें</button>' +
                 
               '</span></article>';
           }
@@ -3634,11 +3634,11 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
           if (prog) {
             var pctDone = prog.total ? Math.round(prog.answered / prog.total * 100) : 0;
             return '<article class="test-row"' + yctAttrs + '>' + main +
-              '<p class="resume-info"><span class="num">' + prog.answered + '/' + prog.total + '</span> sawal, <span class="num">' + fmtTime(prog.timeLeft) + '</span> bacha · ' + (prog.mode === "practice" ? "Practice mode" : "Exam mode") + '</p>' +
+              '<p class="resume-info"><span class="num">' + prog.answered + '/' + prog.total + '</span> सवाल, <span class="num">' + fmtTime(prog.timeLeft) + '</span> बचा · ' + (prog.mode === "practice" ? "Practice mode" : "Exam mode") + '</p>' +
               '<span class="resume-track" aria-hidden="true"><span style="width:' + pctDone + '%"></span></span></div>' +
               '<div class="test-row-actions">' +
-                '<button class="btn btn-primary btn-sm" type="button" data-resume="' + c.id + '">Resume karein</button>' +
-                '<button class="btn btn-ghost btn-sm" type="button" data-fresh="' + c.id + '">Naye se shuru karein</button>' +
+                '<button class="btn btn-primary btn-sm" type="button" data-resume="' + c.id + '">जारी रखें</button>' +
+                '<button class="btn btn-ghost btn-sm" type="button" data-fresh="' + c.id + '">नए सिरे से शुरू करें</button>' +
                 
               '</div></article>';
           }
@@ -3856,16 +3856,16 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
         var adhureHtml = "";
         if (savedList.length) {
           adhureHtml =
-            '<section class="resume-section" id="adhure-tests" aria-label="Adhure Tests">' +
-              '<div class="resume-head"><h2>Adhure Tests</h2><span class="resume-count num">' + savedList.length + '</span>' +
-              '<p>Beech mein chhuta test yahi se continue karein — progress isi browser mein save hai.</p></div>' +
+            '<section class="resume-section" id="adhure-tests" aria-label="अधूरे टेस्ट">' +
+              '<div class="resume-head"><h2>अधूरे टेस्ट</h2><span class="resume-count num">' + savedList.length + '</span>' +
+              '<p>बीच में छूटा टेस्ट यहीं से जारी रखें — प्रगति इसी ब्राउज़र में सहेजी है।</p></div>' +
               '<div class="resume-list">' +
               savedList.map(function (p) {
                 return '<div class="resume-row"><div class="resume-main"><b>' + esc(p.name) + '</b>' +
-                  '<span><span class="num">' + p.answered + '/' + p.total + '</span> sawal, <span class="num">' + fmtTime(p.timeLeft) + '</span> bacha · ' + (p.mode === "practice" ? "Practice mode" : "Exam mode") + '</span></div>' +
+                  '<span><span class="num">' + p.answered + '/' + p.total + '</span> सवाल, <span class="num">' + fmtTime(p.timeLeft) + '</span> बचा · ' + (p.mode === "practice" ? "Practice mode" : "Exam mode") + '</span></div>' +
                   '<div class="resume-actions">' +
-                    '<button class="btn btn-primary btn-sm" type="button" data-resume="' + p.testId + '">Resume karein</button>' +
-                    '<button class="btn btn-ghost btn-sm" type="button" data-fresh="' + p.testId + '">Naye se shuru karein</button>' +
+                    '<button class="btn btn-primary btn-sm" type="button" data-resume="' + p.testId + '">जारी रखें</button>' +
+                    '<button class="btn btn-ghost btn-sm" type="button" data-fresh="' + p.testId + '">नए सिरे से शुरू करें</button>' +
                   '</div></div>';
               }).join("") +
               '</div></section>';
@@ -4016,7 +4016,7 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
             '<details><summary>Google लॉगिन क्यों ज़रूरी है?</summary><p>टेस्ट सिर्फ़ लॉगिन के बाद खुलेगा, ताकि तुम्हारे टेस्ट और प्रगति एक जगह रहें। लॉगिन Google अकाउंट से होता है — तुम्हारा नाम और ईमेल सिर्फ़ तुम्हारे ब्राउज़र में सहेजा जाता है, कहीं और नहीं भेजा जाता।</p></details>' +
             '<details><summary>हिंदी में टेस्ट दे सकता हूँ?</summary><p>हाँ — केवल हिंदी, केवल English या दोनों साथ (Bilingual) चुन सकते हो। भाषा Instructions पेज पर चुनो और टेस्ट के बीच में भी बदलो। जिस पेपर का हिंदी संस्करण नहीं है, वहाँ नोट साफ़ लिखा मिलेगा।</p></details>' +
             '<details><summary>Previous-Year Papers कहाँ से आए?</summary><p>हर कार्ड पर पेपर का प्रकार लिखा है — ORIGINAL PAPER या MEMORY-BASED — साथ में परीक्षा, साल और शिफ्ट। जो पेपर याद से बना है, उसे वैसा ही लिखा गया है, छिपाया नहीं गया।</p></details>' +
-            '<details><summary>अधूरा टेस्ट फिर से मिलेगा?</summary><p>हाँ — बीच में छूटा टेस्ट Adhure Tests में Resume के साथ मिलेगा, बचे हुए समय और जवाबों समेत। प्रगति अभी इसी ब्राउज़र में सेव रहती है।</p></details>' +
+            '<details><summary>अधूरा टेस्ट फिर से मिलेगा?</summary><p>हाँ — बीच में छूटा टेस्ट अधूरे टेस्ट में जारी रखने के विकल्प के साथ मिलेगा, बचे हुए समय और जवाबों समेत। प्रगति अभी इसी ब्राउज़र में सेव रहती है।</p></details>' +
             '</div></section>';
         var erFinalHtml =
           '<section class="er-final-cta" data-home-extra>' +
@@ -4576,7 +4576,7 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
         startTimer();
       }
       /* paused modal ka 'Tests' button — progress save karke test
-         list (home) par wapas; test Adhure Tests se resume hoga */
+         list (home) par wapas; test अधूरे टेस्ट se resume hoga */
       function exitPausedToTests() {
         if (!session) return;
         saveProgress();
@@ -4706,9 +4706,9 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
       }
 
       /* Resume/Fresh/Pause ke saare click ek hi jagah se — home ke
-         card, series row, Adhure Tests aur pause modal, sab par
+         card, series row, अधूरे टेस्ट aur pause modal, sab par
          hamesha kaam kare, chahe page kitni baar re-render ho.
-         Tap par button turant "Khul raha hai…" dikhata hai, phir
+         Tap par button turant "खुल रहा है…" dikhata hai, phir
          test khulta hai, taaki dheere phone par bhi tap ka asar
          dikhe aur double-tap se test do baar na khule. */
       document.addEventListener("click", function (e) {
@@ -4796,7 +4796,7 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
         if (erLoggedIn) enterFullScreenAuto();
         var oldText = btn.textContent;
         btn.disabled = true;
-        btn.textContent = "Khul raha hai…";
+        btn.textContent = "खुल रहा है…";
         setTimeout(function () {
           if (rb) resumeTest(testId); else freshStart(testId);
           if (btn.isConnected) { btn.disabled = false; btn.textContent = oldText; }
@@ -5562,7 +5562,7 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
             '<div class="q-head-row">' +
               '<span class="q-no">Question No.<span class="num">' + (i + 1) + '</span>' + (q.sec ? '<span class="meta-pill pill-skip">' + esc(q.sec) + '</span>' : '') + '</span>' +
               '<span class="q-head-meta">' + marksPillsHtml +
-                '<span class="q-per-timer num" title="Is sawal par laga samay / Time on this question">' + TB_ICONS.clock + '<span id="q-time-val">' + fmtTime(s.qTimes[i] || 0) + '</span></span>' +
+                '<span class="q-per-timer num" title="इस सवाल पर लगा समय / Time on this question">' + TB_ICONS.clock + '<span id="q-time-val">' + fmtTime(s.qTimes[i] || 0) + '</span></span>' +
               '</span>' +
               '<span class="q-timer num' + (s.timeLeft <= 60 ? ' low' : (s.timeLeft <= 300 && t.minutes * 60 > 300 ? ' warn' : '')) + '" id="timer-box">' + TB_ICONS.clock + 'Time Left: <span id="timer-val">' + fmtHMS(s.timeLeft) + '</span></span>' +
               '<span class="q-tools">' +
@@ -5703,7 +5703,7 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
                 '<p style="color:var(--muted);font-weight:600;font-size:14px;">यह नोट सिर्फ़ आपके पास रहेगा — कहीं भेजा नहीं जाएगा।</p>' +
                 '<div class="modal-actions">' +
                   '<button class="outline-cyan-btn" id="test-report-cancel" type="button">Close</button>' +
-                  '<button class="cyan-btn" id="test-report-save" type="button">Note karein</button>' +
+                  '<button class="cyan-btn" id="test-report-save" type="button">नोट करें</button>' +
                 '</div>' +
               '</div>' +
             '</div>' +
@@ -5817,7 +5817,7 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
                 mid.splitText(snip.length);
                 var mk = document.createElement("mark");
                 mk.className = "er-hl";
-                mk.title = "Highlight hatane ke liye click karein";
+                mk.title = "हाइलाइट हटाने के लिए क्लिक करें";
                 mid.parentNode.replaceChild(mk, mid);
                 mk.appendChild(mid);
                 done = true;
@@ -7077,7 +7077,7 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
           return '<b class="num" style="color:#64748b;">= 0' + unit + '</b>';
         }
         var pDate = attemptDateStr(p.attemptedAt);
-        return '<section class="tb-card prev-cmp" aria-label="pichhle attempt se tulna">' +
+        return '<section class="tb-card prev-cmp" aria-label="पिछले attempt से तुलना">' +
           '<h2>\u092a\u093f\u091b\u0932\u0947 attempt \u0938\u0947 \u0924\u0941\u0932\u0928\u093e</h2>' +
           '<div class="prev-cmp-rows">' +
             '<div class="prev-cmp-row"><span>\u092a\u093f\u091b\u0932\u093e attempt' + (p.attemptNo ? ' <span class="num">#' + p.attemptNo + '</span>' : '') + (pDate ? ' \u00b7 ' + pDate : '') + '</span><span><span class="num">' + p.score + ' / ' + p.max + '</span> \u00b7 <span class="num">' + prevPct + '%</span> \u00b7 \u090f\u0915\u094d\u092f\u0942\u0930\u0947\u0938\u0940 <span class="num">' + p.accuracy + '%</span></span></div>' +
@@ -7800,7 +7800,7 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
                 '<p style="color:var(--muted);font-weight:600;font-size:14px;">यह नोट सिर्फ़ इसी browser में आपके पास रहेगा — कहीं भेजा नहीं जाएगा।</p>' +
                 '<div class="modal-actions">' +
                   '<button class="outline-cyan-btn" id="report-cancel" type="button">Close</button>' +
-                  '<button class="cyan-btn" id="report-save" type="button">Note karein</button>' +
+                  '<button class="cyan-btn" id="report-save" type="button">नोट करें</button>' +
                 '</div>' +
               '</div>' +
             '</div>' +
@@ -8319,16 +8319,16 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
         var adhureHtml = "";
         if (adhure.length) {
           adhureHtml =
-            '<section class="resume-section" aria-label="Adhure Tests">' +
-              '<div class="resume-head"><h2>Adhure Tests</h2><span class="resume-count num">' + adhure.length + '</span>' +
-              '<p>बीच में छूटा टेस्ट यहीं से continue करें — submit करने पर उसका result नीचे आ जाएगा।</p></div>' +
+            '<section class="resume-section" aria-label="अधूरे टेस्ट">' +
+              '<div class="resume-head"><h2>अधूरे टेस्ट</h2><span class="resume-count num">' + adhure.length + '</span>' +
+              '<p>बीच में छूटा टेस्ट यहीं से जारी रखें — सबमिट करने पर उसका परिणाम नीचे आ जाएगा।</p></div>' +
               '<div class="resume-list">' +
               adhure.map(function (p) {
                 return '<div class="resume-row"><div class="resume-main"><b>' + esc(p.name) + '</b>' +
-                  '<span><span class="num">' + p.answered + '/' + p.total + '</span> sawal, <span class="num">' + fmtTime(p.timeLeft) + '</span> bacha · ' + (p.mode === "practice" ? "Practice mode" : "Exam mode") + '</span></div>' +
+                  '<span><span class="num">' + p.answered + '/' + p.total + '</span> सवाल, <span class="num">' + fmtTime(p.timeLeft) + '</span> बचा · ' + (p.mode === "practice" ? "Practice mode" : "Exam mode") + '</span></div>' +
                   '<div class="resume-actions">' +
-                    '<button class="btn btn-primary btn-sm" type="button" data-resume="' + p.testId + '">Resume karein</button>' +
-                    '<button class="btn btn-ghost btn-sm" type="button" data-fresh="' + p.testId + '">Naye se shuru karein</button>' +
+                    '<button class="btn btn-primary btn-sm" type="button" data-resume="' + p.testId + '">जारी रखें</button>' +
+                    '<button class="btn btn-ghost btn-sm" type="button" data-fresh="' + p.testId + '">नए सिरे से शुरू करें</button>' +
                   '</div></div>';
               }).join("") +
               '</div></section>';
