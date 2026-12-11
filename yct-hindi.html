@@ -1070,6 +1070,13 @@
       .opt-row.elim { opacity: .45; }
       .opt-row.elim .opt-text { text-decoration: line-through; }
       .elim-hint { margin: 8px 2px 0; font-size: 12.5px; color: #94a3b8; }
+      /* pehla/dusra aadha patti (11 Dec 2026) */
+      .half-q { display: flex; align-items: center; gap: 10px; margin: 8px 2px 0; font-size: 13.5px; }
+      .half-q .half-lbl { flex: 0 0 64px; font-weight: 700; color: var(--muted, #64748b); }
+      .half-track { flex: 1 1 auto; height: 12px; border-radius: 99px; background: var(--border, #e2e8f0); overflow: hidden; }
+      .half-fill { height: 100%; border-radius: 99px; background: #0090c1; }
+      .half-fill.low { background: #e11d48; }
+      .half-q .half-val { flex: 0 0 auto; font-weight: 700; }
       /* pakka/andaaza pills (11 Dec 2026) */
       .conf-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 14px 2px 0; }
       .conf-q { font-size: 13.5px; font-weight: 700; color: var(--muted, #64748b); }
@@ -4513,6 +4520,80 @@ html{scroll-behavior:auto}
             : "") +
           " सिर्फ़ आपके इस attempt के आँकड़े हैं।</p></section>";
       }
+      /* pehla aadha banam dusra aadha (11 Dec 2026): test ke kram me
+         sateekta girti hai (thakan) ya sudharti hai (dheemi shuruaat),
+         ye apne hi attempt ke aankdon se. Sirf 10+ sawalon par. */
+      var ER_HALF = 1;
+      function halfHtml(r, t) {
+        if (!r || !t || !Array.isArray(t.questions)) return "";
+        var idx = [];
+        t.questions.forEach(function (q, i) { if (!q.del) idx.push(i); });
+        if (idx.length < 10) return "";
+        function stat(list) {
+          var st = { total: list.length, att: 0, ok: 0, time: 0, timed: 0 };
+          list.forEach(function (i) {
+            var a = (r.answers && typeof r.answers[i] === "number") ? r.answers[i] : -1;
+            if (a === -1) return;
+            st.att++;
+            if (a === t.questions[i].a) st.ok++;
+            var qt = (Array.isArray(r.qTimes) && typeof r.qTimes[i] === "number") ? r.qTimes[i] : 0;
+            if (qt > 0) { st.time += qt; st.timed++; }
+          });
+          st.acc = st.att ? Math.round(st.ok / st.att * 100) : null;
+          st.avg = st.timed ? Math.round(st.time / st.timed) : null;
+          return st;
+        }
+        var mid = Math.ceil(idx.length / 2);
+        var first = stat(idx.slice(0, mid));
+        var second = stat(idx.slice(mid));
+        if (first.att + second.att < 6) return "";
+        function row(lbl, st) {
+          return '<div class="yct-weak-row"><span>' + lbl + "</span><span>" +
+            '<b class="num">' + st.ok + "/" + st.att + '</b> सही · सटीकता <b class="num">' +
+            (st.acc === null ? "—" : st.acc + "%") + "</b> · छूटे <b class=\"num\">" +
+            (st.total - st.att) + "/" + st.total + "</b>" +
+            (st.avg !== null ? ' · औसत <b class="num">' + st.avg + "</b> सेकंड/सवाल" : "") +
+            "</span></div>";
+        }
+        var quarters = "";
+        for (var k = 0; k < 4; k++) {
+          var from = Math.floor(idx.length * k / 4);
+          var to = Math.floor(idx.length * (k + 1) / 4);
+          var qs = stat(idx.slice(from, to));
+          var w = qs.acc === null ? 0 : qs.acc;
+          quarters += '<div class="half-q"><span class="half-lbl">हिस्सा ' + (k + 1) +
+            '</span><span class="half-track"><span class="half-fill' +
+            (qs.acc !== null && qs.acc < 50 ? " low" : "") +
+            '" style="display:block;width:' + w + '%"></span></span>' +
+            '<span class="half-val num">' +
+            (qs.acc === null ? "—" : qs.ok + "/" + qs.att + " · " + qs.acc + "%") +
+            "</span></div>";
+        }
+        var lines = [];
+        if (first.acc !== null && second.acc !== null && first.att >= 5 && second.att >= 5) {
+          if (first.acc - second.acc >= 15)
+            lines.push("⚠️ दूसरे आधे में सटीकता <b class=\"num\">" + (first.acc - second.acc) +
+              "</b> अंक गिरी — यह थकान या समय की घबराहट का संकेत है। अगले test में बीच में एक छोटा ठहराव लें और आख़िरी हिस्से के लिए समय बचाकर रखें।");
+          else if (second.acc - first.acc >= 15)
+            lines.push("🌅 दूसरा आधा पहले से <b class=\"num\">" + (second.acc - first.acc) +
+              "</b> अंक बेहतर रहा — शायद शुरुआत में घबराहट रही। test से पहले 2–3 आसान सवालों से अभ्यास करके बैठें।");
+          else
+            lines.push("दोनों आधों की सटीकता लगभग एक-सी रही — लय पूरे test में बनी रही, यही अच्छी बात है।");
+        }
+        var skip2 = second.total - second.att, skip1 = first.total - first.att;
+        if (skip2 >= 3 && skip2 >= skip1 * 2 + 2)
+          lines.push("दूसरे आधे में <b class=\"num\">" + skip2 +
+            "</b> सवाल छूटे — समय आख़िर में कम पड़ रहा है; कठिन सवाल पर अटकने के बजाय आगे बढ़कर बाद में लौटें।");
+        if (first.avg !== null && second.avg !== null && first.timed >= 5 && second.timed >= 5 &&
+            second.avg >= first.avg * 1.5 && second.avg - first.avg >= 15)
+          lines.push("दूसरे आधे में हर सवाल पर समय बहुत बढ़ गया (औसत <b class=\"num\">" +
+            first.avg + "</b> → <b class=\"num\">" + second.avg +
+            "</b> सेकंड) — थकान में सवाल धीरे पढ़े जाते हैं, छोटे ठहराव से मदद मिलेगी।");
+        return '<section class="tb-card"><h2>पहला आधा बनाम दूसरा आधा — थकान का विश्लेषण</h2>' +
+          row("पहला आधा", first) + row("दूसरा आधा", second) + quarters +
+          '<p class="yct-note">' + lines.join("<br>") +
+          " सिर्फ़ आपके इस attempt के आँकड़े हैं।</p></section>";
+      }
       function ansChangeHtml(r, t) {
         if (!Array.isArray(r.firstAns) || !Array.isArray(r.changes)) return "";
         var changed = 0, gain = 0, loss = 0, totalChanges = 0;
@@ -7722,6 +7803,7 @@ html{scroll-behavior:auto}
           '</section>' +
 
           confHtml(r, t) +
+          halfHtml(r, t) +
           ansChangeHtml(r, t) +
           slowestHtml(t, r) +
           origSectionTableHtml(t, r) +
