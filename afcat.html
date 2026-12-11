@@ -2866,17 +2866,106 @@ html{scroll-behavior:auto}
       try {
         var _erSaved = localStorage.getItem("erProfile");
         if (_erSaved) { erProfile = JSON.parse(_erSaved); erLoggedIn = !!erProfile; }
+        /* upgrade: profile hai par owner marker nahi — maujooda
+           personal data isi account ka hai */
+        if (erLoggedIn && erProfile && erProfile.email && !localStorage.getItem("erAcctOwner")) {
+          localStorage.setItem("erAcctOwner", String(erProfile.email).trim().toLowerCase());
+        }
       } catch (e) { erProfile = null; }
+
+      /* Logout par site nayi jaisi, login par data wapas (11 Dec 2026):
+         personal data account (email) ke hisaab se stash hota hai.
+         Logout = active data stash + saaf (naya visitor jaisa);
+         wahi account login = stash wapas; dusra account = fresh,
+         pehle ka data leak nahi hota. */
+      var ER_PERSONAL_KEYS = ["test-book-attempts-v1", "test-book-progress-v1",
+        "erBookmarks", "erMistakes", "erGoal", "erFocus", "erDaily",
+        "erNightMode", "erQFont"];
+      function erAcctEmail(p) {
+        return (p && p.email) ? String(p.email).trim().toLowerCase() : "";
+      }
+      function erAcctStashRead() {
+        try {
+          var s = JSON.parse(localStorage.getItem("erAcctDataV1") || "null");
+          return (s && typeof s === "object" && !Array.isArray(s)) ? s : {};
+        } catch (e) { return {}; }
+      }
+      function erAcctStashActive(email) {
+        if (!email) return;
+        var all = erAcctStashRead(), mine = {};
+        ER_PERSONAL_KEYS.forEach(function (k) {
+          try {
+            var v = localStorage.getItem(k);
+            if (v != null) mine[k] = v;
+          } catch (e) {}
+        });
+        all[email] = mine;
+        try { localStorage.setItem("erAcctDataV1", JSON.stringify(all)); } catch (e) {}
+      }
+      function erAcctClearActive() {
+        ER_PERSONAL_KEYS.forEach(function (k) {
+          try { localStorage.removeItem(k); } catch (e) {}
+        });
+        try { sessionStorage.removeItem("tb-last-result"); } catch (e) {}
+        try { sessionStorage.removeItem("tb-goto"); } catch (e) {}
+      }
+      function erAcctRestore(email) {
+        var mine = erAcctStashRead()[email];
+        if (!mine || typeof mine !== "object") return false;
+        ER_PERSONAL_KEYS.forEach(function (k) {
+          try {
+            if (mine[k] != null) localStorage.setItem(k, mine[k]);
+            else localStorage.removeItem(k);
+          } catch (e) {}
+        });
+        return true;
+      }
+      function erAcctRefreshMemory() {
+        attempts = loadAttempts();
+        progressMemory = null;
+        try { nightApply(nightGet()); } catch (e) {}
+      }
       function erSaveProfile(p) {
+        var email = erAcctEmail(p);
+        var owner = "";
+        try { owner = localStorage.getItem("erAcctOwner") || ""; } catch (e) {}
+        if (email && owner && owner !== email) {
+          /* dusra account: pehle wale ka data stash, iska wapas/fresh */
+          erAcctStashActive(owner);
+          erAcctClearActive();
+          erAcctRestore(email);
+        } else if (email && !owner) {
+          /* logout ke baad wapas login: stash hai to wahi wapas;
+             stash nahi hai to maujooda data isi account ka hai
+             (upgrade se pehle ka data khoye nahi) */
+          if (erAcctStashRead()[email]) {
+            erAcctClearActive();
+            erAcctRestore(email);
+          }
+        }
+        if (email) { try { localStorage.setItem("erAcctOwner", email); } catch (e) {} }
         erProfile = p;
         try { localStorage.setItem("erProfile", JSON.stringify(p)); } catch (e) {}
         erLoggedIn = true;
+        erAcctRefreshMemory();
         erUpdateAuthUI();
+        renderHome();
       }
       function erClearProfile() {
+        /* adhura test pehle save, phir data account ke naam stash
+           karke active saaf — site bilkul nayi jaisi */
+        try { saveProgress(); } catch (e) {}
+        var email = erAcctEmail(erProfile);
+        if (email) erAcctStashActive(email);
+        erAcctClearActive();
+        try { localStorage.removeItem("erAcctOwner"); } catch (e) {}
+        try { stopTimer(); } catch (e) {}
+        try { erFocusReset(); } catch (e) {}
+        session = null;
         erProfile = null;
         try { localStorage.removeItem("erProfile"); } catch (e) {}
         erLoggedIn = false;
+        erAcctRefreshMemory();
       }
       function erShowLoginError(msg) {
         var el = document.getElementById("er-login-error");
