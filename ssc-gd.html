@@ -5189,13 +5189,23 @@ html{scroll-behavior:auto}
           if (qEnOnly || qHiMissing) {
             fbLines = 'Correct answer: ' + esc(optTextLabel(q, q.a, "en")) + detailedSolHtml(q, true);
           } else if (lang === "en" && hasEn && enExp) {
-            fbLines = 'Correct answer: ' + esc(optTextLabel(q, q.a, "en")) + '<br>Solution: ' + esc(enExp);
+            var fbEnOnlyParts = solPartsOf(enExp);
+            fbLines = 'Correct answer: ' + esc(optTextLabel(q, q.a, "en")) +
+              '<div class="sol-head">Key Points</div><ol class="sol-steps">' +
+              solStepsOf(fbEnOnlyParts.main).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join("") + '</ol>' +
+              solExtraHtml(fbEnOnlyParts.extra, "en");
           } else if (lang === "en" && hasEn) {
             fbLines = 'Correct answer: ' + esc(optTextLabel(q, q.a, "en")) + detailedSolHtml(q, true);
           } else if (lang === "hi") {
             fbLines = detailedSolHtml(q, false);
           } else {
-            fbLines = detailedSolHtml(q, false) + (enExp && !sameLangText(q.e, enExp) ? '<br><span class="en-chip">EN</span><b>Solution:</b> ' + esc(enExp) : '');
+            fbLines = detailedSolHtml(q, false);
+            if (enExp && !sameLangText(q.e, enExp)) {
+              var fbEnParts = solPartsOf(enExp);
+              var fbEnSteps = solStepsOf(fbEnParts.main).filter(function (x) { return x.trim(); });
+              if (fbEnSteps.length) fbLines += '<div class="sol-head"><span class="en-chip">EN</span>Key Points</div><ol class="sol-steps">' +
+                fbEnSteps.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join("") + '</ol>' + solExtraHtml(fbEnParts.extra, "en");
+            }
           }
           fbHtml = '<div class="feedback show ' + (right ? "ok" : "bad") + '"><b>' +
             (right ? "सही जवाब! +" + (Math.round(t.marksEach * 100) / 100) + " अंक" : (s.answers[i] === -1 ? "आपने यह सवाल छोड़ा।" : "गलत जवाब।")) +
@@ -7238,7 +7248,7 @@ html{scroll-behavior:auto}
         if (!q.del) {
           if (lang === "en" && hasEn) correctLine = "The correct answer is (" + letters[q.a] + ") " + esc(optTextLabel(q, q.a, "en"));
           else if (lang === "hi" || !hasEn) correctLine = "सही उत्तर है — विकल्प (" + letters[q.a] + "): " + esc(optTextLabel(q, q.a, "hi"));
-          else correctLine = "The correct answer is (" + letters[q.a] + ") " + esc(optTextLabel(q, q.a, "hi")) + (enOpts && !sameLangText(q.o[q.a], enList[q.a]) ? " · " + esc(enList[q.a]) : "");
+          else correctLine = "सही उत्तर है — विकल्प (" + letters[q.a] + "): " + esc(optTextLabel(q, q.a, "hi")) + (enOpts && !sameLangText(q.o[q.a], enList[q.a]) ? " · The correct answer is (" + letters[q.a] + ") " + esc(enList[q.a]) : "");
         }
         var keyPoints = steps.map(function (st) { return '<li>' + esc(st) + '</li>'; }).join("");
         if (steps.length === 1 && !q.del) {
