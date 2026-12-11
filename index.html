@@ -1890,6 +1890,145 @@ html{scroll-behavior:auto}
 .btn:hover,.series-card:hover,.cat-card:hover,.er-cat-card:hover,.pyq-card:hover,.tb-card:hover,.attempted-card:hover,.mode-card:hover,.pal-btn:hover,.pal-tile:hover,.side-item:hover{transform:none}
 }
 @media print{.topbar{backdrop-filter:none;-webkit-backdrop-filter:none}}
+
+/* ---------- homepage half (11 Dec 2026): Amarjeet "haaf kar do
+   home page" — banner waise ka waisa, baaki homepage aadha.
+   Lambe list "sabhi dekho" expander ke peeche, sirf .tb-home. ---------- */
+.tb-home .hh-more{display:flex;align-items:center;justify-content:center;gap:6px;margin:10px auto 0;min-height:44px;padding:10px 26px;border-radius:999px;border:1.5px solid var(--primary);background:var(--surface);color:var(--primary);font:inherit;font-weight:700;font-size:15px;cursor:pointer}
+.tb-home .hh-more:hover{background:var(--primary-soft)}
+.tb-home .hh-more .hh-chev{transition:transform .2s}
+.tb-home .hh-more[aria-expanded="true"] .hh-chev{transform:rotate(180deg)}
+/* caps (desktop): cat 4, section 3, series 4/category, why 3, faq 2, year 8 */
+.tb-home .er-cat-grid.hh-cap:not(.hh-open)>.er-cat-card:nth-child(n+5){display:none}
+.tb-home .er-sec-grid.hh-cap:not(.hh-open)>.er-sec-card:nth-child(n+4){display:none}
+.tb-home .series-grid.hh-cap:not(.hh-open)>.series-card:nth-child(n+5){display:none}
+.tb-home .er-why-grid.hh-cap:not(.hh-open)>.er-why:nth-child(n+4){display:none}
+.tb-home .er-faq.hh-cap:not(.hh-open)>details:nth-child(n+3){display:none}
+.tb-home .hh-year-chips.hh-cap:not(.hh-open)>.er-year-chip:nth-child(n+9){display:none}
+@media(min-width:641px){.tb-home .hh-more-monly{display:none}}
+/* slimmer blocks */
+.tb-home .er-trust{margin-top:10px;padding:9px 8px}
+.tb-home .tb-card{padding:13px 16px;margin-top:10px}
+.tb-home .tb-card h2{font-size:19px;margin:0 0 3px}
+.tb-home .tb-card p{margin:3px 0;font-size:14px}
+.tb-home .er-sec-head{margin:16px 0 0}
+.tb-home .er-sec-head h2{font-size:19px}
+.tb-home .er-sec-head p{font-size:13.5px;margin:2px 0 0}
+.tb-home .section-head{margin:16px 0 0}
+.tb-home .er-cat-grid{gap:9px;margin-top:9px}
+.tb-home .er-cat-card{padding:12px;gap:4px}
+.tb-home .er-cat-ic{width:32px;height:32px}
+.tb-home .er-cat-ic svg{width:17px;height:17px}
+.tb-home .er-cat-card h3{font-size:15px;margin:0}
+.tb-home .er-cat-card .er-cat-exams{font-size:12.5px;line-height:1.35}
+.tb-home .er-cat-card .er-cat-counts{padding-top:6px;font-size:13px}
+.tb-home .er-sec-grid{gap:9px;margin-top:9px}
+.tb-home .er-sec-card{padding:11px 13px}
+.tb-home .er-sec-card h3{font-size:15px;margin:0 0 2px}
+.tb-home .er-sec-card p{display:none}
+.tb-home .er-sec-chips{gap:6px;margin-top:7px}
+.tb-home .er-sec-chip{padding:6px 11px;min-height:40px;font-size:13px}
+.tb-home .er-year-chip{padding:6px 11px;min-height:40px;font-size:13px}
+.tb-home .pyq-note{margin-top:8px;font-size:12.5px}
+.tb-home .how{gap:9px;margin-top:9px}
+.tb-home .how>div{padding:12px}
+.tb-home .how .step-num{width:30px;height:30px;font-size:14px;margin-bottom:6px}
+.tb-home .how p{font-size:13px;margin:2px 0 0}
+.tb-home .er-pyq-strip{margin-top:9px;padding:11px 13px}
+@media(min-width:900px){
+.tb-home #popular-tests{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.tb-home #popular-tests .er-pyq-strip{margin-top:0}
+}
+.tb-home .cat-block{margin-top:16px}
+.tb-home .cat-band{padding:8px 2px}
+.tb-home .cat-band-ic{width:32px;height:32px}
+.tb-home .cat-band-text h2{font-size:17px}
+.tb-home .cat-band-text p{font-size:12.5px;margin:0}
+.tb-home .series-grid{gap:10px;margin-top:8px}
+.tb-home .series-band{padding:7px 12px}
+.tb-home .series-badge{width:34px;height:34px}
+.tb-home .series-badge svg{width:18px;height:18px}
+.tb-home .series-body{gap:3px;padding:9px 12px 0}
+.tb-home .series-card h3{font-size:15px;min-height:0;margin:0}
+.tb-home .series-counts{font-size:13px}
+.tb-home .series-counts b{font-size:14.5px}
+.tb-home .series-lang{font-size:12.5px}
+.tb-home .series-bullets{display:none}
+.tb-home .series-cta{margin:8px 12px 11px;height:40px;font-size:14px}
+.tb-home .er-free-banner{margin-top:10px;padding:14px 16px;gap:10px 20px}
+.tb-home .er-free-banner .er-zero{font-size:30px}
+.tb-home .er-why-grid{gap:9px;margin-top:10px}
+.tb-home .er-why{padding:12px}
+.tb-home .er-why .er-cat-ic{margin-bottom:5px;width:32px;height:32px}
+.tb-home .er-why b{font-size:14.5px}
+.tb-home .er-why p{font-size:13px}
+.tb-home .er-faq{margin-top:8px;gap:7px}
+.tb-home .er-faq details{padding:0 14px}
+.tb-home .er-faq summary{padding:9px 0;font-size:14.5px;min-height:44px}
+.tb-home .er-final-cta{margin-top:18px;padding:20px}
+.tb-home .er-final-cta h2{font-size:22px;margin:0 0 4px}
+.tb-home .er-final-cta p{margin:0 0 12px;font-size:14.5px}
+.tb-home .site-foot{margin-top:18px;padding-top:12px;font-size:13px}
+.tb-home .site-foot .foot-line{margin-bottom:6px}
+.tb-home .hh-year-chips.hh-cap:not(.hh-open)>.er-year-chip:nth-child(n+7){display:none}
+@media(min-width:641px){.tb-home .hh-year-chips.hh-cap:not(.hh-open)>.er-year-chip:nth-child(n+7){display:none}}
+/* aur slim: dohraai jaankari chhupa kar (series page / section strip
+   par wahi jaankari hai), card chhote */
+.tb-home .series-card .test-sections{display:none}
+.tb-home .series-band{padding:5px 12px}
+.tb-home .series-badge{width:28px;height:28px}
+.tb-home .series-badge svg{width:15px;height:15px}
+.tb-home .series-body{gap:2px;padding:8px 12px 0}
+.tb-home .series-lang{font-size:12px}
+.tb-home .how p{display:none}
+.tb-home .how>div{padding:11px 12px}
+.tb-home .er-why p{font-size:12.5px;line-height:1.4}
+.tb-home .er-sec-card{padding:10px 12px}
+.tb-home .er-sec-chip{padding:5px 9px;font-size:12.5px}
+.tb-home .er-cat-card{padding:11px}
+.tb-home .er-pyq-strip{padding:10px 12px;font-size:14px}
+.tb-home .er-faq summary{padding:8px 0}
+.tb-home .er-final-cta{padding:18px}
+.tb-home .site-foot{font-size:12.5px;line-height:1.45}
+main.wrap:has(.tb-home){padding-top:14px;padding-bottom:26px}
+.tb-home .hh-more{min-height:40px;margin-top:8px;padding:8px 24px}
+.tb-home .er-sec-head{margin-top:14px}
+.tb-home .er-sec-head p{display:none}
+.tb-home .cat-band-text p{display:none}
+.tb-home .series-lang{display:none}
+.tb-home .er-cat-card{min-width:0}
+.tb-home .er-cat-card .er-cat-exams{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.tb-home .er-sec-chip{padding:4px 8px;font-size:12px}
+.tb-home .er-year-chip{padding:4px 9px;font-size:12.5px}
+.tb-home .tb-card p{font-size:13.5px}
+.tb-home .er-why p{font-size:12px}
+.tb-home .er-free-banner li{font-size:13.5px;line-height:1.3}
+.tb-home .er-faq summary{min-height:40px;padding:7px 0}
+.tb-home .er-final-cta{padding:16px}
+.tb-home .er-final-cta h2{font-size:20px}
+main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
+.tb-home .cat-block{margin-top:12px}
+.tb-home .series-counts .sep,.tb-home .series-counts .free-part{display:none}
+.tb-home .how>div{display:flex;align-items:center;gap:9px;padding:10px 12px}
+.tb-home .how .step-num{margin:0;flex:none}
+.tb-home .how b{font-size:14.5px}
+.tb-home .er-why p{display:none}
+.tb-home .er-why{padding:11px 12px}
+.tb-home .er-pyq-strip{font-size:13.5px;padding:9px 12px}
+.tb-home .er-sec-head{margin-top:12px}
+.tb-home .hh-more{margin-top:6px}
+@media(max-width:640px){
+/* caps (mobile): cat 4, section 2, series 1/category, why 2, faq 2, year 6 */
+.tb-home .er-sec-grid.hh-cap:not(.hh-open)>.er-sec-card:nth-child(n+3){display:none}
+.tb-home .series-grid.hh-cap:not(.hh-open)>.series-card:nth-child(n+2){display:none}
+.tb-home .er-why-grid.hh-cap:not(.hh-open)>.er-why:nth-child(n+3){display:none}
+.tb-home .hh-year-chips.hh-cap:not(.hh-open)>.er-year-chip:nth-child(n+7){display:none}
+.tb-home .er-trust{padding:8px 4px}
+.tb-home .tb-card{padding:12px}
+.tb-home .how>div{padding:11px 12px}
+.tb-home .er-free-banner{padding:13px}
+.tb-home .er-final-cta{padding:18px 16px}
+}
 </style>
     <script src="https://accounts.google.com/gsi/client" async defer></script>
   </head>
@@ -7411,5 +7550,64 @@ html{scroll-behavior:auto}
         if (_goto) { goHomeThen(_goto); } else { renderHome(); }
       })();
     </script>
-  </body>
+  
+<script>
+/* homepage half expander (11 Dec 2026): lambe homepage list ko
+   "sabhi dekho / kam dekho" button ke peeche rakho. Render ke baad
+   chalta hai; home dobara render ho to phir lag jata hai. */
+(function () {
+  function addMore(grid, total, mobileOnly) {
+    if (!grid || grid.classList.contains("hh-cap")) return;
+    grid.classList.add("hh-cap");
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "hh-more" + (mobileOnly ? " hh-more-monly" : "");
+    btn.setAttribute("aria-expanded", "false");
+    function label() {
+      var open = grid.classList.contains("hh-open");
+      btn.setAttribute("aria-expanded", open ? "true" : "false");
+      btn.innerHTML = (open ? "कम देखो" : "सभी देखो (" + total + ")") +
+        ' <span class="hh-chev" aria-hidden="true">▾</span>';
+    }
+    btn.addEventListener("click", function () {
+      grid.classList.toggle("hh-open");
+      label();
+    });
+    label();
+    grid.parentNode.insertBefore(btn, grid.nextSibling);
+  }
+  function enhance() {
+    var home = document.querySelector(".tb-home");
+    if (!home || home.getAttribute("data-hh-done")) return;
+    home.setAttribute("data-hh-done", "1");
+    var cat = home.querySelector(".er-cat-grid");
+    if (cat && cat.children.length > 4) addMore(cat, cat.children.length, false);
+    var sec = home.querySelector(".er-sec-grid");
+    if (sec && sec.children.length > 3) addMore(sec, sec.children.length, false);
+    home.querySelectorAll(".er-year-chip").forEach(function (chip) {
+      var wrap = chip.parentNode;
+      if (wrap && !wrap.classList.contains("hh-year-chips")) {
+        wrap.classList.add("hh-year-chips");
+        if (wrap.children.length > 8) addMore(wrap, wrap.children.length, false);
+      }
+    });
+    home.querySelectorAll(".cat-block .series-grid").forEach(function (grid) {
+      var n = grid.children.length;
+      if (n > 4) addMore(grid, n, false);
+      else if (n > 1) addMore(grid, n, true);
+    });
+    var why = home.querySelector(".er-why-grid");
+    if (why && why.children.length > 3) addMore(why, why.children.length, false);
+    var faq = home.querySelector(".er-faq");
+    if (faq && faq.children.length > 2) addMore(faq, faq.children.length, false);
+  }
+  var app = document.getElementById("app");
+  if (app && window.MutationObserver) {
+    new MutationObserver(function () { enhance(); })
+      .observe(app, { childList: true });
+  }
+  enhance();
+})();
+</script>
+</body>
 </html>
