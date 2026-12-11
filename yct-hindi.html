@@ -1371,6 +1371,8 @@
       .bank-year-chip.is-active .num{color:#fff}
       .tb-table tr.worst-row td{background:#fdecec}
       .worst-line{margin:10px 0 0;color:#b42318;font-weight:700;font-size:14px}
+      .neg-line{margin:12px 0 0;color:#475569;font-size:14px}
+      .neg-line b{color:#0f172a}
       .worst-line b{color:#b42318}
       .er-sec-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:16px}
       @media(max-width:900px){.er-sec-grid{grid-template-columns:repeat(2,1fr)}}
@@ -5162,6 +5164,20 @@ html{scroll-behavior:smooth}
         return { effQ: effQ, attempted: attempted, pct: pct };
       }
 
+      /* नेगेटिव मार्किंग से कटे अंक — finishTest वाली scoring जैसी ही
+         गिनती (सिर्फ़ exam mode; del/unv सवाल बाहर; q.neg हो तो वही,
+         वरना t.negEach)। Practice mode में 0 — वहाँ नेगेटिव लगती ही नहीं। */
+      function negLostOf(r, t) {
+        if (!r || !t || r.mode !== "exam" || !r.wrong || !t.questions) return 0;
+        var lost = 0;
+        t.questions.forEach(function (q, i) {
+          if (!q || q.del) return;
+          var a = (r.answers && typeof r.answers[i] === "number") ? r.answers[i] : -1;
+          if (a !== -1 && a !== q.a) lost += (q.neg != null ? q.neg : (t.negEach || 0));
+        });
+        return Math.round(lost * 100) / 100;
+      }
+
       /* Galat-sawal retry: result/analysis se sirf galat jawab wale
          sawal dobara — practice-mode drill; nayi history entry nahi
          banti, asli attempt ka record saaf rehta hai. */
@@ -5726,6 +5742,8 @@ html{scroll-behavior:smooth}
         setTabs("results");
         var m = resultMeta(r, t);
         var speed = r.timeUsed > 0 ? (m.attempted / (r.timeUsed / 60)) : 0;
+        var _negLost = negLostOf(r, t);
+        var _gross = Math.round(r.correct * (r.marksEach != null ? r.marksEach : t.marksEach) * 100) / 100;
         var speedTxt = r.timeUsed > 0 ? (Math.round(speed * 100) / 100) : "—";
         function barRow(label, count, color) {
           var w = m.effQ > 0 ? Math.round(count / m.effQ * 100) : 0;
@@ -5811,6 +5829,7 @@ html{scroll-behavior:smooth}
               barRow("Incorrect", r.wrong, "#e23b3b") +
               barRow("Skipped", r.skipped, "#94a3b8") +
             '</div>' +
+            (_negLost > 0 ? '<p class="neg-line">सही जवाब से <b class="num">+' + _gross + '</b> अंक मिले, नेगेटिव मार्किंग से <b class="num">−' + _negLost + '</b> अंक कटे (<span class="num">' + r.wrong + '</span> गलत जवाब)</p>' : '') +
           '</section>' +
 
           prevAttemptHtml(r) +
@@ -5877,6 +5896,7 @@ html{scroll-behavior:smooth}
         setTabs("results");
         var m = resultMeta(r, t);
         var grade = m.pct >= 80 ? "Excellent" : m.pct >= 60 ? "Good" : m.pct >= 40 ? "Average" : "Needs Improvement";
+        var _negLost = negLostOf(r, t);
         var dateStr = attemptDateStr(r.attemptedAt);
         var dateShort = r.attemptedAt ? new Date(r.attemptedAt).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) : "—";
         function seg(count, color) {
@@ -5996,6 +6016,7 @@ html{scroll-behavior:smooth}
                 statRow(TB_ICONS.list, "#eef2ff", "#42526a", "Attempted", m.attempted + " / " + m.effQ, "") +
                 statRow(TB_ICONS.tick, "#e2f4e9", "#12a150", "Correct", r.correct, "c-green") +
                 statRow(TB_ICONS.cross, "#fbe7e7", "#e23b3b", "Incorrect", r.wrong, "c-red") +
+                (_negLost > 0 ? statRow(TB_ICONS.cross, "#fbe7e7", "#e23b3b", "नेगेटिव से कटे अंक", "−" + _negLost, "c-red") : '') +
               '</div>' +
             '</div>' +
           '</section>' +
