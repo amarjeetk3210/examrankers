@@ -19424,5 +19424,196 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
     })();
     </script>
 
+
+    <!-- er-lowdata: कम डेटा मोड (12 Dec 2026) -->
+    <style id="er-lowdata-style">
+      .er-ld-imgbtn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;max-width:420px;min-height:72px;margin:8px 0;padding:14px;border:1.5px dashed #0c7a43;border-radius:12px;background:transparent;color:#0c7a43;font:700 15px/1.3 system-ui,sans-serif;cursor:pointer}
+      .er-ld-net{color:#b3261e;font-weight:700;margin:4px 0 8px}
+    </style>
+    <script id="er-lowdata">
+    (function () {
+      var ER_LOWDATA = 1;
+      window.ER_LOWDATA = ER_LOWDATA;
+      var KEY = "erLowData";
+
+      function conn() {
+        try { return navigator.connection || null; } catch (e) { return null; }
+      }
+      function isSlow() {
+        var c = conn();
+        if (!c) return false;
+        if (c.saveData) return true;
+        if (c.effectiveType === "slow-2g" || c.effectiveType === "2g")
+          return true;
+        if (c.downlink && c.downlink < 0.5) return true;
+        return false;
+      }
+      function stored() {
+        try { return localStorage.getItem(KEY); } catch (e) { return null; }
+      }
+      function isOn() {
+        var s = stored();
+        if (s === "on") return true;
+        if (s === "off") return false;
+        return isSlow();
+      }
+      window.erLowDataOn = isOn;
+      function netText() {
+        var c = conn();
+        if (!c || !c.effectiveType)
+          return "इंटरनेट की गति इस ब्राउज़र में पता नहीं चलती।";
+        var t = "इंटरनेट: " + c.effectiveType.toUpperCase();
+        if (c.downlink) t += " · लगभग " + c.downlink + " Mbps";
+        if (c.saveData) t += " · Data Saver चालू";
+        t += isSlow() ? " · धीमा लग रहा है।" : " · ठीक लग रहा है।";
+        return t;
+      }
+
+      /* profile menu mein toggle + gati */
+      function paintMenu() {
+        var menu = document.getElementById("profile-menu");
+        if (!menu) return;
+        var btn = document.getElementById("er-ld-toggle");
+        if (!btn) {
+          btn = document.createElement("button");
+          btn.className = "menu-item";
+          btn.id = "er-ld-toggle";
+          btn.type = "button";
+          var note = document.createElement("p");
+          note.className = "menu-note";
+          note.id = "er-ld-note";
+          note.setAttribute("aria-live", "polite");
+          var anchor = document.getElementById("profile-backup-load");
+          if (anchor && anchor.parentNode === menu) {
+            menu.insertBefore(btn, anchor.nextSibling);
+            menu.insertBefore(note, btn.nextSibling);
+          } else {
+            menu.appendChild(btn);
+            menu.appendChild(note);
+          }
+        }
+        var on = isOn();
+        var bt = "🐢 कम डेटा मोड: " + (on ? "चालू ✓" : "बंद");
+        if (btn.textContent !== bt) btn.textContent = bt;
+        btn.setAttribute("aria-pressed", on ? "true" : "false");
+        var n = document.getElementById("er-ld-note");
+        if (n) {
+          var nt = netText() + (on
+            ? " तस्वीरें दबाने पर ही खुलेंगी, डेटा बचेगा।"
+            : " चालू करने पर तस्वीरें दबाने पर ही खुलेंगी, डेटा बचेगा।");
+          if (n.textContent !== nt) n.textContent = nt;
+        }
+      }
+
+      /* tasveerein dabane par hi load hon */
+      function deferImg(img) {
+        if (!img || img.__erLdDone) return;
+        var src = img.getAttribute("src");
+        if (!src || src.indexOf("data:") === 0) return;
+        img.__erLdDone = 1;
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "er-ld-imgbtn";
+        b.setAttribute("data-er-ld-src", src);
+        b.setAttribute("data-er-ld-cls", img.className || "q-fig");
+        b.setAttribute("data-er-ld-alt", img.getAttribute("alt") || "आकृति");
+        b.textContent = "🖼 तस्वीर देखें (दबाने पर खुलेगी)";
+        img.parentNode.replaceChild(b, img);
+      }
+      function restoreBtn(b, keep) {
+        var img = document.createElement("img");
+        img.className = b.getAttribute("data-er-ld-cls") || "q-fig";
+        img.setAttribute("loading", "lazy");
+        img.setAttribute("decoding", "async");
+        img.setAttribute("alt", b.getAttribute("data-er-ld-alt") || "आकृति");
+        img.setAttribute("src", b.getAttribute("data-er-ld-src") || "");
+        if (keep) img.__erLdDone = 1;
+        b.parentNode.replaceChild(img, b);
+      }
+      function paintImages() {
+        if (isOn()) {
+          document.querySelectorAll("img.q-fig, img.opt-img")
+            .forEach(deferImg);
+        } else {
+          document.querySelectorAll("[data-er-ld-src]")
+            .forEach(restoreBtn);
+        }
+      }
+
+      /* offline panel par dheeme internet ki jaankari */
+      function paintPanels() {
+        document.querySelectorAll(".er-off-panel, .er-offs-panel")
+          .forEach(function (panel) {
+            var old = panel.querySelector("[data-er-ld-net]");
+            if (!isSlow()) { if (old) old.remove(); return; }
+            if (old) {
+              var ot = "⚠ " + netText() + " सहेजने में समय लग सकता है।";
+              if (old.textContent !== ot) old.textContent = ot;
+              return;
+            }
+            var d = document.createElement("div");
+            d.className = "er-ld-net";
+            d.setAttribute("data-er-ld-net", "");
+            d.textContent = "⚠ " + netText() +
+              " सहेजने में समय लग सकता है।";
+            panel.appendChild(d);
+          });
+      }
+
+      function paintAll() {
+        try { paintMenu(); } catch (e) {}
+        try { paintImages(); } catch (e) {}
+        try { paintPanels(); } catch (e) {}
+      }
+
+      document.addEventListener("click", function (ev) {
+        var t = ev.target;
+        if (!t || !t.closest) return;
+        if (t.closest("#er-ld-toggle")) {
+          try {
+            localStorage.setItem(KEY, isOn() ? "off" : "on");
+          } catch (e) {}
+          document.querySelectorAll("img.q-fig, img.opt-img")
+            .forEach(function (im) { im.__erLdDone = 0; });
+          paintAll();
+          return;
+        }
+        var ph = t.closest("[data-er-ld-src]");
+        if (ph) { restoreBtn(ph, true); return; }
+      });
+
+      /* dheeme internet par offline sahjne se pehle pushti (capture) */
+      document.addEventListener("click", function (ev) {
+        var t = ev.target;
+        if (!t || !t.closest) return;
+        var save = t.closest(
+          "[data-er-off-save],[data-er-offs-save],[data-er-off-dl]");
+        if (!save || !isSlow()) return;
+        var now = Date.now();
+        if (save.__erLdOk && now - save.__erLdOk < 120000) return;
+        var ok = window.confirm(netText() +
+          "\nऑफ़लाइन सहेजने में काफ़ी समय और डेटा लग सकता है।" +
+          "\nफिर भी सहेजें?");
+        if (!ok) {
+          ev.preventDefault();
+          ev.stopPropagation();
+          return;
+        }
+        save.__erLdOk = now;
+      }, true);
+
+      var c = conn();
+      if (c && c.addEventListener)
+        c.addEventListener("change", paintAll);
+
+      var app = document.getElementById("app");
+      if (app && window.MutationObserver) {
+        new MutationObserver(function () { paintAll(); })
+          .observe(app, { childList: true, subtree: true });
+      }
+      paintAll();
+    })();
+    </script>
+
 </body>
 </html>
