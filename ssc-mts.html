@@ -1067,6 +1067,17 @@
       .opt-row.elim { opacity: .45; }
       .opt-row.elim .opt-text { text-decoration: line-through; }
       .elim-hint { margin: 8px 2px 0; font-size: 12.5px; color: #94a3b8; }
+      /* rough work (11 Dec 2026): har sawal ke liye alag note —
+         CBT scratchpad jaisa, resume par bhi save rehta hai */
+      .rough-box { margin-top: 14px; border: 1.5px dashed #c7d2e0; border-radius: 12px; background: #fffdf5; padding: 10px 12px; }
+      .rough-box label { display: block; font-size: 13px; font-weight: 700; color: #475569; margin-bottom: 6px; }
+      .rough-box textarea { width: 100%; box-sizing: border-box; min-height: 88px; resize: vertical; border: 1px solid #e2e8f0; border-radius: 8px; padding: 8px 10px; font: inherit; font-size: 15px; line-height: 1.6; background: repeating-linear-gradient(#fff, #fff 27px, #eef2f7 28px); color: #1e293b; }
+      .rough-box textarea:focus { outline: 2px solid #38bdf8; outline-offset: 1px; }
+      .rough-clear { margin-top: 6px; min-height: 36px; padding: 6px 12px; border-radius: 8px; border: 1px solid #cbd5e1; background: #fff; color: #475569; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+      .player-page[data-night="1"] .rough-box { background: #1c2433; border-color: #475569; }
+      .player-page[data-night="1"] .rough-box label { color: #cbd5e1; }
+      .player-page[data-night="1"] .rough-box textarea { background: #141b28; color: #e2e8f0; border-color: #334155; }
+      .player-page[data-night="1"] .rough-clear { background: #1e293b; color: #cbd5e1; border-color: #475569; }
       .player-page[data-night="1"] .elim-btn { background: #1f2937; border-color: #3a4556; color: #9aa7b8; }
       .player-page[data-night="1"] .elim-btn.is-on { background: #3b1d1d; border-color: #7f1d1d; color: #fca5a5; }
       body.yct .elim-btn { border: 1.5px solid #E6E2D8; border-radius: 14px; }
@@ -2205,7 +2216,7 @@ html{scroll-behavior:auto}
           visited: (s.visited || []).slice(), qTimes: (s.qTimes || []).slice(),
           current: s.current, lang: s.lang || "both",
           rating: s.rating || 0, view: s.view || "q", filter: s.filter || "all",
-          reports: s.reports || {}, elim: s.elim || {},
+          reports: s.reports || {}, elim: s.elim || {}, rough: s.rough || {},
           firstAns: (s.firstAns || []).slice(), changes: (s.changes || []).slice(),
           timeLeft: Math.max(0, s.timeLeft), elapsed: s.elapsed || 0,
           total: t.questions.length, updatedAt: Date.now()
@@ -2268,6 +2279,16 @@ html{scroll-behavior:auto}
                   return typeof oi === "number" && oi >= 0 && oi < _m;
                 });
                 if (list.length) out[qi] = list;
+              });
+            }
+            return out;
+          })(),
+          rough: (function () {
+            var out = {};
+            if (raw.rough && typeof raw.rough === "object" && !Array.isArray(raw.rough)) {
+              Object.keys(raw.rough).forEach(function (k) {
+                var qi = parseInt(k, 10);
+                if (qi >= 0 && qi < n && typeof raw.rough[k] === "string" && raw.rough[k]) out[qi] = raw.rough[k].slice(0, 4000);
               });
             }
             return out;
@@ -4278,6 +4299,7 @@ html{scroll-behavior:auto}
           rating: resume && resume.rating ? resume.rating : 0,
           reports: resume && resume.reports ? Object.assign({}, resume.reports) : {},
           elim: resume && resume.elim ? JSON.parse(JSON.stringify(resume.elim)) : {},
+          rough: resume && resume.rough ? Object.assign({}, resume.rough) : {}, roughOpen: false,
           firstAns: resume && resume.firstAns ? resume.firstAns.slice() : t.questions.map(function () { return -1; }),
           changes: resume && resume.changes ? resume.changes.slice() : t.questions.map(function () { return 0; })
         };
@@ -5273,6 +5295,7 @@ html{scroll-behavior:auto}
                 '<button class="tool-btn" id="btn-pause" type="button">' + TB_ICONS.pause + 'Pause</button>' +
                 '<button class="tool-btn' + (s.marked[i] ? ' is-on' : '') + '" id="btn-mark" type="button">' + TB_ICONS.flag + (s.marked[i] ? 'Marked for Review' : 'Mark for Review') + '</button>' +
                 '<button class="tool-btn' + (_bkOn ? ' is-on' : '') + '" id="btn-bookmark" type="button">' + TB_ICONS.bookmark + (_bkOn ? 'बुकमार्क ✓' : 'बुकमार्क') + '</button>' +
+                '<button class="tool-btn' + ((s.rough && s.rough[i]) ? ' is-on' : '') + '" id="btn-rough" type="button" aria-expanded="' + (!!s.roughOpen) + '" title="इस सवाल के लिए रफ काम / हिसाब लिखें">✏️ रफ काम' + ((s.rough && s.rough[i]) ? ' ✓' : '') + '</button>' +
                 '<button class="tool-btn" id="btn-mark-next" type="button">Mark for Review &amp; Next</button>' +
                 '<button class="tool-text-btn" id="btn-clear" type="button">' + TB_ICONS.cross + 'Clear Response</button>' +
                 '<button class="tool-btn font-btn" id="btn-font-dec" type="button" title="अक्षर छोटा करें" aria-label="अक्षर छोटा करें">A-</button>' +
@@ -5283,7 +5306,10 @@ html{scroll-behavior:auto}
             '</div>' +
             (s.warnShown && !s.warnDismissed ? '<div class="time-warn-banner" id="time-warn-banner" role="alert">⏰ सिर्फ 5 मिनट बचे हैं — बचे हुए सवाल जल्दी पूरे करें।<button type="button" id="time-warn-close" aria-label="बंद करें">✕</button></div>' : '') +
             (q.del ? '<p class="lang-note">' + delBadge(q) + (q.unv ? '। इस सवाल का उत्तर किसी भी स्रोत से सत्यापित नहीं हो सका, इसलिए यह स्कोरिंग से बाहर है — जवाब दें या छोड़ें, अंक नहीं मिलेगा।' : '। यह सवाल ' + (q.delBy || "BPSC") + ' की official key में निरस्त घोषित है, इसलिए यह स्कोरिंग से बाहर है — जवाब दें या छोड़ें, अंक नहीं मिलेगा।') + '</p>' : '') +
-            bodyHtml + fbHtml;
+            bodyHtml + fbHtml +
+            (s.roughOpen ? '<div class="rough-box" id="rough-box"><label for="rough-text">✏️ रफ काम — सवाल ' + (i + 1) + ' के लिए (हिसाब / नोट यहीं लिखें, अपने आप save होता है)</label>' +
+              '<textarea id="rough-text" maxlength="4000" placeholder="यहाँ रफ काम लिखें… जैसे: 25 × 4 = 100"></textarea>' +
+              '<button class="rough-clear" id="rough-clear" type="button">रफ काम साफ़ करें</button></div>' : '');
         }
 
         app.innerHTML =
@@ -5487,6 +5513,31 @@ html{scroll-behavior:auto}
           bmToggle(k.pid, k.qi);
           renderQuestion(true);
         });
+        var roughBtn = document.getElementById("btn-rough");
+        if (roughBtn) roughBtn.addEventListener("click", function () {
+          s.roughOpen = !s.roughOpen;
+          renderQuestion(true);
+          var rt = document.getElementById("rough-text");
+          if (rt) rt.focus();
+        });
+        var roughText = document.getElementById("rough-text");
+        if (roughText) {
+          roughText.value = (s.rough && s.rough[s.current]) || "";
+          roughText.addEventListener("input", function () {
+            s.rough = s.rough || {};
+            if (roughText.value) s.rough[s.current] = roughText.value.slice(0, 4000);
+            else delete s.rough[s.current];
+            saveProgress();
+          });
+        }
+        var roughClear = document.getElementById("rough-clear");
+        if (roughClear) roughClear.addEventListener("click", function () {
+          if (s.rough) delete s.rough[s.current];
+          saveProgress();
+          renderQuestion(true);
+          var rt2 = document.getElementById("rough-text");
+          if (rt2) rt2.focus();
+        });
         var warnCloseBtn = document.getElementById("time-warn-close");
         if (warnCloseBtn) warnCloseBtn.addEventListener("click", function () { s.warnDismissed = true; var b = document.getElementById("time-warn-banner"); if (b) b.remove(); });
         var markNextBtn = document.getElementById("btn-mark-next");
@@ -5499,6 +5550,7 @@ html{scroll-behavior:auto}
         if (clearBtn) clearBtn.addEventListener("click", function () {
           s.answers[s.current] = -1;
           if (s.elim) delete s.elim[s.current];
+          if (s.rough) delete s.rough[s.current];
           if (s.mode === "practice") s.checked[s.current] = false;
           renderQuestion(true);
         });
