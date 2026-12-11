@@ -6067,6 +6067,60 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
           '<p class="yct-note">' + note +
           " ये आंकड़े आपके ही इस attempt से बने हैं।</p></section>";
       }
+      /* figq (11 Dec 2026): aakriti wale sawalon par
+         sateekta banam baaki — apne attempt se. */
+      var ER_FIGQ = 1;
+      function figQHtml(r, t) {
+        if (!r || !t || !Array.isArray(t.questions) || !Array.isArray(r.answers)) return "";
+        function clean(s) {
+          return String(s == null ? "" : s).replace(/<[^>]*>/g, " ")
+            .replace(/\s+/g, " ").trim().toLowerCase();
+        }
+        var FIG = /(आकृति|चित्र में|चित्र को|आरेख|\bfigure\b|\bdiagram\b|in the fig)/;
+        function hasImg(v) {
+          return Array.isArray(v) ? v.length > 0 : !!v;
+        }
+        function isFig(q) {
+          if (hasImg(q.img) || hasImg(q.imgE) || hasImg(q.oi) || hasImg(q.oiE)) return true;
+          return FIG.test(clean(q.q) + " " + clean(q.qEn || ""));
+        }
+        var pTotal = 0, pAtt = 0, pRight = 0;
+        var restAtt = 0, restRight = 0, attempted = 0;
+        t.questions.forEach(function (q, i) {
+          if (!q || q.del) return;
+          var a = r.answers[i];
+          var att = typeof a === "number" && a >= 0;
+          if (att) attempted++;
+          if (isFig(q)) {
+            pTotal++;
+            if (att) { pAtt++; if (a === q.a) pRight++; }
+          } else if (att) {
+            restAtt++; if (a === q.a) restRight++;
+          }
+        });
+        if (pTotal < 4 || attempted < 10 || !pAtt) return "";
+        var pAcc = Math.round(pRight / pAtt * 100);
+        var restAcc = restAtt ? Math.round(restRight / restAtt * 100) : 0;
+        var pSkip = pTotal - pAtt;
+        var note;
+        if (restAtt && pAcc <= restAcc - 15) {
+          note = "ऐसे सवालों पर सटीकता बाक़ी सवालों से साफ़ कम है — विकल्प देखने से पहले आकृति के चिह्न, माप और दिशा ध्यान से देखें, फिर हर विकल्प को आकृति से मिलाकर हटाएँ।";
+        } else if (pSkip >= 2 && pSkip * 2 >= pTotal) {
+          note = "ऐसे सवाल आधे या उससे ज़्यादा छूट गए — आकृति वाले सवाल अक्सर देखते ही हल होते हैं, पहले आकृति को एक बार ध्यान से देखकर ही छोड़ने का फ़ैसला करें।";
+        } else {
+          note = "ऐसे सवालों पर पकड़ संतुलित है — आकृति पढ़ने में साफ़ कमज़ोरी नहीं दिखी।";
+        }
+        return '<section class="tb-card"><h2>आकृति वाले सवालों का हिसाब</h2>' +
+          '<div class="half-q"><span style="flex:1">ऐसे सवाल: <span class="num">' +
+          pTotal + '</span> · किए <span class="num">' + pAtt +
+          '</span> · छोड़े <span class="num">' + pSkip + '</span></span></div>' +
+          '<div class="half-q"><span style="flex:1">वहाँ सही <span class="num">' + pRight +
+          '</span> · सटीकता <span class="num">' + pAcc +
+          '%</span>' + (restAtt ? ' · बाक़ी सवालों पर सटीकता <span class="num">' + restAcc + '%</span>' : '') +
+          '</span></div>' +
+          '<p class="yct-note">' + note +
+          " ये आंकड़े आपके ही इस attempt से बने हैं।</p></section>";
+      }
       function ansChangeHtml(r, t) {
         if (!Array.isArray(r.firstAns) || !Array.isArray(r.changes)) return "";
         var changed = 0, gain = 0, loss = 0, totalChanges = 0;
@@ -9288,6 +9342,7 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
           abbrQHtml(r, t) +
           matchQHtml(r, t) +
           orderQHtml(r, t) +
+          figQHtml(r, t) +
           confHtml(r, t) +
           halfHtml(r, t) +
           timeSplitHtml(r, t) +
