@@ -6636,12 +6636,50 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
         });
         return st;
       }
+
+      /* 28-din heatmap + accuracy trend (11 Dec 2026): sirf apne
+         attempts se — dusro ka data nahi. */
+      function erHeatmapHtml(todayMs) {
+        var dayMs = 86400000;
+        var start28 = todayMs - 27 * dayMs;
+        var cells = [], active = 0, best = 0, maxQ = 1, per = [];
+        for (var i = 0; i < 28; i++) {
+          var s = erWeeklyStats(start28 + i * dayMs, start28 + (i + 1) * dayMs);
+          per.push(s.q);
+          if (s.q > 0) active++;
+          if (s.q > best) best = s.q;
+          if (s.q > maxQ) maxQ = s.q;
+        }
+        if (!active) return "";
+        var months = ["जन", "फ़र", "मार्च", "अप्रै", "मई", "जून", "जुला", "अग", "सित", "अक्टू", "नव", "दिस"];
+        for (var j = 0; j < 28; j++) {
+          var d = new Date(start28 + j * dayMs);
+          var label = d.getDate() + " " + months[d.getMonth()] + ": " + per[j] + " सवाल";
+          var alpha = per[j] ? (0.25 + 0.75 * per[j] / maxQ).toFixed(2) : "0";
+          var bg = per[j] ? "background:var(--accent,#0e7490);opacity:" + alpha + ";"
+                          : "background:var(--line);opacity:.55;";
+          cells.push('<div data-heat-cell="1" title="' + label + '" aria-label="' + label +
+            '" style="width:16px;height:16px;border-radius:4px;' + bg + '"></div>');
+        }
+        var weeks = [];
+        for (var w = 3; w >= 0; w--) {
+          var ws = erWeeklyStats(todayMs - (w * 7 + 6) * dayMs, todayMs + dayMs - w * 7 * dayMs);
+          weeks.push(ws.q ? Math.round(ws.correct * 100 / ws.q) + "%" : "—");
+        }
+        return '<div id="er-heatmap" style="margin-top:14px;border-top:1px solid var(--line);padding-top:12px;">' +
+          '<p style="margin:0 0 8px;"><b>पिछले 28 दिन</b> · <span class="num">' + active +
+          '</span> दिन पढ़ाई · सबसे अच्छा दिन: <span class="num">' + best + '</span> सवाल</p>' +
+          '<div style="display:flex;flex-wrap:wrap;gap:4px;max-width:300px;" aria-label="पिछले 28 दिन की पढ़ाई">' +
+          cells.join("") + '</div>' +
+          '<p style="margin:10px 0 0;color:var(--muted);">Accuracy trend (4 हफ़्ते): <b class="num">' +
+          weeks.join(" → ") + '</b></p></div>';
+      }
       function weeklyHtml() {
         var today = new Date(); today.setHours(0, 0, 0, 0);
         var dayMs = 86400000;
         var start = today.getTime() - 6 * dayMs;
         var cur = erWeeklyStats(start, today.getTime() + dayMs);
-        if (!cur.tests) return "";
+        if (!cur.tests && !erWeeklyStats(today.getTime() - 27 * dayMs, today.getTime() + dayMs).tests) return "";
         var prev = erWeeklyStats(start - 7 * dayMs, start);
         var acc = cur.q ? Math.round(cur.correct * 100 / cur.q) : 0;
         var days = ["रवि", "सोम", "मंगल", "बुध", "गुरु", "शुक्र", "शनि"];
@@ -6672,7 +6710,8 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
           '<h2>📈 पिछले 7 दिन की प्रगति</h2>' +
           '<p><b><span class="num">' + cur.tests + '</span> टेस्ट</b> · <b><span class="num">' + cur.q + '</span> सवाल</b> · Accuracy <b><span class="num">' + acc + '%</span></b>' +
           (cur.time ? ' · कुल समय <b>' + timeTxt + '</b>' : '') + cmp + '</p>' +
-          '<div style="display:flex;align-items:end;gap:6px;margin-top:10px;">' + bars + '</div></section>';
+          '<div style="display:flex;align-items:end;gap:6px;margin-top:10px;">' + bars + '</div>' +
+          erHeatmapHtml(today.getTime()) + '</section>';
       }
       function bookmarksHtml() {
         var m = bmLoad();
