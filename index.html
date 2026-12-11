@@ -5341,6 +5341,76 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
           '<p class="yct-note">गंभीर = सटीकता 50% से कम या 40%+ अंक खोए · ' +
           'मध्यम = सटीकता 75% से कम या 20%+ अंक खोए।</p></section>';
       }
+      /* haath ke paas wale ank (11 Dec 2026): jaldbaazi me galat,
+         andaaze se galat aur samay dekar chhoote sawalon se kul
+         kitne ank wapas mil sakte the — apne hi attempt se. */
+      var ER_BOOST = 1;
+      function boostHtml(r, t) {
+        if (!r || !t || !Array.isArray(t.questions) || !Array.isArray(r.answers)) return "";
+        var idx = [];
+        t.questions.forEach(function (q, i) { if (!q.del) idx.push(i); });
+        if (idx.length < 10) return "";
+        var marks = (typeof t.marksEach === "number" && t.marksEach > 0) ? t.marksEach : 1;
+        var neg = (typeof t.negEach === "number" && t.negEach > 0) ? t.negEach : 0;
+        var penalise = (r.mode === "exam" || r.mode === "hall");
+        var hasty = [], guess = [], longSkip = [], slowRight = [];
+        idx.forEach(function (i) {
+          var q = t.questions[i];
+          var a = (typeof r.answers[i] === "number") ? r.answers[i] : -1;
+          var qt = (Array.isArray(r.qTimes) && typeof r.qTimes[i] === "number") ? r.qTimes[i] : 0;
+          var conf = (Array.isArray(r.conf) && typeof r.conf[i] === "number") ? r.conf[i] : 0;
+          if (a !== -1 && a !== q.a && qt > 0 && qt <= 20) hasty.push(i + 1);
+          else if (a !== -1 && a !== q.a && conf === 3 && penalise && neg > 0) guess.push(i + 1);
+          else if (a === -1 && qt >= 60) longSkip.push(i + 1);
+          else if (a === q.a && qt >= 180) slowRight.push(i + 1);
+        });
+        var flagged = hasty.length + guess.length + longSkip.length;
+        if (flagged < 2) return "";
+        function r2(x) { return Math.round(x * 100) / 100; }
+        var hastyGain = r2(hasty.length * (marks + (penalise ? neg : 0)));
+        var guessGain = r2(guess.length * neg);
+        var skipGain = r2(longSkip.length * marks);
+        var totalGain = r2(hastyGain + guessGain + skipGain);
+        if (totalGain <= 0) return "";
+        function qList(list) {
+          var shown = list.slice(0, 12).join(", ");
+          return "सवाल <span class=\"num\">" + shown + "</span>" +
+            (list.length > 12 ? " …" : "");
+        }
+        function row(lbl, list, gain, salah) {
+          if (!list.length) return "";
+          return '<div class="half-q"><span class="half-lbl" style="flex-basis:150px">' +
+            lbl + '</span><span style="flex:1"><b class="num">' + list.length +
+            "</b> सवाल · " + qList(list) + " — " + salah + "</span>" +
+            '<span class="half-val num">+' + gain + " अंक</span></div>";
+        }
+        var body =
+          row("जल्दबाज़ी में गलत", hasty, hastyGain,
+            "20 सेकंड से कम में जवाब दिया; सवाल पूरा पढ़कर विकल्प जाँचने की आदत डालें।") +
+          row("अंदाज़े से गलत", guess, guessGain,
+            "इन्हें छोड़ देते तो नेगेटिव मार्किंग का इतना नुकसान बचता; दो विकल्प न कटें तो छोड़ना बेहतर है।") +
+          row("समय देकर छूटे", longSkip, skipGain,
+            "इन पर 1 मिनट से ज़्यादा समय गया फिर भी जवाब नहीं हुआ; ऐसे सवाल चिह्नित करके आगे बढ़ें, समय बचे तो लौटें।");
+        var scoreLine = "";
+        if (typeof r.score === "number" && typeof r.max === "number" && r.max > 0) {
+          var could = Math.min(r.max, r2(r.score + totalGain));
+          scoreLine = " आपका स्कोर <b class=\"num\">" + r.score + " / " + r.max +
+            "</b> था — सिर्फ़ ये आदतें सुधरतीं तो लगभग <b class=\"num\">" +
+            could + "</b> तक जा सकता था।";
+        }
+        var slowLine = slowRight.length
+          ? "<br>सही पर बहुत समय लेने वाले <b class=\"num\">" + slowRight.length +
+            "</b> सवाल (" + qList(slowRight) + ") — इनका छोटा तरीका सीखने से बाकी सवालों को समय मिलेगा।"
+          : "";
+        return '<section class="tb-card"><h2>हाथ के पास वाले अंक — कहाँ से वापस मिल सकते थे</h2>' +
+          '<p class="yct-note">इस attempt में <b class="num">' + flagged +
+          '</b> सवाल ऐसे थे जिनसे कुल <b class="num">' + totalGain +
+          "</b> अंक वापस मिल सकते थे।" + scoreLine + "</p>" + body +
+          '<p class="yct-note">गिनती सिर्फ़ आपके समय, भरोसे और जवाबों से है — ' +
+          "जल्दबाज़ी = 20 सेकंड से कम में गलत · अंदाज़ा = भरोसा सबसे कम बताया था · " +
+          "समय देकर छूटे = 1 मिनट से ज़्यादा देकर भी जवाब नहीं।" + slowLine +
+          "</p></section>";
+      }
       function ansChangeHtml(r, t) {
         if (!Array.isArray(r.firstAns) || !Array.isArray(r.changes)) return "";
         var changed = 0, gain = 0, loss = 0, totalChanges = 0;
@@ -8559,6 +8629,7 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
           mpmHtml(r, t) +
           revisionHtml(r, t) +
           weakSevHtml(r, t) +
+          boostHtml(r, t) +
           ansChangeHtml(r, t) +
           slowestHtml(t, r) +
           origSectionTableHtml(t, r) +
