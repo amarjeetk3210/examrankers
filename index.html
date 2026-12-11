@@ -2158,6 +2158,10 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
                   <button class="menu-item" id="profile-all" type="button">सभी टेस्ट</button>
                   <button class="menu-item" id="profile-results" type="button">मेरे रिज़ल्ट (My Tests)</button>
                   <button class="menu-item" id="profile-auth" type="button">Google से लॉगिन करो</button>
+                  <button class="menu-item" id="profile-backup-save" type="button">💾 मेरी प्रगति की प्रति सहेजें</button>
+                  <button class="menu-item" id="profile-backup-load" type="button">📂 सहेजी प्रति से वापस लाएँ</button>
+                  <input id="profile-backup-file" type="file" accept=".json,application/json" hidden>
+                  <p class="menu-note" id="profile-backup-status" aria-live="polite">प्रति एक फ़ाइल में सहेजी जाएगी — ब्राउज़र का डेटा साफ़ हो या दूसरा फ़ोन/लैपटॉप हो, प्रगति वापस मिल जाएगी। प्रति में ईमेल नहीं जाता।</p>
                 </div>
               </div>
             </div>
@@ -3102,6 +3106,114 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
       var ER_PERSONAL_KEYS = ["test-book-attempts-v1", "test-book-progress-v1",
         "erBookmarks", "erMistakes", "erGoal", "erFocus", "erDaily",
         "erNightMode", "erQFont"];
+      /* Pragati ki prati (11 Dec 2026): saari pragati sirf isi browser
+         me hai — ek file me sahej lo, dusre device par wapas la lo.
+         Profile/email prati me nahi jata. */
+      var ER_BACKUP = 1;
+      function erBackupStatus(msg) {
+        var el = document.getElementById("profile-backup-status");
+        if (el) el.textContent = msg;
+      }
+      function erBackupCollect() {
+        var data = {}, n = 0;
+        ER_PERSONAL_KEYS.forEach(function (k) {
+          try {
+            var v = localStorage.getItem(k);
+            if (v != null) { data[k] = v; n++; }
+          } catch (e) {}
+        });
+        return { app: "ExamRank", kind: "progress-backup", version: ER_BACKUP,
+          savedAt: new Date().toISOString(), count: n, data: data };
+      }
+      function erBackupSave() {
+        var pack = erBackupCollect();
+        if (!pack.count) {
+          erBackupStatus("अभी सहेजने के लिए कोई प्रगति नहीं है — पहले एक टेस्ट दें, फिर प्रति सहेजें।");
+          return false;
+        }
+        try {
+          var blob = new Blob([JSON.stringify(pack, null, 2)],
+            { type: "application/json" });
+          var a = document.createElement("a");
+          a.href = URL.createObjectURL(blob);
+          a.download = "examrank-pragati-" +
+            new Date().toISOString().slice(0, 10) + ".json";
+          document.body.appendChild(a);
+          a.click();
+          setTimeout(function () {
+            try { URL.revokeObjectURL(a.href); } catch (e) {}
+            a.remove();
+          }, 500);
+        } catch (e) {
+          erBackupStatus("प्रति सहेजी नहीं जा सकी — फिर से कोशिश करें।");
+          return false;
+        }
+        erBackupStatus("प्रति सहेजी गई ✓ फ़ाइल को सुरक्षित जगह रखें — दूसरे फ़ोन/लैपटॉप पर यही फ़ाइल चुनकर प्रगति वापस मिल जाएगी।");
+        return true;
+      }
+      function erBackupApply(text) {
+        var pack;
+        try { pack = JSON.parse(text); } catch (e) { pack = null; }
+        if (!pack || pack.app !== "ExamRank" ||
+            pack.kind !== "progress-backup" ||
+            !pack.data || typeof pack.data !== "object" ||
+            Array.isArray(pack.data)) {
+          erBackupStatus("यह ExamRank की प्रगति-प्रति वाली फ़ाइल नहीं लगी — कुछ नहीं बदला। सही फ़ाइल चुनकर फिर कोशिश करें।");
+          return false;
+        }
+        var clean = {}, n = 0;
+        for (var i = 0; i < ER_PERSONAL_KEYS.length; i++) {
+          var k = ER_PERSONAL_KEYS[i], v = pack.data[k];
+          if (v == null) continue;
+          if (typeof v !== "string" || v.length > 2000000) {
+            erBackupStatus("प्रति की फ़ाइल खराब लगी — कुछ नहीं बदला।");
+            return false;
+          }
+          clean[k] = v; n++;
+        }
+        if (!n) {
+          erBackupStatus("इस प्रति में कोई प्रगति नहीं मिली — कुछ नहीं बदला।");
+          return false;
+        }
+        var when = pack.savedAt ? String(pack.savedAt).slice(0, 10) : "";
+        var ok = true;
+        try {
+          ok = window.confirm("सहेजी प्रति" + (when ? " (" + when + ")" : "") +
+            " से प्रगति वापस लाएँ?\n\nइस ब्राउज़र की मौजूदा प्रगति उस प्रति से बदल जाएगी।");
+        } catch (e) { ok = true; }
+        if (!ok) {
+          erBackupStatus("वापस लाना रद्द किया — मौजूदा प्रगति वैसी की वैसी है।");
+          return false;
+        }
+        ER_PERSONAL_KEYS.forEach(function (key) {
+          try {
+            if (clean[key] != null) localStorage.setItem(key, clean[key]);
+            else localStorage.removeItem(key);
+          } catch (e) {}
+        });
+        try {
+          var owner = localStorage.getItem("erAcctOwner") || "";
+          if (owner) erAcctStashActive(owner);
+        } catch (e) {}
+        try { erAcctRefreshMemory(); } catch (e) {}
+        try { closeDropdowns(); } catch (e) {}
+        try { renderHome(); } catch (e) {}
+        erBackupStatus("प्रगति वापस आ गई ✓");
+        return true;
+      }
+      function erBackupLoadFile(file) {
+        if (!file) return;
+        if (file.size > 5000000) {
+          erBackupStatus("फ़ाइल बहुत बड़ी है — यह प्रगति-प्रति नहीं लगी, कुछ नहीं बदला।");
+          return;
+        }
+        var reader = new FileReader();
+        reader.onload = function () { erBackupApply(String(reader.result || "")); };
+        reader.onerror = function () {
+          erBackupStatus("फ़ाइल पढ़ी नहीं जा सकी — कुछ नहीं बदला। फिर कोशिश करें।");
+        };
+        reader.readAsText(file);
+      }
       function erAcctEmail(p) {
         return (p && p.email) ? String(p.email).trim().toLowerCase() : "";
       }
@@ -3482,6 +3594,15 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
         document.getElementById("profile-all").addEventListener("click", function () { goHomeThen(null); });
         document.getElementById("profile-results").addEventListener("click", function () {
           saveProgress(); stopTimer(); session = null; closeDropdowns(); closeSidebar(); renderAttempts();
+        });
+        document.getElementById("profile-backup-save").addEventListener("click", function () { erBackupSave(); });
+        document.getElementById("profile-backup-load").addEventListener("click", function () {
+          document.getElementById("profile-backup-file").click();
+        });
+        document.getElementById("profile-backup-file").addEventListener("change", function (e) {
+          var f = e.target.files && e.target.files[0];
+          e.target.value = "";
+          erBackupLoadFile(f);
         });
         document.getElementById("side-home").addEventListener("click", function () { goHomeThen(null); });
         document.getElementById("side-series").addEventListener("click", function () { goHomeThen("series-sections"); });
