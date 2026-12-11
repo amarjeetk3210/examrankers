@@ -4656,6 +4656,13 @@ html{scroll-behavior:auto}
         }
         var dq = t.closest("[data-daily]");
         if (dq && !dq.disabled) { if (erLoggedIn) enterFullScreenAuto(); startDailyQuiz(); return; }
+        var bf = t.closest("[data-bm-flash]");
+        if (bf && !bf.disabled) { erFlashStart(bf.getAttribute("data-bm-flash") || null); return; }
+        if (t.closest("[data-flash-show]")) { if (erFlash) { erFlash.shown = true; erFlashRender(); } return; }
+        var fr = t.closest("[data-flash-rate]");
+        if (fr) { erFlashRate(fr.getAttribute("data-flash-rate") === "1"); return; }
+        if (t.closest("[data-flash-again]")) { if (erFlash && erFlash.again.length) { erFlash = { cards: erFlashShuffle(erFlash.again.slice()), i: 0, shown: false, known: 0, again: [] }; erFlashRender(); } return; }
+        if (t.closest("[data-flash-close]")) { erFlashClose(); return; }
         var bd = t.closest("[data-bm-drill]");
         if (bd && !bd.disabled) { if (erLoggedIn) enterFullScreenAuto(); startBookmarkDrill(bd.getAttribute("data-bm-drill")); return; }
         var bds = t.closest("[data-bm-sec-drill]");
@@ -6603,6 +6610,121 @@ html{scroll-behavior:auto}
           '<div style="display:flex;align-items:end;gap:6px;margin-top:10px;">' + bars + '</div>' +
           erHeatmapHtml(today.getTime()) + '</section>';
       }
+
+      /* Bookmark flashcard (11 Dec 2026): Anki/Quizlet-style flip-card
+         revision sirf apne bookmark sawalon se. Timer nahi, history
+         me nahi jata, dusro ka data nahi. */
+      var erFlash = null;
+      function erFlashShuffle(a) {
+        for (var i = a.length - 1; i > 0; i--) {
+          var j = Math.floor(Math.random() * (i + 1));
+          var t = a[i]; a[i] = a[j]; a[j] = t;
+        }
+        return a;
+      }
+      function erFlashStart(pid) {
+        if (!erRequireLogin(function () { erFlashStart(pid); })) return;
+        var m = bmLoad();
+        var pids = pid ? [pid] : Object.keys(m).filter(function (p) { return m[p] && m[p].length; });
+        pids = pids.filter(function (p) { return m[p] && m[p].length && findCat(p); });
+        if (!pids.length) { renderHome(); return; }
+        var cards = [], step = 0;
+        function loadNext() {
+          if (step >= pids.length) {
+            if (!cards.length) { renderHome(); return; }
+            erFlash = { cards: erFlashShuffle(cards), i: 0, shown: false, known: 0, again: [] };
+            erFlashRender();
+            return;
+          }
+          var p = pids[step];
+          ensureTestData(p, function () {
+            var src = getTest(p);
+            if (src && src.questions) {
+              (m[p] || []).forEach(function (qi) {
+                if (qi >= 0 && qi < src.questions.length) {
+                  cards.push({ q: src.questions[qi], src: src.name, qi: qi });
+                }
+              });
+            }
+            step++; loadNext();
+          });
+        }
+        loadNext();
+      }
+      function erFlashClose() {
+        erFlash = null;
+        var ov = document.getElementById("er-flash-modal");
+        if (ov) ov.remove();
+      }
+      function erFlashRate(known) {
+        if (!erFlash || !erFlash.shown) return;
+        var card = erFlash.cards[erFlash.i];
+        if (known) erFlash.known++; else erFlash.again.push(card);
+        erFlash.i++; erFlash.shown = false;
+        erFlashRender();
+      }
+      function erFlashRender() {
+        if (!erFlash) return;
+        var ov = document.getElementById("er-flash-modal");
+        if (!ov) {
+          ov = document.createElement("div");
+          ov.className = "modal-overlay";
+          ov.id = "er-flash-modal";
+          ov.setAttribute("role", "dialog");
+          ov.setAttribute("aria-modal", "true");
+          ov.setAttribute("aria-label", "फ्लैशकार्ड रिवीजन");
+          document.body.appendChild(ov);
+        }
+        ov.hidden = false;
+        var total = erFlash.cards.length;
+        var body, foot;
+        if (erFlash.i >= total) {
+          body = '<p style="font-size:17px;">🎉 रिवीजन पूरा! <b class="num">' + total + '</b> कार्ड में से ' +
+            '<b class="num">' + erFlash.known + '</b> याद थे, <b class="num">' + erFlash.again.length +
+            '</b> फिर देखने हैं।</p>' +
+            (erFlash.again.length
+              ? '<p style="color:var(--muted);">जो याद नहीं हुए, उन्हें एक बार फिर देख लो — वही सबसे ज़्यादा काम आएगा।</p>'
+              : '<p style="color:var(--muted);">सभी कार्ड याद हैं। बहुत बढ़िया!</p>');
+          foot = (erFlash.again.length
+              ? '<button class="cyan-btn" type="button" data-flash-again="1">🔁 जो याद नहीं, उन्हें फिर से (<span class="num">' + erFlash.again.length + '</span>)</button>'
+              : '') +
+            '<button class="outline-cyan-btn" type="button" data-flash-close="1">बंद करें</button>';
+        } else {
+          var card = erFlash.cards[erFlash.i];
+          var q = card.q;
+          var letters = ["A", "B", "C", "D", "E"];
+          var enOpts = qEnOpts(q);
+          var opts = (q.o || []).map(function (o, oi) {
+            var right = erFlash.shown && oi === q.a;
+            return '<div data-flash-opt="' + oi + '" style="padding:10px 12px;margin:8px 0;border:1.5px solid ' +
+              (right ? "#16a34a" : "var(--line)") + ';border-radius:10px;' +
+              (right ? "background:#dcfce7;font-weight:700;" : "") + '">' +
+              '<b>' + letters[oi] + '.</b> ' + bilingualHtml(o, enOpts ? enOpts[oi] : "", "opt-en-inline") +
+              (right ? ' ✅' : '') + '</div>';
+          }).join("");
+          body = '<p style="color:var(--muted);margin:0 0 6px;">' + esc(card.src) +
+            ' · प्रश्न <span class="num">' + (card.qi + 1) + '</span></p>' +
+            '<div style="font-size:17px;line-height:1.65;">' + bilingualHtml(q.q, qEn(q), "qp-en-inline") + '</div>' +
+            stemFigHtml(q, "both") + opts +
+            (erFlash.shown
+              ? '<div data-flash-sol="1" style="margin-top:12px;padding:12px;border-radius:10px;background:#f0fdf4;border:1px solid #bbf7d0;line-height:1.7;">' +
+                '<b>सही जवाब: ' + letters[q.a] + '</b>' +
+                (q.e ? '<br>' + esc(q.e) : '') + '</div>'
+              : '<p style="color:var(--muted);">पहले मन में जवाब सोचो, फिर "जवाब देखें" दबाओ।</p>');
+          foot = erFlash.shown
+            ? '<button class="outline-cyan-btn" type="button" data-flash-rate="0">🔁 फिर देखना है</button>' +
+              '<button class="cyan-btn" type="button" data-flash-rate="1">✅ याद है</button>'
+            : '<button class="cyan-btn" type="button" data-flash-show="1">जवाब देखें</button>' +
+              '<button class="outline-cyan-btn" type="button" data-flash-close="1">बंद करें</button>';
+        }
+        ov.innerHTML = '<div class="modal-card narrow" style="max-width:640px;">' +
+          '<div class="modal-head-cyan">🃏 फ्लैशकार्ड रिवीजन · <span class="num">' +
+          Math.min(erFlash.i + 1, total) + '/' + total + '</span></div>' +
+          '<div class="modal-body">' + body + '</div>' +
+          '<div class="modal-foot">' + foot + '</div></div>';
+        var first = ov.querySelector(".modal-foot button");
+        if (first) first.focus();
+      }
       function bookmarksHtml() {
         var m = bmLoad();
         var ids = Object.keys(m).filter(function (pid) { return m[pid] && m[pid].length; });
@@ -6615,11 +6737,13 @@ html{scroll-behavior:auto}
           return '<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;padding:10px 0;border-top:1px solid var(--line);">' +
             '<div style="min-width:200px;flex:1;"><b>' + esc(cat ? cat.name : pid) + '</b><br><span style="color:var(--muted);"><span class="num">' + m[pid].length + '</span> सवाल · प्रश्न <span class="num">' + esc(nums) + '</span></span>' + bmPaperSecCountsHtml(cat, m[pid]) + '</div>' +
             '<div style="display:flex;gap:8px;flex-wrap:wrap;"><button class="btn btn-primary" type="button" data-bm-drill="' + esc(pid) + '">फिर से करें</button>' +
+            '<button class="outline-cyan-btn" type="button" data-bm-flash="' + esc(pid) + '">🃏 फ्लैशकार्ड</button>' +
             '<button class="outline-cyan-btn" type="button" data-bm-clear="' + esc(pid) + '">हटाएँ</button></div></div>';
         }).join("");
         return '<section class="tb-card" id="er-bookmarks-card" data-home-extra aria-label="मेरे बुकमार्क">' +
           '<h2>मेरे बुकमार्क — <span class="num">' + total + '</span> सवाल</h2>' +
           '<p>टेस्ट या Solutions में बुकमार्क किए सवाल यहाँ मिलेंगे — जब चाहो सिर्फ़ इन्हीं सवालों की प्रैक्टिस कर सकते हो। बुकमार्क सिर्फ़ तुम्हारे ब्राउज़र में सहेजा जाता है।</p>' +
+          (ids.length > 1 ? '<div style="margin:0 0 6px;"><button class="outline-cyan-btn" type="button" data-bm-flash="">🃏 सभी फ्लैशकार्ड (<span class="num">' + total + '</span>)</button></div>' : '') +
           rows + '</section>';
       }
       function bmClearPaper(pid) {
