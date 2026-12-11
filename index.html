@@ -1637,6 +1637,20 @@
       .er-fav-row-main{min-width:200px;flex:1}
       .er-fav-row-meta{color:var(--muted);font-weight:600;font-size:13.5px}
       .er-fav-row-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+      /* मोबाइल नेविगेशन (12 Dec 2026): sirf phone par neeche
+         5 button; test/instructions mein chhupa. */
+      .er-mnav{display:none}
+      @media (max-width:760px){
+        .er-mnav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:64;background:var(--surface);border-top:1.5px solid var(--line);box-shadow:0 -6px 24px rgba(13,24,48,.14);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+        body.player .er-mnav,body.instr .er-mnav{display:none}
+        body:not(.player):not(.instr){padding-bottom:78px}
+        .er-mnav-btn{flex:1;min-width:0;min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:0;border-radius:14px;background:transparent;color:var(--muted);font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;padding:4px 2px}
+        .er-mnav-btn svg{width:22px;height:22px}
+        .er-mnav-btn[aria-current="page"]{color:var(--primary);background:var(--primary-soft)}
+        .er-mnav-btn:focus-visible{outline:3px solid var(--primary);outline-offset:-3px}
+        .er-install-btn{bottom:92px!important}
+      }
+      @media print{.er-mnav{display:none!important}}
       .er-hub-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-top:14px}
       @media(max-width:1100px){.er-hub-grid{grid-template-columns:repeat(3,1fr)}}
       @media(max-width:620px){.er-hub-grid{grid-template-columns:repeat(2,1fr)}}
@@ -2288,6 +2302,13 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
     </div>
 
 
+    <nav class="er-mnav" aria-label="मुख्य भाग">
+      <button class="er-mnav-btn" type="button" data-er-mnav="home" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10.5 9-7.5 9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9.5 21v-6h5v6"/></svg>होम</button>
+      <button class="er-mnav-btn" type="button" data-er-mnav="tests"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>टेस्ट</button>
+      <button class="er-mnav-btn" type="button" data-er-mnav="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>खोज</button>
+      <button class="er-mnav-btn" type="button" data-er-mnav="practice"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>अभ्यास</button>
+      <button class="er-mnav-btn" type="button" data-er-mnav="study"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6c-1.8-1.5-4-2-7.5-2v14c3.5 0 5.7.5 7.5 2 1.8-1.5 4-2 7.5-2V4c-3.5 0-5.7.5-7.5 2z"/><path d="M12 6v14"/></svg>मेरी पढ़ाई</button>
+    </nav>
     <div class="modal-overlay" id="er-login-modal" hidden role="dialog" aria-modal="true" aria-labelledby="er-login-title">
       <div class="modal-card narrow er-login-card">
         <button class="er-login-close" id="er-login-close" type="button" aria-label="बंद करें">✕</button>
@@ -7553,7 +7574,7 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
       function erStudyHtml(groups) {
         var live = groups.filter(function (g) { return g[2] && g[2].trim(); });
         if (!live.length) return "";
-        return '<section class="er-study" data-home-extra aria-label="मेरी पढ़ाई">' +
+        return '<section class="er-study" id="er-my-study" data-home-extra aria-label="मेरी पढ़ाई">' +
           '<div class="er-sec-head"><h2>मेरी पढ़ाई</h2></div>' +
           '<nav class="er-study-jumps" aria-label="मेरी पढ़ाई के भाग">' +
           live.map(function (g) {
@@ -8084,6 +8105,28 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
           return;
         }
         if (t.closest("[data-er-allpapers]")) { goHomeThen("all-papers"); return; }
+        var emn = t.closest("[data-er-mnav]");
+        if (emn) {
+          var _mk = emn.getAttribute("data-er-mnav");
+          document.querySelectorAll("[data-er-mnav]").forEach(function (b) {
+            if (b === emn) b.setAttribute("aria-current", "page");
+            else b.removeAttribute("aria-current");
+          });
+          if (_mk === "tests") { goHomeThen("all-papers"); return; }
+          if (_mk === "practice") { goHomeThen("er-hub-card"); return; }
+          if (_mk === "study") { goHomeThen("er-my-study"); return; }
+          if (_mk === "search") {
+            var _si = document.getElementById("header-search");
+            if (_si) {
+              try { window.scrollTo({ top: 0, behavior: "smooth" }); } catch (err) { window.scrollTo(0, 0); }
+              _si.focus();
+            }
+            return;
+          }
+          goHomeThen("");
+          try { window.scrollTo({ top: 0, behavior: "smooth" }); } catch (err) { window.scrollTo(0, 0); }
+          return;
+        }
         var efb = t.closest("[data-er-fav]");
         if (efb) { erFavToggle(efb.getAttribute("data-er-fav")); return; }
         var esj = t.closest("[data-er-study-jump]");
