@@ -2048,6 +2048,10 @@ html{scroll-behavior:auto}
                 full.__lang = old.__lang;
                 if (!full.theme && old.theme) full.theme = old.theme;
                 if (!full.sections && old.sections) full.sections = old.sections;
+                if (full.marksEach == null && old.marksEach != null) full.marksEach = old.marksEach;
+                if (full.neg == null && old.neg != null) full.neg = old.neg;
+                if (full.negLabel == null && old.negLabel != null) full.negLabel = old.negLabel;
+                if (full.minutes == null && old.minutes != null) full.minutes = old.minutes;
                 CATEGORIES[i] = full;
               }
             });
