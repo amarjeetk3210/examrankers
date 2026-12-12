@@ -2,7 +2,8 @@
 <html lang="hi">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <script>/* Direct link home se (12 Dec 2026): bahar se seedha test/page nahi khulega, pehle home. Site ke andar click/refresh aam chalega. */(function(){try{var p=location.pathname.split("/").pop();var home=(p===""||p==="index.html");var inside=null;try{inside=sessionStorage.getItem("er-inside")}catch(e){}var ref=false;try{ref=!!document.referrer&&new URL(document.referrer).origin===location.origin}catch(e){}if(!home&&!inside&&!ref){location.replace("index.html");return}if(home&&(location.hash||location.search)&&!inside&&!ref){history.replaceState(null,"","index.html")}try{sessionStorage.setItem("er-inside","1")}catch(e){}}catch(e){}})();</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light" />
     <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon-64.png" />
     <link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png" />
@@ -27,7 +28,7 @@
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Hind:wght@400;500;600;700&family=Archivo:wght@600;700;800&family=Poppins:wght@500;600;700&family=Mukta:wght@400;500;600;700;800&family=Tiro+Devanagari+Hindi:ital@0;1&display=swap" rel="stylesheet" />
+    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Hind:wght@400;500;600;700&family=Archivo:wght@600;700;800&family=Poppins:wght@500;600;700&family=Mukta:wght@400;500;600;700;800&family=Tiro+Devanagari+Hindi:ital@0;1&display=swap" onload="this.onload=null;this.rel=\'stylesheet\'" /><noscript><link href="https://fonts.googleapis.com/css2?family=Hind:wght@400;500;600;700&family=Archivo:wght@600;700;800&family=Poppins:wght@500;600;700&family=Mukta:wght@400;500;600;700;800&family=Tiro+Devanagari+Hindi:ital@0;1&display=swap" rel="stylesheet" /></noscript>
     <link rel="preload" as="script" href="assets/app.js" />
     <link rel="stylesheet" href="assets/app.css">
 <style>---------- homepage compact (11 Dec 2026): Amarjeet "home page ko
