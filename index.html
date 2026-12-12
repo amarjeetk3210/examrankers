@@ -2891,7 +2891,9 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
 
       function detailedSolHtml(q, hideAns, enExp) {
         var letters = ["A", "B", "C", "D", "E"];
-        var opts = q.o || [];
+        var opts = (q.o || []).map(function (o, oi) {
+          return String(o || "").trim() ? o : optTextLabel(q, oi, "hi");
+        });
         var enOpts = qEnOpts(q);
         var both = !!enExp && !sameLangText(q.e, enExp);
         var solParts = solPartsOf(q.e);
@@ -9417,11 +9419,16 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
         return optFigSrcs(q, oi, lang).map(function (src) { return figImgHtml(src, "opt-img", "विकल्प " + (letter || "") + " की आकृति"); }).join("");
       }
       function isFigPlaceholder(text) { return /^\[.*(चित्र|आकृति|Figure).*\]$/.test(String(text || "").trim()); }
+      /* खाली विकल्प पर आकृति label (12 Dec 2026): आकृति वाले
+         सवालों में विकल्प का text खाली होता था और button खाली
+         दिखता था — अब विकल्प की आकृति का label दिखता है। */
+      var ER_OPTFIX = 1;
       function optTextLabel(q, oi, lang) {
         var enOpts = qEnOpts(q);
         var text = (lang === "en" && enOpts && enOpts[oi]) ? enOpts[oi] : (q.o && q.o[oi]);
-        if (isFigPlaceholder(text)) return lang === "en" ? "the figure in option " + ["A","B","C","D","E"][oi] : "विकल्प " + ["A","B","C","D","E"][oi] + " की आकृति";
-        return text || "";
+        if (isFigPlaceholder(text) || !String(text || "").trim())
+          return lang === "en" ? "the figure in option " + ["A","B","C","D","E"][oi] : "विकल्प " + ["A","B","C","D","E"][oi] + " की आकृति";
+        return text;
       }
       /* Bilingual (both) mode: English Hindi ke bagal mein hi, alag block
          mein nahi. Hindi/English ek jaise hon to ek hi baar dikhta hai.
@@ -12685,6 +12692,12 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
         function optsList(list, enBilingual, figLang) {
           var elimList = (s.elim && s.elim[i]) || [];
           return '<div class="opt-rows">' + list.map(function (opt, oi) {
+            var enBi = enBilingual;
+            if (!String(opt || "").trim()) {
+              opt = (enBi && String(enBi[oi] || "").trim()) ? enBi[oi]
+                : "विकल्प " + letters[oi] + " की आकृति";
+              enBi = null;
+            }
             var cls = "opt-row", inner = '<span class="dot"></span>';
             var isElim = elimList.indexOf(oi) >= 0 && !practiceLocked;
             if (isElim) cls += " elim";
@@ -12696,7 +12709,7 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
             var row = '<button class="' + cls + '" data-opt="' + oi + '" type="button" aria-pressed="' + (s.answers[i] === oi) + '"' + (practiceLocked ? " disabled" : "") + '>' +
               '<span class="radio" aria-hidden="true">' + inner + '</span>' +
               '<span class="opt-letter num">' + letters[oi] + '</span>' +
-              '<span class="opt-text">' + optFigHtml(q, oi, figLang || lang, letters[oi]) + ((optFigSrcs(q, oi, figLang || lang).length && isFigPlaceholder(opt) && (!enBilingual || isFigPlaceholder(enBilingual[oi]))) ? '' : (enBilingual ? bilingualHtml(opt, enBilingual[oi], "opt-en-inline") : esc(opt))) + '</span></button>';
+              '<span class="opt-text">' + optFigHtml(q, oi, figLang || lang, letters[oi]) + ((optFigSrcs(q, oi, figLang || lang).length && isFigPlaceholder(opt) && (!enBilingual || isFigPlaceholder(enBilingual[oi]))) ? '' : (enBi ? bilingualHtml(opt, enBi[oi], "opt-en-inline") : esc(opt))) + '</span></button>';
             if (practiceLocked) return row;
             return '<div class="opt-wrap">' + row +
               '<button class="elim-btn' + (isElim ? " is-on" : "") + '" data-elim="' + oi + '" type="button" aria-pressed="' + isElim + '" aria-label="विकल्प ' + letters[oi] + (isElim ? ' वापस लाएँ' : ' काटें') + '" title="' + (isElim ? 'कटा विकल्प वापस लाएँ' : 'यह विकल्प गलत है — काट दें') + '">✕</button></div>';
