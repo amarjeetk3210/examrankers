@@ -2017,3 +2017,195 @@ html{scroll-behavior:auto}
 .series-panel .test-row-actions-main{margin-top:auto}
 .marks-note{color:var(--muted,#5b6b7f);font-weight:600}
 @media(max-width:640px){.series-panel{grid-template-columns:1fr}}
+
+/* ===== Ultimate Professional Design System (12 Dec 2026) =====
+   Logo ke rang: gehra navy, baingani-neela, narangi accent.
+   Ek hi design bhasha har page par: rang, spacing, radius,
+   shadow, button, card, heading. Sirf sajavat, content wahi. */
+:root{
+  --bg:#eef1f8; --surface:#ffffff; --surface-2:#f4f6fc;
+  --ink:#0b1530; --muted:#52618a; --line:#dde3f2;
+  --navy:#0a1730; --navy-2:#13264e;
+  --primary:#4f46e5; --primary-dark:#3730a3; --primary-soft:#e8e7fd;
+  --blue:#2563eb; --blue-soft:#e3ebfd;
+  --accent:#f97316; --accent-dark:#c2410c; --accent-soft:#ffedd5;
+  --amber:#f97316; --amber-soft:#ffedd5; --gold:#d97706; --gold-soft:#fef3c7;
+  --violet:#6d28d9; --violet-soft:#ede9fe;
+  --teal:#0d9488; --teal-soft:#ccfbf1;
+  --tb-cyan:#4f46e5; --tb-cyan-dark:#3730a3; --tb-green:#059669;
+  --ok:#059669; --ok-soft:#d1fae5; --green:#059669; --green-soft:#d1fae5;
+  --bad:#dc2626; --bad-soft:#fee2e2; --rose:#e11d48; --rose-soft:#ffe4e6;
+  --radius:16px; --radius-sm:12px; --radius-lg:20px;
+  --shadow:0 1px 2px rgba(10,23,48,.05),0 4px 14px rgba(10,23,48,.05);
+  --shadow-lg:0 10px 30px rgba(10,23,48,.14),0 2px 8px rgba(10,23,48,.08);
+  --grad:linear-gradient(120deg,#312e81 0%,#4f46e5 52%,#2563eb 100%);
+  --grad-warm:linear-gradient(120deg,#f97316,#f59e0b);
+}
+html{scroll-behavior:smooth}
+body{background:
+  radial-gradient(1100px 480px at 85% -120px,rgba(109,40,217,.10),transparent 60%),
+  radial-gradient(900px 420px at -10% 0,rgba(249,115,22,.07),transparent 55%),
+  var(--bg);
+  color:var(--ink);letter-spacing:.002em}
+::selection{background:#c7d2fe;color:#1e1b4b}
+:focus-visible{outline:3px solid rgba(79,70,229,.45);outline-offset:2px;border-radius:6px}
+.wrap{max-width:1280px;padding:26px 28px 56px}
+h1,h2.section-title,.panel h2{letter-spacing:-.01em}
+.section-title,.cat-band-text h2,.exam-head h2{color:var(--navy)}
+a{color:var(--primary)}
+
+/* sidebar — gehra navy-baingani, narangi active nishan */
+.sidebar{background:linear-gradient(180deg,#08122a 0%,#101f45 55%,#1b1b4d 100%);
+  border-right:1px solid rgba(255,255,255,.07);padding:22px 16px 28px;
+  scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.25) transparent}
+.side-brand{border-bottom:1px solid rgba(255,255,255,.09);margin-bottom:18px;padding-bottom:18px}
+.brand-mark{width:44px;height:44px;border-radius:13px;box-shadow:0 6px 16px rgba(249,115,22,.35)}
+.brand-text b{font-size:22px;letter-spacing:-.01em}
+.brand-text b em{color:#fb923c}
+.brand-text span{color:#9fb0d8}
+.side-label{color:#7f90bb;letter-spacing:.14em;font-size:11px}
+.side-item{border-radius:12px;padding:11px 13px;position:relative;transition:background .15s ease,color .15s ease}
+.side-item:hover{background:rgba(255,255,255,.07)}
+.side-item.active{background:linear-gradient(90deg,rgba(79,70,229,.55),rgba(79,70,229,.18));color:#fff}
+.side-item.active::before{content:"";position:absolute;left:-16px;top:20%;height:60%;width:4px;border-radius:0 4px 4px 0;background:var(--grad-warm)}
+.side-item.active svg{color:#fdba74}
+.side-count{background:rgba(255,255,255,.10);border-color:rgba(255,255,255,.16);color:#dbe4ff;font-variant-numeric:tabular-nums}
+.side-stats{background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:15px 16px}
+.side-sub{border-left-color:rgba(255,255,255,.16)}
+
+/* topbar — halka glass, saaf kinara */
+.topbar{background:rgba(255,255,255,.88);backdrop-filter:saturate(1.4) blur(10px);
+  -webkit-backdrop-filter:saturate(1.4) blur(10px);
+  border-bottom:1px solid var(--line);box-shadow:0 1px 0 rgba(10,23,48,.03)}
+.header-search input,.er-hero-search input{border-radius:12px;border:1.5px solid var(--line);background:var(--surface-2)}
+.header-search input:focus,.er-hero-search input:focus{border-color:var(--primary);background:#fff;box-shadow:0 0 0 4px rgba(79,70,229,.14);outline:0}
+
+/* hero — navy-baingani gradient, narangi chamak */
+.er-hero{background:linear-gradient(118deg,#0a1730 0%,#27206b 48%,#4338ca 78%,#6d28d9 100%);
+  border:0;border-radius:24px;box-shadow:0 18px 42px rgba(39,32,107,.35);color:#fff;overflow:hidden;position:relative}
+.er-hero::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(520px 260px at 88% -10%,rgba(249,115,22,.38),transparent 62%),
+             radial-gradient(420px 240px at 6% 115%,rgba(37,99,235,.35),transparent 60%)}
+.er-hero-main,.er-hero-art{position:relative;z-index:1}
+.er-hero h1,.er-hero .er-hero-hl{color:#fff;letter-spacing:-.015em}
+.er-cta-primary{background:var(--grad-warm);color:#fff;border:0;border-radius:13px;
+  box-shadow:0 8px 20px rgba(249,115,22,.40);font-weight:800}
+.er-cta-primary:hover{filter:brightness(1.07);transform:translateY(-1px)}
+.er-cta-secondary{background:rgba(255,255,255,.12);color:#fff;border:1.5px solid rgba(255,255,255,.35);border-radius:13px;backdrop-filter:blur(4px)}
+.er-cta-secondary:hover{background:rgba(255,255,255,.20)}
+.er-hero-pop button,.er-hero-pop a{border-radius:99px}
+
+/* button — ek hi aakar, ek hi bhasha */
+.btn,.cyan-btn,.start-now,.er-login-btn{border-radius:13px;font-weight:800;letter-spacing:.01em;
+  transition:transform .12s ease,box-shadow .15s ease,filter .15s ease,background .15s ease}
+.btn-primary,.cyan-btn,.start-now{background:var(--grad);color:#fff;border:0;
+  box-shadow:0 6px 16px rgba(79,70,229,.32)}
+.btn-primary:hover,.cyan-btn:hover,.start-now:hover{filter:brightness(1.10);transform:translateY(-1px);box-shadow:0 9px 22px rgba(79,70,229,.38)}
+.btn-accent{background:var(--grad-warm);color:#fff;border:0;box-shadow:0 6px 16px rgba(249,115,22,.34)}
+.btn-accent:hover{filter:brightness(1.07);transform:translateY(-1px)}
+.btn-ghost,.outline-cyan-btn{background:#fff;color:var(--primary-dark);border:1.5px solid #c7cdf5;border-radius:13px;font-weight:800}
+.btn-ghost:hover,.outline-cyan-btn:hover{border-color:var(--primary);background:var(--primary-soft);color:var(--primary-dark)}
+.btn:active,.cyan-btn:active,.start-now:active{transform:translateY(0) scale(.985)}
+
+/* card — ek radius, ek shadow, hover par halka uthna */
+.cat-card,.series-card,.test-row,.tb-card,.panel,.q-card,.palette,.er-cat-card,.er-hub-tile,.pyq-card,.sec-card,.attempted-card,.report-tile,.donut-card{
+  background:#fff;border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+.cat-card,.series-card,.er-cat-card,.er-hub-tile,.pyq-card{transition:transform .16s ease,box-shadow .16s ease,border-color .16s ease}
+.cat-card:hover,.series-card:hover,.er-cat-card:hover,.er-hub-tile:hover,.pyq-card:hover{
+  transform:translateY(-3px);box-shadow:var(--shadow-lg);border-color:#c3cbf2}
+.panel{border-top:0;position:relative;overflow:hidden}
+.panel::before{content:"";position:absolute;left:0;top:0;right:0;height:4px;background:linear-gradient(90deg,#4f46e5,#2563eb,#f97316)}
+.series-band{background:linear-gradient(100deg,#e8e7fd 0%,#e3ebfd 55%,#ffedd5 130%)}
+.cat-grid,.series-grid,.er-cat-grid,.er-hub-grid{gap:16px}
+.test-row{padding:18px 20px}
+.test-row h3{color:var(--navy);font-size:17px}
+.test-meta{color:var(--muted)}
+.series-card h3,.cat-card h3{color:var(--navy)}
+
+/* badge / chip / pill — saaf, ek jaise */
+.free-pill,.tag-free{background:#d1fae5;color:#065f46;border:1px solid #a7f3d0;border-radius:99px;font-weight:800}
+.card-lang,.series-lang,.sec-card-lang{background:var(--primary-soft);color:var(--primary-dark);border:1px solid #c7d2fe;border-radius:99px;font-weight:700}
+.badge,.series-badge{border-radius:99px;font-weight:800}
+.er-sf-chip,.bank-year-chip,.er-year-chip{border-radius:99px;border:1.5px solid var(--line);background:#fff;font-weight:700;transition:all .13s ease}
+.er-sf-chip:hover,.bank-year-chip:hover,.er-year-chip:hover{border-color:var(--primary);color:var(--primary-dark)}
+.er-sf-chip.on,.er-sf-chip.active,.bank-year-chip.on,.er-year-chip.on{background:var(--grad);color:#fff;border-color:transparent;box-shadow:0 4px 12px rgba(79,70,229,.30)}
+.series-tabs button,.sol-tab,.analytics-tab{border-radius:12px 12px 0 0;font-weight:800}
+.lang-toggle{border-radius:99px;border:1.5px solid var(--line);background:var(--surface-2);padding:2px}
+.lang-toggle button{border-radius:99px;min-height:36px}
+.lang-toggle button[aria-pressed="true"]{background:var(--grad);color:#fff;box-shadow:0 3px 10px rgba(79,70,229,.32)}
+
+/* table */
+.tb-table th{background:linear-gradient(90deg,#312e81,#4f46e5);color:#fff}
+.tb-table td{border-color:var(--line)}
+.tb-table tr:nth-child(even) td{background:var(--surface-2)}
+
+/* test screen — saaf, padhne layak */
+.test-head{border-radius:var(--radius);box-shadow:var(--shadow);border-color:var(--line)}
+.timer{background:var(--navy);color:#fff;border:0;border-radius:12px;font-variant-numeric:tabular-nums;padding:7px 14px}
+.timer.warn{background:#fef3c7;color:#92400e}
+.timer.low{background:var(--bad-soft);color:var(--bad)}
+.progress-track{height:8px;background:#e2e8f8;border:0}
+.progress-fill{background:linear-gradient(90deg,#4f46e5,#2563eb,#f97316)}
+.q-card{padding:26px;border-radius:var(--radius-lg)}
+.q-text{color:var(--navy);line-height:1.55}
+.opt{border:1.5px solid var(--line);border-radius:14px;padding:14px 16px;transition:border-color .13s ease,background .13s ease,transform .1s ease}
+.opt:hover{border-color:#a5b4fc;background:#f7f8ff}
+.opt.sel{border-color:var(--primary);background:var(--primary-soft);box-shadow:0 0 0 3px rgba(79,70,229,.15)}
+.opt.sel .letter{background:var(--grad);border-color:transparent}
+.opt.right{border-color:var(--ok);background:var(--ok-soft)}
+.opt.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.palette{border-radius:var(--radius)}
+.section-pill{border-radius:99px;font-weight:800}
+.section-pill.is-current,.section-pill.on,.section-pill.active{background:var(--grad);color:#fff;border-color:transparent}
+
+/* solution / result */
+.sol-ans{background:var(--ok-soft);border:1px solid #a7f3d0;color:#065f46;border-radius:12px;padding:10px 14px}
+.sol-head{color:var(--navy)}
+.sol-extra,.sol-note{border-radius:12px}
+.score-hero{background:linear-gradient(118deg,#0a1730,#27206b 60%,#4338ca);color:#fff;border-radius:var(--radius-lg);padding:24px;box-shadow:0 14px 34px rgba(39,32,107,.30)}
+.score-hero .verdict,.score-hero h1,.score-hero h2{color:#fff}
+.report-tile{background:var(--surface-2);border-radius:14px}
+.bar-track{background:#e2e8f8;border-radius:99px}
+.bar-fill{background:linear-gradient(90deg,#4f46e5,#2563eb)}
+
+/* footer / login */
+.site-foot{border-top:1px solid var(--line);color:var(--muted)}
+.site-foot .foot-mark{background:var(--grad);border-radius:11px}
+.er-login-card{border-radius:22px;box-shadow:var(--shadow-lg);border:1px solid var(--line)}
+.er-google-btn{border-radius:13px;border:1.5px solid var(--line);font-weight:800}
+.er-google-btn:hover{border-color:#a5b4fc;box-shadow:var(--shadow)}
+
+/* mobile bottom navigation */
+.er-mnav{background:rgba(10,23,48,.96);backdrop-filter:blur(10px);border-top:1px solid rgba(255,255,255,.10);
+  box-shadow:0 -8px 24px rgba(10,23,48,.25)}
+.er-mnav-btn{color:#aebadd;min-height:56px;border-radius:12px;font-weight:700}
+.er-mnav-btn.active,.er-mnav-btn[aria-current="page"]{color:#fff;background:rgba(79,70,229,.45)}
+.er-mnav-btn.active svg,.er-mnav-btn[aria-current="page"] svg{color:#fb923c}
+
+@media(max-width:760px){
+  .wrap{padding:18px 16px 92px}
+  .er-hero{border-radius:20px}
+  .q-card{padding:20px 16px}
+  .test-row{padding:16px}
+  .btn,.cyan-btn,.start-now{min-height:50px}
+  .cat-grid,.series-grid,.er-cat-grid,.er-hub-grid{gap:12px}
+}
+
+/* night mode — gehra navy, saaf contrast */
+.player-page[data-night="1"] .player-main{background:#0a1226}
+.player-page[data-night="1"] .q-card,.player-page[data-night="1"] .palette,
+.player-page[data-night="1"] .tb-card,.player-page[data-night="1"] .test-head{
+  background:#121e3d;border-color:#26355e;color:#e6ecfa;box-shadow:none}
+.player-page[data-night="1"] .q-text{color:#f2f5ff}
+.player-page[data-night="1"] .opt{background:#16234a;border-color:#2b3c6e;color:#e6ecfa}
+.player-page[data-night="1"] .opt:hover{border-color:#6366f1;background:#1a2a57}
+.player-page[data-night="1"] .opt.sel{background:#2a2a6e;border-color:#818cf8}
+.player-page[data-night="1"] .timer{background:#f97316;color:#1a0e02}
+.player-page[data-night="1"] .sol-ans{background:#064e3b;border-color:#059669;color:#d1fae5}
+.player-page[data-night="1"] .tb-sections{background:#101c3a;border-bottom-color:#26355e}
+
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .cat-card,.series-card,.er-cat-card,.er-hub-tile,.pyq-card,.btn,.cyan-btn,.start-now{transition:none}
+  .cat-card:hover,.series-card:hover,.er-cat-card:hover,.er-hub-tile:hover,.pyq-card:hover{transform:none}
+}
