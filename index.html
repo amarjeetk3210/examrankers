@@ -15252,6 +15252,141 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
           (done ? "true" : "false") + '">' +
           (done ? "हो गया ✓" : "हो गया") + "</button></span></div>";
       }
+      /* दोबारा स्तर जाँच -> योजना ताज़ा (12 Dec 2026): नई जाँच
+         होते ही उसी परीक्षा की योजना के कमज़ोर खंड अपने आप बदलते
+         हैं, सुधार दिखता है और अगली जाँच की तारीख़ रहती है। */
+      var ER_DIAGREFRESH = 1;
+      var erDiagLastRefresh = null;
+      function diagPrevEntry(exam, excludeId) {
+        var h = diagHistLoad();
+        for (var i = 0; i < h.length; i++) {
+          if (h[i].exam === exam && h[i].id !== excludeId) return h[i];
+        }
+        return null;
+      }
+      function diagSecMap(e) {
+        var m = {};
+        ((e && e.secs) || []).forEach(function (s) { m[s.name] = s; });
+        return m;
+      }
+      function diagRefreshPlan(entry) {
+        var prev = diagPrevEntry(entry.exam, entry.id);
+        var prevMap = diagSecMap(prev), nowMap = diagSecMap(entry);
+        var improved = [], graduated = [];
+        (entry.secs || []).forEach(function (s) {
+          var p = prevMap[s.name];
+          if (!p || p.attempted < 3 || s.attempted < 3) return;
+          if (s.acc > p.acc)
+            improved.push({ name: s.name, from: p.acc, to: s.acc });
+          if (p.acc < 75 && s.acc >= 75) graduated.push(s.name);
+        });
+        var info = { id: entry.id, at: entry.at, exam: entry.exam,
+          prevAcc: prev ? prev.acc : null, acc: entry.acc,
+          improved: improved, graduated: graduated,
+          weak: diagWeakSecs(entry.exam), planUpdated: false };
+        try {
+          var p = planLoad();
+          if (p && p.exam === entry.exam) {
+            p.diag = diagPlanData(entry.exam);
+            p.diagRefresh = { at: entry.at,
+              prevAcc: info.prevAcc, acc: entry.acc,
+              improved: improved, graduated: graduated };
+            planSave(p);
+            info.planUpdated = true;
+          }
+        } catch (e) {}
+        erDiagLastRefresh = info;
+        return info;
+      }
+      function diagDeltaText(from, to) {
+        var d = to - from;
+        return '<b class="num">' + (d > 0 ? "+" : "") + d + '%</b>';
+      }
+      function diagCompareHtml(e) {
+        var prev = diagPrevEntry(e.exam, e.id);
+        if (!prev) return "";
+        var prevMap = diagSecMap(prev);
+        var rows = (e.secs || []).filter(function (s) {
+          var p = prevMap[s.name];
+          return p && p.attempted >= 3 && s.attempted >= 3;
+        }).map(function (s) {
+          var p = prevMap[s.name];
+          return '<div style="display:flex;flex-wrap:wrap;gap:8px;' +
+            'justify-content:space-between;padding:6px 0;' +
+            'border-bottom:1px dashed var(--line)"><span><b>' +
+            esc(s.name) + '</b></span><span><span class="num">' +
+            p.acc + '%</span> → <span class="num">' + s.acc +
+            '%</span> · ' + diagDeltaText(p.acc, s.acc) +
+            '</span></div>';
+        }).join("");
+        if (!rows) return "";
+        return '<h3 style="margin:14px 0 4px">पिछली जाँच से सुधार</h3>' +
+          '<p>कुल सटीकता <span class="num">' + prev.acc +
+          '%</span> → <span class="num">' + e.acc + '%</span> · ' +
+          diagDeltaText(prev.acc, e.acc) + '</p>' + rows;
+      }
+      function diagRefreshHtml(e) {
+        var info = erDiagLastRefresh;
+        if (!info || info.id !== e.id || !info.planUpdated) return "";
+        var parts = [];
+        if (info.graduated.length)
+          parts.push("मज़बूत हो गए: <b>" +
+            info.graduated.map(esc).join(", ") + "</b>");
+        if (info.weak.length)
+          parts.push("अब रोज़ अभ्यास इन खंडों का होगा: " +
+            diagSecNames(info.weak));
+        else
+          parts.push("अब कोई कमज़ोर खंड नहीं बचा — रोज़ का खंड " +
+            "अभ्यास योजना से हट गया।");
+        return '<p role="status" style="margin-top:12px;padding:10px;' +
+          'border:1px solid var(--line);border-radius:8px">' +
+          '✓ <b>अध्ययन योजना अपने आप ताज़ा हो गई।</b> ' +
+          parts.join(" · ") + '</p>';
+      }
+      function diagRecheckDue(exam) {
+        var e = diagLatest(exam);
+        if (!e) return null;
+        var due = (e.at || 0) + 7 * 24 * 3600 * 1000;
+        return { at: e.at, due: due, isDue: Date.now() >= due };
+      }
+      function diagRecheckHtml(exam) {
+        var r = diagRecheckDue(exam);
+        if (!r || !r.isDue) return "";
+        return '<p role="status" style="padding:10px;border:1px solid ' +
+          'var(--line);border-radius:8px">🎯 पिछली स्तर जाँच को ' +
+          'सात दिन से ज़्यादा हो गए (' + diagDate(r.at) +
+          ') — फिर जाँच करोगे तो सुधार पता चलेगा और योजना अपने ' +
+          'आप ताज़ा हो जाएगी।</p>';
+      }
+      function planDiagRefreshNote(p) {
+        var out = "";
+        var rf = p.diagRefresh;
+        if (rf) {
+          var parts = [];
+          if (rf.prevAcc != null)
+            parts.push('सटीकता <span class="num">' + rf.prevAcc +
+              '%</span> → <span class="num">' + rf.acc + '%</span>');
+          if (rf.graduated && rf.graduated.length)
+            parts.push("मज़बूत हो गए: <b>" +
+              rf.graduated.map(esc).join(", ") + "</b>");
+          if (!p.diag || !p.diag.secs || !p.diag.secs.length)
+            parts.push("अब कोई कमज़ोर खंड नहीं बचा");
+          out += '<p>✓ योजना <span class="num">' + diagDate(rf.at) +
+            '</span> की स्तर जाँच से ताज़ा हुई' +
+            (parts.length ? " — " + parts.join(" · ") : "") + '।</p>';
+        }
+        var r = diagRecheckDue(p.exam);
+        if (r) {
+          out += r.isDue
+            ? '<p>🎯 फिर स्तर जाँच का समय हो गया है — नई जाँच से ' +
+              'योजना अपने आप ताज़ा हो जाएगी। ' +
+              '<button type="button" class="btn btn-ghost" ' +
+              'data-diag-open>फिर स्तर जाँच करो</button></p>'
+            : '<p>🎯 अगली स्तर जाँच: <span class="num">' +
+              diagDate(r.due) + '</span> के बाद।</p>';
+        }
+        return out;
+      }
       function diagLevel(acc, attempted) {
         if (!attempted || attempted < 3)
           return { label: "और सवाल चाहिए", color: "#b45309" };
@@ -15375,7 +15510,8 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
           '>स्तर जाँच शुरू करो — ' + esc(title) + '</button></p>' +
           '</section>' +
           '<section class="tb-card" aria-label="पिछली स्तर जाँच" style="margin-top:16px">' +
-          '<h2>पिछली स्तर जाँच</h2>' + diagHistHtml() +
+          '<h2>पिछली स्तर जाँच</h2>' + diagRecheckHtml(cfg.exam) +
+          diagHistHtml() +
           '</section></div>';
         window.scrollTo(0, 0);
         var sel = document.getElementById("er-diag-exam");
@@ -15549,6 +15685,7 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
         if (!h.some(function (e) { return e.id === entry.id; })) {
           h.unshift(entry);
           diagHistSave(h);
+          diagRefreshPlan(entry);
         }
         return entry;
       }
@@ -15569,6 +15706,7 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
             ? '<p style="margin-top:12px">पहले <b>' + esc(weak.name) +
               '</b> खंड मज़बूत करो — ऊपर उसी खंड का अभ्यास बटन है।</p>'
             : '') +
+          diagCompareHtml(e) + diagRefreshHtml(e) +
           '<p style="display:flex;gap:8px;flex-wrap:wrap">' +
           '<button type="button" class="btn btn-primary" data-diag-plan="' +
           esc(e.exam).replace(/"/g, "&quot;") +
@@ -17699,7 +17837,7 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
             "<p><b>" + esc(p.title) + "</b> · " + p.days + " दिन · रोज़ " +
             p.per + " मिनट · " + esc(planFocusLabel(p.focus)) +
             " · आज दिन " + (todayIdx + 1) + "</p>" +
-            planDiagHeadNote(p) +
+            planDiagHeadNote(p) + planDiagRefreshNote(p) +
             '<div style="height:10px;border-radius:99px;background:var(--line);' +
             'overflow:hidden;margin:8px 0" role="progressbar" aria-valuenow="' +
             pct + '" aria-valuemin="0" aria-valuemax="100" ' +
