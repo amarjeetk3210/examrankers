@@ -16315,7 +16315,7 @@ html{scroll-behavior:auto}
          आकार पहले दिखे, कम डेटा मोड में पुष्टि के बाद ही खुले,
          डाउनलोड की प्रगति और रद्द करने का बटन रहे। */
       var ER_QSDATA = 1;
-      var QS_SIZES = {"afcat":888053,"agniveer":70508,"alp":1674280,"bookshin":6372173,"bpsc":1108383,"cds":588789,"cgl":1493692,"chsl":1218995,"gd":877360,"groupd":176235,"ibps":89442,"ibpspo":663625,"je":842798,"mts":1082428,"nda":462550,"ntpc":5695690,"rpfsi":1005745,"technician":1239693,"ycteng":9621200,"ycthin":5370841};
+      var QS_SIZES = {"afcat":1035719,"agniveer":82258,"alp":1821565,"bookshin":8328162,"bpsc":1453521,"cds":729746,"cgl":1536355,"chsl":1273298,"gd":1034491,"groupd":188484,"ibps":96118,"ibpspo":778922,"je":904544,"lekhpal":1621184,"mppsc":656875,"mts":1244358,"nda":577033,"ntpc":6014699,"pcsgs":19216678,"reasoning":3474158,"rpfsi":1060787,"secctl":927076,"technician":1387270,"upsi":4591014,"ycteng":12529961,"ycthin":7308422};
       function qsSize(key) { return QS_SIZES[key] || 0; }
       function qsFmtSize(b) {
         if (!b) return "";
@@ -16902,9 +16902,14 @@ html{scroll-behavior:auto}
       }
       /* खोज विकल्पों में भी (12 Dec 2026) */
       var ER_QSOPT = 1;
+      /* खोज सूची पूरी + हल के शब्दों से खोज (12 Dec 2026): सभी
+         परीक्षाओं की सूची है; हल का शब्द लिखने से भी सवाल मिलता
+         है और result पर "हल में मिला" दिखता है। */
+      var ER_QSFIX = 1;
       var QS_WHERE = [
         ["q", "सवाल में मिला"],
-        ["opt", "विकल्प में मिला"]
+        ["opt", "विकल्प में मिला"],
+        ["sol", "हल में मिला"]
       ];
       function qsWhereLabel(key) {
         for (var i = 0; i < QS_WHERE.length; i++)
@@ -17110,24 +17115,29 @@ html{scroll-behavior:auto}
             var r = idx.rows[i];
             if (!r._nq) {
               r._nq = qsNorm(r[2] + " " + r[3]);
-              r._n = r._nq + " " + qsNorm(r[4] || "");
+              r._no = r._nq + " " + qsNorm(r[4] || "");
+              r._n = r._no + " " + qsNorm(r[5] || "");
             }
-            var hayQ = r._nq, hay = r._n, ok = true, inQ = true;
+            var hayQ = r._nq, hayO = r._no, hay = r._n, ok = true,
+              inQ = true, inO = true;
             for (var j = 0; j < termAlts.length; j++) {
-              var alts = termAlts[j], hitAny = false, hitQ = false;
+              var alts = termAlts[j], hitAny = false, hitQ = false,
+                hitO = false;
               for (var k2 = 0; k2 < alts.length; k2++) {
                 if (hay.indexOf(alts[k2]) >= 0) hitAny = true;
                 if (hayQ.indexOf(alts[k2]) >= 0) hitQ = true;
+                if (hayO.indexOf(alts[k2]) >= 0) hitO = true;
               }
               if (!hitAny) { ok = false; break; }
               if (!hitQ) inQ = false;
+              if (!hitO) inO = false;
             }
             if (!ok) continue;
             var dk = r[2] + "|" + r[3];
             if (seen[dk]) continue;
             seen[dk] = 1;
             hits.push({ r: r, idx: idx, exam: e.key,
-              where: inQ ? "q" : "opt",
+              where: inQ ? "q" : (inO ? "opt" : "sol"),
               sec: qsSecOf(idx.tests[r[0]], r[1]),
               yr: qsYrOf(idx.tests[r[0]]) });
             perExam[e.key] = (perExam[e.key] || 0) + 1;
@@ -17346,7 +17356,7 @@ html{scroll-behavior:auto}
           html += "<p>इस छँटाई में कोई सवाल नहीं मिला — " +
             "ऊपर से छँटाई बदलकर देखो।</p>";
         }
-        if (perWhere.opt || erQsState.where) {
+        if (perWhere.opt || perWhere.sol || erQsState.where) {
           html += '<p style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">' +
             "<b>कहाँ मिला:</b>" +
             '<button type="button" class="er-sf-chip' +
@@ -17386,6 +17396,9 @@ html{scroll-behavior:auto}
             (h.where === "opt" && r[4]
               ? "<p style=\"margin:0 0 6px\"><b>विकल्प:</b> " +
                 qsHighlight(r[4], hlTerms) + "</p>" : "") +
+            (h.where === "sol" && r[5]
+              ? "<p style=\"margin:0 0 6px\"><b>हल के शब्द:</b> " +
+                qsHighlight(r[5], hlTerms) + "</p>" : "") +
             '<p style="margin:0 0 8px">' +
             (all ? "<b>" + esc(qsExamTitle(h.exam)) + "</b> · " : "") +
             "<b>" + esc(cat ? cat.name : testId) +
@@ -17394,6 +17407,7 @@ html{scroll-behavior:auto}
             (h.yr ? " · साल: <b class=\"num\">" + h.yr + "</b>" : "") +
             qsMineBadges(h, mineMaps) +
             (h.where === "opt" ? " · <b>विकल्प में मिला</b>" : "") +
+            (h.where === "sol" ? " · <b>हल में मिला</b>" : "") +
             "</p>" +
             '<span style="display:flex;gap:6px;flex-wrap:wrap">' +
             '<button type="button" class="btn btn-primary" data-qs-ans="' +
@@ -17445,7 +17459,8 @@ html{scroll-behavior:auto}
           '<section class="tb-card" aria-label="सवाल खोजो">' +
           "<h2>सवाल खोजो</h2>" +
           "<p>सभी परीक्षा या एक परीक्षा चुनो और शब्द लिखो — सभी टेस्टों के " +
-          "सवालों और उनके विकल्पों में खोज होगी। Hindi शब्द लिखो तो " +
+          "सवालों, उनके विकल्पों और हल के शब्दों में खोज होगी। " +
+          "Hindi शब्द लिखो तो " +
           "English वाले सवाल भी मिलेंगे और English शब्द से Hindi वाले भी — " +
           "जैसे संविधान / constitution।</p>" +
           '<p><label>परीक्षा<br><select id="er-qs-exam" ' +
