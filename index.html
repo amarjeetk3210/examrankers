@@ -4235,6 +4235,7 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
       var ER_REASON = 1;
       var ER_REASON_CATS = ["संख्या श्रृंखला", "वर्ण श्रृंखला",
         "कोडिंग-डिकोडिंग", "दिशा ज्ञान", "विषम चुनो", "क्रम और स्थान",
+        "रक्त संबंध", "बैठक व्यवस्था", "असमानता", "न्याय-निगमन",
         "मिश्रित"];
       var ER_REASON_LEVELS = ["आसान", "मध्यम", "कठिन"];
       var erReasonView = { cat: "मिश्रित", level: "आसान", dur: 120,
@@ -4550,15 +4551,407 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
           "बीच के व्यक्ति = कुल − " + aPos + " − " + bRight + " = " +
           total3 + " − " + aPos + " − " + bRight + " = " + between + "।");
       }
+      /* तर्कशक्ति विस्तार (12 Dec 2026): रक्त संबंध, बैठक व्यवस्था,
+         असमानता, न्याय-निगमन — हर paper के चार बड़े प्रकार।
+         सवाल यहीं बनते हैं; बैठक के संकेतों की एकमात्र व्यवस्था
+         सारे क्रम जाँचकर तय होती है, असमानता के निष्कर्ष
+         चिह्नों के संयोजन से। */
+      var ER_REASON_MALE = ["अर्जुन", "रोहित", "विकास", "संजय", "मनोज",
+        "राहुल", "अमित", "सुरेश", "दीपक", "नितिन"];
+      var ER_REASON_FEMALE = ["प्रिया", "कविता", "स्नेहा", "अंजली",
+        "पूजा", "रीना", "मीरा", "किरण", "शालिनी", "नेहा"];
+      function erReasonNames(n, femaleAt) {
+        var m = erReasonShuffle(ER_REASON_MALE);
+        var f = erReasonShuffle(ER_REASON_FEMALE);
+        var out = [], mi = 0, fi = 0;
+        for (var i = 0; i < n; i++) {
+          if (femaleAt && femaleAt.indexOf(i) !== -1) out.push(f[fi++]);
+          else out.push(m[mi++]);
+        }
+        return out;
+      }
+      function erReasonBlood(level) {
+        var cat = "रक्त संबंध";
+        var kind = erReasonRnd(0, level === "आसान" ? 5 : 11);
+        var n, q, ans, wrongs, why;
+        if (kind === 0) {
+          n = erReasonNames(2, [0]);
+          q = n[1] + " की ओर इशारा करते हुए " + n[0] + " ने कहा — " +
+            "“वह मेरे पिता के इकलौते पुत्र की पुत्री है।” " + n[1] +
+            " का " + n[0] + " से क्या संबंध है?";
+          ans = "भतीजी"; wrongs = ["पुत्री", "बहन", "भांजी"];
+          why = n[0] + " के पिता का इकलौता पुत्र " + n[0] +
+            " का भाई है, और भाई की पुत्री भतीजी होती है।";
+        } else if (kind === 1) {
+          n = erReasonNames(2, [1]);
+          q = n[1] + " की ओर इशारा करते हुए " + n[0] + " ने कहा — " +
+            "“वह मेरे पिता के इकलौते पुत्र की पुत्री है।” " + n[1] +
+            " का " + n[0] + " से क्या संबंध है?";
+          ans = "पुत्री"; wrongs = ["भतीजी", "बहन", "भांजी"];
+          why = n[0] + " के पिता का इकलौता पुत्र स्वयं " + n[0] +
+            " है, इसलिए उसकी पुत्री " + n[0] + " की पुत्री हुई।";
+        } else if (kind === 2) {
+          n = erReasonNames(2, []);
+          q = n[1] + " की ओर इशारा करते हुए " + n[0] + " ने कहा — " +
+            "“वह मेरी माँ की इकलौती पुत्री का पुत्र है।” " + n[1] +
+            " का " + n[0] + " से क्या संबंध है?";
+          ans = "भांजा"; wrongs = ["पुत्र", "भतीजा", "भाई"];
+          why = n[0] + " की माँ की इकलौती पुत्री " + n[0] +
+            " की बहन है, और बहन का पुत्र भांजा होता है।";
+        } else if (kind === 3) {
+          n = erReasonNames(2, [0]);
+          q = n[1] + " की ओर इशारा करते हुए " + n[0] + " ने कहा — " +
+            "“वह मेरी माँ की इकलौती पुत्री का पुत्र है।” " + n[1] +
+            " का " + n[0] + " से क्या संबंध है?";
+          ans = "पुत्र"; wrongs = ["भांजा", "भतीजा", "भाई"];
+          why = n[0] + " की माँ की इकलौती पुत्री स्वयं " + n[0] +
+            " है, इसलिए उसका पुत्र " + n[0] + " का पुत्र हुआ।";
+        } else if (kind === 4) {
+          n = erReasonNames(3, [1]);
+          q = n[0] + ", " + n[1] + " का भाई है। " + n[1] + ", " + n[2] +
+            " की माँ है। " + n[0] + " का " + n[2] + " से क्या संबंध है?";
+          ans = "मामा"; wrongs = ["चाचा", "मौसा", "फूफा"];
+          why = "माँ के भाई को मामा कहते हैं — " + n[0] + ", " + n[2] +
+            " की माँ " + n[1] + " का भाई है।";
+        } else if (kind === 5) {
+          n = erReasonNames(3, [0]);
+          q = n[0] + ", " + n[1] + " की बहन है। " + n[1] + ", " + n[2] +
+            " का पिता है। " + n[0] + " का " + n[2] + " से क्या संबंध है?";
+          ans = "बुआ"; wrongs = ["मौसी", "चाची", "मामी"];
+          why = "पिता की बहन को बुआ कहते हैं — " + n[0] + ", " + n[2] +
+            " के पिता " + n[1] + " की बहन है।";
+        } else if (kind === 6) {
+          n = erReasonNames(3, [0, 1]);
+          q = n[0] + ", " + n[1] + " की माँ है। " + n[1] + ", " + n[2] +
+            " की माँ है। " + n[0] + " का " + n[2] + " से क्या संबंध है?";
+          ans = "नानी"; wrongs = ["दादी", "मौसी", "बुआ"];
+          why = "माँ की माँ नानी होती है — " + n[0] + ", " + n[2] +
+            " की माँ " + n[1] + " की माँ है।";
+        } else if (kind === 7) {
+          n = erReasonNames(3, [0]);
+          q = n[0] + ", " + n[1] + " की माँ है। " + n[1] + ", " + n[2] +
+            " का पिता है। " + n[0] + " का " + n[2] + " से क्या संबंध है?";
+          ans = "दादी"; wrongs = ["नानी", "बुआ", "मौसी"];
+          why = "पिता की माँ दादी होती है — " + n[0] + ", " + n[2] +
+            " के पिता " + n[1] + " की माँ है।";
+        } else if (kind === 8) {
+          n = erReasonNames(3, [1]);
+          q = n[0] + ", " + n[1] + " का पिता है। " + n[1] + ", " + n[2] +
+            " की माँ है। " + n[0] + " का " + n[2] + " से क्या संबंध है?";
+          ans = "नाना"; wrongs = ["दादा", "मामा", "चाचा"];
+          why = "माँ के पिता नाना होते हैं — " + n[0] + ", " + n[2] +
+            " की माँ " + n[1] + " के पिता हैं।";
+        } else if (kind === 9) {
+          n = erReasonNames(3, [1]);
+          q = n[0] + ", " + n[1] + " का पति है। " + n[1] + ", " + n[2] +
+            " की बहन है। " + n[0] + " का " + n[2] + " से क्या संबंध है?";
+          ans = "जीजा"; wrongs = ["साला", "मौसा", "फूफा"];
+          why = "बहन के पति को जीजा कहते हैं — " + n[0] + ", " + n[2] +
+            " की बहन " + n[1] + " का पति है।";
+        } else if (kind === 10) {
+          n = erReasonNames(4, [1, 3]);
+          q = n[0] + ", " + n[1] + " का भाई है। " + n[1] + ", " + n[2] +
+            " की माँ है। " + n[2] + ", " + n[3] + " का भाई है। " + n[0] +
+            " का " + n[3] + " से क्या संबंध है?";
+          ans = "मामा"; wrongs = ["चाचा", "नाना", "मौसा"];
+          why = n[2] + " और " + n[3] + " भाई-बहन हैं, दोनों की माँ " +
+            n[1] + " है और माँ का भाई मामा होता है।";
+        } else {
+          n = erReasonNames(4, [0, 3]);
+          q = n[0] + ", " + n[1] + " की बहन है। " + n[1] + ", " + n[2] +
+            " का पिता है। " + n[2] + ", " + n[3] + " का भाई है। " + n[0] +
+            " का " + n[3] + " से क्या संबंध है?";
+          ans = "बुआ"; wrongs = ["मौसी", "दादी", "चाची"];
+          why = n[2] + " और " + n[3] + " भाई-बहन हैं, दोनों के पिता " +
+            n[1] + " हैं और पिता की बहन बुआ होती है।";
+        }
+        return erReasonMake(cat, q, erReasonOpts(ans, wrongs), ans, why);
+      }
+      function erReasonPerms(list) {
+        if (list.length <= 1) return [list.slice()];
+        var out = [];
+        for (var i = 0; i < list.length; i++) {
+          var rest = list.slice(0, i).concat(list.slice(i + 1));
+          erReasonPerms(rest).forEach(function (p) {
+            out.push([list[i]].concat(p));
+          });
+        }
+        return out;
+      }
+      function erReasonSeating(level) {
+        var cat = "बैठक व्यवस्था";
+        if (level === "आसान" && Math.random() < 0.4) {
+          var cn = erReasonNames(6, [1, 3, 5]);
+          var start = erReasonRnd(0, 5);
+          var order = [];
+          for (var ci = 0; ci < 6; ci++) order.push(cn[(start + ci) % 6]);
+          var opp = order[3];
+          return erReasonMake(cat,
+            "6 व्यक्ति एक वृत्त में केंद्र की ओर मुख करके बैठे हैं। " +
+            "घड़ी की दिशा में उनका क्रम है — " + order.join(", ") +
+            "। " + order[0] + " के ठीक सामने कौन बैठा है?",
+            erReasonOpts(opp, [order[1], order[2], order[4]]), opp,
+            "6 व्यक्तियों में सामने वाला तीसरे स्थान पर होता है — " +
+            order[0] + " से गिनने पर " + order[1] + ", " + order[2] +
+            ", फिर " + opp + "। इसलिए सामने " + opp + " है।");
+        }
+        var n = level === "आसान" ? 5 : 6;
+        var names = erReasonNames(n, [1, 3]);
+        var truth = erReasonShuffle(names);
+        var pos = {};
+        truth.forEach(function (nm, i) { pos[nm] = i; });
+        var pool = [];
+        for (var i = 0; i < n - 1; i++) {
+          pool.push({ kind: "adj", a: truth[i], b: truth[i + 1],
+            text: truth[i] + ", " + truth[i + 1] + " के ठीक बाएँ बैठा है।" });
+        }
+        pool.push({ kind: "pos", a: truth[0], p: 0,
+          text: truth[0] + " सबसे बाएँ बैठा है।" });
+        pool.push({ kind: "pos", a: truth[n - 1], p: n - 1,
+          text: truth[n - 1] + " सबसे दाएँ बैठा है।" });
+        var mid = Math.floor(n / 2);
+        pool.push({ kind: "pos", a: truth[mid], p: mid,
+          text: truth[mid] + " ठीक बीच में बैठा है।" });
+        for (var j = 0; j < n; j++) {
+          for (var k = j + 2; k < n; k++) {
+            pool.push({ kind: "left", a: truth[j], b: truth[k],
+              text: truth[j] + ", " + truth[k] + " के बाएँ कहीं बैठा है।" });
+          }
+        }
+        function satisfies(order, clues) {
+          var p = {};
+          order.forEach(function (nm, i) { p[nm] = i; });
+          return clues.every(function (c) {
+            if (c.kind === "adj") return p[c.b] === p[c.a] + 1;
+            if (c.kind === "pos") return p[c.a] === c.p;
+            return p[c.a] < p[c.b];
+          });
+        }
+        var allPerms = erReasonPerms(names);
+        var clues = null;
+        for (var attempt = 0; attempt < 300 && !clues; attempt++) {
+          var shuffled = erReasonShuffle(pool);
+          var want = level === "कठिन" ? n - 1 : n;
+          var cand = shuffled.slice(0, want);
+          var sols = allPerms.filter(function (o) {
+            return satisfies(o, cand);
+          });
+          if (sols.length === 1) clues = cand;
+        }
+        if (!clues) {
+          clues = pool.slice(0, n - 1);
+          clues.push(pool[n - 1]);
+        }
+        var ask = erReasonRnd(0, 3), q, ans, wrongs;
+        var others = names.filter(function (nm) { return nm !== truth[mid]; });
+        if (ask === 0) {
+          ans = truth[mid];
+          q = "ठीक बीच में कौन बैठा है?";
+          wrongs = others.slice(0, 3);
+        } else if (ask === 1) {
+          ans = truth[0];
+          q = "सबसे बाएँ कौन बैठा है?";
+          wrongs = names.filter(function (nm) { return nm !== ans; }).slice(0, 3);
+        } else if (ask === 2) {
+          var at = erReasonRnd(0, n - 2);
+          ans = truth[at + 1];
+          q = truth[at] + " के ठीक दाएँ कौन बैठा है?";
+          wrongs = names.filter(function (nm) {
+            return nm !== ans && nm !== truth[at];
+          }).slice(0, 3);
+        } else {
+          var x = erReasonRnd(0, n - 3);
+          var y = erReasonRnd(x + 2, n - 1);
+          ans = String(y - x - 1);
+          q = truth[x] + " और " + truth[y] + " के बीच कितने व्यक्ति बैठे हैं?";
+          wrongs = [String(y - x), String(y - x + 1),
+            String(Math.max(0, y - x - 2))];
+        }
+        var clueText = erReasonShuffle(clues).map(function (c) {
+          return c.text;
+        }).join(" ");
+        return erReasonMake(cat,
+          n + " व्यक्ति — " + names.join(", ") +
+          " — एक पंक्ति में उत्तर की ओर मुख करके बैठे हैं। " +
+          clueText + " " + q,
+          erReasonOpts(ans, wrongs), ans,
+          "संकेतों से बाएँ से दाएँ क्रम बनता है — " +
+          truth.join(", ") + "। इसलिए उत्तर " + ans + " है।");
+      }
+      function erReasonIneqCompose(a, b) {
+        /* संबंध-समुच्चय का संयोजन: a के बाद b */
+        var out = {};
+        a.split("").forEach(function (x) {
+          b.split("").forEach(function (y) {
+            if (x === "=") out[y] = 1;
+            else if (y === "=") out[x] = 1;
+            else if (x === y) out[x] = 1;
+            else { out[">"] = 1; out["="] = 1; out["<"] = 1; }
+          });
+        });
+        return Object.keys(out).sort().join("");
+      }
+      function erReasonInequality(level) {
+        var cat = "असमानता";
+        var letters = erReasonShuffle(["P", "Q", "R", "S", "T", "U"]);
+        var n = level === "आसान" ? 4 : 5;
+        var vars = letters.slice(0, n);
+        var symSet = { ">": ">", "≥": "=>", "=": "=", "<": "<",
+          "≤": "=<" };
+        for (var attempt = 0; attempt < 200; attempt++) {
+          var vals = [erReasonRnd(20, 30)];
+          for (var i = 1; i < n; i++) {
+            var step = erReasonPick([0, 0, 1, 2, 3, 5]);
+            vals.push(vals[i - 1] - step);
+          }
+          var syms = [];
+          for (var s = 0; s < n - 1; s++) {
+            if (vals[s] === vals[s + 1]) syms.push(erReasonPick(["=", "≥", "≤"]));
+            else syms.push(erReasonPick([">", "≥"]));
+          }
+          var stmt = vars[0];
+          for (var t = 0; t < n - 1; t++)
+            stmt += " " + syms[t] + " " + vars[t + 1];
+          function relBetween(a, b) {
+            var rel = "=";
+            for (var i2 = a; i2 < b; i2++)
+              rel = erReasonIneqCompose(rel, symSet[syms[i2]]);
+            return rel;
+          }
+          var trueOnes = [], otherOnes = [];
+          for (var a2 = 0; a2 < n; a2++) {
+            for (var b2 = a2 + 1; b2 < n; b2++) {
+              var rel = relBetween(a2, b2);
+              [">", "≥", "=", "<", "≤"].forEach(function (sym) {
+                var need = symSet[sym];
+                var definite = rel.split("").every(function (c) {
+                  return need.indexOf(c) !== -1;
+                });
+                var entry = { text: vars[a2] + " " + sym + " " + vars[b2],
+                  a: a2, b: b2, sym: sym, rel: rel };
+                if (definite) trueOnes.push(entry);
+                else otherOnes.push(entry);
+              });
+            }
+          }
+          var strong = trueOnes.filter(function (e) {
+            return e.sym === ">" || e.sym === "=";
+          });
+          if (!strong.length || otherOnes.length < 3) continue;
+          var pick = erReasonPick(strong);
+          var wrongs = erReasonShuffle(otherOnes).slice(0, 3)
+            .map(function (e) { return e.text; });
+          if (new Set(wrongs).size < 3) continue;
+          var chain = vars.slice(pick.a, pick.b + 1).map(function (v, i3) {
+            return i3 === 0 ? v : syms[pick.a + i3 - 1] + " " + v;
+          }).join(" ");
+          return erReasonMake(cat,
+            "कथन: " + stmt + "। कौन-सा निष्कर्ष निश्चित रूप से सही है?",
+            erReasonOpts(pick.text, wrongs), pick.text,
+            "शृंखला में " + chain + " है, इसलिए " + pick.text +
+            " निश्चित है। बाकी निष्कर्ष इस शृंखला से निश्चित नहीं होते।");
+        }
+        return erReasonMake(cat,
+          "कथन: P > Q ≥ R। कौन-सा निष्कर्ष निश्चित रूप से सही है?",
+          erReasonOpts("P > R", ["P = R", "P < R", "Q = R"]), "P > R",
+          "P > Q और Q ≥ R है, इसलिए P > R निश्चित है।");
+      }
+      function erReasonSyllogism(level) {
+        var cat = "न्याय-निगमन";
+        var groups = erReasonShuffle(["छात्र", "खिलाड़ी", "गायक",
+          "नर्तक", "लेखक", "शिक्षक", "किसान", "व्यापारी", "चित्रकार",
+          "कवि"]);
+        var A = groups[0], B = groups[1], C = groups[2];
+        var kind = erReasonRnd(0, level === "आसान" ? 3 : 7);
+        var stmts, ans, wrongs, why;
+        if (kind === 0) {
+          stmts = "सभी " + A + ", " + B + " हैं। सभी " + B + ", " + C + " हैं।";
+          ans = "सभी " + A + ", " + C + " हैं";
+          wrongs = ["सभी " + C + ", " + A + " हैं",
+            "कोई " + A + ", " + C + " नहीं है",
+            "कुछ " + A + ", " + C + " नहीं हैं"];
+          why = A + " का पूरा समूह " + B + " के अंदर है और " + B +
+            " का पूरा समूह " + C + " के अंदर, इसलिए सभी " + A +
+            ", " + C + " हैं।";
+        } else if (kind === 1) {
+          stmts = "सभी " + A + ", " + B + " हैं। कोई " + B + ", " + C + " नहीं है।";
+          ans = "कोई " + A + ", " + C + " नहीं है";
+          wrongs = ["कुछ " + A + ", " + C + " हैं",
+            "सभी " + A + ", " + C + " हैं",
+            "कुछ " + C + ", " + B + " हैं"];
+          why = "सभी " + A + ", " + B + " हैं और " + B + " का " + C +
+            " से कोई मेल नहीं, इसलिए " + A + " का भी " + C +
+            " से कोई मेल नहीं।";
+        } else if (kind === 2) {
+          stmts = "कुछ " + A + ", " + B + " हैं। सभी " + B + ", " + C + " हैं।";
+          ans = "कुछ " + A + ", " + C + " हैं";
+          wrongs = ["सभी " + A + ", " + C + " हैं",
+            "कोई " + A + ", " + C + " नहीं है",
+            "सभी " + C + ", " + A + " हैं"];
+          why = A + " का जो हिस्सा " + B + " है, वह " + C +
+            " के अंदर भी है, इसलिए कुछ " + A + ", " + C + " हैं।";
+        } else if (kind === 3) {
+          stmts = "कुछ " + A + ", " + B + " हैं। कोई " + B + ", " + C + " नहीं है।";
+          ans = "कुछ " + A + ", " + C + " नहीं हैं";
+          wrongs = ["सभी " + A + ", " + C + " हैं",
+            "कुछ " + A + ", " + C + " हैं — यह निश्चित है",
+            "कोई " + A + ", " + C + " नहीं है"];
+          why = A + " का जो हिस्सा " + B + " है, वह " + C +
+            " में हो ही नहीं सकता, इसलिए कुछ " + A + ", " + C +
+            " नहीं हैं।";
+        } else if (kind === 4) {
+          stmts = "कोई " + A + ", " + B + " नहीं है। सभी " + B + ", " + C + " हैं।";
+          ans = "कुछ " + C + ", " + A + " नहीं हैं";
+          wrongs = ["कोई " + C + ", " + A + " नहीं है",
+            "सभी " + C + ", " + A + " हैं",
+            "कुछ " + A + ", " + C + " हैं — यह निश्चित है"];
+          why = B + " का पूरा समूह " + C + " के अंदर है और " + B +
+            " का " + A + " से कोई मेल नहीं, इसलिए " + C + " का वह " +
+            "हिस्सा " + A + " नहीं है।";
+        } else if (kind === 5) {
+          stmts = "कोई " + A + ", " + B + " नहीं है। सभी " + A + ", " + C + " हैं।";
+          ans = "कुछ " + C + ", " + B + " नहीं हैं";
+          wrongs = ["कोई " + C + ", " + B + " नहीं है",
+            "सभी " + C + ", " + B + " हैं",
+            "कुछ " + B + ", " + C + " हैं — यह निश्चित है"];
+          why = A + " का पूरा समूह " + C + " के अंदर है और " + A +
+            " का " + B + " से कोई मेल नहीं, इसलिए " + C + " का वह " +
+            "हिस्सा " + B + " नहीं है।";
+        } else if (kind === 6) {
+          stmts = "सभी " + A + ", " + B + " हैं। कुछ " + B + ", " + C + " हैं।";
+          ans = "कुछ " + B + ", " + A + " हैं";
+          wrongs = ["कुछ " + A + ", " + C + " हैं — यह निश्चित है",
+            "सभी " + B + ", " + A + " हैं",
+            "कोई " + A + ", " + C + " नहीं है"];
+          why = "सभी " + A + ", " + B + " हैं, इसलिए " + B +
+            " का वह हिस्सा " + A + " है। " + A + " और " + C +
+            " का संबंध कथनों से निश्चित नहीं होता।";
+        } else {
+          stmts = "कुछ " + A + ", " + B + " नहीं हैं। सभी " + A + ", " + C + " हैं।";
+          ans = "कुछ " + C + ", " + B + " नहीं हैं";
+          wrongs = ["कोई " + C + ", " + B + " नहीं है",
+            "सभी " + C + ", " + B + " हैं",
+            "कुछ " + B + ", " + C + " हैं — यह निश्चित है"];
+          why = A + " का जो हिस्सा " + B + " नहीं है, वह भी " + C +
+            " के अंदर है, इसलिए कुछ " + C + ", " + B + " नहीं हैं।";
+        }
+        return erReasonMake(cat,
+          "कथन: " + stmts + " कौन-सा निष्कर्ष निश्चित रूप से सही है?",
+          erReasonOpts(ans, wrongs), ans, why);
+      }
       function erReasonNewQuestion() {
         var v = erReasonView;
         var cat = v.cat === "मिश्रित"
-          ? erReasonPick(ER_REASON_CATS.slice(0, 6)) : v.cat;
+          ? erReasonPick(ER_REASON_CATS.slice(0, 10)) : v.cat;
         if (cat === "संख्या श्रृंखला") v.q = erReasonNumSeries(v.level);
         else if (cat === "वर्ण श्रृंखला") v.q = erReasonLetterSeries(v.level);
         else if (cat === "कोडिंग-डिकोडिंग") v.q = erReasonCoding(v.level);
         else if (cat === "दिशा ज्ञान") v.q = erReasonDirection(v.level);
         else if (cat === "विषम चुनो") v.q = erReasonOdd(v.level);
+        else if (cat === "रक्त संबंध") v.q = erReasonBlood(v.level);
+        else if (cat === "बैठक व्यवस्था") v.q = erReasonSeating(v.level);
+        else if (cat === "असमानता") v.q = erReasonInequality(v.level);
+        else if (cat === "न्याय-निगमन") v.q = erReasonSyllogism(v.level);
         else v.q = erReasonRanking(v.level);
         v.picked = -1;
       }
@@ -4568,7 +4961,7 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
           ? '<p><b><span class="num">' + hist.length + '</span> अभ्यास पूरे</b>' +
             ' · पिछला स्कोर <span class="num">' + hist[0].score +
             "</span> सही · शुद्धता <span class=\"num\">" + hist[0].acc + "%</span></p>"
-          : "<p>श्रृंखला, कोडिंग, दिशा, विषम और क्रम — हर सवाल के साथ हल की व्याख्या।</p>";
+          : "<p>श्रृंखला, कोडिंग, दिशा, क्रम, रक्त संबंध, बैठक, असमानता और न्याय-निगमन — हर सवाल के साथ हल की व्याख्या।</p>";
         return '<section class="tb-card" id="er-reason-card" aria-label="तर्कशक्ति अभ्यास">' +
           "<h2>तर्कशक्ति अभ्यास (Reasoning)</h2>" + line +
           '<p><button class="btn btn-primary" type="button" data-reason-open>तर्कशक्ति अभ्यास खोलो</button></p>' +
@@ -7587,7 +7980,7 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
       function practiceHubHtml() {
         var tiles = [
           ["गणित प्रश्न अभ्यास (Maths)", "प्रतिशत, ब्याज, समय-कार्य, चाल", "data-math-open", "er-math-card", "score", "erMathHist"],
-          ["तर्कशक्ति अभ्यास (Reasoning)", "श्रृंखला, कोडिंग, दिशा, क्रम", "data-reason-open", "er-reason-card", "score", "erReasonHist"],
+          ["तर्कशक्ति अभ्यास (Reasoning)", "श्रृंखला, कोडिंग, बैठक, संबंध, असमानता", "data-reason-open", "er-reason-card", "score", "erReasonHist"],
           ["सामान्य ज्ञान अभ्यास (GK)", "इतिहास, राजव्यवस्था, भूगोल", "data-gk-open", "er-gk-card", "score", "erGkHist"],
           ["विज्ञान अभ्यास (Science)", "भौतिकी, रसायन, जीव विज्ञान", "data-sci-open", "er-sci-card", "score", "erSciHist"],
           ["हिंदी व्याकरण अभ्यास (Hindi)", "संधि-समास, मुहावरे, वर्तनी", "data-hin-open", "er-hin-card", "score", "erHinHist"],
