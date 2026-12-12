@@ -1163,6 +1163,38 @@
       .player-page[data-night="1"] .rough-box label { color: #cbd5e1; }
       .player-page[data-night="1"] .rough-box textarea { background: #141b28; color: #e2e8f0; border-color: #334155; }
       .player-page[data-night="1"] .rough-clear { background: #1e293b; color: #cbd5e1; border-color: #475569; }
+      /* rough sheet drawing (12 Dec 2026): likhen/banaen tabs,
+         ungli-mouse canvas, kalam/rabad/rang/motai/undo */
+      .rough-head { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+      .rough-title { font-size: 13px; font-weight: 700; color: #475569; }
+      .rough-tabs { display: inline-flex; gap: 6px; }
+      .rough-tab { min-height: 40px; padding: 6px 14px; border-radius: 999px; border: 1.5px solid #cbd5e1; background: #fff; color: #334155; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+      .rough-tab.is-on { background: #1d4ed8; border-color: #1d4ed8; color: #fff; }
+      .rough-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+      .rough-tools { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 8px; }
+      .rough-tool { min-height: 40px; padding: 6px 12px; border-radius: 8px; border: 1.5px solid #cbd5e1; background: #fff; color: #334155; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+      .rough-tool.is-on { background: #fff7ed; border-color: #ea580c; color: #9a3412; }
+      .rough-colors { display: inline-flex; gap: 6px; align-items: center; padding: 0 2px; }
+      .rough-color { width: 34px; height: 34px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1.5px #cbd5e1; cursor: pointer; padding: 0; }
+      .rough-color.is-on { box-shadow: 0 0 0 3px #0f172a; }
+      #rough-canvas { display: block; width: 100%; height: 280px; box-sizing: border-box; border: 1px solid #e2e8f0; border-radius: 8px; touch-action: none; cursor: crosshair;
+        background-color: #fff;
+        background-image: linear-gradient(#eef2f7 1px, transparent 1px), linear-gradient(90deg, #eef2f7 1px, transparent 1px);
+        background-size: 28px 28px; }
+      .rough-note { margin: 6px 0 0; font-size: 12.5px; color: #64748b; font-weight: 600; }
+      .player-page[data-night="1"] .rough-title { color: #cbd5e1; }
+      .player-page[data-night="1"] .rough-tab, .player-page[data-night="1"] .rough-tool { background: #1e293b; color: #e2e8f0; border-color: #475569; }
+      .player-page[data-night="1"] .rough-tab.is-on { background: #2563eb; border-color: #2563eb; color: #fff; }
+      .player-page[data-night="1"] .rough-tool.is-on { background: #431407; border-color: #ea580c; color: #fdba74; }
+      .player-page[data-night="1"] #rough-canvas { background-color: #141b28; border-color: #334155;
+        background-image: linear-gradient(#1e293b 1px, transparent 1px), linear-gradient(90deg, #1e293b 1px, transparent 1px); }
+      .player-page[data-night="1"] .rough-note { color: #94a3b8; }
+      @media (max-width: 640px) {
+        #rough-canvas { height: 230px; }
+        .rough-tab, .rough-tool { min-height: 44px; }
+        .rough-color { width: 38px; height: 38px; }
+      }
+
       /* highlight (11 Dec 2026): CBT highlighter jaisa — sawal ka hissa
          select karke mark karo, resume par bhi rehta hai */
       mark.er-hl { background: #fde68a; color: inherit; border-radius: 3px; padding: 0 1px; cursor: pointer; }

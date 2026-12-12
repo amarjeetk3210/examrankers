@@ -710,7 +710,8 @@
           visited: (s.visited || []).slice(), qTimes: (s.qTimes || []).slice(),
           current: s.current, lang: s.lang || "both",
           rating: s.rating || 0, view: s.view || "q", filter: s.filter || "all",
-          reports: s.reports || {}, elim: s.elim || {}, rough: s.rough || {}, hl: s.hl || {},
+          reports: s.reports || {}, elim: s.elim || {}, rough: s.rough || {},
+          roughDraw: s.roughDraw || {}, hl: s.hl || {},
           firstAns: (s.firstAns || []).slice(), changes: (s.changes || []).slice(), conf: (s.conf || []).slice(),
           timeLeft: Math.max(0, s.timeLeft), elapsed: s.elapsed || 0,
           secTimer: !!s.secTimer, secIdx: s.secIdx || 0, secLeft: Math.max(0, s.secLeft || 0),
@@ -788,6 +789,33 @@
               Object.keys(raw.rough).forEach(function (k) {
                 var qi = parseInt(k, 10);
                 if (qi >= 0 && qi < n && typeof raw.rough[k] === "string" && raw.rough[k]) out[qi] = raw.rough[k].slice(0, 4000);
+              });
+            }
+            return out;
+          })(),
+          roughDraw: (function () {
+            var out = {};
+            if (raw.roughDraw && typeof raw.roughDraw === "object" &&
+                !Array.isArray(raw.roughDraw)) {
+              Object.keys(raw.roughDraw).forEach(function (k) {
+                var qi = parseInt(k, 10);
+                if (!(qi >= 0 && qi < n) || !Array.isArray(raw.roughDraw[k])) return;
+                var strokes = [];
+                raw.roughDraw[k].slice(0, 150).forEach(function (st) {
+                  if (!Array.isArray(st) || st.length < 4) return;
+                  var c = (typeof st[0] === "number" && st[0] >= -1 && st[0] <= 3)
+                    ? Math.floor(st[0]) : 0;
+                  var w = (typeof st[1] === "number" && st[1] > 0)
+                    ? Math.min(40, st[1]) : 6;
+                  var pts = [c, w];
+                  for (var pi = 2; pi + 1 < st.length && pts.length < 802; pi += 2) {
+                    if (typeof st[pi] !== "number" || typeof st[pi + 1] !== "number") break;
+                    pts.push(Math.max(0, Math.min(1000, Math.round(st[pi]))),
+                             Math.max(0, Math.min(1000, Math.round(st[pi + 1]))));
+                  }
+                  if (pts.length >= 4) strokes.push(pts);
+                });
+                if (strokes.length) out[qi] = strokes;
               });
             }
             return out;
@@ -10186,6 +10214,8 @@
           reports: resume && resume.reports ? Object.assign({}, resume.reports) : {},
           elim: resume && resume.elim ? JSON.parse(JSON.stringify(resume.elim)) : {},
           rough: resume && resume.rough ? Object.assign({}, resume.rough) : {}, roughOpen: false,
+          roughDraw: resume && resume.roughDraw ? JSON.parse(JSON.stringify(resume.roughDraw)) : {},
+          roughTab: "text", roughTool: "pen", roughColor: 0, roughWidth: 6,
           hl: resume && resume.hl ? JSON.parse(JSON.stringify(resume.hl)) : {},
           calcOpen: false, calcDisp: "0", calcAcc: null, calcOp: null, calcFresh: true,
           firstAns: resume && resume.firstAns ? resume.firstAns.slice() : t.questions.map(function () { return -1; }),
@@ -11794,6 +11824,219 @@
         } catch (e) { return ""; }
       }
 
+
+      /* ================= ROUGH SHEET (12 Dec 2026) =================
+         Rough box ab do hisso mein: likhen (purana textarea) aur
+         banaen — ungli/mouse se drawing sheet, jaise asal exam hall
+         ki rough sheet par aakriti/hisaab banta hai. Har sawaal ki
+         alag sheet; stroke save hote hain, resume par wapas aate
+         hain. Stroke roop: [rangIdx(-1=rabad), motai, x1,y1,...]
+         nirdeshank 0-1000 (chaudai/unchai ke anupaat mein). */
+      var ER_ROUGH_COLORS = ["#2563eb", "#ea580c", "#16a34a", "#dc2626"];
+      function roughHas(s, i) {
+        return !!((s.rough && s.rough[i]) ||
+                  (s.roughDraw && s.roughDraw[i] && s.roughDraw[i].length));
+      }
+      function roughBoxHtml(s, i) {
+        var tab = s.roughTab === "draw" ? "draw" : "text";
+        var tool = s.roughTool === "eraser" ? "eraser" : "pen";
+        var col = (typeof s.roughColor === "number" &&
+                   s.roughColor >= 0 && s.roughColor < 4) ? s.roughColor : 0;
+        var wid = [3, 6, 11].indexOf(s.roughWidth) >= 0 ? s.roughWidth : 6;
+        var strokes = (s.roughDraw && s.roughDraw[i]) || [];
+        var colorBtns = ER_ROUGH_COLORS.map(function (c, k) {
+          return '<button class="rough-color' + (col === k ? ' is-on' : '') +
+            '" type="button" data-rough-color="' + k +
+            '" style="background:' + c + '" aria-label="रंग ' + (k + 1) +
+            '" aria-pressed="' + (col === k) + '"></button>';
+        }).join("");
+        var widthBtns = [[3, "पतला"], [6, "बीच का"], [11, "मोटा"]].map(
+          function (w) {
+            return '<button class="rough-tool' + (wid === w[0] ? ' is-on' : '') +
+              '" type="button" data-rough-width="' + w[0] +
+              '" aria-pressed="' + (wid === w[0]) + '">' + w[1] + '</button>';
+          }).join("");
+        return '<div class="rough-box" id="rough-box">' +
+          '<div class="rough-head"><span class="rough-title">✏️ रफ काम — सवाल ' +
+            (i + 1) + '</span>' +
+            '<span class="rough-tabs" role="tablist" aria-label="रफ काम का तरीका">' +
+              '<button class="rough-tab' + (tab === "text" ? ' is-on' : '') +
+                '" type="button" role="tab" data-rough-tab="text" aria-selected="' +
+                (tab === "text") + '">✍️ लिखें</button>' +
+              '<button class="rough-tab' + (tab === "draw" ? ' is-on' : '') +
+                '" type="button" role="tab" data-rough-tab="draw" aria-selected="' +
+                (tab === "draw") + '">🎨 बनाएँ' +
+                (strokes.length ? ' ✓' : '') + '</button>' +
+            '</span></div>' +
+          '<div class="rough-pane" id="rough-pane-text"' +
+            (tab === "text" ? '' : ' hidden') + '>' +
+            '<label for="rough-text" class="rough-sr">रफ काम — सवाल ' + (i + 1) + '</label>' +
+            '<textarea id="rough-text" maxlength="4000" placeholder="यहाँ रफ काम लिखें… जैसे: 25 × 4 = 100"></textarea>' +
+            '<button class="rough-clear" id="rough-clear" type="button">रफ काम साफ़ करें</button>' +
+          '</div>' +
+          '<div class="rough-pane" id="rough-pane-draw"' +
+            (tab === "draw" ? '' : ' hidden') + '>' +
+            '<div class="rough-tools">' +
+              '<button class="rough-tool' + (tool === "pen" ? ' is-on' : '') +
+                '" type="button" data-rough-tool="pen" aria-pressed="' +
+                (tool === "pen") + '">🖊️ कलम</button>' +
+              '<button class="rough-tool' + (tool === "eraser" ? ' is-on' : '') +
+                '" type="button" data-rough-tool="eraser" aria-pressed="' +
+                (tool === "eraser") + '">🧽 रबड़</button>' +
+              '<span class="rough-colors">' + colorBtns + '</span>' +
+              widthBtns +
+              '<button class="rough-tool" type="button" id="rough-undo">↩ पिछला मिटाएँ</button>' +
+              '<button class="rough-tool" type="button" id="rough-draw-clear">चित्र साफ़ करें</button>' +
+            '</div>' +
+            '<canvas id="rough-canvas" width="1200" height="620" ' +
+              'aria-label="रफ चित्र बनाने की जगह — उँगली या माउस से बनाएँ"></canvas>' +
+            '<p class="rough-note">उँगली या माउस से बनाएँ — आकृति, हिसाब, कुछ भी। हर सवाल की sheet अलग रहती है और Test दोबारा खोलने पर भी मिलती है।</p>' +
+          '</div></div>';
+      }
+      function roughRedraw(s) {
+        var cv = document.getElementById("rough-canvas");
+        if (!cv || !cv.getContext) return;
+        var ctx = cv.getContext("2d");
+        if (!ctx) return;
+        ctx.clearRect(0, 0, cv.width, cv.height);
+        var strokes = (s.roughDraw && s.roughDraw[s.current]) || [];
+        ctx.lineCap = "round"; ctx.lineJoin = "round";
+        strokes.forEach(function (st) {
+          if (!Array.isArray(st) || st.length < 4) return;
+          ctx.globalCompositeOperation =
+            st[0] === -1 ? "destination-out" : "source-over";
+          ctx.strokeStyle = ER_ROUGH_COLORS[st[0]] || ER_ROUGH_COLORS[0];
+          ctx.lineWidth = Math.max(1, (st[1] || 6) * cv.width / 1000);
+          ctx.beginPath();
+          ctx.moveTo(st[2] * cv.width / 1000, st[3] * cv.height / 1000);
+          if (st.length === 4) {
+            ctx.lineTo(st[2] * cv.width / 1000 + 0.1,
+                       st[3] * cv.height / 1000 + 0.1);
+          }
+          for (var k = 4; k + 1 < st.length; k += 2) {
+            ctx.lineTo(st[k] * cv.width / 1000,
+                       st[k + 1] * cv.height / 1000);
+          }
+          ctx.stroke();
+        });
+        ctx.globalCompositeOperation = "source-over";
+      }
+      function roughDrawBind(s) {
+        var box = document.getElementById("rough-box");
+        if (!box) return;
+        function markOn(sel, el) {
+          box.querySelectorAll(sel).forEach(function (b) {
+            var on = b === el;
+            b.classList.toggle("is-on", on);
+            b.setAttribute("aria-pressed", String(on));
+          });
+        }
+        box.querySelectorAll("[data-rough-tab]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            s.roughTab = btn.getAttribute("data-rough-tab");
+            box.querySelectorAll("[data-rough-tab]").forEach(function (b) {
+              var on = b === btn;
+              b.classList.toggle("is-on", on);
+              b.setAttribute("aria-selected", String(on));
+            });
+            var pt = document.getElementById("rough-pane-text");
+            var pd = document.getElementById("rough-pane-draw");
+            if (pt) pt.hidden = s.roughTab !== "text";
+            if (pd) pd.hidden = s.roughTab !== "draw";
+            if (s.roughTab === "draw") roughRedraw(s);
+            else {
+              var rt = document.getElementById("rough-text");
+              if (rt) rt.focus();
+            }
+          });
+        });
+        box.querySelectorAll("[data-rough-tool]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            s.roughTool = btn.getAttribute("data-rough-tool");
+            markOn("[data-rough-tool]", btn);
+          });
+        });
+        box.querySelectorAll("[data-rough-color]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            s.roughColor = parseInt(btn.getAttribute("data-rough-color"), 10) || 0;
+            s.roughTool = "pen";
+            markOn("[data-rough-color]", btn);
+            box.querySelectorAll("[data-rough-tool]").forEach(function (b) {
+              var on = b.getAttribute("data-rough-tool") === "pen";
+              b.classList.toggle("is-on", on);
+              b.setAttribute("aria-pressed", String(on));
+            });
+          });
+        });
+        box.querySelectorAll("[data-rough-width]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            s.roughWidth = parseInt(btn.getAttribute("data-rough-width"), 10) || 6;
+            markOn("[data-rough-width]", btn);
+          });
+        });
+        var undoBtn = document.getElementById("rough-undo");
+        if (undoBtn) undoBtn.addEventListener("click", function () {
+          var arr = s.roughDraw && s.roughDraw[s.current];
+          if (arr && arr.length) {
+            arr.pop();
+            if (!arr.length) delete s.roughDraw[s.current];
+            saveProgress(); roughRedraw(s);
+          }
+        });
+        var dcBtn = document.getElementById("rough-draw-clear");
+        if (dcBtn) dcBtn.addEventListener("click", function () {
+          if (s.roughDraw) delete s.roughDraw[s.current];
+          saveProgress(); roughRedraw(s);
+        });
+        var cv = document.getElementById("rough-canvas");
+        if (!cv) return;
+        if (s.roughTab === "draw") roughRedraw(s);
+        var drawing = null;
+        function posOf(ev) {
+          var r = cv.getBoundingClientRect();
+          if (!r.width || !r.height) return null;
+          return [
+            Math.max(0, Math.min(1000, Math.round(
+              (ev.clientX - r.left) / r.width * 1000))),
+            Math.max(0, Math.min(1000, Math.round(
+              (ev.clientY - r.top) / r.height * 1000)))];
+        }
+        cv.addEventListener("pointerdown", function (ev) {
+          var p = posOf(ev);
+          if (!p) return;
+          ev.preventDefault();
+          try { cv.setPointerCapture(ev.pointerId); } catch (e) {}
+          s.roughDraw = s.roughDraw || {};
+          var arr = s.roughDraw[s.current] || (s.roughDraw[s.current] = []);
+          if (arr.length >= 150) arr.shift();
+          var eraser = s.roughTool === "eraser";
+          drawing = [eraser ? -1 :
+                       (typeof s.roughColor === "number" ? s.roughColor : 0),
+                     eraser ? 30 : (s.roughWidth || 6), p[0], p[1]];
+          arr.push(drawing);
+          roughRedraw(s);
+        });
+        cv.addEventListener("pointermove", function (ev) {
+          if (!drawing) return;
+          var p = posOf(ev);
+          if (!p) return;
+          var lx = drawing[drawing.length - 2],
+              ly = drawing[drawing.length - 1];
+          if (Math.abs(p[0] - lx) + Math.abs(p[1] - ly) < 4) return;
+          if (drawing.length < 802) drawing.push(p[0], p[1]);
+          roughRedraw(s);
+        });
+        function endDraw() {
+          if (!drawing) return;
+          drawing = null;
+          saveProgress();
+          var rb = document.getElementById("btn-rough");
+          if (rb) rb.classList.add("is-on");
+        }
+        cv.addEventListener("pointerup", endDraw);
+        cv.addEventListener("pointercancel", endDraw);
+      }
+
       function renderQuestion(keepScroll) {
         var s = session, t = s.test, i = s.current, q = t.questions[i];
         if (s.secTimer) {
@@ -12021,7 +12264,7 @@
                 (s.mode === "hall" ? '' : '<button class="tool-btn" id="btn-pause" type="button">' + TB_ICONS.pause + 'Pause</button>') +
                 '<button class="tool-btn' + (s.marked[i] ? ' is-on' : '') + '" id="btn-mark" type="button">' + TB_ICONS.flag + (s.marked[i] ? 'Marked for Review' : 'Mark for Review') + '</button>' +
                 '<button class="tool-btn' + (_bkOn ? ' is-on' : '') + '" id="btn-bookmark" type="button">' + TB_ICONS.bookmark + (_bkOn ? 'बुकमार्क ✓' : 'बुकमार्क') + '</button>' +
-                '<button class="tool-btn' + ((s.rough && s.rough[i]) ? ' is-on' : '') + '" id="btn-rough" type="button" aria-expanded="' + (!!s.roughOpen) + '" title="इस सवाल के लिए रफ काम / हिसाब लिखें">✏️ रफ काम' + ((s.rough && s.rough[i]) ? ' ✓' : '') + '</button>' +
+                '<button class="tool-btn' + (roughHas(s, i) ? ' is-on' : '') + '" id="btn-rough" type="button" aria-expanded="' + (!!s.roughOpen) + '" title="इस सवाल के लिए रफ काम — लिखें या बनाएँ">✏️ रफ काम' + (roughHas(s, i) ? ' ✓' : '') + '</button>' +
                 '<button class="tool-btn' + (s.calcOpen ? ' is-on' : '') + '" id="btn-calc" type="button" aria-expanded="' + (!!s.calcOpen) + '" title="अभ्यास के लिए कैलकुलेटर">🧮 कैलकुलेटर</button>' +
                 '<button class="tool-btn' + ((s.hl && s.hl[i] && s.hl[i].length) ? ' is-on' : '') + '" id="btn-highlight" type="button" title="Select करके दबाएँ — highlight होगा।">🖍️ हाईलाइट' + ((s.hl && s.hl[i] && s.hl[i].length) ? ' ✓' + s.hl[i].length : '') + '</button>' +
                 '<button class="tool-btn" id="btn-speak" type="button" aria-pressed="false" title="सवाल, विकल्प और हल आवाज़ में सुनें">🔊 पूरा सुनो</button>' +
@@ -12042,9 +12285,7 @@
             (s.warnShown && !s.warnDismissed ? '<div class="time-warn-banner" id="time-warn-banner" role="alert">⏰ सिर्फ 5 मिनट बचे हैं — बचे हुए सवाल जल्दी पूरे करें।<button type="button" id="time-warn-close" aria-label="बंद करें">✕</button></div>' : '') +
             (q.del ? '<p class="lang-note">' + delBadge(q) + (q.unv ? '। उत्तर सत्यापित नहीं — कोई अंक नहीं।' : '। निरस्त सवाल — कोई अंक नहीं।') + '</p>' : '') +
             bodyHtml + confPillsHtml(s, i, practiceLocked) + fbHtml +
-            (s.roughOpen ? '<div class="rough-box" id="rough-box"><label for="rough-text">✏️ रफ काम — सवाल ' + (i + 1) + '</label>' +
-              '<textarea id="rough-text" maxlength="4000" placeholder="यहाँ रफ काम लिखें… जैसे: 25 × 4 = 100"></textarea>' +
-              '<button class="rough-clear" id="rough-clear" type="button">रफ काम साफ़ करें</button></div>' : '') +
+            (s.roughOpen ? roughBoxHtml(s, i) : '') +
             (s.calcOpen ? '<div class="calc-box" id="calc-box"><label>🧮 कैलकुलेटर (अभ्यास के लिए)</label>' +
               '<div class="calc-disp" id="calc-disp" aria-live="polite">' + esc(s.calcDisp || "0") + '</div>' +
               '<div class="calc-grid">' +
@@ -12410,6 +12651,7 @@
           var rt2 = document.getElementById("rough-text");
           if (rt2) rt2.focus();
         });
+        roughDrawBind(s);
         var warnCloseBtn = document.getElementById("time-warn-close");
         if (warnCloseBtn) warnCloseBtn.addEventListener("click", function () { s.warnDismissed = true; var b = document.getElementById("time-warn-banner"); if (b) b.remove(); });
         var markNextBtn = document.getElementById("btn-mark-next");
@@ -12426,6 +12668,7 @@
           if (s.elim) delete s.elim[s.current];
           if (s.conf) s.conf[s.current] = 0;
           if (s.rough) delete s.rough[s.current];
+          if (s.roughDraw) delete s.roughDraw[s.current];
           if (s.hl) delete s.hl[s.current];
           if (s.mode === "practice") s.checked[s.current] = false;
           renderQuestion(true);
