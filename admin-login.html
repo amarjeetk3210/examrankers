@@ -197,9 +197,8 @@
     <section class="card tabpage hidden" id="tab-design">
       <h2>Design बदलो</h2>
       <p class="muted">रंग, banner और logo की setting यहाँ से बदलो। Save करते ही
-        तुम्हें site पर preview दिखेगा। सबके लिए live करना setup के बाद
-        panel से होगा; तब तक बदलाव file Muse को भेजकर live करवाओ —
-        रास्ता <b>Save / Live करो</b> में है।</p>
+        तुम्हें site पर preview दिखेगा। सबके लिए live करने के लिए
+        <b>Save / Live करो</b> में “सबके लिए live करो” दबाओ।</p>
       <label>रंग / Theme</label>
       <select id="des-theme">
         <option value="navy">Navy + Violet + Orange (अभी वाला)</option>
@@ -230,16 +229,10 @@
       <div id="save-state"></div>
       <h3>बदलाव कहाँ save होते हैं</h3>
       <p>Panel के हर बदलाव पहले इस device के <b>draft</b> में save होते हैं
-         और तुम्हें site पर preview दिखता है। सबके लिए live करने के दो रास्ते हैं:</p>
-      <ol>
-        <li><b>अभी का रास्ता:</b> नीचे से बदलाव वाली file download करो और
-            Muse को भेज दो — Muse उसे site में लगाकर live कर देगा।</li>
-        <li><b>Server से:</b> Login record का setup पूरा है, पर
-            server के नियम (rules) अभी सिर्फ़ login record के लिए हैं।
-            Design और बाकी बदलाव सबके लिए live करने के लिए नियमों में
-            settings की इजाज़त एक बार जोड़नी होगी; तब तक बदलाव file
-            वाला रास्ता ही है।</li>
-      </ol>
+         और तुम्हें site पर preview दिखता है। सबके लिए live करने के लिए
+         नीचे <b>“सबके लिए live करो”</b> दबाओ — design, घोषणा, छुपाए
+         test और बाकी setting server पर save होकर सबको दिखेंगे।
+         बदलाव file download करके Muse को भेजने का रास्ता भी है।</p>
       <button class="btn" type="button" id="dl-edits">बदलाव file download करो</button>
       <button class="btn alt" type="button" id="live-edits">सबके लिए live करो</button>
       <label>बदलाव file वापस लाओ (import)</label>
@@ -247,11 +240,10 @@
       <button class="btn danger" type="button" id="clear-edits">सारे draft बदलाव हटाओ</button>
       <div id="save-msg"></div>
       <h3>Setup की हालत</h3>
-      <p>Login record का setup <b>पूरा है</b>: Google login चालू है,
-        login करने वालों का नाम, email, पहला और आख़िरी login और
-        गिनती record होती है, और list सिर्फ़ admin को दिखती है।
-        बाकी एक काम है: server के नियमों में settings की इजाज़त
-        जुड़ने पर ही panel के design बदलाव सबके लिए live होंगे।</p>
+      <p>Setup <b>पूरा है</b>: Google login चालू है, login करने वालों
+        का नाम, email, पहला और आख़िरी login और गिनती record होती है,
+        list सिर्फ़ admin को दिखती है, और panel के बदलाव
+        “सबके लिए live करो” से सबको दिखते हैं।</p>
       <p class="muted">Password या OTP कभी किसी को मत दो। Panel में
          कोई token नहीं रखा जाता।</p>
     </section>
@@ -280,7 +272,7 @@
   var profile = null;
   try { profile = JSON.parse(localStorage.getItem("erProfile") || "null"); } catch (e) {}
   var email = profile && profile.email ? String(profile.email).trim().toLowerCase() : "";
-  var admin = window.erLoginRecordAdminEmail || "amarjitkumar3210@gmail.com";
+  var admin = window.erLoginRecordAdminEmail;
   var gate = $("gate");
 
   if (!email) {
@@ -932,7 +924,7 @@
     box.innerHTML =
       '<div class="' + (configured ? "ok" : "note") + '">' +
       (configured
-        ? "<b>Login record setup पूरा है।</b> बदलाव अभी draft में हैं; सबके लिए live करने के लिए बदलाव file Muse को भेजो, या server नियमों में settings की इजाज़त जुड़वाओ।"
+        ? "<b>Setup पूरा है।</b> “सबके लिए live करो” दबाते ही बदलाव सबको दिखेंगे।"
         : "<b>Setup अभी बाकी है।</b> बदलाव draft में save हैं और तुम्हें " +
           "preview दिखेगा। सबके लिए live करने के लिए बदलाव file " +
           "download करके Muse को भेजो, या नीचे के setup step पूरे करो।") +
@@ -940,7 +932,7 @@
       ctrl.customTests.length + " · छुपाए test " + ctrl.hiddenTests.length +
       " · घोषणा " + (ctrl.announcement ? "है" : "नहीं") +
       " · maintenance " + (ctrl.maintenance ? "है" : "नहीं") + "</p>";
-    $("live-edits").disabled = true; /* rules mein settings baki */
+    $("live-edits").disabled = !configured;
   }
   renderSaveState();
   $("dl-edits").addEventListener("click", function () {
@@ -958,12 +950,14 @@
     if (!window.erSiteControlSaveRemote) return;
     $("save-msg").innerHTML = "<p>Live हो रहा है…</p>";
     window.erSiteControlSaveRemote(ctrl).then(function () {
+      if (window.erSiteControlSaveDraft) window.erSiteControlSaveDraft(ctrl);
+      logActivity("बदलाव सबके लिए live किए");
       $("save-msg").innerHTML =
-        '<div class="ok">हो गया — बदलाव सबके लिए live हैं।</div>';
+        '<div class="ok">हो गया — बदलाव सबके लिए live हैं। Site खोलकर देखो।</div>';
     }).catch(function (err) {
       var m = err && err.message;
       $("save-msg").innerHTML = '<div class="note">' + esc(
-        m === "rules-pending" ? "Server नियमों में settings की इजाज़त अभी बाकी है — बदलाव file Muse को भेजो।" :
+        m === "permission-denied" ? "Server ने अनुमति नहीं दी — admin email से फिर login करके कोशिश करो।" :
         m === "setup-pending" ? "Setup अभी बाकी है।" :
         m === "not-logged-in" ? "Site पर admin email से फिर login करो।" :
         m === "not-admin" ? "इस account को live करने की अनुमति नहीं है।" :
@@ -982,6 +976,8 @@
         ctrl.hiddenTests = Array.isArray(d.hiddenTests) ? d.hiddenTests : [];
         ctrl.customTests = Array.isArray(d.customTests) ? d.customTests : [];
         ctrl.edits = (d.edits && typeof d.edits === "object") ? d.edits : {};
+        ctrl.design = (d.design && typeof d.design === "object") ? d.design : {};
+        renderDesign();
         $("set-ann").value = ctrl.announcement;
         $("set-maint").value = ctrl.maintenance;
         saveDraft($("save-msg"), "File के बदलाव draft में आ गए।");
@@ -1125,6 +1121,27 @@
     saveDraft($("des-msg"),"Design पहले जैसा हो गया (draft)।","Design पहले जैसा किया");
   });
   renderDesign();
+
+  /* Draft khaali ho to server ki live setting panel mein bhar do,
+     taaki "live karo" dabane se purani live setting mit na jaye. */
+  (function loadLiveIntoPanel() {
+    var emptyDraft = !ctrl.announcement && !ctrl.maintenance &&
+      !ctrl.hiddenTests.length && !ctrl.customTests.length &&
+      !Object.keys(ctrl.edits || {}).length &&
+      !(ctrl.design && (ctrl.design.bannerText ||
+        (ctrl.design.theme && ctrl.design.theme !== "navy") ||
+        ctrl.design.showLogo === false ||
+        (ctrl.design.fontScale && ctrl.design.fontScale !== 100)));
+    if (!emptyDraft || !window.erSiteControlFetchRemote) return;
+    window.erSiteControlFetchRemote().then(function (d) {
+      if (!d || d.__missing) return;
+      ctrl = d;
+      $("set-ann").value = ctrl.announcement || "";
+      $("set-maint").value = ctrl.maintenance || "";
+      renderDesign(); renderSaveState(); renderHidden();
+      renderCustomList(); renderStats();
+    }).catch(function () {});
+  })();
 
 })();
 </script>

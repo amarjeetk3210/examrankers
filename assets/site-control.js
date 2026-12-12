@@ -6,14 +6,17 @@
    Badlaav do jagah se aate hain:
    1. Isi browser ka draft (localStorage "erAdminControl") — sirf
       admin ko apne device par preview dikhta hai.
-   2. Firebase Firestore "settings/siteControl" — setup ke baad
-      panel se save karte hi sabke liye live.
+   2. Firebase Firestore "settings/siteControl" — panel se
+      "sabke liye live karo" dabate hi sabko dikhta hai. Site
+      khulte hi halki REST jaanch se setting aati hai, SDK nahi.
    Config khaali ho to koi network call nahi; draft na ho to
    site par koi asar nahi. */
 (function () {
   "use strict";
   var KEY = "erAdminControl";
+  var LIVE_KEY = "erSiteControlLive";
   var data = null;
+  var dataSource = "none";
   var appliedCatalog = false;
 
   function empty() {
@@ -44,11 +47,25 @@
     try { return clean(JSON.parse(localStorage.getItem(KEY) || "null")); }
     catch (e) { return empty(); }
   }
+  function liveCache() {
+    try { return clean(JSON.parse(localStorage.getItem(LIVE_KEY) || "null")); }
+    catch (e) { return empty(); }
+  }
+  function hasContent(d) {
+    return !!(d && (d.announcement || d.maintenance ||
+      (d.hiddenTests && d.hiddenTests.length) ||
+      (d.customTests && d.customTests.length) ||
+      (d.edits && Object.keys(d.edits).length) ||
+      (d.design && (d.design.bannerText ||
+        (d.design.theme && d.design.theme !== "navy") ||
+        d.design.showLogo === false ||
+        (d.design.fontScale && d.design.fontScale !== 100)))));
+  }
   function isAdmin() {
     try {
       var p = JSON.parse(localStorage.getItem("erProfile") || "null");
       return !!(p && String(p.email || "").trim().toLowerCase() ===
-        (window.erLoginRecordAdminEmail || "amarjitkumar3210@gmail.com"));
+        window.erLoginRecordAdminEmail);
     } catch (e) { return false; }
   }
   window.erSiteControlData = function () { return data || localDraft(); };
@@ -183,11 +200,86 @@
     }
   }
 
+  /* Firestore ke typed value ko aam JavaScript value banao. */
+  function fsValue(v) {
+    if (!v || typeof v !== "object") return null;
+    if ("stringValue" in v) return v.stringValue;
+    if ("booleanValue" in v) return v.booleanValue;
+    if ("integerValue" in v) return Number(v.integerValue);
+    if ("doubleValue" in v) return v.doubleValue;
+    if ("nullValue" in v) return null;
+    if (v.arrayValue) return (v.arrayValue.values || []).map(fsValue);
+    if (v.mapValue) return fsFields(v.mapValue.fields || {});
+    return null;
+  }
+  function fsFields(fields) {
+    var o = {};
+    Object.keys(fields || {}).forEach(function (k) { o[k] = fsValue(fields[k]); });
+    return o;
+  }
+
+  /* Live setting server se lao. Firebase SDK nahi, sirf ek halki
+     REST jaanch — pehla page bhari nahi hota. Setting na mile ya
+     network fail ho to site waise hi chalti hai. */
+  var remotePromise = null;
+  window.erSiteControlFetchRemote = function () {
+    if (remotePromise) return remotePromise;
+    var cfg = window.erFirebaseConfig;
+    if (!cfg || !cfg.apiKey || !cfg.projectId || !window.fetch) {
+      remotePromise = Promise.resolve(null);
+      return remotePromise;
+    }
+    var url = "https://firestore.googleapis.com/v1/projects/" +
+      encodeURIComponent(cfg.projectId) +
+      "/databases/(default)/documents/settings/siteControl?key=" +
+      encodeURIComponent(cfg.apiKey);
+    var opts = {};
+    try {
+      var ctl = new AbortController();
+      opts.signal = ctl.signal;
+      setTimeout(function () { try { ctl.abort(); } catch (e) {} }, 6000);
+    } catch (e) {}
+    remotePromise = fetch(url, opts).then(function (r) {
+      if (r.status === 404) return { __missing: true };
+      if (!r.ok) return null;
+      return r.json();
+    }).then(function (doc) {
+      if (!doc) return null;
+      if (doc.__missing) {
+        try { localStorage.removeItem(LIVE_KEY); } catch (e) {}
+        return { __missing: true };
+      }
+      var d = clean(fsFields(doc.fields || {}));
+      try { localStorage.setItem(LIVE_KEY, JSON.stringify(d)); } catch (e) {}
+      return d;
+    }).catch(function () { return null; });
+    return remotePromise;
+  };
+
   function loadRemote() {
-    /* Firestore rules abhi sirf login record (users) ke liye hain;
-       settings padhna band hai, isliye koi network call nahi.
-       Rules mein settings judne par ye chalu hoga. */
-    return;
+    var run = function () {
+      window.erSiteControlFetchRemote().then(function (d) {
+        if (!d) return;
+        /* Admin ke draft preview ko live setting na kaate.
+           login-record ab load ho chuka hai, isliye admin jaanch
+           pakki hai; draft yahin lagao. */
+        if (isAdmin() && hasContent(localDraft())) {
+          if (dataSource !== "draft") {
+            data = localDraft(); dataSource = "draft"; applyAll();
+          }
+          return;
+        }
+        if (d.__missing) {
+          if (dataSource === "live") { data = empty(); dataSource = "none"; applyAll(); }
+          return;
+        }
+        data = d; dataSource = "live";
+        applyAll();
+      }).catch(function () { /* setting na mile to site aam chale */ });
+    };
+    /* Page pehle khul jaye, setting peeche se aaye. */
+    if (window.requestIdleCallback) requestIdleCallback(run, { timeout: 1500 });
+    else setTimeout(run, 600);
   }
 
   /* Panel ke liye: Firestore mein save (sirf admin, rules rokta hai). */
@@ -195,32 +287,36 @@
     if (!window.erLoginRecordConfigured || !window.erLoginRecordConfigured()) {
       return Promise.reject(new Error("setup-pending"));
     }
-    /* Rules mein settings ki ijaazat abhi nahi hai. */
-    return Promise.reject(new Error("rules-pending"));
     return window.erLoginRecordLoadSdk().then(function (fb) {
       return new Promise(function (resolve, reject) {
         var unsub = fb.auth().onAuthStateChanged(function (user) {
-          unsub();
+          if (unsub) unsub();
           if (!user) { reject(new Error("not-logged-in")); return; }
           if (String(user.email || "").trim().toLowerCase() !==
               window.erLoginRecordAdminEmail) {
             reject(new Error("not-admin")); return;
           }
+          var cleaned = clean(d);
           firebase.firestore().collection("settings").doc("siteControl")
-            .set(clean(d), { merge: false }).then(resolve).catch(reject);
+            .set(cleaned, { merge: false }).then(function () {
+              try { localStorage.setItem(LIVE_KEY, JSON.stringify(cleaned)); } catch (e) {}
+              data = cleaned; dataSource = "live";
+              resolve();
+            }).catch(reject);
         });
       });
     });
   };
 
   function init() {
-    data = localDraft();
-    var hasDraft = data.announcement || data.maintenance ||
-      data.hiddenTests.length || data.customTests.length ||
-      Object.keys(data.edits).length ||
-      (data.design && (data.design.bannerText || data.design.theme !== "navy" ||
-        data.design.showLogo === false || data.design.fontScale !== 100));
-    if (!hasDraft) data = empty();
+    var draft = localDraft();
+    if (isAdmin() && hasContent(draft)) {
+      data = draft; dataSource = "draft";
+    } else {
+      var cached = liveCache();
+      if (hasContent(cached)) { data = cached; dataSource = "live"; }
+      else { data = empty(); dataSource = "none"; }
+    }
     applyDesign();
     showBars();
     /* login-record.js config ke liye; na ho to chup */

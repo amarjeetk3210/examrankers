@@ -25,6 +25,9 @@
   }
   window.erLoginRecordConfigured = configured;
   window.erLoginRecordAdminEmail = ER_ADMIN_EMAIL;
+  /* Web config secret nahi hai; site-control halki REST jaanch
+     ke liye istemal karta hai (SDK har page par nahi). */
+  window.erFirebaseConfig = ER_FIREBASE_CONFIG;
 
   function loadScript(src) {
     return new Promise(function (resolve, reject) {
