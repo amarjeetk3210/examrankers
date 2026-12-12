@@ -5842,7 +5842,8 @@ html{scroll-behavior:auto}
       var ER_GRAM = 1;
       var ER_GRAM_CATS = ["रिक्त स्थान", "त्रुटि पहचान", "सही वाक्य",
         "एक शब्द", "मुहावरे", "वाक्य सुधार", "अनुच्छेद रिक्त स्थान",
-        "वाक्य क्रम", "सक्रिय-निष्क्रिय", "प्रत्यक्ष-अप्रत्यक्ष", "मिश्रित"];
+        "वाक्य क्रम", "सक्रिय-निष्क्रिय", "प्रत्यक्ष-अप्रत्यक्ष",
+        "पर्यायवाची", "विलोम", "वर्तनी", "मिश्रित"];
       var ER_GRAM_LEVELS = ["आसान", "मध्यम", "कठिन"];
       var ER_GRAM_BANK = {
         "रिक्त स्थान": [
@@ -6078,6 +6079,84 @@ html{scroll-behavior:auto}
             "सलाह में advised + व्यक्ति + not to + verb आता है।"],
           [2, "अप्रत्यक्ष रूप चुनो: She said, \u201cI was reading when you called.\u201d", "She said that she had been reading when he called.", "She said that she had been reading when you called.", "She said that she was been reading when he called.", "She said that she had read when he calls.",
             "was reading बदलकर had been reading होगा; you बदलकर he।"]
+        ],
+        "पर्यायवाची": [
+          [0, "HAPPY का पर्यायवाची चुनो।", "joyful", "sad", "angry", "tired",
+            "happy और joyful दोनों का अर्थ है — खुश।"],
+          [0, "RAPID का पर्यायवाची चुनो।", "fast", "slow", "weak", "late",
+            "rapid का अर्थ है तेज़ — fast ही इसका पर्यायवाची है।"],
+          [0, "BEGIN का पर्यायवाची चुनो।", "start", "finish", "stop", "wait",
+            "begin और start दोनों का अर्थ है — शुरू करना।"],
+          [0, "BRAVE का पर्यायवाची चुनो।", "courageous", "afraid", "shy", "gentle",
+            "brave और courageous दोनों का अर्थ है — बहादुर।"],
+          [1, "ABUNDANT का पर्यायवाची चुनो।", "plentiful", "scarce", "rare", "empty",
+            "abundant का अर्थ है भरपूर — plentiful भी यही कहता है।"],
+          [1, "CAUTIOUS का पर्यायवाची चुनो।", "careful", "careless", "bold", "quick",
+            "cautious का अर्थ है सतर्क — careful इसका पर्यायवाची है।"],
+          [1, "ESSENTIAL का पर्यायवाची चुनो।", "necessary", "optional", "useless", "extra",
+            "essential का अर्थ है ज़रूरी — necessary भी यही अर्थ देता है।"],
+          [1, "TRANSPARENT का पर्यायवाची चुनो।", "clear", "opaque", "dark", "rough",
+            "transparent का अर्थ है पारदर्शी या स्पष्ट — clear।"],
+          [2, "CANDID का पर्यायवाची चुनो।", "frank", "insincere", "rude", "silent",
+            "candid का अर्थ है स्पष्टवादी — frank, जो मन की बात साफ़ कह दे।"],
+          [2, "DILIGENT का पर्यायवाची चुनो।", "hardworking", "lazy", "clever", "proud",
+            "diligent का अर्थ है मेहनती — hardworking।"],
+          [2, "OBSOLETE का पर्यायवाची चुनो।", "outdated", "modern", "useful", "common",
+            "obsolete का अर्थ है पुराना पड़ चुका — outdated।"],
+          [2, "FRAGILE का पर्यायवाची चुनो।", "delicate", "sturdy", "heavy", "flexible",
+            "fragile का अर्थ है आसानी से टूटने वाला — delicate।"]
+        ],
+        "विलोम": [
+          [0, "HOT का विलोम चुनो।", "cold", "warm", "dry", "bright",
+            "hot का उलटा cold होता है — गरम का उलटा ठंडा।"],
+          [0, "ANCIENT का विलोम चुनो।", "modern", "old", "early", "past",
+            "ancient का अर्थ प्राचीन, इसका उलटा modern — आधुनिक।"],
+          [0, "VICTORY का विलोम चुनो।", "defeat", "success", "prize", "battle",
+            "victory अर्थात जीत, इसका उलटा defeat — हार।"],
+          [0, "EXPAND का विलोम चुनो।", "contract", "extend", "increase", "spread",
+            "expand अर्थात फैलना, इसका उलटा contract — सिकुड़ना।"],
+          [1, "SCARCE का विलोम चुनो।", "plentiful", "rare", "little", "weak",
+            "scarce का अर्थ कमी वाला, इसका उलटा plentiful — भरपूर।"],
+          [1, "TRANSPARENT का विलोम चुनो।", "opaque", "clear", "shiny", "thin",
+            "transparent पारदर्शी होता है, opaque अपारदर्शी — यही उलटा है।"],
+          [1, "RIGID का विलोम चुनो।", "flexible", "stiff", "hard", "straight",
+            "rigid अर्थात कठोर, इसका उलटा flexible — लचीला।"],
+          [1, "GENEROUS का विलोम चुनो।", "stingy", "kind", "rich", "honest",
+            "generous अर्थात उदार, इसका उलटा stingy — कंजूस।"],
+          [2, "CANDID का विलोम चुनो।", "insincere", "frank", "polite", "quiet",
+            "candid स्पष्टवादी होता है, insincere कपटी — यही उलटा है।"],
+          [2, "DILIGENT का विलोम चुनो।", "lazy", "active", "careful", "regular",
+            "diligent मेहनती होता है, lazy आलसी — यही उलटा है।"],
+          [2, "OBSOLETE का विलोम चुनो।", "current", "outdated", "broken", "rare",
+            "obsolete पुराना पड़ चुका, current वर्तमान में चलने वाला — उलटा।"],
+          [2, "FRAGILE का विलोम चुनो।", "sturdy", "delicate", "soft", "light",
+            "fragile आसानी से टूटता है, sturdy मज़बूत होता है — उलटा।"]
+        ],
+        "वर्तनी": [
+          [0, "सही वर्तनी चुनो (अर्थ: ज़रूरी)।", "necessary", "neccessary", "necesary", "necessery",
+            "necessary में c एक बार और s दो बार आता है।"],
+          [0, "सही वर्तनी चुनो (अर्थ: अलग)।", "separate", "seperate", "separete", "seprate",
+            "separate में बीच में a आता है, e नहीं — sep-a-rate।"],
+          [0, "सही वर्तनी चुनो (अर्थ: समिति)।", "committee", "commitee", "comittee", "committie",
+            "committee में m, t और e — तीनों दो-दो बार आते हैं।"],
+          [0, "सही वर्तनी चुनो (अर्थ: घटना)।", "occurrence", "occurence", "occurrance", "ocurrence",
+            "occurrence में c और r दो-दो बार आते हैं, अंत में ence।"],
+          [1, "सही वर्तनी चुनो (अर्थ: ठहरने की व्यवस्था)।", "accommodation", "accomodation", "accommadation", "acommodation",
+            "accommodation में c और m — दोनों दो-दो बार आते हैं।"],
+          [1, "सही वर्तनी चुनो (अर्थ: शर्मिंदगी)।", "embarrassment", "embarasment", "embarrassmant", "embarassment",
+            "embarrassment में r और s — दोनों दो-दो बार आते हैं।"],
+          [1, "सही वर्तनी चुनो (अर्थ: रखरखाव)।", "maintenance", "maintainance", "maintenence", "maintanance",
+            "maintenance में maintain का ai बदलकर e हो जाता है — main-te-nance।"],
+          [1, "सही वर्तनी चुनो (अर्थ: प्रश्नावली)।", "questionnaire", "questionaire", "questionnair", "questionnnaire",
+            "questionnaire में n दो बार और अंत में aire आता है।"],
+          [2, "सही वर्तनी चुनो (अर्थ: उद्यमी)।", "entrepreneur", "entreprenuer", "entrepraneur", "entreprenur",
+            "entrepreneur का क्रम है — entre-pre-neur, अंत में eur।"],
+          [2, "सही वर्तनी चुनो (अर्थ: अंतःकरण)।", "conscience", "concience", "consciense", "conscince",
+            "conscience में sci के बाद ence आता है — con-sci-ence।"],
+          [2, "सही वर्तनी चुनो (अर्थ: शरारती)।", "mischievous", "mischievious", "mischeivous", "mischivous",
+            "mischievous में ie के बाद सीधे vous आता है, बीच में i नहीं।"],
+          [2, "सही वर्तनी चुनो (अर्थ: लय)।", "rhythm", "rythm", "rhythum", "rithm",
+            "rhythm में कोई स्वर नहीं है — r-h-y-t-h-m।"]
         ]
       };
       /* अनुच्छेद रिक्त स्थान (12 Dec 2026): एक अनुच्छेद के पाँच रिक्त
@@ -6178,7 +6257,7 @@ html{scroll-behavior:auto}
       function erGramNewQuestion() {
         var v = erGramView;
         var cat = v.cat === "मिश्रित"
-          ? erGramPick(ER_GRAM_CATS.slice(0, 10)) : v.cat;
+          ? erGramPick(ER_GRAM_CATS.slice(0, 13)) : v.cat;
         if (cat === "अनुच्छेद रिक्त स्थान") {
           erGramClozeQuestion(v);
           return;
@@ -6204,7 +6283,7 @@ html{scroll-behavior:auto}
           ? '<p><b><span class="num">' + hist.length + '</span> अभ्यास पूरे</b>' +
             ' · पिछला स्कोर <span class="num">' + hist[0].score +
             "</span> सही · शुद्धता <span class=\"num\">" + hist[0].acc + "%</span></p>"
-          : "<p>रिक्त स्थान, त्रुटि पहचान, अनुच्छेद, वाक्य क्रम, सक्रिय-निष्क्रिय और प्रत्यक्ष-अप्रत्यक्ष — हर सवाल के साथ हिंदी में व्याख्या।</p>";
+          : "<p>रिक्त स्थान, अनुच्छेद, वाक्य क्रम, पर्यायवाची, विलोम और वर्तनी — हर सवाल के साथ हिंदी में व्याख्या।</p>";
         return '<section class="tb-card" id="er-gram-card" aria-label="English व्याकरण अभ्यास">' +
           "<h2>English व्याकरण अभ्यास (Grammar)</h2>" + line +
           '<p><button class="btn btn-primary" type="button" data-gram-open>English व्याकरण अभ्यास खोलो</button></p>' +
@@ -8571,7 +8650,7 @@ html{scroll-behavior:auto}
           ["सामान्य ज्ञान अभ्यास (GK)", "इतिहास, रेलवे, पुरस्कार, लेखक", "data-gk-open", "er-gk-card", "score", "erGkHist"],
           ["विज्ञान अभ्यास (Science)", "भौतिकी, आविष्कार, रोग, कृषि", "data-sci-open", "er-sci-card", "score", "erSciHist"],
           ["हिंदी व्याकरण अभ्यास (Hindi)", "कारक, लिंग-वचन, संधि-समास, मुहावरे", "data-hin-open", "er-hin-card", "score", "erHinHist"],
-          ["English व्याकरण अभ्यास (Grammar)", "रिक्त स्थान, अनुच्छेद, वाक्य क्रम", "data-gram-open", "er-gram-card", "score", "erGramHist"],
+          ["English व्याकरण अभ्यास (Grammar)", "पर्यायवाची, विलोम, वर्तनी, अनुच्छेद", "data-gram-open", "er-gram-card", "score", "erGramHist"],
           ["शब्दावली (Vocabulary)", "English शब्द, हिंदी अर्थ", "data-vocab-open", "er-vocab-card", "vocab", ""],
           ["कंप्यूटर अभ्यास (Computer)", "प्रोग्रामिंग, डेटाबेस, हार्डवेयर, इंटरनेट", "data-comp-open", "er-comp-card", "score", "erCompHist"],
           ["टाइपिंग अभ्यास (Typing)", "गति और शुद्धता", "data-type-open", "er-type-card", "type", "erTypeHist"],
