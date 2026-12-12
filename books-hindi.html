@@ -8816,7 +8816,7 @@ html{scroll-behavior:auto}
           erPopularHtml +
           (openExamKey ? "" : erStudyHtml([
             ["er-study-today", "आज और लक्ष्य", goalHtml() + focusHtml() + dailyQuizHtml()],
-            ["er-study-progress", "प्रगति और दोहराव", favTestsHtml() + weeklyHtml() + mistakesHtml() + bookmarksHtml()],
+            ["er-study-progress", "प्रगति और दोहराव", favTestsHtml() + weeklyHtml() + mistakesHtml() + bookmarksHtml() + reportsHtml()],
             ["er-study-practice", "अपना अभ्यास बनाओ", customCardHtml() + syllabusCardHtml() + notesCardHtml() + practiceHubHtml()]
           ])) +
           erHowHtml +
@@ -11854,6 +11854,14 @@ html{scroll-behavior:auto}
         if (bds && !bds.disabled) { if (erLoggedIn) enterFullScreenAuto(); startBookmarkDrillSection(bds.getAttribute("data-bm-sec-drill"), decodeURIComponent(bds.getAttribute("data-bm-sec") || "")); return; }
         var bch = t.closest("[data-bm-ch-drill]");
         if (bch && !bch.disabled) { if (erLoggedIn) enterFullScreenAuto(); startBookmarkDrillChapter(bch.getAttribute("data-bm-ch-drill")); return; }
+        var rpo = t.closest("[data-report-open]");
+        if (rpo && !rpo.disabled) { var rp = rpo.getAttribute("data-report-open").split("|"); reportsOpen(rp[0], parseInt(rp[1], 10)); return; }
+        var rpr = t.closest("[data-report-remove]");
+        if (rpr && !rpr.disabled) { var rr = rpr.getAttribute("data-report-remove").split("|"); reportsRemove(rr[0], parseInt(rr[1], 10)); renderHome(); return; }
+        var rpc = t.closest("[data-report-copy]");
+        if (rpc && !rpc.disabled) { reportsCopy(rpc); return; }
+        var rpcl = t.closest("[data-report-clear]");
+        if (rpcl && !rpcl.disabled) { reportsClearAll(); renderHome(); return; }
         var md = t.closest("[data-mist-drill]");
         if (md && !md.disabled) { if (erLoggedIn) enterFullScreenAuto(); startMistakeDrill(md.getAttribute("data-mist-drill"), false); return; }
         var mdu = t.closest("[data-mist-due]");
@@ -12810,9 +12818,9 @@ html{scroll-behavior:auto}
                 '<label for="test-report-reason" style="font-weight:700;color:#334155;display:block;margin-bottom:8px;">कारण चुनें / Reason</label>' +
                 '<select class="view-select" id="test-report-reason" style="width:100%;">' +
                   '<option>सवाल में गलती है</option><option>सही उत्तर गलत लग रहा है</option>' +
-                  '<option>हल (Solution) समझ नहीं आया</option><option>अन्य</option>' +
+                  '<option>हल (Solution) समझ नहीं आया</option><option>आकृति / तालिका नहीं दिख रही</option><option>विकल्प टूटा या दोहरा है</option><option>अन्य</option>' +
                 '</select>' +
-                '<p style="color:var(--muted);font-weight:600;font-size:14px;">यह नोट सिर्फ़ आपके पास रहेगा — कहीं भेजा नहीं जाएगा।</p>' +
+                '<p style="color:var(--muted);font-weight:600;font-size:14px;">यह नोट आपकी संदेह सूची में रहेगा (प्रगति और दोहराव में) — कहीं भेजा नहीं जाएगा, सूची copy करके खुद भेज सकते हो।</p>' +
                 '<div class="modal-actions">' +
                   '<button class="outline-cyan-btn" id="test-report-cancel" type="button">Close</button>' +
                   '<button class="cyan-btn" id="test-report-save" type="button">नोट करें</button>' +
@@ -13639,6 +13647,133 @@ html{scroll-behavior:auto}
         if (!r || !(r.wrong > 0)) return "";
         var c = mistCounts();
         return '<p class="card-sub" style="flex-basis:100%;margin-top:4px;">📓 इस टेस्ट के गलत सवाल तुम्हारी <b>गलती नोटबुक</b> में सहेज लिए गए (कुल <span class="num">' + c.total + '</span>)।</p>';
+      }
+
+      /* मेरी संदेह सूची (12 Dec 2026): Report से नोट किए सवाल पहले
+         सिर्फ़ attempt/progress के अंदर बंद रहते थे — कहीं दिखते
+         नहीं थे, copy भी नहीं होते थे। अब सारी रिपोर्ट एक सूची
+         में: टेस्ट, प्रश्न, कारण; सवाल खोलो, सूची copy करो,
+         ठीक हो जाए तो हटाओ। सिर्फ़ अपना data, कहीं भेजा नहीं
+         जाता — copy करके भेजना छात्र के हाथ में है। */
+      var ER_REPORTS = 1;
+      function reportsList() {
+        var byKey = {}, out = [];
+        function add(testId, name, qi, reason, at, hasAttempt) {
+          qi = parseInt(qi, 10);
+          if (!testId || !(qi >= 0) || !reason) return;
+          var k = testId + "|" + qi;
+          if (byKey[k]) { if (hasAttempt) byKey[k].hasAttempt = true; return; }
+          var cat = findCat(testId);
+          var e = { testId: testId, name: (cat && cat.name) || name || testId,
+            qi: qi, reason: String(reason), at: at || 0, hasAttempt: !!hasAttempt };
+          byKey[k] = e; out.push(e);
+        }
+        (attempts || []).forEach(function (r) {
+          if (!r || !r.reports) return;
+          Object.keys(r.reports).forEach(function (qi) {
+            add(r.testId, r.name, qi, r.reports[qi], r.attemptedAt, true);
+          });
+        });
+        var map = {};
+        try { map = loadProgressMap() || {}; } catch (e) { map = {}; }
+        Object.keys(map).forEach(function (testId) {
+          var p = map[testId];
+          if (!p || !p.reports) return;
+          Object.keys(p.reports).forEach(function (qi) {
+            add(testId, p.name, qi, p.reports[qi], p.updatedAt, false);
+          });
+        });
+        out.sort(function (a, b) { return (b.at || 0) - (a.at || 0); });
+        return out;
+      }
+      function reportsRemove(testId, qi) {
+        var changed = false;
+        (attempts || []).forEach(function (r) {
+          if (r && r.testId === testId && r.reports &&
+              Object.prototype.hasOwnProperty.call(r.reports, qi)) {
+            delete r.reports[qi]; changed = true;
+          }
+        });
+        if (changed) storeAttempts();
+        var map = loadProgressMap();
+        if (map[testId] && map[testId].reports &&
+            Object.prototype.hasOwnProperty.call(map[testId].reports, qi)) {
+          delete map[testId].reports[qi];
+          storeProgressMap(map); changed = true;
+        }
+        return changed;
+      }
+      function reportsClearAll() {
+        reportsList().forEach(function (e) { reportsRemove(e.testId, e.qi); });
+      }
+      function reportsCopyText() {
+        var list = reportsList();
+        var lines = ["ExamRankers — मेरी संदेह सूची (" + list.length + " सवाल)"];
+        list.forEach(function (e, n) {
+          lines.push((n + 1) + ". " + e.name + " — प्रश्न " + (e.qi + 1) +
+            " — कारण: " + e.reason + " [" + e.testId + "]");
+        });
+        return lines.join("\n");
+      }
+      function reportsCopy(btn) {
+        var text = reportsCopyText();
+        function done(ok) {
+          var st = document.getElementById("er-reports-status");
+          if (st) st.textContent = ok ? "सूची copy हो गई ✓ — अब जहाँ चाहो भेज दो।"
+            : "Copy नहीं हुआ — सूची ऊपर से खुद चुनकर copy करो।";
+          if (btn && ok) btn.textContent = "Copy हो गया ✓";
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(function () { done(true); },
+            function () { done(false); });
+          return;
+        }
+        try {
+          var ta = document.createElement("textarea");
+          ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+          document.body.appendChild(ta); ta.select();
+          var ok = document.execCommand("copy");
+          document.body.removeChild(ta); done(!!ok);
+        } catch (e) { done(false); }
+      }
+      function reportsOpen(testId, qi) {
+        var r = null;
+        (attempts || []).forEach(function (a) {
+          if (!r && a && a.testId === testId && a.reports &&
+              Object.prototype.hasOwnProperty.call(a.reports, qi)) r = a;
+        });
+        if (!r) return false;
+        ensureTestData(testId, function (ok) {
+          if (!ok) return;
+          var t = getTest(testId);
+          if (t && t.questions && t.questions[qi]) openSolutions(r, t, qi);
+        });
+        return true;
+      }
+      function reportsHtml() {
+        var list = reportsList();
+        if (!list.length) return "";
+        var rows = list.map(function (e) {
+          var when = e.at ? new Date(e.at).toLocaleDateString("hi-IN") : "";
+          return '<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;padding:10px 0;border-top:1px solid var(--line);">' +
+            '<div style="min-width:200px;flex:1;"><b>' + esc(e.name) + '</b><br>' +
+            '<span style="color:var(--muted);">प्रश्न <span class="num">' + (e.qi + 1) + '</span> · ' +
+            esc(e.reason) + (when ? ' · <span class="num">' + esc(when) + '</span>' : '') + '</span></div>' +
+            '<div style="display:flex;gap:8px;flex-wrap:wrap;">' +
+            (e.hasAttempt
+              ? '<button class="btn btn-primary" type="button" data-report-open="' + esc(e.testId) + '|' + e.qi + '">सवाल खोलो</button>'
+              : '<button class="btn btn-primary" type="button" data-resume="' + esc(e.testId) + '">टेस्ट जारी रखो</button>') +
+            '<button class="outline-cyan-btn" type="button" data-report-remove="' + esc(e.testId) + '|' + e.qi + '">हटाएँ</button>' +
+            '</div></div>';
+        }).join("");
+        return '<section class="tb-card" id="er-reports-card" aria-label="मेरी संदेह सूची">' +
+          '<h2>⚠️ मेरी संदेह सूची — <span class="num">' + list.length + '</span> सवाल</h2>' +
+          '<p>Report किए सवाल यहाँ रहते हैं। सूची copy करके भेज सकते हो; ठीक हो जाए तो हटाओ।</p>' +
+          '<div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0;">' +
+          '<button class="btn btn-primary" type="button" data-report-copy="1">सूची copy करो</button>' +
+          '<button class="outline-cyan-btn" type="button" data-report-clear="1">सब हटाएँ</button></div>' +
+          '<p id="er-reports-status" aria-live="polite" style="margin:0 0 4px;color:var(--muted);"></p>' +
+          rows + '</section>';
       }
       function mistakesHtml() {
         var c = mistCounts(), m = c.map;
@@ -18772,9 +18907,9 @@ html{scroll-behavior:auto}
                 '<label for="report-reason" style="font-weight:700;color:#334155;display:block;margin-bottom:8px;">कारण चुनें / Reason</label>' +
                 '<select class="view-select" id="report-reason" style="width:100%;">' +
                   '<option>सवाल में गलती है</option><option>सही उत्तर गलत लग रहा है</option>' +
-                  '<option>हल (Solution) समझ नहीं आया</option><option>अन्य</option>' +
+                  '<option>हल (Solution) समझ नहीं आया</option><option>आकृति / तालिका नहीं दिख रही</option><option>विकल्प टूटा या दोहरा है</option><option>अन्य</option>' +
                 '</select>' +
-                '<p style="color:var(--muted);font-weight:600;font-size:14px;">यह नोट सिर्फ़ इसी browser में आपके पास रहेगा — कहीं भेजा नहीं जाएगा।</p>' +
+                '<p style="color:var(--muted);font-weight:600;font-size:14px;">यह नोट आपकी संदेह सूची में रहेगा (प्रगति और दोहराव में) — कहीं भेजा नहीं जाएगा, सूची copy करके खुद भेज सकते हो।</p>' +
                 '<div class="modal-actions">' +
                   '<button class="outline-cyan-btn" id="report-cancel" type="button">Close</button>' +
                   '<button class="cyan-btn" id="report-save" type="button">नोट करें</button>' +
