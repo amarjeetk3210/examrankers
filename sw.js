@@ -4,6 +4,7 @@
    Cross-origin (Google login/fonts) kabhi cache nahi. */
 var CACHE = "examrankers-v1";
 var SHELL = ["./", "index.html", "manifest.webmanifest",
+             "assets/catalog-index.js", "assets/practice-data.js",
              "assets/icon-192.png", "assets/icon-512.png"];
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) {
