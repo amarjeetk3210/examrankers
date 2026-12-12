@@ -811,39 +811,68 @@
           '<ul class="key-points">' + steps.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join("") + '</ul></div>';
       }
 
-      function detailedSolHtml(q, hideAns, enExp) {
+      function detailedSolHtml(q, hideAns, enExp, langMode) {
         var letters = ["A", "B", "C", "D", "E"];
         var opts = (q.o || []).map(function (o, oi) {
           return String(o || "").trim() ? o : optTextLabel(q, oi, "hi");
         });
         var enOpts = qEnOpts(q);
-        var both = !!enExp && !sameLangText(q.e, enExp);
+        var enMode = langMode === "en";
+        var both = !enMode && langMode !== "hi" && !!enExp && !sameLangText(q.e, enExp);
         var solParts = solPartsOf(q.e);
         var steps = solStepsOf(solParts.main);
-        var enParts = both ? solPartsOf(enExp) : null;
+        var enParts = enExp ? solPartsOf(enExp) : null;
         var enSteps = enParts ? solStepsOf(enParts.main).filter(function (s) { return s.trim(); }) : [];
+        var hiSteps = steps.filter(function (s) { return String(s || "").trim(); });
         var isCalc = /=/.test(q.e || "") && /[0-9]/.test(q.e || "");
-        var html = '<div class="sol"><p style="margin:0 0 6px"><button class="tool-btn" type="button" data-er-speak-sol aria-label="हल आवाज़ में सुनें">🔊 हल सुनो</button></p>';
+        var html = '<div class="sol"><p style="margin:0 0 6px"><button class="tool-btn" type="button" data-er-speak-sol aria-label="' + (enMode ? "Listen to the solution" : "हल आवाज़ में सुनें") + '">' + (enMode ? "🔊 Listen" : "🔊 हल सुनो") + '</button></p>';
         if (!hideAns && !q.del) {
-          html += '<div class="sol-ans">सही उत्तर — विकल्प (' + letters[q.a] + '): ' + esc(opts[q.a]) +
-            (both && enOpts && enOpts[q.a] && !sameLangText(opts[q.a], enOpts[q.a])
-              ? ' <span class="lang-slash" aria-hidden="true">/</span> <span class="sol-en-inline" lang="en">' + esc(enOpts[q.a]) + '</span>' : '') + '</div>';
+          if (enMode) {
+            html += '<div class="sol-ans">The correct answer is (' + letters[q.a] + ') ' +
+              esc(enOpts && enOpts[q.a] ? enOpts[q.a] : opts[q.a]) + '</div>';
+          } else {
+            html += '<div class="sol-ans">सही उत्तर — विकल्प (' + letters[q.a] + '): ' + esc(opts[q.a]) +
+              (both && enOpts && enOpts[q.a] && !sameLangText(opts[q.a], enOpts[q.a])
+                ? ' <span class="lang-slash" aria-hidden="true">/</span> <span class="sol-en-inline" lang="en">' + esc(enOpts[q.a]) + '</span>' : '') + '</div>';
+          }
         }
-        html += '<div class="sol-head">' + (both ? 'मुख्य बिंदु / Key Points' : 'Key Points') + (isCalc ? ' (चरण-दर-चरण हल):' : ' (चरण-दर-चरण समझें):') + '</div>';
+        if (enMode && !enSteps.length && hiSteps.length)
+          html += '<p class="lang-note">English solution is not available for this question — the Hindi solution is shown below.</p>';
+        html += '<div class="sol-head">' + (both ? 'मुख्य बिंदु / Key Points' : (enMode && enSteps.length ? 'Key Points' : (enMode ? 'मुख्य बिंदु' : 'Key Points'))) +
+          (enMode && enSteps.length ? (isCalc ? ' (step-by-step solution):' : ' (understand step by step):')
+            : (isCalc ? ' (चरण-दर-चरण हल):' : ' (चरण-दर-चरण समझें):')) + '</div>';
         if (!steps.length) steps = [String(q.e || "")];
         html += '<ol class="sol-steps">';
-        if (both && enSteps.length) html += solPairStepsHtml(steps, enSteps);
+        if (enMode && enSteps.length)
+          enSteps.forEach(function (s) { html += '<li>' + esc(s) + '</li>'; });
+        else if (both && enSteps.length) html += solPairStepsHtml(steps, enSteps);
         else steps.forEach(function (s) { html += '<li>' + esc(s) + '</li>'; });
-        if (steps.length === 1 && !q.del && !both) {
+        if (steps.length === 1 && !q.del && !both && !enMode) {
           html += '<li>इसलिए सही उत्तर विकल्प (' + letters[q.a] + ') — “' + esc(opts[q.a]) + '” ही होगा।</li>';
         }
         html += '</ol>';
         var fm = String(q.e || "").match(/[^।;]*=[^।;]*/);
-        if (fm && isCalc) {
+        if (fm && isCalc && !enMode) {
           html += '<div class="sol-note"><b>मुख्य गणना / नियम:</b> ' + esc(fm[0].trim()) + '</div>';
         }
-        html += both ? solExtraBothHtml(solParts.extra, enParts.extra) : solExtraHtml(solParts.extra, "hi");
-        html += '<div class="sol-note"><b>याद रखें:</b> पहले स्वयं हल करें।</div>';
+        html += both ? solExtraBothHtml(solParts.extra, enParts.extra)
+          : (enMode && enSteps.length) ? solExtraHtml(enParts.extra, "en")
+          : solExtraHtml(solParts.extra, "hi");
+        if (enMode && enSteps.length && hiSteps.length && !sameLangText(q.e, enExp)) {
+          html += '<div class="sol-head"><span class="en-chip">हिंदी</span>मुख्य बिंदु</div>' +
+            '<ol class="sol-steps">' + hiSteps.map(function (s) {
+              return '<li>' + esc(s) + '</li>';
+            }).join("") + '</ol>' + solExtraHtml(solParts.extra, "hi");
+        }
+        if (langMode === "hi" && enSteps.length && hiSteps.length && !sameLangText(q.e, enExp)) {
+          html += '<div class="sol-head"><span class="en-chip">EN</span>Key Points</div>' +
+            '<ol class="sol-steps">' + enSteps.map(function (s) {
+              return '<li>' + esc(s) + '</li>';
+            }).join("") + '</ol>' + solExtraHtml(enParts.extra, "en");
+        }
+        html += enMode
+          ? '<div class="sol-note"><b>Remember:</b> try solving it yourself first.</div>'
+          : '<div class="sol-note"><b>याद रखें:</b> पहले स्वयं हल करें।</div>';
         html += '</div>';
         return html;
       }
@@ -10090,7 +10119,7 @@
             var cat = ok ? findCat(qp[0]) : null;
             var qq = cat && cat.questions ? cat.questions[+qp[1]] : null;
             if (!qq || !qBox) { qsa.textContent = "जवाब देखो"; return; }
-            qBox.innerHTML = detailedSolHtml(qq, false, qq.ee);
+            qBox.innerHTML = detailedSolHtml(qq, false, qq.ee, window.erUiLangPref === "en" ? "en" : "both");
             qBox.hidden = false;
             qsa.textContent = "जवाब छिपाओ";
           });
@@ -11321,21 +11350,17 @@
           var fbLines;
           if (qEnOnly || qHiMissing) {
             fbLines = 'Correct answer: ' + esc(optTextLabel(q, q.a, "en")) + detailedSolHtml(q, true);
-          } else if (lang === "en" && hasEn && enExp) {
-            var fbEnOnlyParts = solPartsOf(enExp);
-            fbLines = 'Correct answer: ' + esc(optTextLabel(q, q.a, "en")) +
-              '<div class="sol-head">Key Points</div><ol class="sol-steps">' +
-              solStepsOf(fbEnOnlyParts.main).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join("") + '</ol>' +
-              solExtraHtml(fbEnOnlyParts.extra, "en");
           } else if (lang === "en" && hasEn) {
-            fbLines = 'Correct answer: ' + esc(optTextLabel(q, q.a, "en")) + detailedSolHtml(q, true);
+            fbLines = 'Correct answer: ' + esc(optTextLabel(q, q.a, "en")) + detailedSolHtml(q, true, enExp, "en");
           } else if (lang === "hi") {
-            fbLines = detailedSolHtml(q, false);
+            fbLines = detailedSolHtml(q, false, enExp, "hi");
           } else {
             fbLines = detailedSolHtml(q, false, enExp);
           }
           fbHtml = '<div class="feedback show ' + (right ? "ok" : "bad") + '"><b>' +
-            (right ? "सही जवाब! +" + (Math.round(t.marksEach * 100) / 100) + " अंक" : (s.answers[i] === -1 ? "आपने यह सवाल छोड़ा।" : "गलत जवाब।")) +
+            (lang === "en"
+              ? (right ? "Correct answer! +" + (Math.round(t.marksEach * 100) / 100) + " marks" : (s.answers[i] === -1 ? "You skipped this question." : "Wrong answer."))
+              : (right ? "सही जवाब! +" + (Math.round(t.marksEach * 100) / 100) + " अंक" : (s.answers[i] === -1 ? "आपने यह सवाल छोड़ा।" : "गलत जवाब।"))) +
             '</b>' + fbLines + '</div>';
         }
 
@@ -16573,7 +16598,7 @@
               stemFigHtml(q, lang);
             if (q.del || q.unv) h += '<p class="note">' + delBadge(q) + "</p>";
             h += '<ol class="opts">' + opts + "</ol>";
-            if (kind === "sol") h += detailedSolHtml(q, false, qEnExp(q));
+            if (kind === "sol") h += detailedSolHtml(q, false, qEnExp(q), window.erUiLangPref === "en" ? "en" : "both");
             return h + "</div>";
           }).join("");
         }
@@ -17405,33 +17430,75 @@
           else correctLine = "सही उत्तर है — विकल्प (" + letters[q.a] + "): " + esc(optTextLabel(q, q.a, "hi")) + (enOpts && !sameLangText(q.o[q.a], enList[q.a]) ? " / The correct answer is (" + letters[q.a] + ") " + esc(enList[q.a]) : "");
         }
         var solBoth = lang === "both" && !!enExp && !sameLangText(q.e, enExp);
-        var enParts = solBoth ? solPartsOf(enExp) : null;
+        var enParts = enExp ? solPartsOf(enExp) : null;
         var enSteps = enParts ? solStepsOf(enParts.main).filter(function (s) { return s.trim(); }) : [];
-        var keyPoints = (solBoth && enSteps.length)
-          ? solPairStepsHtml(steps, enSteps)
-          : steps.map(function (st) { return '<li>' + esc(st) + '</li>'; }).join("");
-        if (steps.length === 1 && !q.del && !solBoth) {
+        var hiSteps = steps.filter(function (s) { return String(s || "").trim(); });
+        /* Solution bhasha (12 Dec 2026): English medium mein English
+           solution pehle, Hindi neeche; Hindi medium mein Hindi pehle,
+           English neeche; dono mode mein Hindi / English slash jodi.
+           Ek hi bhasha ka solution ho to imaandaari se note. */
+        var keyPoints = "", solExtraBlock = "", enSolBlock = "", solLangNote = "";
+        function solBlockHtml(head, stepList, extraHtml, chip) {
+          return '<h3 class="sol-subhead">' + (chip || "") + head + '</h3>' +
+            '<ul class="key-points">' + stepList.map(function (st) {
+              return '<li>' + esc(st) + '</li>';
+            }).join("") + '</ul>' + extraHtml;
+        }
+        if (solBoth && enSteps.length) {
+          keyPoints = solPairStepsHtml(steps, enSteps);
+          solExtraBlock = solExtraBothHtml(solParts.extra, enParts.extra);
+        } else if (lang === "en" && enSteps.length) {
+          keyPoints = enSteps.map(function (st) { return '<li>' + esc(st) + '</li>'; }).join("");
+          solExtraBlock = solExtraHtml(enParts.extra, "en");
+          if (hiSteps.length && !sameLangText(q.e, enExp))
+            enSolBlock = solBlockHtml("मुख्य बिंदु", hiSteps,
+              solExtraHtml(solParts.extra, "hi"),
+              '<span class="en-chip">हिंदी</span>');
+        } else if (lang === "en") {
+          keyPoints = hiSteps.map(function (st) { return '<li>' + esc(st) + '</li>'; }).join("");
+          solExtraBlock = solExtraHtml(solParts.extra, "hi");
+          if (hiSteps.length)
+            solLangNote = '<p class="lang-note">English solution is not available for this question — the Hindi solution is shown below.</p>';
+        } else if (!hiSteps.length && enSteps.length) {
+          keyPoints = enSteps.map(function (st) { return '<li>' + esc(st) + '</li>'; }).join("");
+          solExtraBlock = solExtraHtml(enParts.extra, "en");
+          solLangNote = '<p class="lang-note">इस सवाल का हिंदी हल उपलब्ध नहीं है — English हल नीचे दिखाया गया है।</p>';
+        } else {
+          keyPoints = hiSteps.map(function (st) { return '<li>' + esc(st) + '</li>'; }).join("");
+          solExtraBlock = solExtraHtml(solParts.extra, "hi");
+          if (enSteps.length && !sameLangText(q.e, enExp))
+            enSolBlock = solBlockHtml("Key Points", enSteps,
+              solExtraHtml(enParts.extra, "en"),
+              '<span class="en-chip">EN</span>');
+        }
+        if (hiSteps.length === 1 && !q.del && !solBoth && lang !== "en") {
           keyPoints += '<li>इसलिए सही उत्तर विकल्प (' + letters[q.a] + ') — “' + esc(optTextLabel(q, q.a, "hi")) + '” ही होगा।</li>';
         }
         var fm = String(q.e || "").match(/[^।;]*=[^।;]*/);
-        if (fm && isCalc) keyPoints += '<li><b>मुख्य गणना / नियम:</b> ' + esc(fm[0].trim()) + '</li>';
-        var enSolBlock = "";
-        if (!solBoth && enExp && lang !== "hi" && !sameLangText(q.e, enExp)) {
-          var enPartsB = solPartsOf(enExp);
-          var enStepsB = solStepsOf(enPartsB.main).filter(function (s) { return s.trim(); });
-          if (enStepsB.length) enSolBlock = '<h3 class="sol-subhead"><span class="en-chip">EN</span>Key Points</h3>' +
-            '<ul class="key-points">' + enStepsB.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join("") + '</ul>' +
-            solExtraHtml(enPartsB.extra, "en");
-        }
-        var solExtraBlock = solBoth ? solExtraBothHtml(solParts.extra, enParts.extra)
-          : solExtraHtml(solParts.extra, "hi");
-        keyPoints += '<li><b>याद रखें:</b> पहले स्वयं हल करें।</li>';
+        if (fm && isCalc && lang !== "en") keyPoints += '<li><b>मुख्य गणना / नियम:</b> ' + esc(fm[0].trim()) + '</li>';
+        keyPoints += lang === "en"
+          ? '<li><b>Remember:</b> try solving it yourself first.</li>'
+          : '<li><b>याद रखें:</b> पहले स्वयं हल करें।</li>';
         if (state === "ok" && qTime > 0 && t.minutes > 0 && t.questions.length && qTime > 2 * (t.minutes * 60 / t.questions.length)) {
-          keyPoints += '<li>सही, पर समय ज़्यादा लगा: <b class="num">' + fmtTime(qTime) + '</b>।</li>';
+          keyPoints += lang === "en"
+            ? '<li>Correct, but it took long: <b class="num">' + fmtTime(qTime) + '</b>.</li>'
+            : '<li>सही, पर समय ज़्यादा लगा: <b class="num">' + fmtTime(qTime) + '</b>।</li>';
         }
 
         var mistakePoints = "";
-        if (state === "bad") {
+        if (lang === "en") {
+          if (state === "bad") {
+            mistakePoints += '<li>You chose option (' + letters[mine] + ') “' + esc(optTextLabel(q, mine, "en")) + '”, while the correct answer is option (' + letters[q.a] + ') “' + esc(optTextLabel(q, q.a, "en")) + '”.</li>';
+            mistakePoints += '<li>' + (isCalc
+              ? 'Write out every step while solving.'
+              : 'Read the question once more.') + '</li>';
+          } else if (state === "skip") {
+            mistakePoints += '<li>This question was skipped — the correct answer was option (' + letters[q.a] + ') “' + esc(optTextLabel(q, q.a, "en")) + '”.</li>';
+            mistakePoints += '<li>' + ((r.mode === "exam" && negTxt !== "0")
+              ? 'It is fine to skip when you are not sure.'
+              : 'Try solving the skipped question.') + '</li>';
+          }
+        } else if (state === "bad") {
           mistakePoints += '<li>आपने विकल्प (' + letters[mine] + ') “' + esc(optTextLabel(q, mine, "hi")) + '” चुना, जबकि सही उत्तर विकल्प (' + letters[q.a] + ') “' + esc(optTextLabel(q, q.a, "hi")) + '” है।</li>';
           mistakePoints += '<li>' + (isCalc
             ? 'हर चरण लिखकर हल करें।'
@@ -17444,51 +17511,64 @@
         }
         var qBudget = t.questions.length ? Math.round(t.minutes * 60 / t.questions.length) : 60;
         if (mistakePoints && qTime > qBudget) {
-          mistakePoints += '<li>समय ज़्यादा लगा: <b class="num">' + fmtTime(qTime) + '</b>।</li>';
+          mistakePoints += lang === "en"
+            ? '<li>It took too long: <b class="num">' + fmtTime(qTime) + '</b>.</li>'
+            : '<li>समय ज़्यादा लगा: <b class="num">' + fmtTime(qTime) + '</b>।</li>';
         } else if (state === "bad" && qTime > 0 && qTime < qBudget / 4) {
-          mistakePoints += '<li>जल्दी में गलती हुई — सवाल फिर पढ़ें।</li>';
+          mistakePoints += lang === "en"
+            ? '<li>A hurried mistake — read the question again.</li>'
+            : '<li>जल्दी में गलती हुई — सवाल फिर पढ़ें।</li>';
         }
 
         var helpfulVal = r.helpful[i] || "";
         /* YCT: ek hi verbatim Solution block — numbered steps (sirf
            formatting), koi invented line nahi, koi Mistake Points nahi */
         function yctSolHtml() {
-          var yHiSteps = steps.filter(function (st) { return String(st || "").trim(); });
+          var yHiSteps = hiSteps;
           var ySteps = (solBoth && enSteps.length)
             ? solPairStepsHtml(yHiSteps, enSteps)
             : yHiSteps.map(function (st) { return '<li>' + esc(st) + '</li>'; }).join("");
-          if (!ySteps) ySteps = '<li>' + esc(delBadge(q)) + '</li>';
-          /* bilingual tests: English solution (ee) bhi dikhao —
-             en mode mein sirf English, both mein har charan Hindi / English */
+          if (!ySteps && !(lang === "en" && enSteps.length))
+            ySteps = '<li>' + esc(delBadge(q)) + '</li>';
+          /* Solution bhasha: English medium mein English pehle, Hindi
+             neeche; Hindi medium mein Hindi pehle, English neeche;
+             dono mein Hindi / English slash jodi. */
           var enSolHtml = "";
           var yExtra = solExtraBlock;
-          if (enExp && lang === "en") {
-            var eParts = solPartsOf(enExp);
-            var eSteps = solStepsOf(eParts.main).filter(function (st) { return String(st || "").trim(); }).map(function (st) { return '<li>' + esc(st) + '</li>'; }).join("");
-            if (eSteps) { ySteps = eSteps; yExtra = solExtraHtml(eParts.extra, "en"); }
-          } else if (!solBoth && enExp && lang !== "hi" && !sameLangText(q.e, enExp)) {
-            var enParts2 = solPartsOf(enExp);
-            var enSteps2 = solStepsOf(enParts2.main).filter(function (s) { return s.trim(); });
-            if (enSteps2.length) enSolHtml = '<h3 class="sol-subhead"><span class="en-chip">EN</span>Key Points</h3>' +
-              '<ul class="key-points">' + enSteps2.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join("") + '</ul>' +
-              solExtraHtml(enParts2.extra, "en");
+          if (lang === "en" && enSteps.length) {
+            ySteps = enSteps.map(function (st) { return '<li>' + esc(st) + '</li>'; }).join("");
+            yExtra = solExtraHtml(enParts.extra, "en");
+            if (yHiSteps.length && !sameLangText(q.e, enExp))
+              enSolHtml = solBlockHtml("मुख्य बिंदु", yHiSteps,
+                solExtraHtml(solParts.extra, "hi"),
+                '<span class="en-chip">हिंदी</span>');
+          } else if (!solBoth && enSteps.length && lang === "hi" &&
+                     !sameLangText(q.e, enExp)) {
+            enSolHtml = solBlockHtml("Key Points", enSteps,
+              solExtraHtml(enParts.extra, "en"),
+              '<span class="en-chip">EN</span>');
           }
           return '<div class="sol-tabs"><span class="sol-tab" aria-current="page">Solution</span></div>' +
-            '<div class="sol-body"><p style="margin:0 0 6px"><button class="tool-btn" type="button" data-er-speak-sol aria-label="हल आवाज़ में सुनें">🔊 हल सुनो</button></p>' +
+            '<div class="sol-body"><p style="margin:0 0 6px"><button class="tool-btn" type="button" data-er-speak-sol aria-label="' + (lang === "en" ? "Listen to the solution" : "हल आवाज़ में सुनें") + '">' + (lang === "en" ? "🔊 Listen" : "🔊 हल सुनो") + '</button></p>' +
             (correctLine ? '<p class="sol-correct-line">' + correctLine + '</p>' : '') +
+            solLangNote +
             '<h3 class="sol-subhead">' + TB_ICONS.key + (solBoth ? 'मुख्य बिंदु / Key Points' : 'Key Points') + '</h3>' +
             '<ul class="key-points">' + ySteps + '</ul>' + yExtra + enSolHtml +
-            (qTime > 0 ? '<p class="yct-note">इस सवाल पर <span class="num">' + fmtTime(qTime) + '</span> लगे' + ((t.minutes > 0 && t.questions.length && qTime > 2 * (t.minutes * 60 / t.questions.length)) ? ' — औसत बजट से ज़्यादा समय' : '') + '।</p>' : '') +
+            (qTime > 0 ? (lang === "en"
+              ? '<p class="yct-note">You spent <span class="num">' + fmtTime(qTime) + '</span> on this question' + ((t.minutes > 0 && t.questions.length && qTime > 2 * (t.minutes * 60 / t.questions.length)) ? ' — more than the average budget' : '') + '.</p>'
+              : '<p class="yct-note">इस सवाल पर <span class="num">' + fmtTime(qTime) + '</span> लगे' + ((t.minutes > 0 && t.questions.length && qTime > 2 * (t.minutes * 60 / t.questions.length)) ? ' — औसत बजट से ज़्यादा समय' : '') + '।</p>') : '') +
             '<div class="helpful-row"><span>Was the solution helpful?</span>' +
               '<button class="helpful-btn' + (helpfulVal === "yes" ? ' is-on' : '') + '" id="helpful-yes" type="button" aria-pressed="' + (helpfulVal === "yes") + '">Yes</button>' +
               '<button class="helpful-btn' + (helpfulVal === "no" ? ' is-on' : '') + '" id="helpful-no" type="button" aria-pressed="' + (helpfulVal === "no") + '">No</button>' +
             '</div>' +
             '</div>';
         }
+
         var solHtml = (t.theme === "yct") ? yctSolHtml() :
           '<div class="sol-tabs"><span class="sol-tab" aria-current="page">Solution</span></div>' +
-          '<div class="sol-body"><p style="margin:0 0 6px"><button class="tool-btn" type="button" data-er-speak-sol aria-label="हल आवाज़ में सुनें">🔊 हल सुनो</button></p>' +
+          '<div class="sol-body"><p style="margin:0 0 6px"><button class="tool-btn" type="button" data-er-speak-sol aria-label="' + (lang === "en" ? "Listen to the solution" : "हल आवाज़ में सुनें") + '">' + (lang === "en" ? "🔊 Listen" : "🔊 हल सुनो") + '</button></p>' +
             (correctLine ? '<p class="sol-correct-line">' + correctLine + '</p>' : '') +
+            solLangNote +
             '<h3 class="sol-subhead">' + TB_ICONS.key + (solBoth ? 'मुख्य बिंदु / Key Points' : 'Key Points') + '</h3>' +
             '<ul class="key-points">' + keyPoints + '</ul>' +
             solExtraBlock + enSolBlock +
