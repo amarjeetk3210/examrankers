@@ -70,6 +70,7 @@
     <p>सब कुछ control करो · सिर्फ़ admin के लिए · अभी 100% फ्री</p>
   </div>
   <div class="sp"></div>
+  <input type="search" id="global-search" placeholder="Test खोजो…" aria-label="Test खोजो" style="max-width:220px;margin:0">
   <a class="btn alt" href="./">Site खोलो</a>
 </header>
 <main>
@@ -83,12 +84,13 @@
       <button type="button" data-tab="setting">Site Setting</button>
       <button type="button" data-tab="score">Score / Attempt</button>
       <button type="button" data-tab="save">Save / Live करो</button>
+      <button type="button" data-tab="activity">Activity Log</button>
     </nav>
 
     <section class="card tabpage" id="tab-dash">
       <h2>Site की गिनती</h2>
       <div class="grid" id="stats"><p>गिनती आ रही है…</p></div>
-      <p class="muted" id="dash-note"></p>
+      <div id="dash-alert"></div><p class="muted" id="dash-note"></p><h3>हाल की activity</h3><div id="dash-recent"></div>
       <h3>तुरंत काम</h3>
       <button class="btn" type="button" data-goto="tests">सवाल edit करो</button>
       <button class="btn alt" type="button" data-goto="newtest">नया test जोड़ो</button>
@@ -98,6 +100,8 @@
 
     <section class="card tabpage hidden" id="tab-login">
       <h2>Login हुए लोग</h2>
+      <input type="search" id="login-search" placeholder="नाम या email खोजो">
+      <button class="btn ghost" type="button" id="login-export">Login list file download करो</button>
       <div id="login-box"><p>देख रहे हैं…</p></div>
     </section>
 
@@ -150,7 +154,19 @@
       <p class="muted">ये इस device/browser पर दिए गए test के score हैं।
         दूसरे लोगों के score server setup के बाद ही दिखेंगे — अभी कोई
         server record नहीं है, इसलिए यहाँ सिर्फ़ तुम्हारे attempt हैं।</p>
+      <input type="search" id="att-search" placeholder="Test का नाम खोजो">
+      <button class="btn ghost" type="button" id="att-export">Score file download करो</button>
       <div id="attempt-box"></div>
+    </section>
+
+    <section class="card tabpage hidden" id="tab-activity">
+      <h2>Activity Log</h2>
+      <p class="muted">Panel में तुमने क्या बदला और कब — इस device का record।
+        Setup के बाद यही record server पर भी रहेगा।</p>
+      <input type="search" id="act-search" placeholder="Activity खोजो">
+      <button class="btn ghost" type="button" id="act-export">Activity file download करो</button>
+      <button class="btn danger" type="button" id="act-clear">Activity साफ़ करो</button>
+      <div id="act-box"></div>
     </section>
 
     <section class="card tabpage hidden" id="tab-save">
@@ -243,7 +259,26 @@
     return d;
   }
   var ctrl = control();
-  function saveDraft(msgEl, text) {
+  function activity() {
+    try { var a = JSON.parse(localStorage.getItem("erAdminActivity") || "[]");
+      return Array.isArray(a) ? a : []; } catch (e) { return []; }
+  }
+  function logActivity(action) {
+    var a = activity();
+    a.unshift({ at: Date.now(), by: email, action: String(action || "बदलाव") });
+    try { localStorage.setItem("erAdminActivity",
+      JSON.stringify(a.slice(0, 200))); } catch (e) {}
+    renderActivity(); renderRecent();
+  }
+  function download(name, text, type) {
+    var blob = new Blob([text], { type: type || "text/plain;charset=utf-8" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+  }
+  function saveDraft(msgEl, text, action) {
+    logActivity(action || text || "Draft बदलाव save हुआ");
     if (window.erSiteControlSaveDraft) window.erSiteControlSaveDraft(ctrl);
     renderSaveState(); renderHidden(); renderCustomList();
     if (msgEl) msgEl.innerHTML = '<div class="ok">' + esc(text ||
@@ -260,6 +295,39 @@
     return n;
   }
 
+  function renderActivity() {
+    var box = $("act-box"); if (!box) return;
+    var q = ($("act-search") ? $("act-search").value : "").trim().toLowerCase();
+    var rows = activity().filter(function (r) {
+      return !q || String(r.action).toLowerCase().indexOf(q) >= 0;
+    });
+    if (!rows.length) { box.innerHTML = "<p>अभी कोई activity नहीं है।</p>"; return; }
+    var html = '<div class="tablewrap"><table><thead><tr><th>समय</th>' +
+      "<th>क्या हुआ</th><th>किसने</th></tr></thead><tbody>";
+    rows.slice(0, 100).forEach(function (r) {
+      html += "<tr><td>" + esc(fmtDate(r.at)) + "</td><td>" + esc(r.action) +
+        "</td><td>" + esc(r.by || "—") + "</td></tr>";
+    });
+    box.innerHTML = html + "</tbody></table></div>";
+  }
+  function renderRecent() {
+    var box = $("dash-recent"); if (!box) return;
+    var rows = activity().slice(0, 5);
+    box.innerHTML = rows.length ? "<ul>" + rows.map(function (r) {
+      return "<li>" + esc(fmtDate(r.at)) + " — " + esc(r.action) + "</li>";
+    }).join("") + "</ul>" : '<p class="muted">अभी कोई activity नहीं है।</p>';
+    var al = $("dash-alert");
+    if (al) {
+      var configured = window.erLoginRecordConfigured &&
+        window.erLoginRecordConfigured();
+      al.innerHTML = configured ? "" :
+        '<div class="note"><b>Setup बाकी है:</b> login list और panel से ' +
+        'सीधा live करना setup के बाद चालू होगा। ' +
+        '<button class="btn ghost" type="button" id="dash-setup">Setup step देखो</button></div>';
+      var b = $("dash-setup");
+      if (b) b.addEventListener("click", function () { showTab("save"); });
+    }
+  }
   /* ---------- tabs ---------- */
   function showTab(name) {
     var btns = document.querySelectorAll("#tabs button");
@@ -275,6 +343,23 @@
   });
   document.querySelectorAll("[data-goto]").forEach(function (b) {
     b.addEventListener("click", function () { showTab(b.dataset.goto); });
+  });
+  renderActivity(); renderRecent();
+  $("act-search").addEventListener("input", renderActivity);
+  $("act-export").addEventListener("click", function () {
+    download("examrankers-activity.json",
+      JSON.stringify(activity(), null, 2), "application/json");
+    logActivity("Activity file download की");
+  });
+  $("act-clear").addEventListener("click", function () {
+    if (!window.confirm("सारी activity साफ़ करनी है?")) return;
+    try { localStorage.removeItem("erAdminActivity"); } catch (e) {}
+    renderActivity(); renderRecent();
+  });
+  $("global-search").addEventListener("input", function () {
+    showTab("tests");
+    $("test-search").value = this.value;
+    renderTestResults(this.value);
   });
 
   /* ---------- dashboard ---------- */
@@ -296,7 +381,7 @@
     });
     $("stats").innerHTML = html;
     $("dash-note").textContent =
-      "Detailed solution की आख़िरी गिनती (12 Dec 2026): 71,809 सवाल " +
+      "Detailed solution की आख़िरी गिनती (12 Dec 2026): 72,889 सवाल " +
       "detailed, करीब 3,476 छोटे बचे हैं। Panel हर test file खोलकर " +
       "गिनती नहीं करता, इसलिए ये गिनती batch report से है।";
   }
@@ -319,8 +404,15 @@
       return;
     }
     box.innerHTML = "<p>List आ रही है…</p>";
-    window.erLoginRecordList().then(function (rows) {
-      var html = "<p><b>कुल " + rows.length + " लोग login हुए हैं।</b></p>";
+    window.erLoginRecordList().then(function (allRows) {
+      window.__erLoginRows = allRows;
+      var q = ($("login-search").value || "").trim().toLowerCase();
+      var rows = allRows.filter(function (r) {
+        return !q || (String(r.name || "") + " " + String(r.email || ""))
+          .toLowerCase().indexOf(q) >= 0;
+      });
+      var html = "<p><b>कुल " + allRows.length + " लोग login हुए हैं।</b>" +
+        (q ? " खोज में " + rows.length + " मिले।" : "") + "</p>";
       if (!rows.length) {
         html += "<p>अभी कोई login record नहीं है।</p>";
       } else {
@@ -345,6 +437,25 @@
     });
   }
   renderLogin();
+  $("login-search").addEventListener("input", renderLogin);
+  $("login-export").addEventListener("click", function () {
+    var rows = window.__erLoginRows || [];
+    if (!rows.length) {
+      $("login-box").insertAdjacentHTML("afterbegin",
+        '<div class="note">अभी कोई login list नहीं है — setup बाकी है, ' +
+        "इसलिए file खाली नहीं बनाई गई।</div>");
+      return;
+    }
+    var csv = "नाम,Email,आख़िरी login,पहला login,कितनी बार\n" +
+      rows.map(function (r) {
+        return [r.name, r.email, fmtDate(r.lastLogin), fmtDate(r.firstLogin),
+          r.loginCount || 1].map(function (x) {
+            return '"' + String(x == null ? "" : x).replace(/"/g, '""') + '"';
+          }).join(",");
+      }).join("\n");
+    download("examrankers-login-list.csv", "\ufeff" + csv, "text/csv;charset=utf-8");
+    logActivity("Login list file download की");
+  });
 
   /* ---------- test search / open / edit ---------- */
   var openTest = null; /* {row, full} */
@@ -441,7 +552,8 @@
       html += '<option value="' + j + '"' + (q.a === j ? " selected" : "") +
         ">" + "ABCD"[j] + "</option>";
     }
-    html += '</select><label>Solution (Hindi)</label><textarea id="' +
+    html += '<option value="-1"' + (q.a === -1 ? " selected" : "") +
+      '>अंक से बाहर</option></select><label>Solution (Hindi)</label><textarea id="' +
       prefix + '-e">' + esc(q.e || "") + "</textarea>" +
       '<label>Solution (English)</label><textarea id="' + prefix + '-ee">' +
       esc(q.ee || "") + "</textarea>";
@@ -650,6 +762,7 @@
     box.innerHTML = html;
     box.querySelectorAll("[data-nt-del]").forEach(function (b) {
       b.addEventListener("click", function () {
+        if (!window.confirm("यह test हटाना है?")) return;
         ctrl.customTests.splice(parseInt(b.dataset.ntDel, 10), 1);
         saveDraft(null); renderStats();
       });
@@ -704,11 +817,17 @@
       list = JSON.parse(localStorage.getItem("test-book-attempts-v1") || "[]");
     } catch (e) {}
     if (!Array.isArray(list) || !list.length) {
+      window.__erAttempts = [];
       box.innerHTML = "<p>इस device पर अभी कोई attempt नहीं है।</p>";
       return;
     }
     list = list.slice().sort(function (a, b) {
       return (b.attemptedAt || 0) - (a.attemptedAt || 0);
+    });
+    window.__erAttempts = list;
+    var aq = ($("att-search") ? $("att-search").value : "").trim().toLowerCase();
+    if (aq) list = list.filter(function (r) {
+      return String(r.name || r.testId).toLowerCase().indexOf(aq) >= 0;
     });
     var html = '<div class="tablewrap"><table><thead><tr><th>Test</th>' +
       "<th>Score</th><th>सही / गलत / छूटे</th><th>समय</th><th></th>" +
@@ -734,6 +853,23 @@
     });
   }
   renderAttempts();
+  $("att-search").addEventListener("input", renderAttempts);
+  $("att-export").addEventListener("click", function () {
+    var rows = window.__erAttempts || [];
+    if (!rows.length) {
+      $("attempt-box").insertAdjacentHTML("afterbegin",
+        '<div class="note">अभी कोई score नहीं है, file नहीं बनाई गई।</div>');
+      return;
+    }
+    var csv = "Test,Score,कुल,सही,गलत,छूटे,समय\n" + rows.map(function (r) {
+      return [r.name || r.testId, r.score, r.max, r.correct, r.wrong,
+        r.skipped, fmtDate(r.attemptedAt)].map(function (x) {
+          return '"' + String(x == null ? "" : x).replace(/"/g, '""') + '"';
+        }).join(",");
+    }).join("\n");
+    download("examrankers-score.csv", "\ufeff" + csv, "text/csv;charset=utf-8");
+    logActivity("Score file download की");
+  });
 
   /* ---------- save / live ---------- */
   function renderSaveState() {
