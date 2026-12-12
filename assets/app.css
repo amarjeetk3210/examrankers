@@ -1742,34 +1742,34 @@ body.yct {
 body.yct :focus-visible { outline: 3px solid rgba(14,92,67,.35); outline-offset: 2px; }
 
 /* --- series card (home page): attribute selector, body class ke bina bhi kaam kare --- */
-.series-card:is([data-open-exam="ycthin"],[data-open-exam="bookshin"],[data-open-exam="ycteng"],[data-open-exam="reasoning"],[data-open-exam="pcsgs"],[data-open-exam="secctl"],[data-open-exam="upsi"],[data-open-exam="lekhpal"],[data-open-exam="mppsc"]),
+.series-card:is([data-open-exam="ycthin"],[data-open-exam="bookshin"],[data-open-exam="ycteng"],[data-open-exam="reasoning"],[data-open-exam="pcsgs"],[data-open-exam="secctl"],[data-open-exam="upsi"],[data-open-exam="lekhpal"],[data-open-exam="mppsc"],[data-open-exam="railsubj"]),
 body.yct .series-card {
   border: 1px solid #E6E2D8; border-radius: 18px;
   box-shadow: 0 1px 2px rgba(27,42,34,.06), 0 8px 24px rgba(27,42,34,.08);
 }
-.series-card:is([data-open-exam="ycthin"],[data-open-exam="bookshin"],[data-open-exam="ycteng"],[data-open-exam="reasoning"],[data-open-exam="pcsgs"],[data-open-exam="secctl"],[data-open-exam="upsi"],[data-open-exam="lekhpal"],[data-open-exam="mppsc"]):hover,
+.series-card:is([data-open-exam="ycthin"],[data-open-exam="bookshin"],[data-open-exam="ycteng"],[data-open-exam="reasoning"],[data-open-exam="pcsgs"],[data-open-exam="secctl"],[data-open-exam="upsi"],[data-open-exam="lekhpal"],[data-open-exam="mppsc"],[data-open-exam="railsubj"]):hover,
 body.yct .series-card:hover { border-color: #9DBFA9; transform: translateY(-2px); }
-.series-card:is([data-open-exam="ycthin"],[data-open-exam="bookshin"],[data-open-exam="ycteng"],[data-open-exam="reasoning"],[data-open-exam="pcsgs"],[data-open-exam="secctl"],[data-open-exam="upsi"],[data-open-exam="lekhpal"],[data-open-exam="mppsc"]) .series-band,
+.series-card:is([data-open-exam="ycthin"],[data-open-exam="bookshin"],[data-open-exam="ycteng"],[data-open-exam="reasoning"],[data-open-exam="pcsgs"],[data-open-exam="secctl"],[data-open-exam="upsi"],[data-open-exam="lekhpal"],[data-open-exam="mppsc"],[data-open-exam="railsubj"]) .series-band,
 body.yct .series-band {
   background: linear-gradient(100deg, #E4F0E9 0%, #F1F6F1 100%);
   border-bottom: 4px solid #0E5C43;
 }
-.series-card:is([data-open-exam="ycthin"],[data-open-exam="bookshin"],[data-open-exam="ycteng"],[data-open-exam="reasoning"],[data-open-exam="pcsgs"],[data-open-exam="secctl"],[data-open-exam="upsi"],[data-open-exam="lekhpal"],[data-open-exam="mppsc"]) .series-badge,
+.series-card:is([data-open-exam="ycthin"],[data-open-exam="bookshin"],[data-open-exam="ycteng"],[data-open-exam="reasoning"],[data-open-exam="pcsgs"],[data-open-exam="secctl"],[data-open-exam="upsi"],[data-open-exam="lekhpal"],[data-open-exam="mppsc"],[data-open-exam="railsubj"]) .series-badge,
 body.yct .series-badge { border-radius: 14px; background: #fff; color: #0E5C43; box-shadow: 0 2px 8px rgba(27,42,34,.12); }
-.series-card:is([data-open-exam="ycthin"],[data-open-exam="bookshin"],[data-open-exam="ycteng"],[data-open-exam="reasoning"],[data-open-exam="pcsgs"],[data-open-exam="secctl"],[data-open-exam="upsi"],[data-open-exam="lekhpal"],[data-open-exam="mppsc"]) .series-bolt,
+.series-card:is([data-open-exam="ycthin"],[data-open-exam="bookshin"],[data-open-exam="ycteng"],[data-open-exam="reasoning"],[data-open-exam="pcsgs"],[data-open-exam="secctl"],[data-open-exam="upsi"],[data-open-exam="lekhpal"],[data-open-exam="mppsc"],[data-open-exam="railsubj"]) .series-bolt,
 body.yct .series-bolt { display: none; }
-.series-card:is([data-open-exam="ycthin"],[data-open-exam="bookshin"],[data-open-exam="ycteng"],[data-open-exam="reasoning"],[data-open-exam="pcsgs"],[data-open-exam="secctl"],[data-open-exam="upsi"],[data-open-exam="lekhpal"],[data-open-exam="mppsc"]) .series-cta,
+.series-card:is([data-open-exam="ycthin"],[data-open-exam="bookshin"],[data-open-exam="ycteng"],[data-open-exam="reasoning"],[data-open-exam="pcsgs"],[data-open-exam="secctl"],[data-open-exam="upsi"],[data-open-exam="lekhpal"],[data-open-exam="mppsc"],[data-open-exam="railsubj"]) .series-cta,
 body.yct .series-cta { background: #0E5C43; border-radius: 12px; }
-.series-card:is([data-open-exam="ycthin"],[data-open-exam="bookshin"],[data-open-exam="ycteng"],[data-open-exam="reasoning"],[data-open-exam="pcsgs"],[data-open-exam="secctl"],[data-open-exam="upsi"],[data-open-exam="lekhpal"],[data-open-exam="mppsc"]):hover .series-cta,
+.series-card:is([data-open-exam="ycthin"],[data-open-exam="bookshin"],[data-open-exam="ycteng"],[data-open-exam="reasoning"],[data-open-exam="pcsgs"],[data-open-exam="secctl"],[data-open-exam="upsi"],[data-open-exam="lekhpal"],[data-open-exam="mppsc"],[data-open-exam="railsubj"]):hover .series-cta,
 body.yct .series-card:hover .series-cta { background: #0A4634; }
-.series-card:is([data-open-exam="ycthin"],[data-open-exam="bookshin"],[data-open-exam="ycteng"],[data-open-exam="reasoning"],[data-open-exam="pcsgs"],[data-open-exam="secctl"],[data-open-exam="upsi"],[data-open-exam="lekhpal"],[data-open-exam="mppsc"]) .series-lang,
+.series-card:is([data-open-exam="ycthin"],[data-open-exam="bookshin"],[data-open-exam="ycteng"],[data-open-exam="reasoning"],[data-open-exam="pcsgs"],[data-open-exam="secctl"],[data-open-exam="upsi"],[data-open-exam="lekhpal"],[data-open-exam="mppsc"],[data-open-exam="railsubj"]) .series-lang,
 body.yct .series-lang { color: #0E5C43; }
-.series-card:is([data-open-exam="ycthin"],[data-open-exam="bookshin"],[data-open-exam="ycteng"],[data-open-exam="reasoning"],[data-open-exam="pcsgs"],[data-open-exam="secctl"],[data-open-exam="upsi"],[data-open-exam="lekhpal"],[data-open-exam="mppsc"]) .series-counts .free-part,
-.series-card:is([data-open-exam="ycthin"],[data-open-exam="bookshin"],[data-open-exam="ycteng"],[data-open-exam="reasoning"],[data-open-exam="pcsgs"],[data-open-exam="secctl"],[data-open-exam="upsi"],[data-open-exam="lekhpal"],[data-open-exam="mppsc"]) .series-counts .free-part b,
+.series-card:is([data-open-exam="ycthin"],[data-open-exam="bookshin"],[data-open-exam="ycteng"],[data-open-exam="reasoning"],[data-open-exam="pcsgs"],[data-open-exam="secctl"],[data-open-exam="upsi"],[data-open-exam="lekhpal"],[data-open-exam="mppsc"],[data-open-exam="railsubj"]) .series-counts .free-part,
+.series-card:is([data-open-exam="ycthin"],[data-open-exam="bookshin"],[data-open-exam="ycteng"],[data-open-exam="reasoning"],[data-open-exam="pcsgs"],[data-open-exam="secctl"],[data-open-exam="upsi"],[data-open-exam="lekhpal"],[data-open-exam="mppsc"],[data-open-exam="railsubj"]) .series-counts .free-part b,
 body.yct .series-counts .free-part, body.yct .series-counts .free-part b { color: #0E5C43; }
-.series-card:is([data-open-exam="ycthin"],[data-open-exam="bookshin"],[data-open-exam="ycteng"],[data-open-exam="reasoning"],[data-open-exam="pcsgs"],[data-open-exam="secctl"],[data-open-exam="upsi"],[data-open-exam="lekhpal"],[data-open-exam="mppsc"]) .series-bullets > span::before,
+.series-card:is([data-open-exam="ycthin"],[data-open-exam="bookshin"],[data-open-exam="ycteng"],[data-open-exam="reasoning"],[data-open-exam="pcsgs"],[data-open-exam="secctl"],[data-open-exam="upsi"],[data-open-exam="lekhpal"],[data-open-exam="mppsc"],[data-open-exam="railsubj"]) .series-bullets > span::before,
 body.yct .series-bullets > span::before { background: #C08A1E; }
-.series-card:is([data-open-exam="ycthin"],[data-open-exam="bookshin"],[data-open-exam="ycteng"],[data-open-exam="reasoning"],[data-open-exam="pcsgs"],[data-open-exam="secctl"],[data-open-exam="upsi"],[data-open-exam="lekhpal"],[data-open-exam="mppsc"]) .series-divider,
+.series-card:is([data-open-exam="ycthin"],[data-open-exam="bookshin"],[data-open-exam="ycteng"],[data-open-exam="reasoning"],[data-open-exam="pcsgs"],[data-open-exam="secctl"],[data-open-exam="upsi"],[data-open-exam="lekhpal"],[data-open-exam="mppsc"],[data-open-exam="railsubj"]) .series-divider,
 body.yct .series-divider { background: #E6E2D8; }
 
 /* --- exam page header / breadcrumb / sections info --- */
