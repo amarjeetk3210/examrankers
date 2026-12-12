@@ -16317,6 +16317,28 @@ html{scroll-behavior:auto}
       var ER_QSDATA = 1;
       var QS_SIZES = {"afcat":1035719,"agniveer":82258,"alp":1821565,"bookshin":8328162,"bpsc":1453521,"cds":729746,"cgl":1536355,"chsl":1273298,"gd":1034491,"groupd":188484,"ibps":96118,"ibpspo":778922,"je":904544,"lekhpal":1621184,"mppsc":656875,"mts":1244358,"nda":577033,"ntpc":6014699,"pcsgs":19216678,"reasoning":3474158,"rpfsi":1060787,"secctl":927076,"technician":1387270,"upsi":4591014,"ycteng":12529961,"ycthin":7308422};
       function qsSize(key) { return QS_SIZES[key] || 0; }
+      /* खोज सूची हिस्सों में (12 Dec 2026): बड़ी सूची छोटे हिस्सों
+         में खुलती है — पहला हिस्सा आते ही result दिखने लगता है,
+         बाकी हिस्से पीछे खुलते रहते हैं। रद्द करने पर खुले हिस्से
+         बचे रहते हैं और दोबारा खोलने पर वहीं से आगे बढ़ता है। */
+      var ER_QSPART = 1;
+      var QS_PARTS = {"alp":3,"bookshin":10,"ntpc":8,"pcsgs":23,"reasoning":5,"upsi":6,"ycteng":15,"ycthin":9};
+      function qsParts(key) { return QS_PARTS[key] || 1; }
+      function qsComplete(key) {
+        var idx = qsIndex(key);
+        return !!idx && (!idx.parts || (idx.got || 1) >= idx.parts);
+      }
+      function qsPartUrl(key, p) {
+        return qsParts(key) > 1
+          ? "assets/qs/" + key + "-p" + p + ".js"
+          : "assets/qs/" + key + ".js";
+      }
+      function qsRemainBytes(key) {
+        if (qsComplete(key)) return 0;
+        var idx = qsIndex(key), total = qsParts(key);
+        var got = idx ? Math.min(idx.got || 1, total) : 0;
+        return Math.round(qsSize(key) * (total - got) / total);
+      }
       function qsFmtSize(b) {
         if (!b) return "";
         if (b >= 1048576)
@@ -16373,18 +16395,23 @@ html{scroll-behavior:auto}
           return all || e.key === erQsState.exam;
         });
         var loaded = exams.filter(function (e) {
-          return qsIndex(e.key);
+          return qsComplete(e.key);
         });
-        var remain = exams.filter(function (e) {
-          return !qsIndex(e.key);
-        }).reduce(function (a, e) { return a + qsSize(e.key); }, 0);
+        var remain = exams.reduce(function (a, e) {
+          return a + qsRemainBytes(e.key);
+        }, 0);
         var active = Object.keys(erQsState.dl).filter(function (k) {
           return all || k === erQsState.exam;
         });
         if (active.length) {
           var k = active[0], d = erQsState.dl[k];
           return '<p style="margin:6px 0">सवाल सूची खुल रही है — ' +
-            esc(qsExamTitle(k)) + " · " + qsDlBar(d.pct || 0) +
+            esc(qsExamTitle(k)) +
+            (d.parts > 1
+              ? ' · हिस्सा <b class="num">' + d.part + "/" +
+                d.parts + "</b>"
+              : "") +
+            " · " + qsDlBar(d.pct || 0) +
             ' <b class="num">' + (d.pct || 0) + "%</b>" +
             (qsSize(k)
               ? ' <span class="num">(' + qsFmtSize(d.got || 0) +
@@ -16440,7 +16467,8 @@ html{scroll-behavior:auto}
         delete erQsState.declined[key];
         delete erQsState.failed[key];
         qsDlPaint(); qsPaintResults();
-        qsLoad(key, function () { qsDlPaint(); qsPaintResults(); });
+        qsLoad(key, function () { qsDlPaint(); qsPaintResults(); },
+          function () { qsPaintResults(); });
       }
       function qsCancelLoad(key) {
         var d = erQsState.dl[key];
@@ -16455,16 +16483,18 @@ html{scroll-behavior:auto}
         qsDlPaint(); qsPaintResults();
       }
 
-      function qsLoad(exam, cb) {
-        if (qsIndex(exam)) { cb(true); return; }
+      function qsLoad(exam, cb, onPart) {
+        if (qsComplete(exam)) { cb(true); return; }
         if (erQsState.loading[exam]) {
-          erQsState.loading[exam].push(cb); return;
+          erQsState.loading[exam].push({ cb: cb, onPart: onPart });
+          return;
         }
         if (erQsState.exam !== "__all" && !qsDataGate(exam)) {
           qsDlPaint(); cb(false); return;
         }
-        erQsState.loading[exam] = [cb];
+        erQsState.loading[exam] = [{ cb: cb, onPart: onPart }];
         var finished = false;
+        var totalParts = qsParts(exam);
         function done(ok) {
           if (finished) return;
           finished = true;
@@ -16474,41 +16504,61 @@ html{scroll-behavior:auto}
           if (!ok && !erQsState.declined[exam])
             erQsState.failed[exam] = 1;
           qsDlPaint();
-          q.forEach(function (f) { f(ok); });
+          q.forEach(function (f) { f.cb(ok); });
         }
-        function fallback() {
+        function partDone(p) {
+          var idx = qsIndex(exam);
+          var got = idx ? (idx.got || 1) : 0;
+          if (!idx || got < p) { done(false); return; }
+          var q = erQsState.loading[exam] || [];
+          qsDlPaint();
+          q.forEach(function (f) { if (f.onPart) f.onPart(); });
+          if (p >= totalParts) { done(true); return; }
+          loadPart(p + 1);
+        }
+        function fallback(p) {
           if (finished) return;
           var s = document.createElement("script");
-          s.src = "assets/qs/" + exam + ".js";
-          s.onload = function () { done(!!qsIndex(exam)); };
+          s.src = qsPartUrl(exam, p);
+          s.onload = function () { partDone(p); };
           s.onerror = function () { done(false); };
           document.head.appendChild(s);
         }
-        try {
-          var xhr = new XMLHttpRequest();
-          erQsState.dl[exam] = { xhr: xhr, pct: 0, got: 0 };
-          xhr.open("GET", "assets/qs/" + exam + ".js", true);
-          xhr.onprogress = function (ev) {
-            var d = erQsState.dl[exam];
-            if (!d) return;
-            d.got = ev.loaded || 0;
-            var total = ev.total || qsSize(exam);
-            d.pct = total
-              ? Math.min(99, Math.round(d.got * 100 / total)) : 0;
+        function loadPart(p) {
+          if (finished) return;
+          try {
+            var xhr = new XMLHttpRequest();
+            var baseGot = Math.round(
+              qsSize(exam) * (p - 1) / totalParts);
+            erQsState.dl[exam] = { xhr: xhr, pct: Math.round(
+              (p - 1) * 100 / totalParts), got: baseGot,
+              part: p, parts: totalParts };
+            xhr.open("GET", qsPartUrl(exam, p), true);
+            xhr.onprogress = function (ev) {
+              var d = erQsState.dl[exam];
+              if (!d) return;
+              d.got = baseGot + (ev.loaded || 0);
+              var total = qsSize(exam);
+              d.pct = total
+                ? Math.min(99, Math.round(d.got * 100 / total)) : 0;
+              qsDlPaint();
+            };
+            xhr.onload = function () {
+              if (xhr.status >= 200 && xhr.status < 300) {
+                try { (0, eval)(xhr.responseText); } catch (e) {}
+                var idx = qsIndex(exam);
+                if (idx && (idx.got || 1) >= p) { partDone(p); return; }
+              }
+              fallback(p);
+            };
+            xhr.onerror = function () { fallback(p); };
+            xhr.onabort = function () { done(false); };
+            xhr.send();
             qsDlPaint();
-          };
-          xhr.onload = function () {
-            if (xhr.status >= 200 && xhr.status < 300) {
-              try { (0, eval)(xhr.responseText); } catch (e) {}
-              if (qsIndex(exam)) { done(true); return; }
-            }
-            fallback();
-          };
-          xhr.onerror = function () { fallback(); };
-          xhr.onabort = function () { done(false); };
-          xhr.send();
-          qsDlPaint();
-        } catch (e) { fallback(); }
+          } catch (e) { fallback(p); }
+        }
+        var cur = qsIndex(exam);
+        loadPart(cur ? Math.min((cur.got || 1) + 1, totalParts) : 1);
       }
       function qsHighlight(text, terms) {
         var out = esc(text);
@@ -16534,10 +16584,10 @@ html{scroll-behavior:auto}
         var remainKeys = customExamList().map(function (e) {
           return e.key;
         }).filter(function (k) {
-          return !qsIndex(k) && !erQsState.failed[k];
+          return !qsComplete(k) && !erQsState.failed[k];
         });
         var remainBytes = remainKeys.reduce(function (a, k) {
-          return a + qsSize(k);
+          return a + qsRemainBytes(k);
         }, 0);
         if (remainBytes >= 262144 && !erQsState.okData.__all &&
             qsLowData()) {
@@ -16560,8 +16610,11 @@ html{scroll-behavior:auto}
           if (seq !== erQsState.seq || erQsState.exam !== "__all") return;
           if (i >= keys.length) { qsPaintResults(); return; }
           var key = keys[i++];
-          if (qsIndex(key) || erQsState.failed[key]) { next(); return; }
-          qsLoad(key, function () { qsPaintResults(); next(); });
+          if (qsComplete(key) || erQsState.failed[key]) {
+            next(); return;
+          }
+          qsLoad(key, function () { qsPaintResults(); next(); },
+            function () { qsPaintResults(); });
         }
         next();
       }
@@ -17071,10 +17124,11 @@ html{scroll-behavior:auto}
         var exams = customExamList().filter(function (e) {
           return all || e.key === erQsState.exam;
         });
-        var totalQs = 0, loaded = 0;
+        var totalQs = 0, loaded = 0, anyLoaded = 0;
         exams.forEach(function (e) {
           totalQs += e.qs;
-          if (qsIndex(e.key)) loaded++;
+          if (qsComplete(e.key)) loaded++;
+          if (qsIndex(e.key)) anyLoaded++;
         });
         var terms = erQsState.q.toLowerCase().split(/\s+/)
           .filter(function (w) { return w.length >= 2; });
@@ -17093,7 +17147,7 @@ html{scroll-behavior:auto}
             (all ? " शब्द लिखते ही परीक्षाएँ एक-एक करके खोजी जाएँगी।" : "") +
             "</p>";
         }
-        if (!loaded) {
+        if (!anyLoaded) {
           var dk = all
             ? (erQsState.declined.__all ? "__all" : "")
             : (erQsState.declined[erQsState.exam]
@@ -17143,10 +17197,19 @@ html{scroll-behavior:auto}
             perExam[e.key] = (perExam[e.key] || 0) + 1;
           }
         });
-        var progress = (all && loaded < exams.length)
-          ? "<p>अभी <b class=\"num\">" + loaded + "/" + exams.length +
-            "</b> परीक्षा खोजी गईं — बाकी खुल रही हैं, result बढ़ता रहेगा।</p>"
-          : "";
+        var progress = "";
+        if (all && loaded < exams.length) {
+          progress = "<p>अभी <b class=\"num\">" + loaded + "/" +
+            exams.length + "</b> परीक्षा की पूरी सूची खोजी गई — " +
+            "बाकी हिस्से खुल रहे हैं, result बढ़ता रहेगा।</p>";
+        } else if (!all && exams.length &&
+            !qsComplete(exams[0].key) && qsIndex(exams[0].key)) {
+          var pidx = qsIndex(exams[0].key);
+          progress = "<p>सूची के <b class=\"num\">" +
+            (pidx.got || 1) + "/" + (pidx.parts || 1) +
+            "</b> हिस्से खोजे गए — बाकी खुल रहे हैं, " +
+            "result बढ़ता रहेगा।</p>";
+        }
         if (!hits.length) {
           return progress + qsSynNote(terms, termAlts) +
             "<p>कोई सवाल नहीं मिला। दूसरा शब्द लिखकर देखो।</p>";
@@ -17447,7 +17510,8 @@ html{scroll-behavior:auto}
           return '<option value="' + esc(e.key) + '"' +
             (e.key === erQsState.exam ? " selected" : "") + ">" +
             esc(e.title) + " · " + erFmt(e.qs) + " सवाल" +
-            (qsIndex(e.key) ? " · तैयार ✓"
+            (qsComplete(e.key) ? " · तैयार ✓"
+              : qsIndex(e.key) ? " · सूची खुल रही है"
               : qsSize(e.key)
                 ? " · सूची ~" + qsFmtSize(qsSize(e.key)) : "") +
             "</option>";
@@ -17462,7 +17526,9 @@ html{scroll-behavior:auto}
           "सवालों, उनके विकल्पों और हल के शब्दों में खोज होगी। " +
           "Hindi शब्द लिखो तो " +
           "English वाले सवाल भी मिलेंगे और English शब्द से Hindi वाले भी — " +
-          "जैसे संविधान / constitution।</p>" +
+          "जैसे संविधान / constitution। " +
+          "बड़ी सूची हिस्सों में खुलती है — पहला हिस्सा आते ही " +
+          "result दिखने लगता है।</p>" +
           '<p><label>परीक्षा<br><select id="er-qs-exam" ' +
           'style="max-width:100%;padding:8px">' + opts + "</select></label></p>" +
           '<div id="er-qs-dl">' + qsDlHtml() + "</div>" +
@@ -17479,7 +17545,8 @@ html{scroll-behavior:auto}
         if (erQsState.exam === "__all") {
           if (erQsState.q.trim().length >= 2) qsLoadAll();
         } else {
-          qsLoad(erQsState.exam, function () { qsPaintResults(); });
+          qsLoad(erQsState.exam, function () { qsPaintResults(); },
+          function () { qsPaintResults(); });
         }
         var sel = document.getElementById("er-qs-exam");
         if (sel) sel.addEventListener("change", function () {
@@ -17493,7 +17560,8 @@ html{scroll-behavior:auto}
           if (sel.value === "__all") {
             if (erQsState.q.trim().length >= 2) qsLoadAll();
           } else {
-            qsLoad(sel.value, function () { qsPaintResults(); });
+            qsLoad(sel.value, function () { qsPaintResults(); },
+            function () { qsPaintResults(); });
           }
         });
         var inp = document.getElementById("er-qs-input");
