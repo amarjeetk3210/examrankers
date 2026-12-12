@@ -11421,6 +11421,18 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
           }
           return;
         }
+        var dpl = t.closest("[data-diag-plan]");
+        if (dpl && !dpl.disabled) {
+          var dplExam = dpl.getAttribute("data-diag-plan");
+          erPlanDraft.exam = dplExam;
+          erPlanDraft.focus = "weak";
+          var curPlan = planLoad();
+          if (curPlan && curPlan.exam === dplExam) {
+            curPlan.diag = diagPlanData(dplExam);
+            planSave(curPlan);
+          }
+          renderPlan(); return;
+        }
         if (t.closest("[data-custom-back]")) { renderHome(); return; }
         var plf = t.closest("[data-plan-focus]");
         if (plf) { erPlanDraft.focus = plf.getAttribute("data-plan-focus"); renderPlan(); return; }
@@ -15168,6 +15180,78 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
       function diagHistSave(h) {
         try { localStorage.setItem("erDiag", JSON.stringify(h.slice(0, 30))); } catch (e) {}
       }
+      /* स्तर जाँच -> अध्ययन योजना (12 Dec 2026): जाँच के कमज़ोर
+         खंड योजना में रोज़ के अभ्यास बनकर अपने आप जुड़ते हैं। */
+      var ER_DIAGPLAN = 1;
+      function diagLatest(exam) {
+        var h = diagHistLoad();
+        for (var i = 0; i < h.length; i++) {
+          if (h[i].exam === exam) return h[i];
+        }
+        return null;
+      }
+      function diagWeakSecs(exam) {
+        var e = diagLatest(exam);
+        if (!e) return [];
+        return (e.secs || []).filter(function (s) {
+          return s.attempted >= 3 && s.acc < 75;
+        }).sort(function (a, b) { return a.acc - b.acc; })
+          .slice(0, 4).map(function (s) {
+            return { name: s.name, acc: s.acc };
+          });
+      }
+      function diagPlanData(exam) {
+        var secs = diagWeakSecs(exam);
+        if (!secs.length) return null;
+        var e = diagLatest(exam);
+        return { at: e.at, acc: e.acc, secs: secs };
+      }
+      function diagSecNames(secs) {
+        return secs.map(function (s) {
+          return "<b>" + esc(s.name) + "</b> (" + s.acc + "%)";
+        }).join(" · ");
+      }
+      function diagPlanFormNote(exam) {
+        var d = diagPlanData(exam);
+        if (!d)
+          return "<p>🎯 स्तर जाँच करोगे तो कमज़ोर खंड का रोज़ अभ्यास " +
+            "योजना में अपने आप जुड़ जाएगा।</p>";
+        return "<p>🎯 स्तर जाँच (" + diagDate(d.at) +
+          ") के कमज़ोर खंड: " + diagSecNames(d.secs) +
+          " — इनका रोज़ अभ्यास योजना में अपने आप जुड़ेगा।</p>";
+      }
+      function planDiagHeadNote(p) {
+        if (!p.diag || !p.diag.secs || !p.diag.secs.length) return "";
+        return "<p>🎯 स्तर जाँच के कमज़ोर खंड: " +
+          diagSecNames(p.diag.secs) +
+          " — हर दिन एक खंड का अभ्यास नीचे दिया है।</p>";
+      }
+      function planDiagRowHtml(p, i, isRev) {
+        if (isRev || !p.diag || !p.diag.secs || !p.diag.secs.length)
+          return "";
+        var n = i - Math.floor((i + 1) / 7);
+        var s = p.diag.secs[n % p.diag.secs.length];
+        var done = !!(p.done && p.done["diag:" + i]);
+        return '<div class="er-plan-diag-row" style="display:flex;' +
+          'flex-wrap:wrap;gap:8px;align-items:center;' +
+          'justify-content:space-between;padding:10px 0;' +
+          'border-top:1px dashed var(--line)">' +
+          '<div style="flex:1 1 220px;min-width:0">' +
+          (done ? "✓ " : "") + "🎯 <b>खंड अभ्यास — " + esc(s.name) +
+          "</b><br>स्तर जाँच में सटीकता <span class=\"num\">" + s.acc +
+          "%</span> · <span class=\"num\">15</span> सवाल" +
+          (done ? " · हो गया" : "") + "</div>" +
+          '<span style="display:flex;gap:6px;flex-wrap:wrap">' +
+          '<button type="button" class="btn btn-primary" ' +
+          'data-diag-practice="' + esc(s.name).replace(/"/g, "&quot;") +
+          '" data-diag-exam="' +
+          esc(p.exam).replace(/"/g, "&quot;") +
+          '">अभ्यास शुरू करो</button>' +
+          '<button type="button" class="btn btn-ghost" ' +
+          'data-plan-done="diag:' + i + '" aria-pressed="' +
+          (done ? "true" : "false") + '">' +
+          (done ? "हो गया ✓" : "हो गया") + "</button></span></div>";
+      }
       function diagLevel(acc, attempted) {
         if (!attempted || attempted < 3)
           return { label: "और सवाल चाहिए", color: "#b45309" };
@@ -15485,7 +15569,11 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
             ? '<p style="margin-top:12px">पहले <b>' + esc(weak.name) +
               '</b> खंड मज़बूत करो — ऊपर उसी खंड का अभ्यास बटन है।</p>'
             : '') +
-          '<p><button type="button" class="btn btn-ghost" data-diag-open>' +
+          '<p style="display:flex;gap:8px;flex-wrap:wrap">' +
+          '<button type="button" class="btn btn-primary" data-diag-plan="' +
+          esc(e.exam).replace(/"/g, "&quot;") +
+          '">इससे अध्ययन योजना बनाओ</button>' +
+          '<button type="button" class="btn btn-ghost" data-diag-open>' +
           'फिर स्तर जाँच करो</button></p>' +
           '</section>';
       }
@@ -17433,7 +17521,7 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
         });
         return { exam: exam, title: title, days: days, per: per,
           focus: focus, start: planDateStr(new Date()), plan: plan,
-          revDays: revDays, done: {} };
+          revDays: revDays, done: {}, diag: diagPlanData(exam) };
       }
       function planRowDone(p, id, isRev) {
         if (isRev) return !!(p.done && p.done["rev:" + id]);
@@ -17507,6 +17595,7 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
                 "मेरी प्रगति देखो</button></p>"
               : "");
         }
+        inner += planDiagRowHtml(p, i, isRev);
         return '<section class="tb-card er-plan-day" aria-label="' + label +
           '" style="margin-bottom:12px' +
           (i === todayIdx ? ";outline:2px solid var(--accent,#0e7490)" : "") +
@@ -17557,6 +17646,7 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
               }).join(" · ") + " — इनके टेस्ट योजना में पहले आएँगे।</p>"
             : "<p>टेस्ट देने के बाद कमज़ोर क्षेत्र अपने आप योजना में " +
               "पहले आने लगेगा।</p>";
+          weakNote += diagPlanFormNote(erPlanDraft.exam);
           body = '<section class="tb-card" aria-label="अध्ययन योजना बनाओ">' +
             "<h2>अध्ययन योजना बनाओ</h2>" +
             "<p>परीक्षा, दिन और रोज़ का समय चुनो — रोज़ का काम तय हो जाएगा। " +
@@ -17609,6 +17699,7 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
             "<p><b>" + esc(p.title) + "</b> · " + p.days + " दिन · रोज़ " +
             p.per + " मिनट · " + esc(planFocusLabel(p.focus)) +
             " · आज दिन " + (todayIdx + 1) + "</p>" +
+            planDiagHeadNote(p) +
             '<div style="height:10px;border-radius:99px;background:var(--line);' +
             'overflow:hidden;margin:8px 0" role="progressbar" aria-valuenow="' +
             pct + '" aria-valuemin="0" aria-valuemax="100" ' +
@@ -17630,6 +17721,11 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
           '<div class="wrap" style="max-width:760px;margin:0 auto;padding:16px">' +
           '<p><button class="btn btn-ghost" type="button" data-plan-back>' +
           "← वापस जाएँ</button></p>" + body + "</div>";
+        var planExamSel = document.getElementById("er-plan-exam");
+        if (planExamSel) planExamSel.addEventListener("change", function () {
+          erPlanDraft.exam = planExamSel.value;
+          renderPlan();
+        });
         window.scrollTo(0, 0);
       }
       function renderResult(r, t) {
