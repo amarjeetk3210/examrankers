@@ -2445,3 +2445,15 @@ img{height:auto}
   .er-img-zoom{padding:10px}
 }
 @media print{.q-fig,.opt-img{cursor:auto;min-height:0}.er-img-zoom{display:none}}
+
+/* Agla Test sujhav — Result page (12 Dec 2026) */
+.er-next-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.er-next-head h2{margin:0}
+.er-next-prog{font-size:13.5px;font-weight:700;color:var(--muted)}
+.er-next-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-top:14px}
+.er-next-card{display:flex;flex-direction:column;gap:9px;border:1px solid var(--line);border-radius:16px;padding:16px;background:linear-gradient(160deg,color-mix(in srgb,var(--tb-cyan) 6%,transparent),transparent 55%)}
+.er-next-reason{align-self:flex-start;font-size:12.5px;font-weight:800;color:#fff;background:linear-gradient(135deg,var(--tb-cyan),#0e7490);border-radius:999px;padding:3px 11px}
+.er-next-card h3{margin:0;font-size:16.5px;line-height:1.4}
+.er-next-meta{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;margin:0;font-size:13.5px;color:var(--muted);font-weight:600}
+.er-next-start{margin-top:auto;min-height:48px}
+@media(max-width:640px){.er-next-grid{grid-template-columns:1fr}.er-next-card{padding:14px}}

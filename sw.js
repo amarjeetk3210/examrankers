@@ -2,7 +2,7 @@
    HTML: network-first (hamesha taaza jab online), cache fallback offline.
    Assets/data: stale-while-revalidate (tez load + background update).
    Cross-origin (Google login/fonts) kabhi cache nahi. */
-var CACHE = "examrankers-v11";
+var CACHE = "examrankers-v12";
 var SHELL = ["./", "index.html", "manifest.webmanifest",
              "assets/catalog-index.js", "assets/practice-data.js",
              "assets/icon-192.png", "assets/icon-512.png",

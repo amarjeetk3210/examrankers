@@ -17505,6 +17505,193 @@
         });
         window.scrollTo(0, 0);
       }
+
+      /* ================= AGLA TEST (12 Dec 2026) =================
+         Result ke baad khaali "Test suchi" par nahi chhodna: asli
+         catalog aur asli attempts se teen sujhav —
+         1) usi exam + usi type ka agla bina-diya test (kram mein,
+            aakhir par pahunche to shuru se bina-diya),
+         2) sabse kamzor section ka abhyaas (section naam se milta
+            chapter/sectional test, bina-diya),
+         3) chhota tez practice (<=30 minute) usi exam/vishay ka.
+         Jo test de chuke hain woh sujhav mein nahi aata (sirf tab
+         jab series ke saare test ho gaye hon — tab sabse kam
+         accuracy wala dohraane ko). Start button data-start se
+         wahi Instructions kholta hai jo card se khulta hai. */
+      function erNextTestPicks(r, t) {
+        var en = window.erUiLangPref === "en";
+        var doneIds = {}, bestAcc = {};
+        (attempts || []).forEach(function (a) {
+          if (!a || !a.testId) return;
+          doneIds[a.testId] = true;
+          var ac = (typeof a.accuracy === "number") ? a.accuracy
+            : (a.max ? Math.round(a.score / a.max * 100) : null);
+          if (ac != null && (bestAcc[a.testId] == null || ac > bestAcc[a.testId]))
+            bestAcc[a.testId] = ac;
+        });
+        var cur = findCat(r.testId);
+        var curKey = examKeyOf(r.testId);
+        var curType = cur ? erTestType(cur).key : null;
+        var sameExam = CATEGORIES.filter(function (c) {
+          return examKeyOf(c.id) === curKey;
+        });
+        function orderOf(c) {
+          var sk = paperSortKey(c) || {};
+          return [sk.grp || 0, -(sk.year || 0), sk.date || 0, sk.shift || 0];
+        }
+        function cmpOrder(a, b) {
+          var x = orderOf(a), y = orderOf(b);
+          for (var i = 0; i < 4; i++) if (x[i] !== y[i]) return x[i] - y[i];
+          return a.id < b.id ? -1 : 1;
+        }
+        var picks = [], used = {};
+        used[r.testId] = true;
+        function add(c, reason) {
+          if (!c || used[c.id] || picks.length >= 3) return false;
+          used[c.id] = true;
+          picks.push({ c: c, reason: reason });
+          return true;
+        }
+        /* 1) agla bina-diya, usi exam + type, kram mein current ke baad */
+        var pool1 = sameExam.filter(function (c) {
+          return !doneIds[c.id] && erTestType(c).key === curType;
+        }).sort(cmpOrder);
+        var next1 = null;
+        if (cur && pool1.length) {
+          for (var i = 0; i < pool1.length; i++)
+            if (cmpOrder(pool1[i], cur) > 0) { next1 = pool1[i]; break; }
+          if (!next1) next1 = pool1[0];
+        }
+        if (next1) add(next1, en ? "Next in this series" : "इसी series का अगला Test");
+        /* 2) kamzor section ka abhyaas */
+        var worst = null;
+        try { worst = worstSectionOf(t, r); } catch (e) {}
+        if (worst && worst.sec && worst.sec.name) {
+          var wname = String(worst.sec.name).toLowerCase();
+          var wcore = wname.replace(/\(.*?\)/g, "").trim();
+          /* section naam test ke naam mein seedha nahi milta
+             (CGL "रीज़निंग" vs chapter test "Reasoning/तर्कशक्ति")
+             — paryay shabdon se milao */
+          var SYN = [
+            ["रीज़निंग", ["reasoning", "तर्कशक्ति", "बुद्धिमत्ता"]],
+            ["तर्कशक्ति", ["reasoning", "रीज़निंग"]],
+            ["मात्रात्मक", ["maths", "mathematics", "गणित", "quant"]],
+            ["गणित", ["maths", "mathematics", "मात्रात्मक"]],
+            ["अंग्रेज़ी", ["english"]],
+            ["english", ["अंग्रेज़ी"]],
+            ["सामान्य जागरूकता", ["general knowledge", "सामान्य ज्ञान", "gk"]],
+            ["सामान्य ज्ञान", ["general knowledge", "सामान्य जागरूकता", "gk"]],
+            ["सामान्य विज्ञान", ["science", "विज्ञान"]],
+            ["विज्ञान", ["science"]],
+            ["अंकगणित", ["maths", "mathematics", "गणित", "arithmetic"]],
+            ["हिंदी", ["hindi"]],
+            ["इतिहास", ["history"]],
+            ["भूगोल", ["geography"]],
+            ["राजव्यवस्था", ["polity", "संविधान"]],
+            ["अर्थव्यवस्था", ["economy", "economics"]],
+            ["कंप्यूटर", ["computer"]]
+          ];
+          var wkeys = [wcore, wname];
+          SYN.forEach(function (pair) {
+            if (wname.indexOf(pair[0]) !== -1)
+              wkeys = wkeys.concat(pair[1]);
+          });
+          function secMatch(c) {
+            if (doneIds[c.id] || used[c.id]) return false;
+            var ty = erTestType(c).key;
+            if (ty === "original" || ty === "memory") return false;
+            var hay = ((c.name || "") + " " + (c.en || "")).toLowerCase();
+            if (c.sections) hay += " " + c.sections.map(function (x) {
+              return x.name || "";
+            }).join(" ").toLowerCase();
+            return wkeys.some(function (k) { return k && hay.indexOf(k) !== -1; });
+          }
+          var cand = CATEGORIES.filter(secMatch).sort(function (a, b) {
+            var ea = examKeyOf(a.id) === curKey ? 0 : 1;
+            var eb = examKeyOf(b.id) === curKey ? 0 : 1;
+            if (ea !== eb) return ea - eb;
+            return (a.questions.length || 0) - (b.questions.length || 0);
+          });
+          if (cand.length)
+            add(cand[0], en
+              ? "Practice your weakest section: " + worst.sec.name
+              : "सबसे कमज़ोर section का अभ्यास: " + worst.sec.name);
+        }
+        /* 3) chhota tez practice — usi exam, phir koi bhi chhota */
+        var shortPool = CATEGORIES.filter(function (c) {
+          return !doneIds[c.id] && !used[c.id] &&
+            (c.minutes || 10) <= 30 && c.questions.length <= 50;
+        }).sort(function (a, b) {
+          var ea = examKeyOf(a.id) === curKey ? 0 : 1;
+          var eb = examKeyOf(b.id) === curKey ? 0 : 1;
+          if (ea !== eb) return ea - eb;
+          return cmpOrder(a, b);
+        });
+        if (shortPool.length)
+          add(shortPool[0], en ? "Quick practice" : "छोटा तेज़ Practice");
+        /* bache hue sthan: usi exam ke bina-diye test kram mein */
+        sameExam.filter(function (c) { return !doneIds[c.id]; })
+          .sort(cmpOrder).forEach(function (c) {
+            add(c, en ? "Not attempted yet" : "अभी तक नहीं दिया");
+          });
+        /* series poori ho gayi: sabse kam accuracy wala dohraao */
+        if (!picks.length && sameExam.length) {
+          var retry = sameExam.filter(function (c) {
+            return c.id !== r.testId && bestAcc[c.id] != null;
+          }).sort(function (a, b) { return bestAcc[a.id] - bestAcc[b.id]; })[0];
+          if (retry) add(retry, en
+            ? "Series complete — revise your lowest score (" + bestAcc[retry.id] + "%)"
+            : "Series पूरी — सबसे कम score वाला दोहराएँ (" + bestAcc[retry.id] + "%)");
+        }
+        var doneInExam = sameExam.filter(function (c) {
+          return doneIds[c.id];
+        }).length;
+        return { picks: picks, doneInExam: doneInExam,
+                 totalInExam: sameExam.length };
+      }
+      function erNextTestHtml(r, t) {
+        var en = window.erUiLangPref === "en";
+        var info;
+        try { info = erNextTestPicks(r, t); } catch (e) { return ""; }
+        if (!info.picks.length) return "";
+        var cards = info.picks.map(function (p) {
+          var c = p.c;
+          var marks = Math.round(effQuestions(c) * (c.marksEach || 1) * 100) / 100;
+          var note = erMarksNote(c);
+          return '<article class="er-next-card">' +
+            '<span class="er-next-reason">' + esc(p.reason) + '</span>' +
+            '<h3>' + esc(c.name) + '</h3>' +
+            '<p class="er-next-meta"><span class="tag-type">' + erTestType(c).label + '</span>' +
+            '<span class="tag-free">FREE</span>' +
+            '<span><b class="num">' + c.questions.length + '</b> ' +
+              (en ? "Questions" : "सवाल") + '</span>' +
+            '<span><b class="num">' + (c.minutes || 10) + '</b> ' +
+              (en ? "Mins" : "मिनट") + '</span>' +
+            '<span><b class="num">' + marks + '</b> ' +
+              (en ? "Marks" : "अंक") + '</span>' +
+            (note ? '<span class="marks-note">(' + esc(note) + ')</span>' : '') +
+            '<span>' + (c.enOnly ? "English only"
+              : (c.hiOnly ? (en ? "Hindi only" : "केवल हिंदी")
+                          : "Hindi + English")) + '</span></p>' +
+            '<button class="btn btn-primary er-next-start" type="button" data-start="' +
+              esc(c.id).replace(/"/g, "&quot;") + '">' +
+              (en ? "Start Now" : "अभी शुरू करें") + ' <span aria-hidden="true">→</span></button>' +
+            '</article>';
+        }).join("");
+        return '<section class="tb-card er-next" aria-label="' +
+          (en ? "Your next test" : "आपका अगला Test") + '">' +
+          '<div class="er-next-head"><h2>' +
+            (en ? "Your Next Test" : "आपका अगला Test") + '</h2>' +
+            (info.totalInExam > 1
+              ? '<span class="er-next-prog"><b class="num">' + info.doneInExam +
+                '</b> / <b class="num">' + info.totalInExam + '</b> ' +
+                (en ? "tests done in this series" : "Test इस series में हो गए") +
+                '</span>'
+              : '') +
+          '</div>' +
+          '<div class="er-next-grid">' + cards + '</div></section>';
+      }
+
       function renderResult(r, t) {
         if (findCat(r.testId))
           erSaveView({ v: "result", id: r.testId, at: r.attemptedAt });
@@ -17616,6 +17803,8 @@
             '<h2>Your next milestone</h2>' +
             '<p class="card-sub" style="color:#334155;">' + milestone + '</p>' +
           '</section>' +
+
+          erNextTestHtml(r, t) +
 
           '<section class="tb-card">' +
             '<h2>Performance Overview</h2>' +
