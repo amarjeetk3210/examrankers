@@ -4926,7 +4926,8 @@ html{scroll-behavior:auto}
       var ER_MATH_CATS = ["प्रतिशत", "लाभ-हानि", "ब्याज",
         "समय और कार्य", "चाल, दूरी और समय", "अनुपात और औसत",
         "सरलीकरण", "संख्या पद्धति", "क्षेत्रमिति", "बीजगणित",
-        "ज्यामिति", "त्रिकोणमिति", "सांख्यिकी", "मिश्रित"];
+        "ज्यामिति", "त्रिकोणमिति", "सांख्यिकी", "निर्देशांक ज्यामिति",
+        "प्रायिकता", "घातांक और करणी", "मिश्रित"];
       var ER_MATH_LEVELS = ["आसान", "मध्यम", "कठिन"];
       var erMathView = { cat: "मिश्रित", level: "आसान", dur: 120,
         running: false, finished: false, q: null, picked: -1,
@@ -5474,10 +5475,161 @@ html{scroll-behavior:auto}
           "चरण 1: सबसे बड़ी संख्या " + hi + " और सबसे छोटी " + lo +
           " है। चरण 2: परास = " + hi + " − " + lo + " = " + (hi - lo) + "।");
       }
+      function erMathCoord(level) {
+        var cat = "निर्देशांक ज्यामिति";
+        var kind = erMathRnd(0, level === "आसान" ? 1 : 2);
+        if (kind === 0) {
+          var triples = [[3, 4, 5], [5, 12, 13], [6, 8, 10],
+            [8, 15, 17], [9, 12, 15], [7, 24, 25]];
+          var t = erMathPick(triples);
+          var x1 = erMathRnd(1, 9), y1 = erMathRnd(1, 9);
+          var x2 = x1 + t[0], y2 = y1 + t[1];
+          return erMathMake(cat,
+            "बिंदुओं (" + x1 + ", " + y1 + ") और (" + x2 + ", " + y2 +
+            ") के बीच की दूरी कितनी है?", t[2], " इकाई",
+            "चरण 1: x का अंतर = " + x2 + " − " + x1 + " = " + t[0] +
+            " और y का अंतर = " + y2 + " − " + y1 + " = " + t[1] +
+            "। चरण 2: दूरी = √(" + t[0] + "² + " + t[1] + "²) = √" +
+            (t[2] * t[2]) + " = " + t[2] + " इकाई।");
+        }
+        if (kind === 1) {
+          var mx = erMathRnd(6, 18), my = erMathRnd(6, 18);
+          var dx = erMathRnd(1, 5), dy = erMathRnd(1, 5);
+          var ax = mx - dx, ay = my - dy, bx = mx + dx, by = my + dy;
+          if (erMathRnd(0, 1) === 0)
+            return erMathMake(cat,
+              "बिंदुओं (" + ax + ", " + ay + ") और (" + bx + ", " + by +
+              ") के मध्य-बिंदु का x-निर्देशांक कितना है?", mx, "",
+              "मध्य-बिंदु का x-निर्देशांक = (" + ax + " + " + bx +
+              ") / 2 = " + (ax + bx) + " / 2 = " + mx + "।");
+          return erMathMake(cat,
+            "बिंदुओं (" + ax + ", " + ay + ") और (" + bx + ", " + by +
+            ") के मध्य-बिंदु का y-निर्देशांक कितना है?", my, "",
+            "मध्य-बिंदु का y-निर्देशांक = (" + ay + " + " + by +
+            ") / 2 = " + (ay + by) + " / 2 = " + my + "।");
+        }
+        if (erMathRnd(0, 1) === 0) {
+          var px = erMathRnd(1, 8), py = erMathRnd(1, 9);
+          var run = erMathPick([2, 3, 4, 5]), slope = erMathRnd(1, 4);
+          var qx = px + run, qy = py + slope * run;
+          return erMathMake(cat,
+            "बिंदुओं (" + px + ", " + py + ") और (" + qx + ", " + qy +
+            ") से जाने वाली रेखा की ढाल कितनी है?", slope, "",
+            "चरण 1: ढाल = y का अंतर / x का अंतर। चरण 2: ढाल = (" +
+            qy + " − " + py + ") / (" + qx + " − " + px + ") = " +
+            (slope * run) + " / " + run + " = " + slope + "।");
+        }
+        var m2 = erMathRnd(2, 9), c2 = erMathRnd(2, 15);
+        return erMathMake(cat,
+          "रेखा y = " + m2 + "x + " + c2 +
+          " का y-अंतःखंड कितना है?", c2, "",
+          "y = mx + c में c ही y-अंतःखंड होता है, इसलिए y-अंतःखंड = " +
+          c2 + "।");
+      }
+      function erMathProb(level) {
+        var cat = "प्रायिकता";
+        var kind = erMathRnd(0, level === "आसान" ? 1 : 2);
+        if (kind === 0) {
+          var total = erMathPick([10, 20, 25, 50]);
+          var red = erMathPick([2, 4, 5, 8, 10, 15, 20, 25, 30, 40]
+            .filter(function (r) { return r < total; }));
+          var blue = total - red;
+          if (erMathRnd(0, 1) === 0)
+            return erMathMake(cat,
+              "एक थैले में " + red + " लाल और " + blue +
+              " नीली गेंदें हैं। एक गेंद निकालने पर लाल गेंद मिलने की प्रायिकता प्रतिशत में कितनी है?",
+              red * 100 / total, "%",
+              "चरण 1: कुल गेंदें = " + red + " + " + blue + " = " + total +
+              "। चरण 2: प्रायिकता = " + red + "/" + total + " × 100 = " +
+              (red * 100 / total) + "%।");
+          return erMathMake(cat,
+            "एक थैले में " + red + " लाल और " + blue +
+            " नीली गेंदें हैं। एक गेंद निकालने पर नीली गेंद मिलने की प्रायिकता प्रतिशत में कितनी है?",
+            blue * 100 / total, "%",
+            "चरण 1: कुल गेंदें = " + red + " + " + blue + " = " + total +
+            "। चरण 2: प्रायिकता = " + blue + "/" + total + " × 100 = " +
+            (blue * 100 / total) + "%।");
+        }
+        if (kind === 1) {
+          var ev = erMathPick([
+            ["दोनों सिक्कों पर चित", 1, "केवल चित-चित एक ही परिणाम अनुकूल है"],
+            ["दोनों सिक्कों पर पट", 1, "केवल पट-पट एक ही परिणाम अनुकूल है"],
+            ["कम से कम एक सिक्के पर चित", 3,
+              "चित-चित, चित-पट और पट-चित — तीन परिणाम अनुकूल हैं"]]);
+          return erMathMake(cat,
+            "दो सिक्के एक साथ उछालने पर " + ev[0] +
+            " आने की प्रायिकता प्रतिशत में कितनी है?",
+            ev[1] * 25, "%",
+            "चरण 1: कुल परिणाम 4 हैं और " + ev[2] +
+            "। चरण 2: प्रायिकता = " + ev[1] + "/4 × 100 = " +
+            (ev[1] * 25) + "%।");
+        }
+        var combos = [[20, 4], [20, 5], [25, 5], [30, 5], [30, 6],
+          [40, 5], [40, 8], [50, 5], [50, 10]];
+        var cb = erMathPick(combos);
+        var fav = cb[0] / cb[1];
+        return erMathMake(cat,
+          "1 से " + cb[0] + " तक की संख्याओं में से एक संख्या चुनने पर उसके " +
+          cb[1] + " का गुणज होने की प्रायिकता प्रतिशत में कितनी है?",
+          fav * 100 / cb[0], "%",
+          "चरण 1: " + cb[1] + " के गुणज कुल " + fav +
+          " हैं। चरण 2: प्रायिकता = " + fav + "/" + cb[0] +
+          " × 100 = " + (fav * 100 / cb[0]) + "%।");
+      }
+      function erMathPower(level) {
+        var cat = "घातांक और करणी";
+        var kind = erMathRnd(0, level === "आसान" ? 1 : 2);
+        if (kind === 0) {
+          var base = erMathPick([2, 3, 5, 7, 10]);
+          var e1 = erMathRnd(3, 9), e2 = erMathRnd(2, 8);
+          if (erMathRnd(0, 1) === 0)
+            return erMathMake(cat,
+              base + "^" + e1 + " × " + base + "^" + e2 + " = " + base +
+              "^? में ? का मान कितना है?", e1 + e2, "",
+              "एक ही आधार की घातों के गुणा में घातांक जुड़ जाते हैं: " +
+              e1 + " + " + e2 + " = " + (e1 + e2) + "।");
+          var big = Math.max(e1, e2) + erMathRnd(1, 4);
+          var small = Math.min(e1, e2);
+          return erMathMake(cat,
+            base + "^" + big + " ÷ " + base + "^" + small + " = " + base +
+            "^? में ? का मान कितना है?", big - small, "",
+            "एक ही आधार की घातों के भाग में घातांक घट जाते हैं: " +
+            big + " − " + small + " = " + (big - small) + "।");
+        }
+        if (kind === 1) {
+          var n = erMathRnd(6, 40);
+          if (erMathRnd(0, 1) === 0)
+            return erMathMake(cat,
+              "√" + (n * n) + " का मान कितना है?", n, "",
+              n + " × " + n + " = " + (n * n) + ", इसलिए √" + (n * n) +
+              " = " + n + "।");
+          var a = erMathRnd(3, 15), b = erMathRnd(3, 15);
+          return erMathMake(cat,
+            "√(" + (a * a) + " × " + (b * b) + ") का मान कितना है?",
+            a * b, "",
+            "चरण 1: √" + (a * a) + " = " + a + " और √" + (b * b) +
+            " = " + b + "। चरण 2: मान = " + a + " × " + b + " = " +
+            (a * b) + "।");
+        }
+        if (erMathRnd(0, 1) === 0) {
+          var b2 = erMathPick([2, 3, 5]), m3 = erMathRnd(2, 6);
+          var n3 = erMathRnd(2, 5);
+          return erMathMake(cat,
+            "(" + b2 + "^" + m3 + ")^" + n3 + " = " + b2 +
+            "^? में ? का मान कितना है?", m3 * n3, "",
+            "घात की घात में घातांक गुणा हो जाते हैं: " + m3 + " × " +
+            n3 + " = " + (m3 * n3) + "।");
+        }
+        var c = erMathRnd(3, 15);
+        return erMathMake(cat,
+          "∛" + (c * c * c) + " का मान कितना है?", c, "",
+          c + " × " + c + " × " + c + " = " + (c * c * c) +
+          ", इसलिए ∛" + (c * c * c) + " = " + c + "।");
+      }
       function erMathNewQuestion() {
         var v = erMathView;
         var cat = v.cat === "मिश्रित"
-          ? erMathPick(ER_MATH_CATS.slice(0, 13)) : v.cat;
+          ? erMathPick(ER_MATH_CATS.slice(0, 16)) : v.cat;
         if (cat === "प्रतिशत") v.q = erMathPercent(v.level);
         else if (cat === "लाभ-हानि") v.q = erMathProfit(v.level);
         else if (cat === "ब्याज") v.q = erMathInterest(v.level);
@@ -5490,6 +5642,9 @@ html{scroll-behavior:auto}
         else if (cat === "ज्यामिति") v.q = erMathGeometry(v.level);
         else if (cat === "त्रिकोणमिति") v.q = erMathTrig(v.level);
         else if (cat === "सांख्यिकी") v.q = erMathStats(v.level);
+        else if (cat === "निर्देशांक ज्यामिति") v.q = erMathCoord(v.level);
+        else if (cat === "प्रायिकता") v.q = erMathProb(v.level);
+        else if (cat === "घातांक और करणी") v.q = erMathPower(v.level);
         else v.q = erMathRatio(v.level);
         v.picked = -1;
       }
@@ -5499,7 +5654,7 @@ html{scroll-behavior:auto}
           ? '<p><b><span class="num">' + hist.length + '</span> अभ्यास पूरे</b>' +
             ' · पिछला स्कोर <span class="num">' + hist[0].score +
             "</span> सही · शुद्धता <span class=\"num\">" + hist[0].acc + "%</span></p>"
-          : "<p>प्रतिशत, सरलीकरण, क्षेत्रमिति, बीजगणित, ज्यामिति, त्रिकोणमिति और सांख्यिकी — हर सवाल के साथ चरण-दर-चरण हल।</p>";
+          : "<p>प्रतिशत, सरलीकरण, क्षेत्रमिति, बीजगणित, ज्यामिति, निर्देशांक ज्यामिति, प्रायिकता और घातांक-करणी — हर सवाल के साथ चरण-दर-चरण हल।</p>";
         return '<section class="tb-card" id="er-math-card" aria-label="गणित प्रश्न अभ्यास">' +
           "<h2>गणित प्रश्न अभ्यास (Maths)</h2>" + line +
           '<p><button class="btn btn-primary" type="button" data-math-open>गणित प्रश्न अभ्यास खोलो</button></p>' +
@@ -8206,7 +8361,7 @@ html{scroll-behavior:auto}
       }
       function practiceHubHtml() {
         var tiles = [
-          ["गणित प्रश्न अभ्यास (Maths)", "ज्यामिति, त्रिकोणमिति, सांख्यिकी, बीजगणित", "data-math-open", "er-math-card", "score", "erMathHist"],
+          ["गणित प्रश्न अभ्यास (Maths)", "निर्देशांक ज्यामिति, प्रायिकता, घातांक, ज्यामिति", "data-math-open", "er-math-card", "score", "erMathHist"],
           ["तर्कशक्ति अभ्यास (Reasoning)", "श्रृंखला, कोडिंग, बैठक, संबंध, असमानता", "data-reason-open", "er-reason-card", "score", "erReasonHist"],
           ["सामान्य ज्ञान अभ्यास (GK)", "इतिहास, राजव्यवस्था, भूगोल", "data-gk-open", "er-gk-card", "score", "erGkHist"],
           ["विज्ञान अभ्यास (Science)", "भौतिकी, रसायन, जीव विज्ञान", "data-sci-open", "er-sci-card", "score", "erSciHist"],
