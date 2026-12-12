@@ -5614,7 +5614,8 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
          star: 0 aasan, 1 madhyam, 2 kathin */
       var ER_GRAM = 1;
       var ER_GRAM_CATS = ["रिक्त स्थान", "त्रुटि पहचान", "सही वाक्य",
-        "एक शब्द", "मुहावरे", "वाक्य सुधार", "मिश्रित"];
+        "एक शब्द", "मुहावरे", "वाक्य सुधार", "अनुच्छेद रिक्त स्थान",
+        "वाक्य क्रम", "सक्रिय-निष्क्रिय", "प्रत्यक्ष-अप्रत्यक्ष", "मिश्रित"];
       var ER_GRAM_LEVELS = ["आसान", "मध्यम", "कठिन"];
       var ER_GRAM_BANK = {
         "रिक्त स्थान": [
@@ -5772,8 +5773,156 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
             "senior, junior आदि के बाद to आता है, than नहीं।"],
           [2, "वाक्य सुधारो: Neither Ram nor Shyam have come. — have के स्थान पर सही चुनो:", "has", "are", "were", "be",
             "nor के बाद वाला subject singular है, इसलिए has।"]
+        ],
+        "वाक्य क्रम": [
+          [0, "वाक्यों का सही क्रम चुनो: P. He put on his shoes. Q. Ravi woke up early. R. Then he went for a walk. S. He brushed his teeth.", "Q-S-P-R", "Q-P-S-R", "S-Q-P-R", "Q-S-R-P",
+            "पहले उठना (Q), फिर दाँत साफ़ (S), जूते पहनना (P) और अंत में सैर (R) — क्रम Q-S-P-R।"],
+          [0, "वाक्यों का सही क्रम चुनो: P. The seeds grew into small plants. Q. She watered them every day. R. Sunita sowed seeds in her garden. S. After a month, flowers appeared.", "R-Q-P-S", "R-P-Q-S", "Q-R-P-S", "R-Q-S-P",
+            "बीज बोना (R), पानी देना (Q), पौधे बनना (P), फूल आना (S) — क्रम R-Q-P-S।"],
+          [0, "वाक्यों का सही क्रम चुनो: P. It started raining heavily. Q. We ran inside the house. R. The sky was clear in the morning. S. Dark clouds gathered by noon.", "R-S-P-Q", "S-R-P-Q", "R-P-S-Q", "R-S-Q-P",
+            "सुबह साफ़ आकाश (R), दोपहर बादल (S), बारिश (P), घर के अंदर भागना (Q) — क्रम R-S-P-Q।"],
+          [0, "वाक्यों का सही क्रम चुनो: P. He thanked the driver and got down. Q. The bus stopped at his village. R. Mohan boarded the bus in the city. S. He bought a ticket from the conductor.", "R-S-Q-P", "S-R-Q-P", "R-Q-S-P", "R-S-P-Q",
+            "बस में चढ़ना (R), टिकट लेना (S), गाँव पर रुकना (Q), उतरना (P) — क्रम R-S-Q-P।"],
+          [1, "वाक्यों का सही क्रम चुनो: P. This is why regular revision matters more than last-night study. Q. Memory fades quickly if new information is not revised. R. Studies show that we forget most of a lesson within a week. S. Revising within a day, however, slows this forgetting sharply.", "R-Q-S-P", "Q-R-S-P", "R-S-Q-P", "R-Q-P-S",
+            "अध्ययन का तथ्य (R), भूलने का कारण (Q), however से उपाय (S), This is why से निष्कर्ष (P) — क्रम R-Q-S-P।"],
+          [1, "वाक्यों का सही क्रम चुनो: P. As a result, the town now gets clean water throughout the year. Q. The old pipeline leaked at many places. R. The council therefore decided to replace it entirely. S. For years, residents had complained about dirty water.", "S-Q-R-P", "Q-S-R-P", "S-R-Q-P", "S-Q-P-R",
+            "शिकायत (S), रिसाव का कारण (Q), therefore से निर्णय (R), As a result से परिणाम (P) — क्रम S-Q-R-P।"],
+          [1, "वाक्यों का सही क्रम चुनो: P. Only then did he realise that he had left it at home. Q. He searched every pocket of his bag. R. The train was about to leave. S. Suddenly, Arjun remembered his ticket.", "R-S-Q-P", "S-R-Q-P", "R-Q-S-P", "R-S-P-Q",
+            "ट्रेन छूटने वाली है (R), टिकट याद आया (S), जेबें खोजीं (Q), Only then से पता चला (P) — क्रम R-S-Q-P।"],
+          [1, "वाक्यों का सही क्रम चुनो: P. Hence, even small savings, made regularly, can grow into a large sum. Q. Most people wait for a big income before they start saving. R. But saving is a habit, not an amount. S. A little kept aside every month earns interest over time.", "Q-R-S-P", "R-Q-S-P", "Q-S-R-P", "Q-R-P-S",
+            "आम सोच (Q), But से उलटी बात (R), ब्याज का तथ्य (S), Hence से निष्कर्ष (P) — क्रम Q-R-S-P।"],
+          [2, "वाक्यों का सही क्रम चुनो: P. It is this gap between promise and practice that erodes public trust. Q. Governments often announce ambitious schemes with great publicity. R. Implementation, however, is frequently delayed by red tape. S. Citizens, who had expected quick results, feel disappointed.", "Q-R-S-P", "R-Q-S-P", "Q-S-R-P", "Q-R-P-S",
+            "घोषणा (Q), however से देरी (R), नागरिकों की निराशा (S), this gap से निष्कर्ष (P) — क्रम Q-R-S-P।"],
+          [2, "वाक्यों का सही क्रम चुनो: P. Tests later showed that the tools were over ten thousand years old. Q. The discovery thus changed our understanding of the region's past. R. Archaeologists dug at the site for three seasons. S. Beneath a layer of ash, they found tools of an unknown design.", "R-S-P-Q", "S-R-P-Q", "R-P-S-Q", "R-S-Q-P",
+            "खुदाई (R), औज़ार मिले (S), Tests later से उम्र पता चली (P), thus से निष्कर्ष (Q) — क्रम R-S-P-Q।"],
+          [2, "वाक्यों का सही क्रम चुनो: P. Scientists were therefore asked to find a substitute. Q. Few inventions illustrate better how necessity drives innovation. R. Their work led to the first synthetic rubber. S. During the war, rubber supplies were cut off.", "Q-S-P-R", "S-Q-P-R", "Q-P-S-R", "Q-S-R-P",
+            "सामान्य बात (Q), युद्ध में आपूर्ति बंद (S), therefore से विकल्प खोजा (P), परिणाम (R) — क्रम Q-S-P-R।"],
+          [2, "वाक्यों का सही क्रम चुनो: P. Cutting them down releases that carbon back into the atmosphere. Q. Unless this balance is restored, the problem will only worsen. R. Forests absorb carbon dioxide from the air. S. At the same time, fewer trees remain to absorb new emissions.", "R-P-S-Q", "P-R-S-Q", "R-S-P-Q", "R-P-Q-S",
+            "वन कार्बन सोखते हैं (R), कटाई से कार्बन लौटता है (P), At the same time से दूसरी हानि (S), Unless से चेतावनी (Q) — क्रम R-P-S-Q।"]
+        ],
+        "सक्रिय-निष्क्रिय": [
+          [0, "निष्क्रिय रूप चुनो: She writes a letter.", "A letter is written by her.", "A letter was written by her.", "A letter is write by her.", "A letter has write by her.",
+            "Present simple का निष्क्रिय रूप is/am/are + verb का तीसरा रूप — is written।"],
+          [0, "निष्क्रिय रूप चुनो: They built this house in 2010.", "This house was built in 2010.", "This house is built in 2010.", "This house has built in 2010.", "This house was build in 2010.",
+            "built past tense है, इसलिए was built आएगा।"],
+          [0, "निष्क्रिय रूप चुनो: He will help you.", "You will be helped by him.", "You will helped by him.", "You are helped by him.", "You will be help by him.",
+            "will के बाद be + तीसरा रूप — will be helped।"],
+          [0, "निष्क्रिय रूप चुनो: Open the door.", "Let the door be opened.", "The door is open by you.", "Let door opened.", "The door be opened by you.",
+            "आदेशवाचक वाक्य का निष्क्रिय रूप Let + object + be + तीसरा रूप से बनता है।"],
+          [1, "निष्क्रिय रूप चुनो: Someone has stolen my pen.", "My pen has been stolen.", "My pen has been steal.", "My pen have been stolen.", "My pen was been stolen.",
+            "has stolen का निष्क्रिय रूप has been stolen है; कर्ता Someone हट जाता है।"],
+          [1, "निष्क्रिय रूप चुनो: The teacher gave us homework.", "We were given homework by the teacher.", "We are given homework by the teacher.", "We were gave homework by the teacher.", "We have gave homework by the teacher.",
+            "gave past है और us का कर्ता रूप we है — We were given।"],
+          [1, "निष्क्रिय रूप चुनो: People speak Hindi in many states.", "Hindi is spoken in many states.", "Hindi is speak in many states.", "Hindi was spoken in many states.", "Hindi speaks in many states.",
+            "speak present simple है — is spoken; सामान्य कर्ता People हट जाता है।"],
+          [1, "निष्क्रिय रूप चुनो: She is cooking food.", "Food is being cooked by her.", "Food is cooked by her.", "Food is being cook by her.", "Food has been cooking by her.",
+            "is cooking (जारी क्रिया) का निष्क्रिय रूप is being cooked है।"],
+          [2, "निष्क्रिय रूप चुनो: They say that he is honest.", "He is said to be honest.", "He is said being honest.", "He said to be honest.", "He is saying to be honest.",
+            "They say that... का निष्क्रिय रूप He is said to be... बनता है।"],
+          [2, "निष्क्रिय रूप चुनो: You must finish this work today.", "This work must be finished today.", "This work must finished today.", "This work must be finish today.", "This work is must finished today.",
+            "must के बाद be + तीसरा रूप — must be finished।"],
+          [2, "निष्क्रिय रूप चुनो: The manager will have completed the report by Monday.", "The report will have been completed by the manager by Monday.", "The report will have completed by the manager by Monday.", "The report will be complete by the manager by Monday.", "The report has been completed by the manager by Monday.",
+            "will have completed का निष्क्रिय रूप will have been completed है।"],
+          [2, "निष्क्रिय रूप चुनो: Do not touch this wire.", "Let this wire not be touched.", "This wire is not touch by you.", "Let not touch this wire.", "This wire not be touched by you.",
+            "नकारात्मक आदेश का निष्क्रिय रूप Let + object + not be + तीसरा रूप है।"]
+        ],
+        "प्रत्यक्ष-अप्रत्यक्ष": [
+          [0, "अप्रत्यक्ष रूप चुनो: He said, \u201cI am busy.\u201d", "He said that he was busy.", "He said that I was busy.", "He told that he was busy.", "He said that he had busy.",
+            "I बदलकर he होगा और am बदलकर was — reported speech में tense पीछे जाता है।"],
+          [0, "अप्रत्यक्ष रूप चुनो: She said to me, \u201cWhere do you live?\u201d", "She asked me where I lived.", "She asked me where did I live.", "She asked me where do I live.", "She asked me where lived I.",
+            "प्रश्न asked से शुरू होगा, do हटेगा और live बदलकर lived होगा।"],
+          [0, "अप्रत्यक्ष रूप चुनो: He said, \u201cI will come tomorrow.\u201d", "He said that he would come the next day.", "He said that he will come tomorrow.", "He said that he would come tomorrow.", "He said that he would came the next day.",
+            "will बदलकर would और tomorrow बदलकर the next day होगा।"],
+          [0, "अप्रत्यक्ष रूप चुनो: Ram said to Shyam, \u201cPlease help me.\u201d", "Ram requested Shyam to help him.", "Ram requested Shyam help him.", "Ram asked Shyam that help him.", "Ram requested to Shyam to help him.",
+            "Please वाले अनुरोध में requested + व्यक्ति + to + verb आता है।"],
+          [1, "अप्रत्यक्ष रूप चुनो: She said, \u201cI have finished my work.\u201d", "She said that she had finished her work.", "She said that she has finished her work.", "She said that she had finish her work.", "She said that I had finished my work.",
+            "have finished बदलकर had finished होगा, I/my बदलकर she/her।"],
+          [1, "अप्रत्यक्ष रूप चुनो: He said to me, \u201cDo you know English?\u201d", "He asked me if I knew English.", "He asked me if I know English.", "He asked me that I knew English.", "He asked me do I know English.",
+            "हाँ/नहीं वाले प्रश्न में if लगता है और know बदलकर knew होता है।"],
+          [1, "अप्रत्यक्ष रूप चुनो: The teacher said, \u201cThe earth moves round the sun.\u201d", "The teacher said that the earth moves round the sun.", "The teacher said that the earth moved round the sun.", "The teacher said that the earth has moved round the sun.", "The teacher told that the earth moves round the sun.",
+            "सार्वभौमिक सत्य का tense नहीं बदलता — moves ही रहेगा।"],
+          [1, "अप्रत्यक्ष रूप चुनो: He said, \u201cAlas! I have lost my purse.\u201d", "He exclaimed with sorrow that he had lost his purse.", "He exclaimed with joy that he had lost his purse.", "He said with sorrow that he has lost his purse.", "He exclaimed with sorrow that he had lose his purse.",
+            "Alas दुख दिखाता है — exclaimed with sorrow; have lost बदलकर had lost।"],
+          [2, "अप्रत्यक्ष रूप चुनो: She said to him, \u201cWhy did you not come yesterday?\u201d", "She asked him why he had not come the previous day.", "She asked him why did he not come yesterday.", "She asked him why he did not come the previous day.", "She asked him why he had not come yesterday.",
+            "did not come बदलकर had not come और yesterday बदलकर the previous day होगा।"],
+          [2, "अप्रत्यक्ष रूप चुनो: He said, \u201cLet us go for a walk.\u201d", "He proposed that they should go for a walk.", "He proposed to they should go for a walk.", "He said that let them go for a walk.", "He proposed that they shall go for a walk.",
+            "Let us वाले सुझाव में proposed that they should... आता है।"],
+          [2, "अप्रत्यक्ष रूप चुनो: The doctor said to the patient, \u201cDo not smoke.\u201d", "The doctor advised the patient not to smoke.", "The doctor advised the patient do not smoke.", "The doctor told the patient not smoke.", "The doctor advised to the patient not to smoke.",
+            "सलाह में advised + व्यक्ति + not to + verb आता है।"],
+          [2, "अप्रत्यक्ष रूप चुनो: She said, \u201cI was reading when you called.\u201d", "She said that she had been reading when he called.", "She said that she had been reading when you called.", "She said that she was been reading when he called.", "She said that she had read when he calls.",
+            "was reading बदलकर had been reading होगा; you बदलकर he।"]
         ]
       };
+      /* अनुच्छेद रिक्त स्थान (12 Dec 2026): एक अनुच्छेद के पाँच रिक्त
+         स्थान एक के बाद एक — असली paper जैसा। हर अनुच्छेद:
+         [star, anuchhed, [[sahi, galat1, galat2, galat3, vyakhya] x5]] */
+      var ER_CLOZE = [
+        [0, "Ravi goes to school (1)___ bus every day. He (2)___ his homework in the evening. His teacher is very (3)___ and helps every student. Ravi wants to become a doctor (4)___ he grows up. He studies hard (5)___ that he can pass with good marks.",
+          [["by", "in", "on", "at", "साधन के लिए by लगता है — by bus, by train।"],
+           ["does", "do", "makes", "done", "homework के साथ do आता है और He के साथ does — He does his homework।"],
+           ["kind", "kindly", "kinds", "kindness", "is के बाद विशेषण kind आएगा, क्रिया-विशेषण kindly नहीं।"],
+           ["when", "than", "then", "what", "बड़े होने के समय के लिए when — when he grows up।"],
+           ["so", "such", "very", "too", "उद्देश्य बताने के लिए so that आता है।"]]],
+        [0, "Last night it rained (1)___ in our village. The river (2)___ full of water in the morning. Farmers were happy (3)___ their crops needed rain. Children played in the water and (4)___ a lot of fun. By evening, the sky (5)___ clear again.",
+          [["heavily", "heavy", "heaviness", "heavier", "rained क्रिया है, इसलिए क्रिया-विशेषण heavily आएगा।"],
+           ["was", "were", "be", "been", "river एकवचन और बात भूतकाल की है — was।"],
+           ["because", "but", "although", "unless", "खुशी का कारण बताया गया है, इसलिए because।"],
+           ["had", "have", "has", "having", "played भूतकाल है, इसलिए had fun आएगा।"],
+           ["became", "become", "becomes", "becoming", "By evening के साथ भूतकाल became सही है।"]]],
+        [1, "Regular exercise is one of the (1)___ ways to stay healthy. It not only strengthens the body (2)___ also improves the mind. People who exercise daily are less likely to (3)___ from heart disease. Even a short walk, (4)___ done every day, can make a big difference. Therefore, we should make exercise a part of our daily (5)___.",
+          [["best", "better", "good", "well", "one of the के बाद superlative आता है — one of the best।"],
+           ["but", "or", "yet", "nor", "not only के साथ but also की जोड़ी बनती है।"],
+           ["suffer", "suffering", "suffers", "suffered", "to के बाद verb का पहला रूप — to suffer।"],
+           ["if", "unless", "until", "though", "शर्त बताई गई है — if done every day, अर्थात यदि रोज़ किया जाए।"],
+           ["routine", "routinely", "routines", "route", "daily routine अर्थात रोज़ की दिनचर्या — यहाँ संज्ञा routine आएगी।"]]],
+        [1, "The internet has changed the way we (1)___ with each other. Messages that once took days now reach (2)___ in seconds. However, this speed has also made it easier to spread false information. We must therefore check facts (3)___ sharing them with others. A careful reader is the best defence (4)___ rumours. Used wisely, technology can bring people (5)___ instead of dividing them.",
+          [["communicate", "communicates", "communicating", "communication", "we बहुवचन है, इसलिए communicate आएगा।"],
+           ["us", "we", "our", "ours", "reach के बाद object रूप us आएगा, कर्ता रूप we नहीं।"],
+           ["before", "behind", "beside", "below", "बाँटने से पहले जाँच — check facts before sharing।"],
+           ["against", "for", "from", "of", "defence against का अर्थ है किसी चीज़ से बचाव।"],
+           ["together", "apart", "alone", "separate", "instead of dividing के उलट अर्थ में together आएगा।"]]],
+        [2, "Hardly had the factory been set up (1)___ the river began to show signs of pollution. The waste, (2)___ untreated, was released directly into the water. Local residents, many of (3)___ depended on the river for their livelihood, protested strongly. The authorities assured them that strict action would be taken, (4)___ little was actually done. It was only after the court intervened that the factory was (5)___ to install treatment plants.",
+          [["when", "than", "then", "that", "Hardly के साथ when आता है, No sooner के साथ than।"],
+           ["left", "leaving", "leaves", "leave", "waste स्वयं untreated छोड़ा गया — left untreated, तीसरा रूप।"],
+           ["whom", "who", "which", "whose", "many of के बाद व्यक्तियों के लिए whom आता है।"],
+           ["yet", "therefore", "hence", "thus", "आश्वासन और हकीकत में विरोध है, इसलिए yet।"],
+           ["compelled", "compelling", "compels", "compel", "was के बाद तीसरा रूप — was compelled to, अर्थात मजबूर किया गया।"]]],
+        [2, "The committee recommended that the report (1)___ made public without delay. Its findings, though based on limited data, were (2)___ enough to demand immediate attention. No sooner had the report appeared (3)___ questions were raised about its methods. The chairman insisted that every figure had been verified, (4)___ the criticism continued. In the end, a second study was ordered so that the matter (5)___ be settled once and for all.",
+          [["be", "is", "was", "were", "recommended that के बाद subjunctive रूप be आता है।"],
+           ["significant", "significantly", "significance", "signify", "were के बाद विशेषण significant और उसके बाद enough।"],
+           ["than", "when", "then", "that", "No sooner के साथ हमेशा than आता है।"],
+           ["but", "so", "therefore", "hence", "दावा और आलोचना में विरोध है, इसलिए but।"],
+           ["could", "will", "shall", "can", "भूतकाल के उद्देश्य में so that के बाद could आता है।"]]]
+      ];
+      function erGramClozeQuestion(v) {
+        var lvl = ER_GRAM_LEVELS.indexOf(v.level);
+        var pool = ER_CLOZE.filter(function (p) { return p[0] === lvl; });
+        var passage, blank, num;
+        if (v.cat === "मिश्रित") {
+          passage = erGramPick(pool);
+          num = Math.floor(Math.random() * 5);
+          blank = passage[2][num];
+        } else {
+          if (!v.cloze || v.cloze.idx >= 5 || v.cloze.level !== lvl) {
+            passage = erGramPick(pool);
+            var guard = 0;
+            while (pool.length > 1 && passage[1] === v.lastCloze &&
+                   guard++ < 10) passage = erGramPick(pool);
+            v.cloze = { passage: passage, idx: 0, level: lvl };
+            v.lastCloze = passage[1];
+          }
+          passage = v.cloze.passage;
+          num = v.cloze.idx;
+          blank = passage[2][num];
+          v.cloze.idx++;
+        }
+        var opts = erGramShuffle([blank[0], blank[1], blank[2], blank[3]]);
+        v.q = { cat: "अनुच्छेद रिक्त स्थान",
+          q: "अनुच्छेद पढ़ो और रिक्त स्थान (" + (num + 1) +
+             "/5) के लिए सही शब्द चुनो: " + passage[1],
+          opts: opts, ans: opts.indexOf(blank[0]), why: blank[4] };
+        v.picked = -1;
+      }
       var erGramView = { cat: "मिश्रित", level: "आसान", dur: 120,
         running: false, finished: false, q: null, picked: -1, lastKey: "",
         score: 0, wrong: 0, skipped: 0, byCat: {}, startedAt: 0,
@@ -5802,7 +5951,12 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
       function erGramNewQuestion() {
         var v = erGramView;
         var cat = v.cat === "मिश्रित"
-          ? erGramPick(ER_GRAM_CATS.slice(0, 6)) : v.cat;
+          ? erGramPick(ER_GRAM_CATS.slice(0, 10)) : v.cat;
+        if (cat === "अनुच्छेद रिक्त स्थान") {
+          erGramClozeQuestion(v);
+          return;
+        }
+        v.cloze = null;
         var lvl = ER_GRAM_LEVELS.indexOf(v.level);
         var pool = ER_GRAM_BANK[cat].filter(function (it) {
           return it[0] === lvl;
@@ -5823,7 +5977,7 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
           ? '<p><b><span class="num">' + hist.length + '</span> अभ्यास पूरे</b>' +
             ' · पिछला स्कोर <span class="num">' + hist[0].score +
             "</span> सही · शुद्धता <span class=\"num\">" + hist[0].acc + "%</span></p>"
-          : "<p>रिक्त स्थान, त्रुटि पहचान, सही वाक्य, एक शब्द, मुहावरे और वाक्य सुधार — हर सवाल के साथ हिंदी में व्याख्या।</p>";
+          : "<p>रिक्त स्थान, त्रुटि पहचान, अनुच्छेद, वाक्य क्रम, सक्रिय-निष्क्रिय और प्रत्यक्ष-अप्रत्यक्ष — हर सवाल के साथ हिंदी में व्याख्या।</p>";
         return '<section class="tb-card" id="er-gram-card" aria-label="English व्याकरण अभ्यास">' +
           "<h2>English व्याकरण अभ्यास (Grammar)</h2>" + line +
           '<p><button class="btn btn-primary" type="button" data-gram-open>English व्याकरण अभ्यास खोलो</button></p>' +
@@ -5993,6 +6147,7 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
         v.finished = false;
         v.score = 0; v.wrong = 0; v.skipped = 0; v.byCat = {};
         v.saved = false; v.secs = 0; v.lastKey = "";
+        v.cloze = null; v.lastCloze = "";
         v.startedAt = Date.now();
         v.endsAt = Date.now() + v.dur * 1000;
         erGramNewQuestion();
@@ -7984,7 +8139,7 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
           ["सामान्य ज्ञान अभ्यास (GK)", "इतिहास, राजव्यवस्था, भूगोल", "data-gk-open", "er-gk-card", "score", "erGkHist"],
           ["विज्ञान अभ्यास (Science)", "भौतिकी, रसायन, जीव विज्ञान", "data-sci-open", "er-sci-card", "score", "erSciHist"],
           ["हिंदी व्याकरण अभ्यास (Hindi)", "संधि-समास, मुहावरे, वर्तनी", "data-hin-open", "er-hin-card", "score", "erHinHist"],
-          ["English व्याकरण अभ्यास (Grammar)", "रिक्त स्थान, त्रुटि पहचान", "data-gram-open", "er-gram-card", "score", "erGramHist"],
+          ["English व्याकरण अभ्यास (Grammar)", "रिक्त स्थान, अनुच्छेद, वाक्य क्रम", "data-gram-open", "er-gram-card", "score", "erGramHist"],
           ["शब्दावली (Vocabulary)", "English शब्द, हिंदी अर्थ", "data-vocab-open", "er-vocab-card", "vocab", ""],
           ["कंप्यूटर अभ्यास (Computer)", "हार्डवेयर, इंटरनेट, MS Office", "data-comp-open", "er-comp-card", "score", "erCompHist"],
           ["टाइपिंग अभ्यास (Typing)", "गति और शुद्धता", "data-type-open", "er-type-card", "type", "erTypeHist"],
