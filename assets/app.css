@@ -2347,3 +2347,53 @@ a{color:var(--primary)}
 @media (max-width: 900px) {
   .pal-close { display: inline-flex; }
 }
+
+/* ===== Filter Panel Ultimate Design (12 Dec 2026) =====
+   Chips, chuna hua state, spacing, rang — logo ke
+   navy/baingani/narangi se mel. Sirf sajavat. */
+.er-sf{background:linear-gradient(180deg,#ffffff,#f7f8fe);
+  border:1px solid var(--line);border-radius:20px;
+  padding:16px 18px;margin:0 0 18px;
+  box-shadow:0 1px 2px rgba(10,23,48,.05),0 10px 26px rgba(10,23,48,.06);
+  position:relative;overflow:hidden}
+.er-sf::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;
+  background:linear-gradient(180deg,#4f46e5,#2563eb,#f97316)}
+.er-sf-row{gap:8px;padding:7px 0;align-items:center}
+.er-sf-row+.er-sf-row{border-top:1px solid #edf0f9}
+.er-sf-label{min-width:64px;font-size:12px;font-weight:800;letter-spacing:.09em;
+  text-transform:uppercase;color:#7c89b3}
+.er-sf-chip{appearance:none;border:1.5px solid #d8def2;background:#fff;color:#26335e;
+  font:inherit;font-size:13.5px;font-weight:700;border-radius:99px;
+  padding:7px 15px;min-height:38px;cursor:pointer;
+  display:inline-flex;align-items:center;gap:5px;
+  transition:all .14s ease;box-shadow:0 1px 2px rgba(10,23,48,.04)}
+.er-sf-chip small{color:#8a97bd;font-weight:800;font-size:11.5px;
+  background:#eef1fa;border-radius:99px;padding:1px 7px;margin-left:2px;
+  font-variant-numeric:tabular-nums}
+.er-sf-chip:hover{border-color:#a5b4fc;color:var(--primary-dark);
+  transform:translateY(-1px);box-shadow:0 5px 14px rgba(79,70,229,.16)}
+.er-sf-chip:active{transform:translateY(0) scale(.97)}
+.er-sf-chip.active,.er-sf-chip.on{background:var(--grad);border-color:transparent;color:#fff;
+  box-shadow:0 6px 16px rgba(79,70,229,.36)}
+.er-sf-chip.active small,.er-sf-chip.on small{background:rgba(255,255,255,.22);color:#fff}
+.er-sf-chip:focus-visible{outline:3px solid rgba(249,115,22,.55);outline-offset:2px}
+.er-sf-clear{margin-left:auto;border-color:#fecdd3;color:#be123c;background:#fff1f2}
+.er-sf-clear:hover{border-color:#fb7185;color:#9f1239;background:#ffe4e6;
+  box-shadow:0 5px 14px rgba(225,29,72,.18)}
+.bank-year-chip,.er-year-chip{border:1.5px solid #d8def2;background:#fff;color:#26335e;
+  border-radius:99px;padding:7px 15px;min-height:38px;font-weight:700;
+  transition:all .14s ease;box-shadow:0 1px 2px rgba(10,23,48,.04)}
+.bank-year-chip:hover,.er-year-chip:hover{border-color:#a5b4fc;color:var(--primary-dark);transform:translateY(-1px)}
+.bank-year-chip.on,.er-year-chip.on,.bank-year-chip.active,.er-year-chip.active{
+  background:var(--grad);color:#fff;border-color:transparent;
+  box-shadow:0 6px 16px rgba(79,70,229,.36)}
+@media(max-width:640px){
+  .er-sf{padding:13px 14px;border-radius:18px}
+  .er-sf-label{min-width:100%;margin-bottom:1px}
+  .er-sf-chip{min-height:42px;padding:8px 14px;font-size:14px}
+  .er-sf-clear{margin-left:0}
+}
+@media(prefers-reduced-motion:reduce){
+  .er-sf-chip,.bank-year-chip,.er-year-chip{transition:none}
+  .er-sf-chip:hover,.bank-year-chip:hover,.er-year-chip:hover{transform:none}
+}
