@@ -959,7 +959,7 @@
       function applyYctTheme(on) { document.body.classList.toggle("yct", !!on); }
 
 
-      /* Direct link auto-open band hai (Amarjeet, 11 Dec 2026:
+      /* Direct link auto-open band hai (11 Dec 2026:
          "link copy karne wala hatao" + "koi bhi link direct nahi
          khulenge"). #test=/#exam=/#section=/#chapter=/#bank= wala URL
          khulne par kuch auto-open nahi hota — route hash saaf karke
@@ -1374,8 +1374,7 @@
          paper), aur search par matching paper cards. */
       var openExamKey = null;
       var showAllPapers = false;
-      /* Sidebar se chuna hissa hi khule, baaki sab band (Amarjeet,
-         12 Dec 2026): null = poora home, "series" = sirf Test
+      /* Sidebar se chuna hissa hi khule, baaki sab band (12 Dec 2026): null = poora home, "series" = sirf Test
          Series, "papers" = sirf Previous Year Papers (asal PYQ),
          "cat:<cat>" = sirf wahi category. */
       var erSideOnly = null;
@@ -7190,8 +7189,7 @@
          delegated handler — naye buttons par bhi kaam karega.
          Catalog se pehle click ho to action yaad rakho, catalog
          aate hi chalao (erCatalogReady). */
-      /* Har sidebar click par link (URL) bhi badle (Amarjeet,
-         12 Dec 2026: "har click me link change") — Home #home,
+      /* Har sidebar click par link (URL) bhi badle (12 Dec 2026: "har click me link change") — Home #home,
          Test Series #test-series, Previous Year Papers
          #previous-year-papers, Attempted Tests #attempted-tests,
          Exams #exams / #exams-<category>. Refresh par wahi jagah
@@ -8605,7 +8603,7 @@
         return esc(h) + ' <span class="lang-slash" aria-hidden="true">/</span> ' +
           '<span class="' + enCls + '" lang="en">' + esc(e) + '</span>';
       }
-      /* Both mode ka sawal-stem (11 Dec 2026, Amarjeet ka screenshot):
+      /* Both mode ka sawal-stem (11 Dec 2026, screenshot):
          Hindi / English ek hi line mein — do column nahi. Dono text
          ek jaise hon (ya ek khaali ho) to ek hi baar, bina slash.
          Bahut lamba passage ho to English naye paragraph mein
@@ -10445,7 +10443,7 @@
           }
         } catch (e) { /* in-page mode chalu rahega */ }
       }
-      /* Test shuru hote hi auto Full Screen (Amarjeet, 11 Dec):
+      /* Test shuru hote hi auto Full Screen (11 Dec):
          pehle se on ho to kuch nahi — kabhi toggle off nahi hoga.
          Native mana ho jaye to in-page mode chalu rahega aur test
          aaram se chalega; submit par auto-exit nahi, Esc/button

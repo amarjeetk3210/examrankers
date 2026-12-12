@@ -140,7 +140,7 @@ var ER_TYPE_TEXT = {
           "प्रत्येक प्रातः कार्यालय लंबित कार्यों की सूची के साथ खुलता है। पत्रों की जाँच होती है, पत्रावलियाँ व्यवस्थित की जाती हैं और आवश्यक विषय संबंधित अनुभाग को भेजे जाते हैं। शांत मन और कुंजीपटल पर स्थिर लय से कर्मचारी दिन का कार्य बिना विलंब या भ्रम के पूरा कर लेते हैं।"],
         "संख्या और चिन्ह": [
           "Date 12-12-2026, Roll No. 4521, Marks 87.5%, Fee Rs. 500, Phone 98765-43210. Total = 1,250 + 750 = 2,000. Time: 10:30 AM to 12:45 PM. Room No. 24, Floor 3, Block B-7. Code: A1-B2-C3-D4. Price @ Rs. 99/- only (offer till 31/12/2026).",
-          "Section 4.2, Page 118-120, Question 35 of 100. Speed 35 WPM = 10,500 KDPH. Ratio 3:4, Average 62.75, Growth +12.5%. Email: test123@example.com, Website: www.example.in. Pin Code 713148, District Code 19, State Code 25. Batch 2026-27, Shift 2, Seat No. 056."]
+          "Section 4.2, Page 118-120, Question 35 of 100. Speed 35 WPM = 10,500 KDPH. Ratio 3:4, Average 62.75, Growth +12.5%. Email: test123@example.com, Website: www.example.in. Pin Code 700001, District Code 19, State Code 25. Batch 2026-27, Shift 2, Seat No. 056."]
       };
 var ER_GRAM_BANK = {
         "रिक्त स्थान": [
