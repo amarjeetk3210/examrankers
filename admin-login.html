@@ -58,6 +58,13 @@
   .qitem .qt { font-weight:700; }
   .muted { color:#4a5578; font-size:13px; }
   .hidden { display:none !important; }
+  .tabs{position:sticky;top:0;z-index:5;background:#0d1530;padding:10px 0}
+  .stat{background:linear-gradient(150deg,#eef1ff,#e2e7ff);border:1px solid #ccd5ff}
+  .bar-row{display:grid;grid-template-columns:130px 1fr 64px;gap:10px;align-items:center;margin:7px 0;font-size:14px}
+  .bar{height:14px;background:#e6eaff;border-radius:99px;overflow:hidden}
+  .bar i{display:block;height:100%;background:linear-gradient(90deg,#3b2fb0,#ff8a1e);border-radius:99px}
+  .health-ok{color:#137333;font-weight:700}.health-bad{color:#c62828;font-weight:700}
+  input[type=checkbox]{width:18px;height:18px;accent-color:#3b2fb0}
   @media (max-width:520px) { header h1 { font-size:18px; } .card { padding:14px; }
     .tabs button { padding:9px 11px; font-size:14px; } }
 </style>
@@ -85,12 +92,16 @@
       <button type="button" data-tab="score">Score / Attempt</button>
       <button type="button" data-tab="save">Save / Live करो</button>
       <button type="button" data-tab="activity">Activity Log</button>
+      <button type="button" data-tab="health">Site Health</button>
+      <button type="button" data-tab="design">Design</button>
     </nav>
 
     <section class="card tabpage" id="tab-dash">
       <h2>Site की गिनती</h2>
       <div class="grid" id="stats"><p>गिनती आ रही है…</p></div>
       <div id="dash-alert"></div><p class="muted" id="dash-note"></p><h3>हाल की activity</h3><div id="dash-recent"></div>
+      <h3>Test किस तरह के हैं</h3><div id="dash-chart"><p class="muted">गिनती आ रही है…</p></div>
+      <button class="btn ghost" type="button" id="catalog-export">पूरी test सूची file download करो</button>
       <h3>तुरंत काम</h3>
       <button class="btn" type="button" data-goto="tests">सवाल edit करो</button>
       <button class="btn alt" type="button" data-goto="newtest">नया test जोड़ो</button>
@@ -108,6 +119,10 @@
     <section class="card tabpage hidden" id="tab-tests">
       <h2>Test खोजो, सवाल देखो और edit करो</h2>
       <input type="search" id="test-search" placeholder="Test का नाम लिखो, जैसे SSC CGL या ALP">
+      <div class="row" style="align-items:center">
+        <button class="btn ghost" type="button" id="bulk-hide">चुने test छुपाओ</button>
+        <button class="btn ghost" type="button" id="bulk-unhide">चुने test वापस दिखाओ</button>
+        <span class="muted" id="bulk-msg"></span></div>
       <div id="test-results"></div>
       <div id="test-open"></div>
     </section>
@@ -167,6 +182,47 @@
       <button class="btn ghost" type="button" id="act-export">Activity file download करो</button>
       <button class="btn danger" type="button" id="act-clear">Activity साफ़ करो</button>
       <div id="act-box"></div>
+    </section>
+
+    <section class="card tabpage hidden" id="tab-health">
+      <h2>Site Health</h2>
+      <p class="muted">Site की ज़रूरी file और setup की असली जाँच — जो है वही दिखेगा, अंदाज़ा नहीं।</p>
+      <button class="btn" type="button" id="health-run">Health जाँच करो</button>
+      <button class="btn alt" type="button" id="backup-full">पूरा backup download करो</button>
+      <label>Backup वापस लाओ</label>
+      <input type="file" id="backup-import" accept=".json,application/json">
+      <div id="health-box"><p class="muted">जाँच के लिए ऊपर वाला button दबाओ।</p></div>
+    </section>
+
+    <section class="card tabpage hidden" id="tab-design">
+      <h2>Design बदलो</h2>
+      <p class="muted">रंग, banner और logo की setting यहाँ से बदलो। Save करते ही
+        तुम्हें site पर preview दिखेगा। सबके लिए live करना setup के बाद
+        panel से होगा; तब तक बदलाव file Muse को भेजकर live करवाओ —
+        रास्ता <b>Save / Live करो</b> में है।</p>
+      <label>रंग / Theme</label>
+      <select id="des-theme">
+        <option value="navy">Navy + Violet + Orange (अभी वाला)</option>
+        <option value="violet">Violet</option>
+        <option value="orange">Orange</option>
+        <option value="green">Green</option>
+        <option value="dark">Dark</option>
+      </select>
+      <label>Banner text (site के सबसे ऊपर दिखेगा)</label>
+      <input type="text" id="des-banner" maxlength="200"
+             placeholder="जैसे नया Railway test आ गया है">
+      <label>अक्षर का आकार</label>
+      <select id="des-font">
+        <option value="90">छोटा (90%)</option>
+        <option value="100">आम (100%)</option>
+        <option value="110">बड़ा (110%)</option>
+        <option value="120">और बड़ा (120%)</option>
+      </select>
+      <label><input type="checkbox" id="des-logo" checked> Logo दिखाओ</label>
+      <div id="des-preview" style="border-radius:12px;padding:16px;color:#fff;margin:12px 0"></div>
+      <button class="btn" type="button" id="des-save">Design save करो</button>
+      <button class="btn ghost" type="button" id="des-reset">पहले जैसा design</button>
+      <div id="des-msg"></div>
     </section>
 
     <section class="card tabpage hidden" id="tab-save">
@@ -381,7 +437,7 @@
     });
     $("stats").innerHTML = html;
     $("dash-note").textContent =
-      "Detailed solution की आख़िरी गिनती (12 Dec 2026): 72,889 सवाल " +
+      "Detailed solution की आख़िरी गिनती (12 Dec 2026): 73,369 सवाल " +
       "detailed, करीब 3,476 छोटे बचे हैं। Panel हर test file खोलकर " +
       "गिनती नहीं करता, इसलिए ये गिनती batch report से है।";
   }
@@ -471,9 +527,10 @@
     }).slice(0, 30);
     if (!hits.length) { box.innerHTML = "<p>कोई test नहीं मिला।</p>"; return; }
     var html = '<div class="tablewrap"><table><thead><tr><th>Test</th>' +
-      "<th>सवाल</th><th></th></tr></thead><tbody>";
+      "<th></th><th>Test</th><th>सवाल</th><th></th></tr></thead><tbody>";
     hits.forEach(function (r) {
-      html += "<tr><td>" + esc(testName(r)) + '<br><span class="muted">' +
+      html += '<tr><td><input type="checkbox" data-bulk="' + esc(r[0]) +
+        '" aria-label="चुनो"></td><td>' + esc(testName(r)) + '<br><span class="muted">' +
         esc(r[0]) + "</span></td><td>" + esc(r[11]) + "</td>" +
         '<td><button class="btn alt" type="button" data-open-test="' +
         esc(r[0]) + '">खोलो</button></td></tr>';
@@ -943,11 +1000,136 @@
   $("clear-edits").addEventListener("click", function () {
     if (!window.confirm("सारे draft बदलाव हटाने हैं?")) return;
     ctrl = { announcement:"", maintenance:"", hiddenTests:[],
-             customTests:[], edits:{} };
+             customTests:[], edits:{}, design:{} }; renderDesign();
     $("set-ann").value = ""; $("set-maint").value = "";
     saveDraft($("save-msg"), "सारे draft बदलाव हट गए।");
     renderStats();
   });
+  /* ---------- research upgrade: chart, bulk, health, backup ---------- */
+  function renderChart() {
+    var box = $("dash-chart"); if (!box) return;
+    var kinds = [["Original Paper",/original paper/i],["Practice Set",/practice set/i],
+      ["Chapter Test",/chapter/i],["Mock Test",/mock/i],["Memory-Based",/memory/i],
+      ["Solved Paper",/solved/i],["बाकी test",null]];
+    var counts = kinds.map(function(){return 0;});
+    catalog.forEach(function(r){ var t=String(r[2]||"")+" "+String(r[1]||"");
+      for (var i=0;i<kinds.length;i++){ if(!kinds[i][1]||kinds[i][1].test(t)){counts[i]++;break;} } });
+    var max = Math.max.apply(null, counts.concat([1]));
+    box.innerHTML = kinds.map(function(k,i){
+      return '<div class="bar-row"><span>'+esc(k[0])+'</span><span class="bar"><i style="width:'+
+        Math.round(counts[i]*100/max)+'%"></i></span><b>'+counts[i].toLocaleString("hi-IN")+'</b></div>';
+    }).join("");
+  }
+  renderChart();
+  $("catalog-export").addEventListener("click", function(){
+    if(!catalog.length){ $("dash-note").textContent="Test सूची अभी नहीं आई, file नहीं बनाई गई।"; return; }
+    var csv="ID,Test,English नाम,मिनट,सवाल,अंक वाले सवाल\n"+catalog.map(function(r){
+      return [r[0],r[1],r[2],r[3],r[11],r[12]].map(function(x){
+        return '"'+String(x==null?"":x).replace(/"/g,'""')+'"';}).join(",");}).join("\n");
+    download("examrankers-test-list.csv","\ufeff"+csv,"text/csv;charset=utf-8");
+    logActivity("पूरी test सूची file download की");
+  });
+  function bulkSelected(){ return Array.prototype.map.call(
+    document.querySelectorAll("[data-bulk]:checked"), function(c){return c.dataset.bulk;}); }
+  $("bulk-hide").addEventListener("click", function(){
+    var ids=bulkSelected();
+    if(!ids.length){ $("bulk-msg").textContent="पहले test चुनो।"; return; }
+    ids.forEach(function(id){ if(ctrl.hiddenTests.indexOf(id)<0) ctrl.hiddenTests.push(id); });
+    saveDraft(null,"",ids.length+" test एक साथ छुपाए");
+    $("bulk-msg").textContent=ids.length+" test छुप गए (draft)।"; renderStats();
+  });
+  $("bulk-unhide").addEventListener("click", function(){
+    var ids=bulkSelected();
+    if(!ids.length){ $("bulk-msg").textContent="पहले test चुनो।"; return; }
+    ctrl.hiddenTests=ctrl.hiddenTests.filter(function(id){return ids.indexOf(id)<0;});
+    saveDraft(null,"",ids.length+" test वापस दिखाए");
+    $("bulk-msg").textContent=ids.length+" test वापस दिखेंगे (draft)।"; renderStats();
+  });
+  $("backup-full").addEventListener("click", function(){
+    download("examrankers-admin-backup.json", JSON.stringify({
+      savedAt:new Date().toISOString(), control:ctrl, activity:activity()},null,2),
+      "application/json");
+    logActivity("पूरा backup download किया");
+  });
+  $("backup-import").addEventListener("change", function(){
+    var f=this.files&&this.files[0]; if(!f) return;
+    var reader=new FileReader();
+    reader.onload=function(){ try{
+      var d=JSON.parse(String(reader.result||""));
+      var c=d.control||d;
+      ctrl.announcement=String(c.announcement||""); ctrl.maintenance=String(c.maintenance||"");
+      ctrl.hiddenTests=Array.isArray(c.hiddenTests)?c.hiddenTests:[];
+      ctrl.customTests=Array.isArray(c.customTests)?c.customTests:[];
+      ctrl.edits=(c.edits&&typeof c.edits==="object")?c.edits:{};
+      if(Array.isArray(d.activity)) try{localStorage.setItem("erAdminActivity",JSON.stringify(d.activity.slice(0,200)));}catch(e){}
+      $("set-ann").value=ctrl.announcement; $("set-maint").value=ctrl.maintenance;
+      saveDraft($("health-box"),"Backup draft में आ गया।","Backup वापस लाया");
+      renderStats(); renderActivity(); renderRecent();
+    }catch(e){ $("health-box").innerHTML='<div class="note">यह backup file सही नहीं है।</div>'; } };
+    reader.readAsText(f);
+  });
+  $("health-run").addEventListener("click", function(){
+    var box=$("health-box"); box.innerHTML="<p>जाँच हो रही है…</p>";
+    var files=[["Home page","./"],["Admin Panel","admin-login.html"],
+      ["Test सूची","assets/catalog-index.js"],["Site code","assets/app.js"],
+      ["Login record code","assets/login-record.js"],
+      ["Site control code","assets/site-control.js"],
+      ["Privacy page","privacy.html"],["Logo","assets/logo-mark.webp"]];
+    var rows=[];
+    var configured=!!(window.erLoginRecordConfigured&&window.erLoginRecordConfigured());
+    rows.push(["Login record setup",configured,configured?"चालू है":"Setup बाकी है"]);
+    rows.push(["Test सूची गिनती",catalog.length>0,catalog.length.toLocaleString("hi-IN")+" test"]);
+    var done=0;
+    files.forEach(function(f){
+      fetch(f[1],{method:"HEAD",cache:"no-store"}).then(function(r){
+        rows.push([f[0],r.ok,r.ok?"ठीक है":"नहीं मिला ("+r.status+")"]);
+      }).catch(function(){ rows.push([f[0],false,"जाँच नहीं हो पाई"]); })
+      .then(function(){ done++; if(done===files.length){
+        box.innerHTML='<div class="tablewrap"><table><thead><tr><th>जाँच</th><th>हालत</th></tr></thead><tbody>'+
+          rows.map(function(r){return "<tr><td>"+esc(r[0])+'</td><td class="'+
+            (r[1]?"health-ok":"health-bad")+'">'+esc(r[2])+"</td></tr>";}).join("")+
+          "</tbody></table></div>";
+        logActivity("Site Health जाँच की");
+      }});
+    });
+  });
+
+  /* ---------- design control ---------- */
+  function designNow(){ var d=ctrl.design||{};
+    return {theme:d.theme||"navy",bannerText:d.bannerText||"",
+      showLogo:d.showLogo!==false,fontScale:Number(d.fontScale)||100}; }
+  function renderDesign(){
+    var d=designNow();
+    $("des-theme").value=d.theme; $("des-banner").value=d.bannerText;
+    $("des-font").value=String(d.fontScale); $("des-logo").checked=d.showLogo;
+    previewDesign();
+  }
+  function previewDesign(){
+    var themes={navy:["#141e4a","#3b2fb0"],violet:["#2a1060","#6d28d9"],
+      orange:["#431407","#c2410c"],green:["#052e22","#047857"],dark:["#05070f","#1f2937"]};
+    var t=themes[$("des-theme").value]||themes.navy;
+    var box=$("des-preview");
+    box.style.background="linear-gradient(120deg,"+t[0]+","+t[1]+")";
+    box.style.fontSize=($("des-font").value)+"%";
+    box.innerHTML=($("des-logo").checked?'<b>Exam<span style="color:#ff8a1e">Rankers</span></b><br>':"")+
+      esc($("des-banner").value||"Banner text यहाँ दिखेगा");
+  }
+  ["des-theme","des-banner","des-font","des-logo"].forEach(function(id){
+    $(id).addEventListener("input",previewDesign);
+    $(id).addEventListener("change",previewDesign);
+  });
+  $("des-save").addEventListener("click",function(){
+    ctrl.design={theme:$("des-theme").value,bannerText:$("des-banner").value.trim(),
+      showLogo:$("des-logo").checked,fontScale:Number($("des-font").value)};
+    saveDraft($("des-msg"),"Design draft save हो गया। Site खोलकर preview देखो; सबके लिए live करने का रास्ता Save / Live करो में है।","Design बदला: "+ctrl.design.theme);
+  });
+  $("des-reset").addEventListener("click",function(){
+    ctrl.design={theme:"navy",bannerText:"",showLogo:true,fontScale:100};
+    renderDesign();
+    saveDraft($("des-msg"),"Design पहले जैसा हो गया (draft)।","Design पहले जैसा किया");
+  });
+  renderDesign();
+
 })();
 </script>
 </body>

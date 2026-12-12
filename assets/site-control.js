@@ -18,7 +18,7 @@
 
   function empty() {
     return { announcement: "", maintenance: "", hiddenTests: [],
-             customTests: [], edits: {} };
+             customTests: [], edits: {}, design: {} };
   }
   function clean(d) {
     var o = empty();
@@ -28,6 +28,16 @@
     if (Array.isArray(d.hiddenTests)) o.hiddenTests = d.hiddenTests.map(String).slice(0, 500);
     if (Array.isArray(d.customTests)) o.customTests = d.customTests.slice(0, 100);
     if (d.edits && typeof d.edits === "object") o.edits = d.edits;
+    if (d.design && typeof d.design === "object") {
+      var th = ["navy","violet","orange","green","dark"];
+      o.design = {
+        theme: th.indexOf(d.design.theme) >= 0 ? d.design.theme : "navy",
+        bannerText: String(d.design.bannerText || "").slice(0, 200),
+        showLogo: d.design.showLogo !== false,
+        fontScale: [90,100,110,120].indexOf(Number(d.design.fontScale)) >= 0
+          ? Number(d.design.fontScale) : 100
+      };
+    }
     return o;
   }
   function localDraft() {
@@ -46,6 +56,40 @@
     try { localStorage.setItem(KEY, JSON.stringify(clean(d))); } catch (e) {}
   };
 
+  function applyDesign() {
+    var old = document.getElementById("er-design-style");
+    if (old) old.remove();
+    var oldB = document.getElementById("er-design-banner");
+    if (oldB) oldB.remove();
+    var d = (data && data.design) || {};
+    if (!d.theme && !d.bannerText && d.showLogo !== false &&
+        (!d.fontScale || d.fontScale === 100)) return;
+    var themes = {
+      navy:   ["#141e4a", "#3b2fb0", "#ff8a1e"],
+      violet: ["#2a1060", "#6d28d9", "#f59e0b"],
+      orange: ["#431407", "#c2410c", "#3b2fb0"],
+      green:  ["#052e22", "#047857", "#ff8a1e"],
+      dark:   ["#05070f", "#1f2937", "#ff8a1e"]
+    };
+    var t = themes[d.theme] || themes.navy;
+    var css = "header,.topbar,.sidebar,aside{background:linear-gradient(120deg," +
+      t[0] + "," + t[1] + ")!important}" +
+      "button,.btn{background-color:" + t[2] + "}" +
+      "a{color:" + t[1] + "}html{font-size:" + (d.fontScale || 100) + "%}";
+    if (d.showLogo === false)
+      css += 'img[src*="logo"]{display:none!important}';
+    var st = document.createElement("style");
+    st.id = "er-design-style"; st.textContent = css;
+    document.head.appendChild(st);
+    if (d.bannerText) {
+      var b = document.createElement("div");
+      b.id = "er-design-banner"; b.setAttribute("role", "status");
+      b.style.cssText = "background:linear-gradient(120deg," + t[0] + "," + t[1] +
+        ");color:#fff;font:700 15px/1.6 system-ui,sans-serif;text-align:center;padding:12px 16px";
+      b.textContent = d.bannerText;
+      document.body.insertBefore(b, document.body.firstChild);
+    }
+  }
   function showBars() {
     if (!data) return;
     var old = document.getElementById("er-site-control-bar");
@@ -132,6 +176,7 @@
   };
 
   function applyAll() {
+    applyDesign();
     showBars();
     if (window.erSiteControlRefresh) {
       try { window.erSiteControlRefresh(); } catch (e) {}
@@ -176,8 +221,11 @@
     data = localDraft();
     var hasDraft = data.announcement || data.maintenance ||
       data.hiddenTests.length || data.customTests.length ||
-      Object.keys(data.edits).length;
+      Object.keys(data.edits).length ||
+      (data.design && (data.design.bannerText || data.design.theme !== "navy" ||
+        data.design.showLogo === false || data.design.fontScale !== 100));
     if (!hasDraft) data = empty();
+    applyDesign();
     showBars();
     /* login-record.js config ke liye; na ho to chup */
     if (!window.erLoginRecordConfigured) {
