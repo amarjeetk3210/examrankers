@@ -184,16 +184,10 @@
   }
 
   function loadRemote() {
-    if (!window.erLoginRecordConfigured || !window.erLoginRecordConfigured()) return;
-    if (!window.erLoginRecordLoadSdk) return;
-    window.erLoginRecordLoadSdk().then(function () {
-      return firebase.firestore().collection("settings").doc("siteControl").get();
-    }).then(function (snap) {
-      if (snap && snap.exists) {
-        data = clean(snap.data());
-        applyAll();
-      }
-    }).catch(function () { /* remote na mile to draft/site aam chale */ });
+    /* Firestore rules abhi sirf login record (users) ke liye hain;
+       settings padhna band hai, isliye koi network call nahi.
+       Rules mein settings judne par ye chalu hoga. */
+    return;
   }
 
   /* Panel ke liye: Firestore mein save (sirf admin, rules rokta hai). */
@@ -201,6 +195,8 @@
     if (!window.erLoginRecordConfigured || !window.erLoginRecordConfigured()) {
       return Promise.reject(new Error("setup-pending"));
     }
+    /* Rules mein settings ki ijaazat abhi nahi hai. */
+    return Promise.reject(new Error("rules-pending"));
     return window.erLoginRecordLoadSdk().then(function (fb) {
       return new Promise(function (resolve, reject) {
         var unsub = fb.auth().onAuthStateChanged(function (user) {

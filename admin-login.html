@@ -177,7 +177,7 @@
     <section class="card tabpage hidden" id="tab-activity">
       <h2>Activity Log</h2>
       <p class="muted">Panel में तुमने क्या बदला और कब — इस device का record।
-        Setup के बाद यही record server पर भी रहेगा।</p>
+        यह record इसी device का है।</p>
       <input type="search" id="act-search" placeholder="Activity खोजो">
       <button class="btn ghost" type="button" id="act-export">Activity file download करो</button>
       <button class="btn danger" type="button" id="act-clear">Activity साफ़ करो</button>
@@ -234,9 +234,11 @@
       <ol>
         <li><b>अभी का रास्ता:</b> नीचे से बदलाव वाली file download करो और
             Muse को भेज दो — Muse उसे site में लगाकर live कर देगा।</li>
-        <li><b>Setup के बाद:</b> Firebase setup पूरा होते ही नीचे
-            “सबके लिए live करो” button चालू हो जाएगा; फिर panel से
-            save करते ही बदलाव सबको दिखेंगे।</li>
+        <li><b>Server से:</b> Login record का setup पूरा है, पर
+            server के नियम (rules) अभी सिर्फ़ login record के लिए हैं।
+            Design और बाकी बदलाव सबके लिए live करने के लिए नियमों में
+            settings की इजाज़त एक बार जोड़नी होगी; तब तक बदलाव file
+            वाला रास्ता ही है।</li>
       </ol>
       <button class="btn" type="button" id="dl-edits">बदलाव file download करो</button>
       <button class="btn alt" type="button" id="live-edits">सबके लिए live करो</button>
@@ -244,19 +246,12 @@
       <input type="file" id="import-edits" accept=".json,application/json">
       <button class="btn danger" type="button" id="clear-edits">सारे draft बदलाव हटाओ</button>
       <div id="save-msg"></div>
-      <h3>Setup के step (एक बार, तुम्हारे account से)</h3>
-      <ol>
-        <li>console.firebase.google.com पर अपने Gmail से login करके
-            free project <b>ExamRankers</b> बनाओ। Card नहीं लगेगा।</li>
-        <li>Web app जोड़ो; वहाँ दिखा config (apiKey, authDomain,
-            projectId, appId) Muse को दो — ये secret नहीं है।</li>
-        <li>Authentication में Google login चालू करो और authorized
-            domain में <b>examrankers.github.io</b> जोड़ो।</li>
-        <li>Firestore Database बनाकर Muse के दिए rules लगाओ —
-            login list और site control सिर्फ़ admin बदल पाएगा।</li>
-        <li>Google Cloud में OAuth consent screen को Publish करो,
-            ताकि दूसरे लोग भी login कर सकें।</li>
-      </ol>
+      <h3>Setup की हालत</h3>
+      <p>Login record का setup <b>पूरा है</b>: Google login चालू है,
+        login करने वालों का नाम, email, पहला और आख़िरी login और
+        गिनती record होती है, और list सिर्फ़ admin को दिखती है।
+        बाकी एक काम है: server के नियमों में settings की इजाज़त
+        जुड़ने पर ही panel के design बदलाव सबके लिए live होंगे।</p>
       <p class="muted">Password या OTP कभी किसी को मत दो। Panel में
          कोई token नहीं रखा जाता।</p>
     </section>
@@ -498,7 +493,7 @@
     var rows = window.__erLoginRows || [];
     if (!rows.length) {
       $("login-box").insertAdjacentHTML("afterbegin",
-        '<div class="note">अभी कोई login list नहीं है — setup बाकी है, ' +
+        '<div class="note">अभी कोई login record नहीं है, ' +
         "इसलिए file खाली नहीं बनाई गई।</div>");
       return;
     }
@@ -937,7 +932,7 @@
     box.innerHTML =
       '<div class="' + (configured ? "ok" : "note") + '">' +
       (configured
-        ? "<b>Setup पूरा है।</b> “सबके लिए live करो” दबाते ही बदलाव सबको दिखेंगे।"
+        ? "<b>Login record setup पूरा है।</b> बदलाव अभी draft में हैं; सबके लिए live करने के लिए बदलाव file Muse को भेजो, या server नियमों में settings की इजाज़त जुड़वाओ।"
         : "<b>Setup अभी बाकी है।</b> बदलाव draft में save हैं और तुम्हें " +
           "preview दिखेगा। सबके लिए live करने के लिए बदलाव file " +
           "download करके Muse को भेजो, या नीचे के setup step पूरे करो।") +
@@ -945,7 +940,7 @@
       ctrl.customTests.length + " · छुपाए test " + ctrl.hiddenTests.length +
       " · घोषणा " + (ctrl.announcement ? "है" : "नहीं") +
       " · maintenance " + (ctrl.maintenance ? "है" : "नहीं") + "</p>";
-    $("live-edits").disabled = !configured;
+    $("live-edits").disabled = true; /* rules mein settings baki */
   }
   renderSaveState();
   $("dl-edits").addEventListener("click", function () {
@@ -968,6 +963,7 @@
     }).catch(function (err) {
       var m = err && err.message;
       $("save-msg").innerHTML = '<div class="note">' + esc(
+        m === "rules-pending" ? "Server नियमों में settings की इजाज़त अभी बाकी है — बदलाव file Muse को भेजो।" :
         m === "setup-pending" ? "Setup अभी बाकी है।" :
         m === "not-logged-in" ? "Site पर admin email से फिर login करो।" :
         m === "not-admin" ? "इस account को live करने की अनुमति नहीं है।" :

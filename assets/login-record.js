@@ -1,18 +1,20 @@
 /* ExamRankers login record (12 Dec 2026).
    Login par naam/email/samaye Firebase (free) mein record hota hai,
    taaki admin ko pata chale site par kaun login hua.
-   Jab tak neeche config khaali hai, ye poora band hai: koi network
-   call nahi, koi record nahi, login par koi asar nahi.
-   Config Amarjeet ke Firebase project se aayegi (setup ke baad).
+   Setup 12 Dec 2026 ko poora ho gaya, config lag gayi hai:
+   login par record banta hai. SDK sirf login/panel par lazy
+   load hota hai, pehla page bhari nahi hota.
    List sirf admin email ko dikhti hai — asal rok Firestore rules
    mein hai, is file mein nahi. */
 (function () {
   "use strict";
   var ER_FIREBASE_CONFIG = {
-    apiKey: "",
-    authDomain: "",
-    projectId: "",
-    appId: ""
+    apiKey: "AIzaSyDsfgLGrfX5cNwkSB0FKc960uWQU0GDV38",
+    authDomain: "examrank-517209.firebaseapp.com",
+    projectId: "examrank-517209",
+    storageBucket: "examrank-517209.firebasestorage.app",
+    messagingSenderId: "58868598197",
+    appId: "1:58868598197:web:29ae397be44015f92385fc"
   };
   var ER_ADMIN_EMAIL = "amarjitkumar3210@gmail.com";
   var SDK = "https://www.gstatic.com/firebasejs/10.14.1/";
@@ -96,7 +98,7 @@
     return loadSdk().then(function (fb) {
       return new Promise(function (resolve, reject) {
         var unsub = fb.auth().onAuthStateChanged(function (user) {
-          unsub();
+          if (unsub) unsub();
           if (!user) { reject(new Error("not-logged-in")); return; }
           if (String(user.email || "").trim().toLowerCase() !== ER_ADMIN_EMAIL) {
             reject(new Error("not-admin")); return;
