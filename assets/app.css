@@ -2489,3 +2489,113 @@ img{height:auto}
 .er-next-meta{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;margin:0;font-size:13.5px;color:var(--muted);font-weight:600}
 .er-next-start{margin-top:auto;min-height:48px}
 @media(max-width:640px){.er-next-grid{grid-template-columns:1fr}.er-next-card{padding:14px}}
+
+/* ===== Mobile fix — poori site (12 Dec 2026) =====
+   Amarjeet: "mobile mein achha tarah se chal nahi raha, sab jagah"
+   + "image achha se nahi dale ho". Sirf <=760px, desktop same. */
+@media (max-width:760px){
+  html,body{overflow-x:clip}
+  img,video,canvas{max-width:100%}
+  input,select,textarea{font-size:16px}
+
+  /* --- Topbar: ek saaf kataar + search neeche, kata nahi --- */
+  .topbar-in{flex-wrap:wrap!important;align-items:center;padding:8px 10px!important;row-gap:8px!important;column-gap:6px!important;min-height:0!important}
+  #menu-btn{order:1;flex:0 0 auto;width:40px;height:40px}
+  .topbar-brand{order:2;flex:0 0 auto;padding:0!important}
+  .topbar-brand .brand-mark{width:38px!important;height:38px!important}
+  .topbar-brand .brand-mark img{width:100%;height:100%;object-fit:contain}
+  .top-icons{order:3;flex:0 1 auto!important;margin-left:auto;flex-wrap:nowrap!important;gap:4px!important;min-width:0}
+  .top-icons .fs-global-btn{display:none!important}
+  .top-icon-btn{width:36px!important;height:36px!important;flex:0 0 auto}
+  .er-ui-lang{flex:0 0 auto}
+  .er-ui-lang button{padding:7px 9px!important;font-size:13px!important;min-height:36px}
+  .er-login-btn{padding:7px 10px!important;font-size:13px!important;min-height:38px!important;white-space:nowrap}
+  .profile-wrap>button{width:36px!important;height:36px!important}
+  .header-search{order:4;flex:1 1 100%!important;max-width:none!important;height:46px!important;min-width:0}
+  .header-search input,.er-hero-search input{border:0!important;background:transparent!important;box-shadow:none!important;outline:0!important;min-width:0;flex:1 1 auto}
+  .header-search:focus-within,.er-hero-search:focus-within{border-color:var(--primary,#4f46e5);box-shadow:0 0 0 3px rgba(79,70,229,.16)}
+  .er-hero-search{width:100%;min-width:0}
+
+  /* --- Bhasha chunav: bottom nav ke upar, X alag --- */
+  .er-lang-ask{bottom:calc(88px + env(safe-area-inset-bottom))!important;width:min(92vw,420px);box-sizing:border-box}
+  .er-lang-ask p{padding:0 30px}
+  .er-lang-ask .x{position:absolute;top:4px;right:4px;width:40px;height:40px;font-size:16px}
+  .er-mnav{padding-bottom:env(safe-area-inset-bottom)}
+
+  /* --- Sidebar --- */
+  #sidebar,.sidebar{width:min(86vw,320px)!important;max-width:86vw}
+
+  /* --- Cards / grid / table: side scroll nahi --- */
+  .cat-grid,.series-grid,.er-cat-grid{grid-template-columns:1fr!important}
+  .series-card,.er-cat-card,.pyq-card,.cat-card{max-width:100%;box-sizing:border-box}
+  table{display:block;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .resp-table{display:table;width:100%}
+  pre{overflow-x:auto;max-width:100%}
+
+  /* --- Filter: naam wali kataar chhoti, tap aasan --- */
+  .er-sf-row{min-height:48px!important;padding-top:8px!important;padding-bottom:8px!important}
+  .er-sf-chip{min-height:42px}
+
+  /* --- Instructions --- */
+  .instr-title{font-size:23px!important;line-height:1.3}
+  .instr-lang-select{width:100%;max-width:100%;min-height:48px}
+  .declare-box{min-height:52px;align-items:center}
+  .declare-box input[type=checkbox]{width:24px;height:24px;flex:0 0 auto}
+  #ready-begin{width:100%;min-height:54px}
+  .instr-footer{padding-bottom:calc(8px + env(safe-area-inset-bottom))!important}
+
+  /* --- Test screen --- */
+  .tb-sections{flex-direction:column!important;align-items:stretch!important;gap:8px!important;padding:8px 10px!important}
+  .tb-sections>div:first-child{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:8px;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding-bottom:2px;min-width:0}
+  .tb-sections>div:first-child::-webkit-scrollbar{display:none}
+  .sections-label{display:none!important}
+  .section-pill{flex:0 0 auto;white-space:nowrap;min-height:38px;display:inline-flex;align-items:center}
+  .tb-sections-right{margin-left:0!important;display:flex!important;gap:8px!important;width:100%;flex-wrap:nowrap!important}
+  .tb-sections-right .view-select{flex:1 1 0;min-width:0;max-width:none!important;min-height:44px}
+  .player-page .q-text,body.fs-mode .player-page .q-text{font-size:17px!important;line-height:1.55!important}
+  .player-page[data-qfont="0"] .q-text{font-size:15.5px!important}
+  .player-page[data-qfont="2"] .q-text{font-size:19px!important}
+  .opt-row{font-size:15.5px!important;min-height:54px!important;padding:12px!important}
+  .q-tools{overflow-x:auto;flex-wrap:nowrap!important;scrollbar-width:none;max-width:100%}
+  .q-tools::-webkit-scrollbar{display:none}
+  .q-tools .tool-btn,.q-tools .tool-text-btn{flex:0 0 auto;white-space:nowrap;min-height:44px}
+  .q-area{padding:12px 12px 28px!important}
+  /* Figure: kata/stretch nahi, poori dikhe, tap par badi (zoom pehle se hai) */
+  .q-fig{display:block;width:auto;max-width:100%!important;height:auto!important;max-height:46dvh;min-height:0!important;object-fit:contain;margin-left:auto;margin-right:auto;background:#fff;border-radius:10px}
+  .opt-img{display:block;width:auto;max-width:100%!important;height:auto!important;max-height:190px;min-height:0!important;object-fit:contain;margin-left:auto;margin-right:auto;background:#fff;border-radius:8px}
+  .q-text img,.opt-text img,.sol-body img{max-width:100%!important;height:auto!important;object-fit:contain}
+  /* Neeche ke button: 2 kataar, screen na ghire */
+  .player-footer{position:sticky!important;bottom:0;z-index:60;background:var(--surface,#fff);box-shadow:0 -6px 18px rgba(10,25,47,.08);display:grid!important;grid-template-columns:1fr 1fr 1fr!important;gap:8px!important;padding:8px 10px calc(8px + env(safe-area-inset-bottom))!important}
+  .player-footer .footer-time,.player-footer .kbd-hint{display:none!important}
+  .player-footer #btn-prev{grid-column:1/2;grid-row:1}
+  .player-footer #btn-next{grid-column:2/4;grid-row:1}
+  .player-footer .pal-toggle{grid-column:1/2;grid-row:2}
+  .player-footer #btn-qpaper{grid-column:2/3;grid-row:2}
+  .player-footer #btn-submit-side{grid-column:3/4;grid-row:2}
+  .player-footer .foot-btn{min-height:50px!important;padding:8px 4px!important;font-size:14.5px!important;white-space:normal}
+  /* Palette tile: gol anda nahi, saaf chaukor */
+  .pal-btn,.pal-tile{border-radius:12px!important;aspect-ratio:1;min-height:48px}
+  .palette-rail{max-height:82dvh!important}
+
+  /* --- Modal (submit/login/pause): neeche se sheet, button hamesha dikhe --- */
+  .modal-overlay{padding:0!important;align-items:flex-end!important}
+  .modal-card{width:100%!important;max-width:100%!important;max-height:92dvh!important;overflow-y:auto;border-radius:20px 20px 0 0!important;box-sizing:border-box}
+  .modal-actions{position:sticky;bottom:0;background:var(--surface,#fff);padding:10px 0 calc(4px + env(safe-area-inset-bottom));z-index:2}
+  .er-login-card{width:100%!important}
+  .er-login-logo{width:72px!important;height:72px!important;object-fit:contain}
+
+  /* --- Result / Solutions --- */
+  .report-tiles{grid-template-columns:1fr 1fr!important}
+  .sol-tabs,.sol-tab-row{overflow-x:auto;flex-wrap:nowrap!important;scrollbar-width:none}
+  .sol-body{font-size:15.5px;line-height:1.6;overflow-wrap:break-word}
+  .er-next-card{max-width:100%;box-sizing:border-box}
+
+  /* --- Practice / search / hub tiles --- */
+  .er-hub-grid{grid-template-columns:1fr 1fr!important}
+  .er-hub-tile{min-height:64px}
+}
+@media (max-width:380px){
+  .er-login-btn{font-size:12.5px!important;padding:7px 8px!important}
+  .er-ui-lang button{padding:7px 7px!important;font-size:12.5px!important}
+  .player-footer .foot-btn{font-size:13.5px!important}
+}
