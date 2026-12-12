@@ -4236,7 +4236,7 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
       var ER_REASON_CATS = ["संख्या श्रृंखला", "वर्ण श्रृंखला",
         "कोडिंग-डिकोडिंग", "दिशा ज्ञान", "विषम चुनो", "क्रम और स्थान",
         "रक्त संबंध", "बैठक व्यवस्था", "असमानता", "न्याय-निगमन",
-        "मिश्रित"];
+        "कैलेंडर और घड़ी", "पासा", "वेन आरेख", "मिश्रित"];
       var ER_REASON_LEVELS = ["आसान", "मध्यम", "कठिन"];
       var erReasonView = { cat: "मिश्रित", level: "आसान", dur: 120,
         running: false, finished: false, q: null, picked: -1,
@@ -4939,10 +4939,388 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
           "कथन: " + stmts + " कौन-सा निष्कर्ष निश्चित रूप से सही है?",
           erReasonOpts(ans, wrongs), ans, why);
       }
+      /* तर्कशक्ति विस्तार 3 (12 Dec 2026): कैलेंडर और घड़ी, पासा,
+         वेन आरेख — हर paper के तीन बड़े प्रकार। सवाल यहीं बनते हैं;
+         हर उत्तर उसी गणना से निकलता है जो हल में दिखाई गई है। */
+      function erReasonCalendarClock(level) {
+        var cat = "कैलेंडर और घड़ी";
+        var days = ["रविवार", "सोमवार", "मंगलवार", "बुधवार", "गुरुवार",
+          "शुक्रवार", "शनिवार"];
+        var kinds = level === "आसान" ? [0, 1, 2]
+          : level === "मध्यम" ? [0, 1, 2, 3, 4] : [0, 1, 3, 4, 5, 6, 7];
+        var kind = erReasonPick(kinds);
+        if (kind === 0) {
+          var start = erReasonRnd(0, 6);
+          var n = level === "आसान" ? erReasonRnd(1, 20)
+            : erReasonRnd(30, level === "कठिन" ? 1000 : 400);
+          var ansDay = days[(start + n) % 7];
+          return erReasonMake(cat,
+            "आज " + days[start] + " है। आज से " + n +
+            " दिन बाद कौन-सा दिन होगा?",
+            erReasonOpts(ansDay, days), ansDay,
+            n + " दिन = " + Math.floor(n / 7) + " सप्ताह और " + (n % 7) +
+            " दिन। " + days[start] + " से " + (n % 7) +
+            " दिन आगे बढ़ने पर " + ansDay + " आता है।");
+        }
+        if (kind === 1) {
+          var h = erReasonRnd(1, 12);
+          var m = level === "आसान" ? erReasonPick([0, 30])
+            : erReasonRnd(0, 11) * 5;
+          var angle = Math.abs(30 * h - 5.5 * m);
+          if (angle > 180) angle = 360 - angle;
+          var ansA = angle + "°";
+          var mm = m < 10 ? "0" + m : "" + m;
+          return erReasonMake(cat,
+            "घड़ी में " + h + ":" + mm +
+            " बजे हैं। दोनों सुइयों के बीच का छोटा कोण कितना है?",
+            erReasonOpts(ansA, [(angle + 30) + "°",
+              Math.abs(angle - 30) + "°", (180 - angle) + "°",
+              (angle + 15) + "°", Math.abs(angle - 15) + "°",
+              (angle + 45) + "°"]), ansA,
+            "कोण = |30 × " + h + " − 5.5 × " + m + "| = " +
+            Math.abs(30 * h - 5.5 * m) + "°, छोटा कोण " + ansA + " है।");
+        }
+        if (kind === 2) {
+          var y = erReasonRnd(1901, 2400);
+          var leap = (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0;
+          var ansL = y + (leap ? " अधिवर्ष है" : " अधिवर्ष नहीं है");
+          var oppL = y + (leap ? " अधिवर्ष नहीं है" : " अधिवर्ष है");
+          return erReasonMake(cat, "वर्ष " + y + " के बारे में सही कथन चुनो।",
+            erReasonOpts(ansL, [oppL, y + " में 360 दिन होते हैं",
+              y + " में 364 दिन होते हैं"]), ansL,
+            "अधिवर्ष वह है जो 4 से विभाजित हो, पर शताब्दी वर्ष तभी जब " +
+            "400 से भी विभाजित हो। इस नियम से " + ansL + "।");
+        }
+        if (kind === 3) {
+          var h3 = erReasonRnd(1, 11);
+          var m3 = erReasonRnd(1, 11) * 5;
+          var total = 720 - (h3 * 60 + m3);
+          var mh = Math.floor(total / 60); if (mh === 0) mh = 12;
+          var mmin = total % 60;
+          function fmt(hh, mi) {
+            return hh + ":" + (mi < 10 ? "0" + mi : mi);
+          }
+          var ansM = fmt(mh, mmin);
+          return erReasonMake(cat,
+            "दर्पण में घड़ी " + fmt(h3, m3) +
+            " दिखा रही है। असली समय क्या है?",
+            erReasonOpts(ansM, [fmt(mh === 12 ? 1 : mh + 1, mmin),
+              fmt(mh === 1 ? 12 : mh - 1, mmin),
+              fmt(mh, (mmin + 10) % 60),
+              fmt(mh, (mmin + 50) % 60)]), ansM,
+            "दर्पण समय = 12:00 − " + fmt(h3, m3) + " = " + ansM + "।");
+        }
+        if (kind === 4) {
+          var jan1 = erReasonRnd(0, 6);
+          var monthDays = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+          var monthNames = ["जनवरी", "फ़रवरी", "मार्च", "अप्रैल", "मई",
+            "जून", "जुलाई", "अगस्त", "सितंबर", "अक्टूबर", "नवंबर", "दिसंबर"];
+          var mo = erReasonRnd(1, 11);
+          var d = erReasonRnd(1, monthDays[mo]);
+          var offset = d - 1;
+          for (var i = 0; i < mo; i++) offset += monthDays[i];
+          var ansD = days[(jan1 + offset) % 7];
+          return erReasonMake(cat,
+            "किसी सामान्य वर्ष (अधिवर्ष नहीं) में 1 जनवरी को " +
+            days[jan1] + " है। उसी वर्ष " + d + " " + monthNames[mo] +
+            " को कौन-सा दिन होगा?",
+            erReasonOpts(ansD, days), ansD,
+            "1 जनवरी से " + d + " " + monthNames[mo] + " तक " + offset +
+            " दिन बीतते हैं। " + offset + " ÷ 7 का शेष " + (offset % 7) +
+            " है, इसलिए " + days[jan1] + " से " + (offset % 7) +
+            " दिन आगे " + ansD + " होगा।");
+        }
+        if (kind === 5) {
+          var y5 = erReasonRnd(2001, 2030);
+          var mo5 = erReasonRnd(0, 11);
+          var d5 = erReasonRnd(1, 28);
+          var monthNames5 = ["जनवरी", "फ़रवरी", "मार्च", "अप्रैल", "मई",
+            "जून", "जुलाई", "अगस्त", "सितंबर", "अक्टूबर", "नवंबर", "दिसंबर"];
+          var diff = Math.round((Date.UTC(y5, mo5, d5) -
+            Date.UTC(2000, 0, 1)) / 86400000);
+          var ans5 = days[(6 + diff) % 7];
+          return erReasonMake(cat,
+            d5 + " " + monthNames5[mo5] + " " + y5 +
+            " को सप्ताह का कौन-सा दिन था/होगा?",
+            erReasonOpts(ans5, days), ans5,
+            "1 जनवरी 2000 को शनिवार था। उस दिन से इस तारीख़ तक " +
+            diff + " दिन हैं, शेष " + (diff % 7) +
+            "। शनिवार से " + (diff % 7) + " दिन आगे " + ans5 + " है।");
+        }
+        if (kind === 6) {
+          var gain = erReasonRnd(2, 9);
+          var hours = erReasonRnd(4, 24);
+          var ansG = gain * hours;
+          return erReasonMake(cat,
+            "एक घड़ी हर घंटे " + gain + " मिनट आगे बढ़ जाती है। " +
+            hours + " घंटे में वह कितने मिनट आगे हो जाएगी?",
+            erReasonNumOpts(ansG, gain), ansG,
+            "आगे होना = " + gain + " × " + hours + " = " + ansG +
+            " मिनट।");
+        }
+        var century = erReasonPick([[100, 5], [200, 3], [300, 1], [400, 0]]);
+        return erReasonMake(cat,
+          century[0] + " वर्षों में विषम दिनों (odd days) की संख्या कितनी होती है?",
+          erReasonNumOpts(century[1], 2), century[1],
+          "100 वर्षों में 5, 200 में 3, 300 में 1 और 400 में 0 विषम दिन " +
+          "होते हैं। इसलिए " + century[0] + " वर्षों में " + century[1] +
+          " विषम दिन हैं।");
+      }
+      function erReasonDice(level) {
+        var cat = "पासा";
+        var kinds = level === "आसान" ? [0, 1, 7]
+          : level === "मध्यम" ? [0, 1, 2, 3, 5] : [1, 2, 3, 4, 5, 6];
+        var kind = erReasonPick(kinds);
+        if (kind === 0) {
+          var top = erReasonRnd(1, 6);
+          var opp = 7 - top;
+          return erReasonMake(cat,
+            "सामान्य पासे के ऊपर वाले फलक पर " + top +
+            " है। नीचे वाले फलक पर कौन-सी संख्या होगी?",
+            erReasonNumOpts(opp, 1), opp,
+            "सामान्य पासे में आमने-सामने के फलकों का योग 7 होता है, " +
+            "इसलिए नीचे " + "7 − " + top + " = " + opp + " होगा।");
+        }
+        if (kind === 1) {
+          var s = erReasonRnd(2, 12);
+          var count = 6 - Math.abs(7 - s);
+          return erReasonMake(cat,
+            "दो पासे एक साथ फेंके जाते हैं। योग " + s +
+            " आने के कितने परिणाम संभव हैं?",
+            erReasonNumOpts(count, 1), count,
+            "योग " + s + " के जोड़ " + count + " प्रकार से बनते हैं, " +
+            "इसलिए परिणामों की संख्या " + count + " है।");
+        }
+        if (kind === 2) {
+          var n = erReasonRnd(3, 8);
+          var faceKind = erReasonRnd(0, 3);
+          var ansP = faceKind === 3 ? 8
+            : faceKind === 2 ? 12 * (n - 2)
+            : faceKind === 1 ? 6 * (n - 2) * (n - 2)
+            : (n - 2) * (n - 2) * (n - 2);
+          var formula = faceKind === 3 ? "8 (आठों कोने)"
+            : faceKind === 2 ? "12 × (" + n + " − 2)"
+            : faceKind === 1 ? "6 × (" + n + " − 2)²"
+            : "(" + n + " − 2)³";
+          return erReasonMake(cat,
+            n + " × " + n + " × " + n +
+            " के रंगे हुए घन को छोटे घनों में काटा गया। ठीक " +
+            faceKind + " फलक रंगे हुए छोटे घन कितने हैं?",
+            erReasonNumOpts(ansP, Math.max(2, n)), ansP,
+            "ठीक " + faceKind + " फलक रंगे घनों की संख्या = " + formula +
+            " = " + ansP + "।");
+        }
+        if (kind === 3) {
+          var x = erReasonRnd(1, 6);
+          var oppX = 7 - x;
+          var others = erReasonShuffle([1, 2, 3, 4, 5, 6].filter(
+            function (v) { return v !== x && v !== oppX; }));
+          return erReasonMake(cat,
+            "पासे की एक स्थिति में " + x + ", " + others[0] + ", " +
+            others[1] + " फलक दिखते हैं। दूसरी स्थिति में " + x + ", " +
+            others[2] + ", " + others[3] + " फलक दिखते हैं। " + x +
+            " के सामने वाले फलक पर कौन-सी संख्या है?",
+            erReasonNumOpts(oppX, 1), oppX,
+            "दोनों स्थितियों में " + x + " के साथ " + others.join(", ") +
+            " आ चुके हैं। बची हुई संख्या " + oppX + " ही " + x +
+            " के सामने होगी।");
+        }
+        if (kind === 4) {
+          var s4 = erReasonRnd(2, 12);
+          var c4 = 6 - Math.abs(7 - s4);
+          function frac(a, b) {
+            var g = a, r = b;
+            while (r) { var t = g % r; g = r; r = t; }
+            return (a / g) + "/" + (b / g);
+          }
+          var ansF = frac(c4, 36);
+          return erReasonMake(cat,
+            "दो पासे एक साथ फेंके जाते हैं। योग " + s4 +
+            " आने की प्रायिकता कितनी है?",
+            erReasonOpts(ansF, [frac(c4 + 1, 36), frac(Math.max(1, c4 - 1), 36),
+              frac(c4, 12), frac(c4 + 2, 36)]), ansF,
+            "कुल परिणाम 36 हैं और योग " + s4 + " के " + c4 +
+            " परिणाम हैं, इसलिए प्रायिकता " + c4 + "/36 = " + ansF + " है।");
+        }
+        if (kind === 5) {
+          var pool = [
+            ["सम संख्या", "1/2", "सम संख्याएँ 2, 4, 6 — तीन, इसलिए 3/6 = 1/2।"],
+            ["विषम संख्या", "1/2", "विषम संख्याएँ 1, 3, 5 — तीन, इसलिए 3/6 = 1/2।"],
+            ["अभाज्य संख्या", "1/2", "अभाज्य संख्याएँ 2, 3, 5 — तीन, इसलिए 3/6 = 1/2।"],
+            ["4 से बड़ी संख्या", "1/3", "4 से बड़ी संख्याएँ 5, 6 — दो, इसलिए 2/6 = 1/3।"],
+            ["3 से छोटी संख्या", "1/3", "3 से छोटी संख्याएँ 1, 2 — दो, इसलिए 2/6 = 1/3।"],
+            ["3 की गुणज संख्या", "1/3", "3 के गुणज 3, 6 — दो, इसलिए 2/6 = 1/3।"]];
+          var item = erReasonPick(pool);
+          return erReasonMake(cat,
+            "एक पासा फेंका जाता है। " + item[0] +
+            " आने की प्रायिकता कितनी है?",
+            erReasonOpts(item[1], ["1/6", "1/3", "1/2", "2/3", "5/6"]),
+            item[1], item[2]);
+        }
+        if (kind === 6) {
+          var pool6 = [
+            ["दोनों पर सम संख्या", 9, "पहले पासे पर 3 और दूसरे पर 3 विकल्प, 3 × 3 = 9।"],
+            ["दोनों पर विषम संख्या", 9, "पहले पासे पर 3 और दूसरे पर 3 विकल्प, 3 × 3 = 9।"],
+            ["एक पर सम और दूसरे पर विषम संख्या", 18,
+              "सम-विषम 3 × 3 = 9 और विषम-सम 3 × 3 = 9, कुल 18।"],
+            ["दोनों पर एक ही संख्या", 6,
+              "जोड़े (1,1) से (6,6) तक कुल 6 हैं।"],
+            ["योग सम संख्या", 18,
+              "सम-सम 9 और विषम-विषम 9, कुल 18 परिणामों में योग सम आता है।"]];
+          var item6 = erReasonPick(pool6);
+          return erReasonMake(cat,
+            "दो पासे एक साथ फेंके जाते हैं। " + item6[0] +
+            " आने के कितने परिणाम संभव हैं?",
+            erReasonNumOpts(item6[1], 3), item6[1],
+            item6[2] + " इसलिए उत्तर " + item6[1] + " है।");
+        }
+        var top7 = erReasonRnd(1, 6);
+        var visible = 14 + top7;
+        return erReasonMake(cat,
+          "सामान्य पासा मेज़ पर रखा है और ऊपर " + top7 +
+          " है। दिखने वाले पाँचों फलकों की संख्याओं का योग कितना है?",
+          erReasonNumOpts(visible, 2), visible,
+          "सभी फलकों का योग 21 है। नीचे छिपा फलक " + (7 - top7) +
+          " है, इसलिए दिखने वालों का योग 21 − " + (7 - top7) +
+          " = " + visible + " है।");
+      }
+      function erReasonVenn(level) {
+        var cat = "वेन आरेख";
+        var pairs = [["क्रिकेट", "फुटबॉल"], ["हिंदी", "अंग्रेज़ी"],
+          ["गणित", "विज्ञान"], ["चाय", "कॉफ़ी"], ["गाना", "नृत्य"]];
+        var pair = erReasonPick(pairs);
+        var kinds = level === "आसान" ? [0, 1, 7]
+          : level === "मध्यम" ? [0, 1, 2, 3, 4] : [2, 3, 4, 5, 6, 7];
+        var kind = erReasonPick(kinds);
+        if (kind <= 3) {
+          var onlyA = erReasonRnd(5, 40);
+          var onlyB = erReasonRnd(5, 40);
+          var both = erReasonRnd(2, 20);
+          var a = onlyA + both, b = onlyB + both;
+          var base = "किसी समूह में " + a + " व्यक्ति " + pair[0] +
+            " पसंद करते हैं, " + b + " व्यक्ति " + pair[1] +
+            " पसंद करते हैं और " + both + " व्यक्ति दोनों पसंद करते हैं। ";
+          if (kind === 0) {
+            return erReasonMake(cat, base + "केवल " + pair[0] +
+              " पसंद करने वाले कितने हैं?",
+              erReasonNumOpts(onlyA, 4), onlyA,
+              "केवल " + pair[0] + " = " + a + " − " + both + " = " +
+              onlyA + "।");
+          }
+          if (kind === 1) {
+            var union = onlyA + onlyB + both;
+            return erReasonMake(cat, base +
+              "कम से कम एक पसंद करने वाले कितने हैं?",
+              erReasonNumOpts(union, 5), union,
+              "कम से कम एक = " + a + " + " + b + " − " + both +
+              " = " + union + "।");
+          }
+          if (kind === 3) {
+            var one = onlyA + onlyB;
+            return erReasonMake(cat, base +
+              "ठीक एक पसंद करने वाले कितने हैं?",
+              erReasonNumOpts(one, 5), one,
+              "ठीक एक = (" + a + " − " + both + ") + (" + b + " − " +
+              both + ") = " + one + "।");
+          }
+          var neither = erReasonRnd(3, 25);
+          var totalV = onlyA + onlyB + both + neither;
+          return erReasonMake(cat,
+            "किसी समूह में कुल " + totalV + " व्यक्ति हैं। " + a +
+            " व्यक्ति " + pair[0] + " पसंद करते हैं, " + b + " व्यक्ति " +
+            pair[1] + " पसंद करते हैं और " + both +
+            " व्यक्ति दोनों पसंद करते हैं। कोई भी पसंद न करने वाले कितने हैं?",
+            erReasonNumOpts(neither, 4), neither,
+            "कम से कम एक = " + a + " + " + b + " − " + both + " = " +
+            (onlyA + onlyB + both) + "। कोई भी नहीं = " + totalV +
+            " − " + (onlyA + onlyB + both) + " = " + neither + "।");
+        }
+        if (kind === 4) {
+          var oA = erReasonRnd(10, 35), oB = erReasonRnd(10, 35);
+          var bo = erReasonRnd(5, 20);
+          var nei = 100 - oA - oB - bo;
+          if (nei < 0) { oA = 25; oB = 20; bo = 15; nei = 40; }
+          return erReasonMake(cat,
+            "किसी कक्षा के " + (oA + bo) + "% विद्यार्थी " + pair[0] +
+            " और " + (oB + bo) + "% विद्यार्थी " + pair[1] +
+            " पसंद करते हैं। " + bo +
+            "% विद्यार्थी दोनों पसंद करते हैं। कोई भी पसंद न करने वाले कितने प्रतिशत हैं?",
+            erReasonNumOpts(nei, 5), nei,
+            "कम से कम एक = " + (oA + bo) + " + " + (oB + bo) + " − " +
+            bo + " = " + (100 - nei) + "%। कोई भी नहीं = 100 − " +
+            (100 - nei) + " = " + nei + "%।");
+        }
+        if (kind === 5 || kind === 6) {
+          var names = erReasonShuffle(["क्रिकेट", "फुटबॉल", "हॉकी",
+            "बैडमिंटन", "कबड्डी"]).slice(0, 3);
+          var rA = erReasonRnd(4, 25), rB = erReasonRnd(4, 25);
+          var rC = erReasonRnd(4, 25), rAB = erReasonRnd(2, 12);
+          var rAC = erReasonRnd(2, 12), rBC = erReasonRnd(2, 12);
+          var rABC = erReasonRnd(1, 8);
+          var totA = rA + rAB + rAC + rABC;
+          var totB = rB + rAB + rBC + rABC;
+          var totC = rC + rAC + rBC + rABC;
+          var pairAB = rAB + rABC, pairAC = rAC + rABC;
+          var pairBC = rBC + rABC;
+          var given = "किसी समूह में " + totA + " व्यक्ति " + names[0] +
+            ", " + totB + " व्यक्ति " + names[1] + " और " + totC +
+            " व्यक्ति " + names[2] + " खेलते हैं। " + names[0] + " और " +
+            names[1] + " दोनों खेलने वाले " + pairAB + ", " + names[0] +
+            " और " + names[2] + " दोनों खेलने वाले " + pairAC + ", " +
+            names[1] + " और " + names[2] + " दोनों खेलने वाले " + pairBC +
+            " हैं (इनमें तीनों खेलने वाले भी शामिल हैं)। तीनों खेलने वाले " +
+            rABC + " हैं। ";
+          if (kind === 5) {
+            var union3 = rA + rB + rC + rAB + rAC + rBC + rABC;
+            return erReasonMake(cat, given +
+              "कम से कम एक खेल खेलने वाले कितने हैं?",
+              erReasonNumOpts(union3, 6), union3,
+              "कम से कम एक = " + totA + " + " + totB + " + " + totC +
+              " − " + pairAB + " − " + pairAC + " − " + pairBC + " + " +
+              rABC + " = " + union3 + "।");
+          }
+          return erReasonMake(cat, given + "केवल " + names[0] +
+            " खेलने वाले कितने हैं?",
+            erReasonNumOpts(rA, 4), rA,
+            "केवल " + names[0] + " = " + totA + " − " + pairAB + " − " +
+            pairAC + " + " + rABC + " = " + rA + "।");
+        }
+        var relPool = [
+          ["आम", "फल", "सब्ज़ी",
+            "आम का वृत्त फल के अंदर, सब्ज़ी का वृत्त अलग",
+            "आम फल है, सब्ज़ी नहीं, इसलिए आम का वृत्त फल के अंदर और " +
+            "सब्ज़ी का वृत्त अलग रहेगा: आम का वृत्त फल के अंदर, सब्ज़ी का वृत्त अलग।"],
+          ["दिल्ली", "भारत", "एशिया",
+            "दिल्ली का वृत्त भारत के अंदर, भारत का वृत्त एशिया के अंदर",
+            "दिल्ली भारत में है और भारत एशिया में, इसलिए तीनों वृत्त एक " +
+            "के अंदर एक रहेंगे: दिल्ली का वृत्त भारत के अंदर, भारत का वृत्त एशिया के अंदर।"],
+          ["कुत्ते", "बिल्लियाँ", "जानवर",
+            "कुत्ते और बिल्लियाँ के अलग-अलग वृत्त, दोनों जानवर के अंदर",
+            "कुत्ते और बिल्लियाँ दोनों जानवर हैं, पर कोई कुत्ता बिल्ली " +
+            "नहीं है: कुत्ते और बिल्लियाँ के अलग-अलग वृत्त, दोनों जानवर के अंदर।"],
+          ["वर्ग", "आयत", "त्रिभुज",
+            "वर्ग का वृत्त आयत के अंदर, त्रिभुज का वृत्त अलग",
+            "हर वर्ग आयत होता है, त्रिभुज अलग है: वर्ग का वृत्त आयत के " +
+            "अंदर, त्रिभुज का वृत्त अलग।"],
+          ["शिक्षक", "लेखक", "किसान",
+            "तीनों वृत्त एक-दूसरे को काट सकते हैं",
+            "एक व्यक्ति शिक्षक, लेखक और किसान — तीनों हो सकता है, " +
+            "इसलिए तीनों वृत्त एक-दूसरे को काट सकते हैं।"]];
+        var rel = erReasonPick(relPool);
+        return erReasonMake(cat,
+          rel[0] + ", " + rel[1] + " और " + rel[2] +
+          " के लिए सही वेन आरेख कौन-सा है?",
+          erReasonOpts(rel[3], [
+            "तीनों वृत्त बिल्कुल अलग-अलग",
+            "तीनों वृत्त एक के अंदर एक",
+            "तीनों वृत्त एक-दूसरे को काट सकते हैं",
+            rel[0] + " का वृत्त " + rel[2] + " के अंदर, " + rel[1] +
+              " का वृत्त अलग"]), rel[3], rel[4]);
+      }
       function erReasonNewQuestion() {
         var v = erReasonView;
         var cat = v.cat === "मिश्रित"
-          ? erReasonPick(ER_REASON_CATS.slice(0, 10)) : v.cat;
+          ? erReasonPick(ER_REASON_CATS.slice(0, 13)) : v.cat;
         if (cat === "संख्या श्रृंखला") v.q = erReasonNumSeries(v.level);
         else if (cat === "वर्ण श्रृंखला") v.q = erReasonLetterSeries(v.level);
         else if (cat === "कोडिंग-डिकोडिंग") v.q = erReasonCoding(v.level);
@@ -4952,6 +5330,9 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
         else if (cat === "बैठक व्यवस्था") v.q = erReasonSeating(v.level);
         else if (cat === "असमानता") v.q = erReasonInequality(v.level);
         else if (cat === "न्याय-निगमन") v.q = erReasonSyllogism(v.level);
+        else if (cat === "कैलेंडर और घड़ी") v.q = erReasonCalendarClock(v.level);
+        else if (cat === "पासा") v.q = erReasonDice(v.level);
+        else if (cat === "वेन आरेख") v.q = erReasonVenn(v.level);
         else v.q = erReasonRanking(v.level);
         v.picked = -1;
       }
@@ -4961,7 +5342,7 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
           ? '<p><b><span class="num">' + hist.length + '</span> अभ्यास पूरे</b>' +
             ' · पिछला स्कोर <span class="num">' + hist[0].score +
             "</span> सही · शुद्धता <span class=\"num\">" + hist[0].acc + "%</span></p>"
-          : "<p>श्रृंखला, कोडिंग, दिशा, क्रम, रक्त संबंध, बैठक, असमानता और न्याय-निगमन — हर सवाल के साथ हल की व्याख्या।</p>";
+          : "<p>श्रृंखला, कोडिंग, रक्त संबंध, बैठक, कैलेंडर-घड़ी, पासा और वेन आरेख — हर सवाल के साथ हल की व्याख्या।</p>";
         return '<section class="tb-card" id="er-reason-card" aria-label="तर्कशक्ति अभ्यास">' +
           "<h2>तर्कशक्ति अभ्यास (Reasoning)</h2>" + line +
           '<p><button class="btn btn-primary" type="button" data-reason-open>तर्कशक्ति अभ्यास खोलो</button></p>' +
@@ -8868,7 +9249,7 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
       function practiceHubHtml() {
         var tiles = [
           ["गणित प्रश्न अभ्यास (Maths)", "निर्देशांक ज्यामिति, प्रायिकता, घातांक, ज्यामिति", "data-math-open", "er-math-card", "score", "erMathHist"],
-          ["तर्कशक्ति अभ्यास (Reasoning)", "श्रृंखला, कोडिंग, बैठक, संबंध, असमानता", "data-reason-open", "er-reason-card", "score", "erReasonHist"],
+          ["तर्कशक्ति अभ्यास (Reasoning)", "कैलेंडर-घड़ी, पासा, वेन आरेख, बैठक", "data-reason-open", "er-reason-card", "score", "erReasonHist"],
           ["सामान्य ज्ञान अभ्यास (GK)", "इतिहास, रेलवे, पुरस्कार, लेखक", "data-gk-open", "er-gk-card", "score", "erGkHist"],
           ["विज्ञान अभ्यास (Science)", "भौतिकी, आविष्कार, रोग, कृषि", "data-sci-open", "er-sci-card", "score", "erSciHist"],
           ["हिंदी व्याकरण अभ्यास (Hindi)", "कारक, लिंग-वचन, संधि-समास, मुहावरे", "data-hin-open", "er-hin-card", "score", "erHinHist"],
