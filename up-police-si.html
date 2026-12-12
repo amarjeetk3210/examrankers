@@ -6853,7 +6853,9 @@ html{scroll-behavior:auto}
       var ER_COMP = 1;
       var ER_COMP_CATS = ["हार्डवेयर", "सॉफ़्टवेयर और सिस्टम", "इंटरनेट और नेटवर्क",
         "MS Office और शॉर्टकट", "संख्या पद्धति", "सुरक्षा और फ़ाइल",
-        "प्रोग्रामिंग और भाषाएँ", "डेटाबेस", "कंप्यूटर की पीढ़ियाँ", "मिश्रित"];
+        "प्रोग्रामिंग और भाषाएँ", "डेटाबेस", "कंप्यूटर की पीढ़ियाँ",
+        "मेमोरी और स्टोरेज", "Windows और ऑपरेटिंग सिस्टम",
+        "क्लाउड, AI और नई तकनीक", "मिश्रित"];
       var ER_COMP_LEVELS = ["आसान", "मध्यम", "कठिन"];
       var ER_COMP_BANK = {
         "हार्डवेयर": [
@@ -7089,6 +7091,84 @@ html{scroll-behavior:auto}
             "VLSI (Very Large Scale Integration) में एक ही chip पर लाखों circuit बनाए जाते हैं; यही चौथी पीढ़ी की नींव है।"],
           [2, "Analytical Engine की रूपरेखा किसने बनाई थी?", "Charles Babbage", "Ada Lovelace", "John von Neumann", "Tim Berners-Lee",
             "Analytical Engine की रूपरेखा Charles Babbage ने 1830 के दशक में बनाई थी; Ada Lovelace ने उसके लिए algorithm लिखा।"]
+        ],
+        "मेमोरी और स्टोरेज": [
+          [0, "बिजली जाने पर किस memory का डेटा मिट जाता है?", "RAM", "ROM", "Hard disk", "Pen drive",
+            "RAM volatile memory है — बिजली जाने पर इसमें रखा डेटा मिट जाता है।"],
+          [0, "1 GB में कितने MB माने जाते हैं (परीक्षा के अनुसार)?", "1024 MB", "1000 MB", "512 MB", "2048 MB",
+            "परीक्षाओं में 1 GB = 1024 MB माना जाता है।"],
+          [0, "Pen drive किस प्रकार की memory है?", "Secondary (बाहरी) storage", "Primary memory", "Cache memory", "Register",
+            "Pen drive secondary storage है — इसमें फ़ाइलें लंबे समय तक रखी जाती हैं।"],
+          [0, "सामान्य CD में लगभग कितना डेटा आता है?", "700 MB", "4.7 GB", "25 GB", "1.44 MB",
+            "सामान्य CD की क्षमता लगभग 700 MB होती है; DVD की लगभग 4.7 GB।"],
+          [1, "Cache memory बनाने में सामान्यतः कौन-सी RAM उपयोग होती है?", "SRAM", "DRAM", "ROM", "Flash memory",
+            "Cache में SRAM उपयोग होती है, जो DRAM से तेज़ होती है पर महँगी पड़ती है।"],
+          [1, "Virtual memory क्या है?", "Hard disk का हिस्सा जो RAM की तरह उपयोग हो", "एक प्रकार का monitor", "इंटरनेट पर रखी फ़ाइल", "CPU का हिस्सा",
+            "RAM कम पड़ने पर operating system hard disk के हिस्से को virtual memory की तरह उपयोग करता है।"],
+          [1, "गति के क्रम में सबसे तेज़ से धीमा सही क्रम कौन-सा है?", "Register, Cache, RAM, Hard disk", "RAM, Register, Cache, Hard disk", "Hard disk, RAM, Cache, Register", "Cache, Register, Hard disk, RAM",
+            "Register सबसे तेज़ होते हैं, फिर cache, फिर RAM और सबसे धीमी hard disk होती है।"],
+          [1, "TB से बड़ी इकाई कौन-सी है?", "Petabyte (PB)", "Gigabyte (GB)", "Megabyte (MB)", "Kilobyte (KB)",
+            "क्रम है KB, MB, GB, TB, फिर PB (petabyte) — 1 PB = 1024 TB माना जाता है।"],
+          [2, "DRAM को बार-बार refresh क्यों करना पड़ता है?", "इसमें डेटा capacitor में रहता है जो धीरे-धीरे खाली होता है", "यह बहुत गर्म हो जाती है", "इसमें घूमने वाला हिस्सा होता है", "यह केवल पढ़ी जा सकती है",
+            "DRAM में डेटा छोटे capacitor में रहता है; charge घटने से पहले उसे refresh करना पड़ता है।"],
+          [2, "RAID 1 में डेटा कैसे रखा जाता है?", "दो disk पर एक ही डेटा की प्रति (mirroring)", "डेटा आधा-आधा बाँटकर", "डेटा केवल RAM में", "डेटा CD पर",
+            "RAID 1 में mirroring होती है — वही डेटा दो disk पर रखा जाता है, एक खराब हो तो दूसरा काम आता है।"],
+          [2, "SSD में डेटा किसमें रखा जाता है?", "NAND flash memory में", "घूमती हुई disk पर", "चुंबकीय tape पर", "कागज़ पर",
+            "SSD में NAND flash memory होती है; इसमें कोई घूमने वाला हिस्सा नहीं होता।"],
+          [2, "NVMe SSD, SATA SSD से तेज़ क्यों होती है?", "यह PCIe मार्ग से सीधे जुड़ती है", "इसमें बड़ी disk घूमती है", "यह बिजली नहीं लेती", "यह केवल छोटी फ़ाइल रखती है",
+            "NVMe SSD PCIe मार्ग का उपयोग करती है, जो SATA से कहीं तेज़ है।"]
+        ],
+        "Windows और ऑपरेटिंग सिस्टम": [
+          [0, "Windows में नीचे की पट्टी, जहाँ खुले program दिखते हैं, क्या कहलाती है?", "Taskbar", "Toolbar", "Title bar", "Menu bar",
+            "स्क्रीन के नीचे की पट्टी taskbar है, जहाँ खुले program और Start बटन दिखते हैं।"],
+          [0, "File Explorer खोलने का shortcut क्या है?", "Windows + E", "Windows + R", "Ctrl + E", "Alt + E",
+            "Windows कुंजी के साथ E दबाने से File Explorer खुलता है।"],
+          [0, "खुले program के बीच बदलने का shortcut क्या है?", "Alt + Tab", "Ctrl + Tab", "Shift + Tab", "Ctrl + Esc",
+            "Alt + Tab दबाकर खुले program के बीच बदला जा सकता है।"],
+          [0, "Recycle Bin से फ़ाइल वापस लाने के लिए क्या करते हैं?", "Restore", "Delete", "Format", "Rename",
+            "Recycle Bin में फ़ाइल पर Restore करने से वह अपनी पुरानी जगह पर लौट आती है।"],
+          [1, "Task Manager खोलने का shortcut क्या है?", "Ctrl + Shift + Esc", "Windows + M", "Windows + T", "Alt + F4",
+            "Ctrl + Shift + Esc से Task Manager सीधे खुलता है; Alt + F4 खिड़की बंद करता है।"],
+          [1, "कंप्यूटर lock करने का shortcut क्या है?", "Windows + L", "Windows + K", "Ctrl + L", "Alt + L",
+            "Windows + L दबाने से कंप्यूटर तुरंत lock हो जाता है।"],
+          [1, "फ़ाइल के नाम के अंत में .pdf, .docx आदि क्या कहलाते हैं?", "File extension", "File size", "Folder", "Shortcut",
+            "नाम के अंत का हिस्सा file extension है, जिससे फ़ाइल का प्रकार पता चलता है।"],
+          [1, "Safe Mode का उपयोग कब किया जाता है?", "समस्या ठीक करने के लिए न्यूनतम driver के साथ चालू करने में", "खेल खेलने में", "फ़ाइल छापने में", "इंटरनेट तेज़ करने में",
+            "Safe Mode में Windows केवल ज़रूरी driver के साथ चलता है, जिससे खराबी ठीक करना आसान होता है।"],
+          [2, "NTFS और FAT32 में मुख्य अंतर क्या है?", "FAT32 में एक फ़ाइल 4 GB से बड़ी नहीं हो सकती", "NTFS केवल CD पर चलता है", "FAT32 नया है, NTFS पुराना", "दोनों में कोई अंतर नहीं",
+            "FAT32 में एक फ़ाइल का आकार 4 GB तक सीमित है; NTFS में यह सीमा बहुत अधिक है।"],
+          [2, "Process और thread में अंतर क्या है?", "Thread process के अंदर चलने वाली छोटी इकाई है", "दोनों बिल्कुल एक हैं", "Process thread के अंदर होता है", "Thread केवल printer में होता है",
+            "एक process के अंदर कई thread चल सकते हैं और वे उसी process की memory साझा करते हैं।"],
+          [2, "Deadlock कब होता है?", "जब दो process एक-दूसरे के संसाधन की प्रतीक्षा में अटक जाएँ", "जब कंप्यूटर बंद हो जाए", "जब फ़ाइल मिट जाए", "जब internet धीमा हो",
+            "Deadlock में हर process दूसरे के पास के संसाधन की प्रतीक्षा करता रहता है और काम अटक जाता है।"],
+          [2, "Windows Registry क्या है?", "सेटिंग रखने वाला केंद्रीय डेटाबेस", "एक खेल", "फ़ाइल छापने का program", "एक प्रकार की RAM",
+            "Registry Windows की सेटिंग और जानकारी रखने वाला केंद्रीय डेटाबेस है।"]
+        ],
+        "क्लाउड, AI और नई तकनीक": [
+          [0, "Cloud storage का अर्थ क्या है?", "इंटरनेट पर रखी जगह में फ़ाइल रखना", "बादलों में फ़ाइल रखना", "केवल pen drive में रखना", "कागज़ पर लिखना",
+            "Cloud storage में फ़ाइलें इंटरनेट पर रखे server में रहती हैं और कहीं से भी खुल सकती हैं।"],
+          [0, "AI का पूरा नाम क्या है?", "Artificial Intelligence", "Automatic Internet", "Advanced Input", "Artificial Internet",
+            "AI का पूरा नाम Artificial Intelligence है — मशीन का सीखकर निर्णय लेना।"],
+          [0, "इनमें से cloud सेवा का उदाहरण कौन-सा है?", "Google Drive", "MS Paint", "Notepad", "Calculator",
+            "Google Drive cloud storage सेवा है; बाकी कंप्यूटर पर चलने वाले program हैं।"],
+          [0, "QR code का मुख्य उपयोग क्या है?", "जानकारी या भुगतान के लिए scan करना", "फ़ाइल छापना", "आवाज़ बढ़ाना", "कंप्यूटर ठंडा करना",
+            "QR code को scan करके जानकारी खुलती है या भुगतान होता है।"],
+          [1, "Machine learning किसे कहते हैं?", "डेटा से सीखकर मशीन का सुधार करना", "मशीन की मरम्मत", "केवल तेज़ गणना", "हार्डवेयर बनाना",
+            "Machine learning में मशीन बहुत-से डेटा से pattern सीखती है और अपने उत्तर सुधारती है।"],
+          [1, "SaaS का अर्थ क्या है?", "इंटरनेट से मिलने वाला तैयार software", "एक प्रकार की RAM", "कंप्यूटर का हिस्सा", "एक programming भाषा",
+            "SaaS यानी Software as a Service — software इंटरनेट से सेवा की तरह मिलता है, जैसे online दस्तावेज़ सेवा।"],
+          [1, "IoT का पूरा नाम क्या है?", "Internet of Things", "Internet of Tools", "Internal Online Technology", "Input Output Terminal",
+            "IoT का पूरा नाम Internet of Things है — रोज़ के उपकरणों का इंटरनेट से जुड़ना।"],
+          [1, "5G किससे संबंधित है?", "मोबाइल नेटवर्क की पाँचवीं पीढ़ी", "पाँचवीं पीढ़ी का कंप्यूटर", "एक प्रकार की RAM", "पाँच GB storage",
+            "5G मोबाइल नेटवर्क की पाँचवीं पीढ़ी है, जो 4G से तेज़ है।"],
+          [2, "Blockchain की मुख्य विशेषता क्या है?", "रिकॉर्ड बदला नहीं जा सकता और कई जगह रखा जाता है", "डेटा केवल एक कंप्यूटर में रहता है", "यह एक खेल है", "इसमें password नहीं लगता",
+            "Blockchain में रिकॉर्ड block में जुड़ते हैं, कई जगह रखे जाते हैं और बाद में बदलना लगभग असंभव होता है।"],
+          [2, "Chatbot किसे कहते हैं?", "बातचीत करके उत्तर देने वाला program", "एक प्रकार का virus", "छापने वाली मशीन", "नेटवर्क का तार",
+            "Chatbot वह program है जो लिखित या बोली बातचीत में प्रश्नों के उत्तर देता है।"],
+          [2, "Big Data का अर्थ क्या है?", "इतना बड़ा डेटा कि सामान्य तरीकों से संभालना कठिन हो", "बड़ी फ़ाइल का नाम", "एक प्रकार की disk", "केवल video डेटा",
+            "Big Data बहुत बड़े और तेज़ी से बढ़ते डेटा को कहते हैं, जिसे संभालने के लिए विशेष तरीके लगते हैं।"],
+          [2, "Biometric पहचान में क्या उपयोग होता है?", "उँगली का निशान या चेहरा", "केवल password", "केवल OTP", "केवल हस्ताक्षर की तस्वीर",
+            "Biometric पहचान में उँगली के निशान, चेहरे जैसी शारीरिक पहचान उपयोग होती है।"]
         ]
       };
       var erCompView = { cat: "मिश्रित", level: "आसान", dur: 120,
@@ -7119,7 +7199,7 @@ html{scroll-behavior:auto}
       function erCompNewQuestion() {
         var v = erCompView;
         var cat = v.cat === "मिश्रित"
-          ? erCompPick(ER_COMP_CATS.slice(0, 9)) : v.cat;
+          ? erCompPick(ER_COMP_CATS.slice(0, 12)) : v.cat;
         var lvl = ER_COMP_LEVELS.indexOf(v.level);
         var pool = ER_COMP_BANK[cat].filter(function (it) {
           return it[0] === lvl;
@@ -7140,7 +7220,7 @@ html{scroll-behavior:auto}
           ? '<p><b><span class="num">' + hist.length + '</span> अभ्यास पूरे</b>' +
             ' · पिछला स्कोर <span class="num">' + hist[0].score +
             "</span> सही · शुद्धता <span class=\"num\">" + hist[0].acc + "%</span></p>"
-          : "<p>हार्डवेयर, इंटरनेट, MS Office, प्रोग्रामिंग, डेटाबेस और कंप्यूटर की पीढ़ियाँ — हर सवाल के साथ हिंदी में व्याख्या।</p>";
+          : "<p>हार्डवेयर, MS Office, प्रोग्रामिंग, मेमोरी, Windows और क्लाउड-AI — हर सवाल के साथ हिंदी में व्याख्या।</p>";
         return '<section class="tb-card" id="er-comp-card" aria-label="English व्याकरण अभ्यास">' +
           "<h2>कंप्यूटर अभ्यास (Computer)</h2>" + line +
           '<p><button class="btn btn-primary" type="button" data-comp-open>कंप्यूटर अभ्यास खोलो</button></p>' +
@@ -9033,7 +9113,7 @@ html{scroll-behavior:auto}
           ["हिंदी व्याकरण अभ्यास (Hindi)", "कारक, लिंग-वचन, संधि-समास, मुहावरे", "data-hin-open", "er-hin-card", "score", "erHinHist"],
           ["English व्याकरण अभ्यास (Grammar)", "पर्यायवाची, विलोम, वर्तनी, अनुच्छेद", "data-gram-open", "er-gram-card", "score", "erGramHist"],
           ["शब्दावली (Vocabulary)", "English शब्द, हिंदी अर्थ", "data-vocab-open", "er-vocab-card", "vocab", ""],
-          ["कंप्यूटर अभ्यास (Computer)", "प्रोग्रामिंग, डेटाबेस, हार्डवेयर, इंटरनेट", "data-comp-open", "er-comp-card", "score", "erCompHist"],
+          ["कंप्यूटर अभ्यास (Computer)", "मेमोरी, Windows, क्लाउड-AI, प्रोग्रामिंग", "data-comp-open", "er-comp-card", "score", "erCompHist"],
           ["टाइपिंग अभ्यास (Typing)", "गति और शुद्धता", "data-type-open", "er-type-card", "type", "erTypeHist"],
           ["गणित गति अभ्यास", "तेज़ गणना, समय के साथ", "data-drill-open", "er-drill-card", "drill", "erDrillHist"],
           ["आँकड़ा-विश्लेषण अभ्यास (Data Interpretation)", "तालिका, स्तंभ, वृत्त, रेखा आलेख", "data-di-open", "er-di-card", "score", "erDiHist"]
