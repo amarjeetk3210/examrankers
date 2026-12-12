@@ -391,7 +391,7 @@
          100 sawal par 95 Marks ho sakte hain — ginati saaf likho. */
       function erMarksNote(c) { return ""; }
       /* nirast sawal ka label — BPSC purane tests mein delBy nahi hai */
-      function delBadge(q) { return "निरस्त/असत्यापित सवाल — सभी को पूरे अंक / Deleted or unverified — full marks to all"; }
+      function delBadge(q) { return ""; }
 
       /* ================= STATE ================= */
       var session = null; // active test
@@ -8305,8 +8305,7 @@
         var notesHtml =
           (t.enOnly && !t.langLock ? '<p class="lang-note">नोट: सवाल केवल English में हैं।</p>' : '') +
           (t.note ? '<p class="lang-note">नोट: ' + esc(t.note) + '</p>' : '') +
-          (delNums.length ? '<p class="lang-note">नोट: ' + delBy + ' ने ' + delNums.length + ' सवाल निरस्त किए (Q.' + delNums.join(', Q.') + ') — सभी को पूरे अंक मिलेंगे। कुल सवाल: ' + t.questions.length + ' · कुल अंक: ' + totalMarks + '।</p>' : '') +
-          (unvNums.length ? '<p class="lang-note">नोट: ' + unvNums.length + ' सवालों (Q.' + unvNums.join(', Q.') + ') का उत्तर सत्यापित नहीं — सभी को पूरे अंक मिलेंगे। कुल सवाल: ' + t.questions.length + ' · कुल अंक: ' + totalMarks + '।</p>' : '');
+          '';
 
         var _tBr = testBreakupFor(t);
         var _tBrNote = "";
@@ -8506,7 +8505,7 @@
             var qHtml = bilingual ? bilingualHtml(q.q, enQ, "qp-en-inline")
               : esc(!single && chosenLang === "en" && enQ ? enQ : q.q);
             var h = _qpHead + '<div class="qpaper-item"><p class="qp-q"><span class="num">Q.' + (qi + 1) + '</span> ' + qHtml + '</p>' + stemFigHtml(q, chosenLang);
-            if (q.del || q.unv) h += '<p class="lang-note" style="margin:0 0 9px;">' + delBadge(q) + '</p>';
+
             h += '<ol class="qpaper-opts" type="A">' + opts.map(function (o, oi) {
               return '<li>' + (bilingual ? bilingualHtml(o, enOpts ? enOpts[oi] : "", "qp-en-inline") : esc(o)) + optFigHtml(q, oi, chosenLang, "ABCDE"[oi]) + '</li>';
             }).join("") + '</ol></div>';
@@ -12259,7 +12258,7 @@
 
         var fbHtml = "";
         if (practiceLocked && q.del) {
-          fbHtml = '<div class="feedback show" style="background:var(--mark-soft);border:1px solid var(--mark);"><b>' + delBadge(q) + ' (यह सवाल स्कोरिंग से बाहर है)</b>' + detailedSolHtml(q, true) + '</div>';
+          fbHtml = '<div class="feedback show" style="background:var(--mark-soft);border:1px solid var(--mark);">' + detailedSolHtml(q, true) + '</div>';
         } else if (practiceLocked) {
           var right = s.answers[i] === q.a;
           var fbLines;
@@ -12433,7 +12432,7 @@
             '</div>' +
             secTimerBannerHtml(s, t) +
             (s.warnShown && !s.warnDismissed ? '<div class="time-warn-banner" id="time-warn-banner" role="alert">⏰ सिर्फ 5 मिनट बचे हैं — बचे हुए सवाल जल्दी पूरे करें।<button type="button" id="time-warn-close" aria-label="बंद करें">✕</button></div>' : '') +
-            (q.del ? '<p class="lang-note">' + delBadge(q) + '</p>' : '') +
+
             bodyHtml + confPillsHtml(s, i, practiceLocked) + fbHtml +
             (s.roughOpen ? roughBoxHtml(s, i) : '') +
             (s.calcOpen ? '<div class="calc-box" id="calc-box"><label>🧮 कैलकुलेटर (अभ्यास के लिए)</label>' +
@@ -17489,7 +17488,7 @@
         if (kind === "key") {
           body += '<div class="key-grid">' + t.questions.map(function (q, qi) {
             var ans = (q.del || q.unv)
-              ? (q.del ? "निरस्त" : "सत्यापित नहीं")
+              ? "सभी को अंक" 
               : "(" + letters[q.a] + ") " + erPaperText(
                   (q.o || [])[q.a] || "",
                   qEnOpts(q) ? qEnOpts(q)[q.a] : "", lang,
@@ -17520,7 +17519,7 @@
             var h = head + '<div class="q"><p class="stem"><b>Q.' + (qi + 1) +
               "</b> " + erPaperText(q.q, qEn(q), lang, single) + "</p>" +
               stemFigHtml(q, lang);
-            if (q.del || q.unv) h += '<p class="note">' + delBadge(q) + "</p>";
+
             h += '<ol class="opts">' + opts + "</ol>";
             if (kind === "sol") h += detailedSolHtml(q, false, qEnExp(q), window.erUiLangPref === "en" ? "en" : "both");
             return h + "</div>";
@@ -18514,7 +18513,7 @@
             : '<span class="meta-pill pill-ok">Marks +' + fmtMark(t.marksEach) + '</span>';
         var statePill = state === "ok" ? '<span class="meta-pill pill-ok">Correct</span>'
           : state === "bad" ? '<span class="meta-pill pill-bad">Incorrect</span>'
-          : state === "deleted" ? '<span class="meta-pill pill-skip">' + delBadge(q) + '</span>'
+          : state === "deleted" ? '<span class="meta-pill pill-ok">Correct</span>'
           : '<span class="meta-pill pill-skip">Unattempted</span>';
 
         function solOpts(list, enBilingual, figLang) {
@@ -18659,7 +18658,7 @@
             ? solPairStepsHtml(yHiSteps, enSteps)
             : yHiSteps.map(function (st) { return '<li>' + esc(st) + '</li>'; }).join("");
           if (!ySteps && !(lang === "en" && enSteps.length))
-            ySteps = '<li>' + esc(delBadge(q)) + '</li>';
+            ySteps = '';
           /* Solution bhasha: English medium mein English pehle, Hindi
              neeche; Hindi medium mein Hindi pehle, English neeche;
              dono mein Hindi / English slash jodi. */
@@ -18815,7 +18814,7 @@
                 '<button class="tool-btn" id="btn-report-q" type="button">' + TB_ICONS.flag + (r.reports[i] ? 'Reported' : 'Report') + '</button>' +
               '</span>' +
             '</div>' +
-            (q.del ? '<p class="lang-note">' + delBadge(q) + ' — यह सवाल स्कोरिंग से बाहर है।</p>' : '') +
+
             bodyHtml +
             (solState.reattemptOn && r.reattempt[i] != null
               ? '<p class="lang-note" style="margin-top:14px;">Re-attempt: ' + (r.reattempt[i] === q.a && !q.del ? 'सही जवाब ✓' : 'गलत जवाब — सही विकल्प हरा (green) दिखाया गया है।') + '</p>'
