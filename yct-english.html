@@ -238,6 +238,11 @@
         var appEl = document.getElementById("app");
         if (appEl && appEl.querySelector(".tb-loading"))
           erBootRoute();
+        var pendSide = window.__erPendingSide;
+        if (pendSide) {
+          window.__erPendingSide = null;
+          erSideAction(pendSide.action, pendSide.cat);
+        }
       };
       window.erCatalogFail = function () {
         if (window.__ER_CATALOG_RETRIED) {
@@ -854,6 +859,12 @@
         return false;
       }
       function erBootRoute() {
+        var sideRoute = (typeof erRouteFromHash === "function")
+          ? erRouteFromHash() : null;
+        if (sideRoute && window.location.hash) {
+          erSideAction(sideRoute.action, sideRoute.cat, true);
+          return;
+        }
         var hadRoute = erStripRouteHash();
         var goto = null;
         try { goto = sessionStorage.getItem("tb-goto"); sessionStorage.removeItem("tb-goto"); } catch (e) {}
@@ -6807,6 +6818,120 @@
       });
       erUpdateAuthUI();
 
+      /* Sidebar click delegation (12 Dec 2026): catalog aane par
+         Exams submenu naye buttons se banta hai, seedha handler
+         unpar nahi rehta tha aur click kaam nahi karta tha. Ek
+         delegated handler — naye buttons par bhi kaam karega.
+         Catalog se pehle click ho to action yaad rakho, catalog
+         aate hi chalao (erCatalogReady). */
+      /* Har sidebar click par link (URL) bhi badle (Amarjeet,
+         12 Dec 2026: "har click me link change") — Home #home,
+         Test Series #test-series, Previous Year Papers
+         #previous-year-papers, Attempted Tests #attempted-tests,
+         Exams #exams / #exams-<category>. Refresh par wahi jagah
+         khulti hai (erBootRoute), back button bhi chalta hai
+         (hashchange). Copy-link button nahi hai. */
+      function erSideRoute(action, cat) {
+        if (action === "home") return "#home";
+        if (action === "series") return "#test-series";
+        if (action === "papers") return "#previous-year-papers";
+        if (action === "results") return "#attempted-tests";
+        if (action === "cat") return "#exams-" + cat;
+        return "#home";
+      }
+      function erRouteFromHash() {
+        var h = window.location.hash || "";
+        if (h === "#home" || h === "") return { action: "home" };
+        if (h === "#test-series") return { action: "series" };
+        if (h === "#previous-year-papers") return { action: "papers" };
+        if (h === "#attempted-tests") return { action: "results" };
+        if (h === "#exams") return { action: "exams" };
+        var m = h.match(/^#exams-([a-z0-9-]+)$/);
+        if (m) return { action: "cat", cat: m[1] };
+        return null;
+      }
+      function erSideAction(action, cat, fromHash) {
+        if (action === "exams") {
+          var sub0 = document.getElementById("side-exams-sub");
+          var tog0 = document.getElementById("side-exams-toggle");
+          if (sub0 && tog0) {
+            sub0.hidden = false;
+            tog0.setAttribute("aria-expanded", "true");
+          }
+          if (!CATEGORIES.length) return;
+          goHomeThen("series-sections");
+          return;
+        }
+        if (!fromHash) {
+          var route = erSideRoute(action, cat);
+          var p = window.location.pathname || "";
+          var onHome = /(^|\/)index\.html$/.test(p) || /\/$/.test(p);
+          if (!onHome) {
+            window.location.href = "index.html" + route;
+            return;
+          }
+        }
+        if (!CATEGORIES.length) {
+          window.__erPendingSide = { action: action, cat: cat };
+          closeSidebar();
+          if (!fromHash) {
+            try { history.pushState(null, "", erSideRoute(action, cat)); }
+            catch (e) {}
+          }
+          return;
+        }
+        if (action === "home") goHomeThen(null);
+        else if (action === "series") goHomeThen("series-sections");
+        else if (action === "papers") goHomeThen("all-papers");
+        else if (action === "results") {
+          saveProgress(); stopTimer(); session = null;
+          closeDropdowns(); closeSidebar(); renderAttempts();
+        } else if (action === "cat") goHomeThen("cat-" + cat);
+        /* link render ke BAAD lagao — goHomeThen URL saaf karta hai,
+           pehle lagaya hash ud jata tha */
+        if (!fromHash) {
+          try {
+            var route2 = erSideRoute(action, cat);
+            if (window.location.hash !== route2)
+              history.pushState(null, "", route2);
+          } catch (e) {}
+        }
+      }
+      window.addEventListener("hashchange", function () {
+        var r = erRouteFromHash();
+        if (r) erSideAction(r.action, r.cat, true);
+      });
+      document.addEventListener("click", function (e) {
+        var t = e.target;
+        if (!t || !t.closest) return;
+        if (!t.closest("#side-nav")) return;
+        if (t.closest("#side-exams-toggle")) {
+          var sub = document.getElementById("side-exams-sub");
+          var tog = document.getElementById("side-exams-toggle");
+          if (sub && tog) {
+            var open = sub.hidden;
+            sub.hidden = !open;
+            tog.setAttribute("aria-expanded", open ? "true" : "false");
+            if (open) {
+              try {
+                if (window.location.hash !== "#exams")
+                  history.pushState(null, "", "#exams");
+              } catch (e) {}
+            }
+          }
+          return;
+        }
+        var catBtn = t.closest("[data-nav-cat]");
+        if (catBtn) {
+          erSideAction("cat", catBtn.getAttribute("data-nav-cat"));
+          return;
+        }
+        if (t.closest("#side-home")) erSideAction("home");
+        else if (t.closest("#side-series")) erSideAction("series");
+        else if (t.closest("#side-papers")) erSideAction("papers");
+        else if (t.closest("#side-results")) erSideAction("results");
+      });
+
             (function initShell() {
         var examCounts = {}, catCounts = {}, examTotal = 0;
         CATEGORIES.forEach(function (c) {
@@ -6870,7 +6995,7 @@
           var rb = document.getElementById("bell-resume");
           if (rb) rb.addEventListener("click", function () { goHomeThen("adhure-tests"); });
         }
-        refreshBell();
+        try { refreshBell(); } catch (e) {}
 
         function toggleMenu(btnId, menuId) {
           var btn = document.getElementById(btnId), menu = document.getElementById(menuId);
@@ -6878,9 +7003,16 @@
           closeDropdowns();
           if (willOpen) { menu.hidden = false; btn.setAttribute("aria-expanded", "true"); }
         }
-        document.getElementById("lang-btn").addEventListener("click", function () { toggleMenu("lang-btn", "lang-menu"); });
-        document.getElementById("bell-btn").addEventListener("click", function () { refreshBell(); toggleMenu("bell-btn", "bell-menu"); });
-        document.getElementById("profile-btn").addEventListener("click", function () { toggleMenu("profile-btn", "profile-menu"); });
+        [["lang-btn", "lang-menu"], ["bell-btn", "bell-menu"],
+         ["profile-btn", "profile-menu"]].forEach(function (pair) {
+          var b = document.getElementById(pair[0]);
+          if (b) b.addEventListener("click", function () {
+            if (pair[0] === "bell-btn") {
+              try { refreshBell(); } catch (e) {}
+            }
+            toggleMenu(pair[0], pair[1]);
+          });
+        });
         document.addEventListener("click", function (e) {
           if (!e.target.closest(".lang-wrap") && !e.target.closest(".bell-wrap") && !e.target.closest(".profile-wrap")) closeDropdowns();
         });
@@ -6917,22 +7049,9 @@
           e.target.value = "";
           erBackupLoadFile(f);
         });
-        document.getElementById("side-home").addEventListener("click", function () { goHomeThen(null); });
-        document.getElementById("side-series").addEventListener("click", function () { goHomeThen("series-sections"); });
-        document.getElementById("side-papers").addEventListener("click", function () { goHomeThen("all-papers"); });
-        document.getElementById("side-results").addEventListener("click", function () {
-          saveProgress(); stopTimer(); session = null; closeDropdowns(); closeSidebar(); renderAttempts();
-        });
-        var examsToggle = document.getElementById("side-exams-toggle");
-        if (examsToggle) examsToggle.addEventListener("click", function () {
-          var sub = document.getElementById("side-exams-sub");
-          var open = sub.hidden;
-          sub.hidden = !open;
-          examsToggle.setAttribute("aria-expanded", open ? "true" : "false");
-        });
-        document.querySelectorAll("[data-nav-cat]").forEach(function (b) {
-          b.addEventListener("click", function () { goHomeThen("cat-" + b.getAttribute("data-nav-cat")); });
-        });
+        /* Sidebar click upar delegated handler se chalta hai
+           (erSideAction) — yahan seedha handler nahi, warna
+           Exams toggle do baar chal jayega. */
 
         var headerSearch = document.getElementById("header-search");
         headerSearch.addEventListener("input", function () {
@@ -18576,7 +18695,7 @@
           (location.protocol === "https:" ||
            location.hostname === "localhost")) {
         window.addEventListener("load", function () {
-          navigator.serviceWorker.register("sw.js").catch(function () {});
+          navigator.serviceWorker.register("sw.js").then(function (reg) { if (reg) reg.update(); }).catch(function () {});
         });
       }
       window.__erPwa = { version: 1 };
