@@ -5146,7 +5146,8 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
          हर सवाल के साथ चरण-दर-चरण हल भी यहीं बनता है। */
       var ER_MATH = 1;
       var ER_MATH_CATS = ["प्रतिशत", "लाभ-हानि", "ब्याज",
-        "समय और कार्य", "चाल, दूरी और समय", "अनुपात और औसत", "मिश्रित"];
+        "समय और कार्य", "चाल, दूरी और समय", "अनुपात और औसत",
+        "सरलीकरण", "संख्या पद्धति", "क्षेत्रमिति", "बीजगणित", "मिश्रित"];
       var ER_MATH_LEVELS = ["आसान", "मध्यम", "कठिन"];
       var erMathView = { cat: "मिश्रित", level: "आसान", dur: 120,
         running: false, finished: false, q: null, picked: -1,
@@ -5409,15 +5410,178 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
           "योग = औसत × संख्याओं की संख्या = " + avg2 + " × " + n + " = " +
           sum2 + "।");
       }
+      function erMathSimplify(level) {
+        var cat = "सरलीकरण";
+        var kind = erMathRnd(0, level === "आसान" ? 1 : 2);
+        if (kind === 0) {
+          var a = erMathRnd(12, 90), b = erMathRnd(3, 15), c = erMathRnd(3, 12);
+          var d = erMathRnd(2, Math.min(40, a + b * c - 2));
+          var ans = a + b * c - d;
+          return erMathMake(cat,
+            a + " + " + b + " × " + c + " − " + d + " का मान कितना है?",
+            ans, "",
+            "चरण 1: पहले गुणा — " + b + " × " + c + " = " + (b * c) +
+            "। चरण 2: फिर जोड़-घटाव बाएँ से दाएँ — " + a + " + " + (b * c) +
+            " − " + d + " = " + ans + "।");
+        }
+        if (kind === 1) {
+          var c2 = erMathPick([4, 5, 6, 8, 10, 12]);
+          var q2 = erMathRnd(3, 15), d2 = erMathRnd(2, 12);
+          var sum = c2 * q2;
+          var a2 = erMathRnd(1, sum - 1), b2 = sum - a2;
+          return erMathMake(cat,
+            "(" + a2 + " + " + b2 + ") ÷ " + c2 + " × " + d2 +
+            " का मान कितना है?", q2 * d2, "",
+            "चरण 1: कोष्ठक पहले — " + a2 + " + " + b2 + " = " + sum +
+            "। चरण 2: " + sum + " ÷ " + c2 + " = " + q2 +
+            "। चरण 3: " + q2 + " × " + d2 + " = " + (q2 * d2) + "।");
+        }
+        var x = erMathPick([11, 12, 13, 14, 15, 16, 17, 18, 19, 21, 24, 25]);
+        var y = erMathPick([6, 7, 8, 9, 10, 11, 12, 13, 14, 15]);
+        if (y >= x) y = x - erMathRnd(2, 6);
+        var e = erMathRnd(3, 30);
+        return erMathMake(cat,
+          x + "² − " + y + "² + " + e + " का मान कितना है?",
+          x * x - y * y + e, "",
+          "चरण 1: " + x + "² = " + (x * x) + " और " + y + "² = " + (y * y) +
+          "। चरण 2: " + (x * x) + " − " + (y * y) + " + " + e + " = " +
+          (x * x - y * y + e) + "।");
+      }
+      function erMathNumber(level) {
+        var cat = "संख्या पद्धति";
+        var kind = erMathRnd(0, level === "आसान" ? 1 : 2);
+        if (kind === 0) {
+          var d = erMathPick([7, 9, 11, 13, 15, 17, 19, 23, 25]);
+          var q = erMathRnd(12, 90), r = erMathRnd(1, d - 1);
+          var n = d * q + r;
+          return erMathMake(cat,
+            n + " को " + d + " से भाग देने पर शेषफल कितना बचेगा?",
+            r, "",
+            n + " = " + d + " × " + q + " + " + r + ", इसलिए शेषफल " +
+            r + " है।");
+        }
+        if (kind === 1) {
+          var pairs = [[12, 18], [16, 24], [20, 30], [24, 36], [18, 27],
+            [28, 42], [36, 48], [40, 60], [45, 75], [56, 84]];
+          var p = erMathPick(pairs);
+          var g = 1;
+          for (var i = 1; i <= p[0]; i++)
+            if (p[0] % i === 0 && p[1] % i === 0) g = i;
+          var lcm = p[0] * p[1] / g;
+          if (erMathRnd(0, 1) === 0)
+            return erMathMake(cat,
+              p[0] + " और " + p[1] + " का महत्तम समापवर्तक (HCF) कितना है?",
+              g, "",
+              "दोनों संख्याओं को पूरा-पूरा बाँटने वाली सबसे बड़ी संख्या " +
+              g + " है, क्योंकि " + p[0] + " = " + g + " × " + (p[0] / g) +
+              " और " + p[1] + " = " + g + " × " + (p[1] / g) + "।");
+          return erMathMake(cat,
+            p[0] + " और " + p[1] + " का लघुत्तम समापवर्त्य (LCM) कितना है?",
+            lcm, "",
+            "चरण 1: HCF = " + g + "। चरण 2: LCM = " + p[0] + " × " + p[1] +
+            " / " + g + " = " + lcm + "।");
+        }
+        var base = erMathPick([2, 3, 4, 7, 8, 9, 12, 13, 17, 18, 22, 23, 27, 28]);
+        var pow = erMathPick([25, 36, 47, 58, 63, 74, 85, 96, 107, 123]);
+        var unit = 1;
+        for (var k = 0; k < pow; k++) unit = (unit * base) % 10;
+        return erMathMake(cat,
+          base + "^" + pow + " का इकाई अंक कितना है?", unit, "",
+          "इकाई अंक सिर्फ़ आधार के इकाई अंक " + (base % 10) +
+          " पर निर्भर करता है और हर 4 घात पर दोहराता है। " + pow +
+          " घात पर इकाई अंक " + unit + " आता है।");
+      }
+      function erMathMensuration(level) {
+        var cat = "क्षेत्रमिति";
+        var kind = erMathRnd(0, level === "आसान" ? 1 : 2);
+        if (kind === 0) {
+          if (erMathRnd(0, 1) === 0) {
+            var l = erMathRnd(6, 40), w = erMathRnd(4, 30);
+            return erMathMake(cat,
+              "एक आयत की लंबाई " + l + " cm और चौड़ाई " + w +
+              " cm है। उसका क्षेत्रफल कितना है?", l * w, " cm²",
+              "आयत का क्षेत्रफल = लंबाई × चौड़ाई = " + l + " × " + w +
+              " = " + (l * w) + " cm²।");
+          }
+          var bs = erMathPick([10, 12, 14, 16, 18, 20, 24, 26, 30]);
+          var h = erMathRnd(5, 28);
+          return erMathMake(cat,
+            "एक त्रिभुज का आधार " + bs + " cm और ऊँचाई " + h +
+            " cm है। उसका क्षेत्रफल कितना है?", bs * h / 2, " cm²",
+            "त्रिभुज का क्षेत्रफल = (1/2) × आधार × ऊँचाई = (1/2) × " + bs +
+            " × " + h + " = " + (bs * h / 2) + " cm²।");
+        }
+        if (kind === 1) {
+          var r = erMathPick([7, 14, 21, 28, 35, 42]);
+          if (erMathRnd(0, 1) === 0)
+            return erMathMake(cat,
+              "त्रिज्या " + r + " cm वाले वृत्त की परिधि कितनी है? (π = 22/7)",
+              2 * 22 * r / 7, " cm",
+              "परिधि = 2πr = 2 × 22/7 × " + r + " = " +
+              (2 * 22 * r / 7) + " cm।");
+          return erMathMake(cat,
+            "त्रिज्या " + r + " cm वाले वृत्त का क्षेत्रफल कितना है? (π = 22/7)",
+            22 * r * r / 7, " cm²",
+            "क्षेत्रफल = πr² = 22/7 × " + r + " × " + r + " = " +
+            (22 * r * r / 7) + " cm²।");
+        }
+        if (erMathRnd(0, 1) === 0) {
+          var l2 = erMathRnd(5, 25), w2 = erMathRnd(4, 20), h2 = erMathRnd(3, 15);
+          return erMathMake(cat,
+            l2 + " cm × " + w2 + " cm × " + h2 +
+            " cm वाले घनाभ का आयतन कितना है?", l2 * w2 * h2, " cm³",
+            "घनाभ का आयतन = लंबाई × चौड़ाई × ऊँचाई = " + l2 + " × " + w2 +
+            " × " + h2 + " = " + (l2 * w2 * h2) + " cm³।");
+        }
+        var r2 = erMathPick([7, 14, 21]);
+        var h3 = erMathPick([5, 10, 15, 20, 25]);
+        return erMathMake(cat,
+          "त्रिज्या " + r2 + " cm और ऊँचाई " + h3 +
+          " cm वाले बेलन का आयतन कितना है? (π = 22/7)",
+          22 * r2 * r2 * h3 / 7, " cm³",
+          "बेलन का आयतन = πr²h = 22/7 × " + r2 + " × " + r2 + " × " + h3 +
+          " = " + (22 * r2 * r2 * h3 / 7) + " cm³।");
+      }
+      function erMathAlgebra(level) {
+        var cat = "बीजगणित";
+        var kind = erMathRnd(0, level === "आसान" ? 1 : 2);
+        if (kind === 0) {
+          var a = erMathRnd(2, 15), x = erMathRnd(3, 40), b = erMathRnd(2, 60);
+          return erMathMake(cat,
+            "यदि " + a + "x + " + b + " = " + (a * x + b) +
+            " हो, तो x का मान कितना है?", x, "",
+            "चरण 1: " + a + "x = " + (a * x + b) + " − " + b + " = " +
+            (a * x) + "। चरण 2: x = " + (a * x) + " / " + a + " = " + x + "।");
+        }
+        if (kind === 1) {
+          var p = erMathRnd(6, 40), q2 = erMathRnd(2, p - 2);
+          return erMathMake(cat,
+            p + "² − " + q2 + "² का मान सर्वसमिका से कितना होगा?",
+            p * p - q2 * q2, "",
+            "a² − b² = (a − b)(a + b), इसलिए " + p + "² − " + q2 + "² = (" +
+            p + " − " + q2 + ")(" + p + " + " + q2 + ") = " + (p - q2) +
+            " × " + (p + q2) + " = " + (p * p - q2 * q2) + "।");
+        }
+        var k = erMathRnd(3, 15);
+        return erMathMake(cat,
+          "यदि x + 1/x = " + k + " हो, तो x² + 1/x² का मान कितना है?",
+          k * k - 2, "",
+          "चरण 1: (x + 1/x)² = x² + 1/x² + 2। चरण 2: इसलिए x² + 1/x² = " +
+          k + "² − 2 = " + (k * k) + " − 2 = " + (k * k - 2) + "।");
+      }
       function erMathNewQuestion() {
         var v = erMathView;
         var cat = v.cat === "मिश्रित"
-          ? erMathPick(ER_MATH_CATS.slice(0, 6)) : v.cat;
+          ? erMathPick(ER_MATH_CATS.slice(0, 10)) : v.cat;
         if (cat === "प्रतिशत") v.q = erMathPercent(v.level);
         else if (cat === "लाभ-हानि") v.q = erMathProfit(v.level);
         else if (cat === "ब्याज") v.q = erMathInterest(v.level);
         else if (cat === "समय और कार्य") v.q = erMathWork(v.level);
         else if (cat === "चाल, दूरी और समय") v.q = erMathSpeed(v.level);
+        else if (cat === "सरलीकरण") v.q = erMathSimplify(v.level);
+        else if (cat === "संख्या पद्धति") v.q = erMathNumber(v.level);
+        else if (cat === "क्षेत्रमिति") v.q = erMathMensuration(v.level);
+        else if (cat === "बीजगणित") v.q = erMathAlgebra(v.level);
         else v.q = erMathRatio(v.level);
         v.picked = -1;
       }
@@ -5427,7 +5591,7 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
           ? '<p><b><span class="num">' + hist.length + '</span> अभ्यास पूरे</b>' +
             ' · पिछला स्कोर <span class="num">' + hist[0].score +
             "</span> सही · शुद्धता <span class=\"num\">" + hist[0].acc + "%</span></p>"
-          : "<p>प्रतिशत, लाभ-हानि, ब्याज, समय-कार्य, चाल और अनुपात — हर सवाल के साथ चरण-दर-चरण हल।</p>";
+          : "<p>प्रतिशत, ब्याज, समय-कार्य, सरलीकरण, संख्या पद्धति, क्षेत्रमिति और बीजगणित — हर सवाल के साथ चरण-दर-चरण हल।</p>";
         return '<section class="tb-card" id="er-math-card" aria-label="गणित प्रश्न अभ्यास">' +
           "<h2>गणित प्रश्न अभ्यास (Maths)</h2>" + line +
           '<p><button class="btn btn-primary" type="button" data-math-open>गणित प्रश्न अभ्यास खोलो</button></p>' +
@@ -8134,7 +8298,7 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
       }
       function practiceHubHtml() {
         var tiles = [
-          ["गणित प्रश्न अभ्यास (Maths)", "प्रतिशत, ब्याज, समय-कार्य, चाल", "data-math-open", "er-math-card", "score", "erMathHist"],
+          ["गणित प्रश्न अभ्यास (Maths)", "प्रतिशत, सरलीकरण, क्षेत्रमिति, बीजगणित", "data-math-open", "er-math-card", "score", "erMathHist"],
           ["तर्कशक्ति अभ्यास (Reasoning)", "श्रृंखला, कोडिंग, बैठक, संबंध, असमानता", "data-reason-open", "er-reason-card", "score", "erReasonHist"],
           ["सामान्य ज्ञान अभ्यास (GK)", "इतिहास, राजव्यवस्था, भूगोल", "data-gk-open", "er-gk-card", "score", "erGkHist"],
           ["विज्ञान अभ्यास (Science)", "भौतिकी, रसायन, जीव विज्ञान", "data-sci-open", "er-sci-card", "score", "erSciHist"],
