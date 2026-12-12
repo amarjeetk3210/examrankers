@@ -827,11 +827,109 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
           return (window.location.pathname || "/").replace(/index\.html$/, "");
         } catch (e) { return "/"; }
       }
+
+      /* Har click par link badle (12 Dec 2026): har view ka hash
+         link address bar mein; refresh/back usi link se wahi page
+         kholta hai. */
+      var erFirstSave = true;
+      function erViewHash(v) {
+        var enc = encodeURIComponent;
+        if (v.v === "home")
+          return v.exam ? "#/exam/" + enc(v.exam)
+                        : (v.all ? "#previous-year-papers" : "#home");
+        if (v.v === "instr") return "#/test/" + enc(v.id);
+        if (v.v === "test") return "#/test/" + enc(v.id) + "/attempt";
+        if (v.v === "result")
+          return "#/result/" + enc(v.id) + "/" + (v.at || 0);
+        if (v.v === "analysis")
+          return "#/analysis/" + enc(v.id) + "/" + (v.at || 0);
+        if (v.v === "solutions")
+          return "#/solutions/" + enc(v.id) + "/" + (v.at || 0) +
+                 "/" + (v.idx || 0);
+        if (v.v === "pyqbank") {
+          var h = "#/pyq-bank";
+          if (v.exam) h += "/" + enc(v.exam);
+          if (v.subject) h += "/" + enc(v.subject);
+          if (v.chapter) h += "/" + enc(v.chapter);
+          if (v.year) h += "/" + v.year;
+          return h;
+        }
+        var simple = { attempts: "#attempted-tests", dashboard: "#/progress",
+          plan: "#/plan", builder: "#/custom-test", diag: "#/level-check",
+          syllabus: "#/syllabus", qsearch: "#/search",
+          offline: "#/offline", pyqanalysis: "#/pyq-analysis" };
+        if (simple[v.v]) return simple[v.v];
+        return "#/practice/" + enc(v.v);
+      }
+      function erParseHash() {
+        var h = window.location.hash || "";
+        if (h === "#home" || h === "#test-series" || h === "#exams" ||
+            /^#exams-[a-z0-9-]+$/.test(h))
+          return { v: "home", exam: "", all: false };
+        if (h === "#previous-year-papers")
+          return { v: "home", exam: "", all: true };
+        if (h === "#attempted-tests") return { v: "attempts" };
+        if (h.indexOf("#/") !== 0) return null;
+        var parts = h.slice(2).split("/").map(function (s) {
+          try { return decodeURIComponent(s); } catch (e) { return s; }
+        });
+        var a = parts[0] || "";
+        if (a === "") return { v: "home", exam: "", all: false };
+        if (a === "exam" && parts[1])
+          return { v: "home", exam: parts[1], all: false };
+        if (a === "test" && parts[1])
+          return parts[2] === "attempt"
+            ? { v: "test", id: parts[1] }
+            : { v: "instr", id: parts[1] };
+        if ((a === "result" || a === "analysis") && parts[1])
+          return { v: a, id: parts[1], at: parseInt(parts[2], 10) || 0 };
+        if (a === "solutions" && parts[1])
+          return { v: "solutions", id: parts[1],
+                   at: parseInt(parts[2], 10) || 0,
+                   idx: parseInt(parts[3], 10) || 0 };
+        if (a === "pyq-bank")
+          return { v: "pyqbank", exam: parts[1] || "",
+                   subject: parts[2] || "", chapter: parts[3] || "",
+                   year: parseInt(parts[4], 10) || null };
+        var simple = { attempted: "attempts", progress: "dashboard",
+          plan: "plan", "custom-test": "builder",
+          "level-check": "diag", syllabus: "syllabus",
+          search: "qsearch", offline: "offline",
+          "pyq-analysis": "pyqanalysis" };
+        if (simple[a]) return { v: simple[a] };
+        if (a === "practice" && parts[1]) return { v: parts[1] };
+        return null;
+      }
+      function erRestoreFromHash() {
+        var v = erParseHash();
+        if (!v) return false;
+        v.p = erViewPath();
+        try {
+          sessionStorage.setItem(ER_VIEW_KEY, JSON.stringify(v));
+        } catch (e) {}
+        return erRestoreView();
+      }
+      window.addEventListener("popstate", function () {
+        erFirstSave = true;
+        if (typeof session !== "undefined" && session &&
+            !session.finished) {
+          saveProgress(); stopTimer(); session = null;
+        }
+        if (!erRestoreFromHash()) renderHome();
+      });
       function erSaveView(v) {
         try {
           v.p = erViewPath();
           sessionStorage.setItem(ER_VIEW_KEY, JSON.stringify(v));
-        } catch (e) {}
+          var h = erViewHash(v);
+          if (window.location.hash !== h) {
+            if (erFirstSave)
+              history.replaceState(null, "", h);
+            else
+              history.pushState(null, "", h);
+          }
+          erFirstSave = false;
+        } catch (e) { erFirstSave = false; }
       }
       function erReadView() {
         try {
@@ -1147,9 +1245,9 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
         var goto = null;
         try { goto = sessionStorage.getItem("tb-goto"); sessionStorage.removeItem("tb-goto"); } catch (e) {}
         if (goto) { goHomeThen(goto); return; }
-        /* Refresh par wahi page: isi tab mein save view wapas kholo.
-           Bahari direct link (route hash) par ye nahi chalega —
-           wahan normal home hi khulega. */
+        /* Refresh par wahi page: address bar ke link se wahi page
+           kholo; link na ho to isi tab mein save view. */
+        if (!hadRoute && erRestoreFromHash()) return;
         if (!hadRoute && erRestoreView()) return;
         if (!hadRoute) {
           var lr = readLastResult();
@@ -1507,9 +1605,7 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
           window.location.href = "index.html";
           return;
         }
-        /* Homepage par URL saaf karo (?test= / #test= hat jaye), taaki
-           refresh par wahi test dobara na khule. */
-        try { if (window.history && history.replaceState) history.replaceState(null, "", _p); } catch (e) {}
+        /* Link renderHome badlega (har click par link change). */
         if (scrollId === "all-papers") { renderHome(null, true); return; }
         if (scrollId && scrollId.indexOf("exam-") === 0) { renderHome(scrollId.slice(5)); return; }
         renderHome();
@@ -17511,7 +17607,6 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
         if (findCat(r.testId))
           erSaveView({ v: "result", id: r.testId, at: r.attemptedAt });
         saveLastResult(r);
-        try { if (window.history && history.replaceState) history.replaceState(null, "", window.location.pathname); } catch (e) {}
         setInstrMode(false);
         setPlayerMode(false);
         applyYctTheme(t.theme === "yct" || isYctPage());
