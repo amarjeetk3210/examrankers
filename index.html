@@ -15157,7 +15157,7 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
       var ER_DIAG = 1;
       var erDiagError = "";
       function diagCfgLoad() {
-        var d = { exam: "", count: 25, lang: "both" };
+        var d = { exam: "", count: 25, lang: "both", mist: "on" };
         try {
           var s = JSON.parse(localStorage.getItem("erDiagCfg") || "null");
           if (s && typeof s === "object") {
@@ -15166,6 +15166,7 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
         } catch (e) {}
         if ([15, 25, 40].indexOf(+d.count) === -1) d.count = 25;
         if (["both", "hi", "en"].indexOf(d.lang) === -1) d.lang = "both";
+        if (["on", "off"].indexOf(d.mist) === -1) d.mist = "on";
         return d;
       }
       function diagCfgSave(cfg) {
@@ -15387,6 +15388,92 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
         }
         return out;
       }
+      /* स्तर जाँच में पिछली गलतियाँ पहले (12 Dec 2026): गलती
+         नोटबुक के अध्याय/खंड पहले आते हैं, वही सवाल नहीं दोहरता। */
+      var ER_DIAGMIST = 1;
+      function diagMistChapKey(c) {
+        if (!c) return "";
+        var subj = "";
+        try { subj = customSubjectOf(c); } catch (e) {}
+        if (!subj) return "";
+        return subj + " — " + customChapterOf(c);
+      }
+      function diagMistInfo(examKey) {
+        var info = { total: 0, exact: {}, pids: {}, chap: {}, sec: {} };
+        if (!examKey) return info;
+        var m = {};
+        try { m = mistLoad(); } catch (e) {}
+        Object.keys(m).forEach(function (pid) {
+          var ek = "";
+          try { ek = examKeyOf(pid); } catch (e) {}
+          if (ek !== examKey) return;
+          var cat = null;
+          try { cat = findCat(pid); } catch (e) {}
+          var ck = diagMistChapKey(cat);
+          Object.keys(m[pid] || {}).forEach(function (qi) {
+            info.total++;
+            info.exact[pid + "|" + qi] = 1;
+            info.pids[pid] = (info.pids[pid] || 0) + 1;
+            if (ck) info.chap[ck] = (info.chap[ck] || 0) + 1;
+            if (cat) {
+              var sn = customSecName(cat, +qi, "");
+              if (sn) info.sec[sn] = (info.sec[sn] || 0) + 1;
+            }
+          });
+        });
+        return info;
+      }
+      function diagMistTop(map, n) {
+        return Object.keys(map).map(function (k) {
+          return { name: k, n: map[k] };
+        }).sort(function (a, b) { return b.n - a.n; }).slice(0, n || 3);
+      }
+      function diagMistTopLabels(info) {
+        var labels = diagMistTop(info.chap, 3).map(function (x) {
+          return x.name;
+        });
+        if (!labels.length)
+          labels = diagMistTop(info.sec, 3).map(function (x) {
+            return x.name;
+          });
+        return labels;
+      }
+      function diagMistHtml(cfg) {
+        var info = diagMistInfo(cfg.exam);
+        var head = '<label style="display:block;margin:14px 0 6px;' +
+          'font-weight:700">पिछली गलतियों के अध्याय पहले</label>';
+        if (!info.total)
+          return head + "<p>इस परीक्षा की गलती नोटबुक अभी खाली है — " +
+            "टेस्ट दोगे तो गलत सवालों के अध्याय और खंड यहाँ दिखेंगे " +
+            "और अगली स्तर जाँच में पहले आएँगे।</p>";
+        var top = diagMistTopLabels(info);
+        var on = cfg.mist !== "off";
+        return head +
+          '<div class="er-cat-pills" role="group" ' +
+          'aria-label="पिछली गलतियाँ पहले रखो या नहीं">' +
+          diagChip("mist", "on", "हाँ, पहले रखो", on) +
+          diagChip("mist", "off", "नहीं, सामान्य जाँच", !on) +
+          "</div>" +
+          "<p>गलती नोटबुक में इस परीक्षा के <b class=\"num\">" +
+          info.total + "</b> गलत सवाल हैं" +
+          (top.length ? " — सबसे ज़्यादा गलती: <b>" +
+            top.map(esc).join("</b> · <b>") + "</b>" : "") +
+          "।" + (on
+            ? " जाँच में इन्हीं अध्यायों/खंडों के नए सवाल पहले आएँगे; " +
+              "वही गलत सवाल दोहराया नहीं जाएगा।"
+            : " सामान्य जाँच में हर खंड से बराबर सवाल आएँगे।") +
+          "</p>";
+      }
+      function diagMistResultNote(e) {
+        if (!e || !e.mistTotal) return "";
+        return "<p>📓 यह जाँच पिछली <b class=\"num\">" +
+          e.mistTotal + "</b> गलतियों के अध्याय/खंड पहले रखकर " +
+          "बनी थी — वही सवाल दोहराए नहीं गए" +
+          (e.mistTop && e.mistTop.length
+            ? "; सबसे ज़्यादा गलती वाले क्षेत्र: <b>" +
+              e.mistTop.map(esc).join("</b> · <b>") + "</b>"
+            : "") + "।</p>";
+      }
       function diagLevel(acc, attempted) {
         if (!attempted || attempted < 3)
           return { label: "और सवाल चाहिए", color: "#b45309" };
@@ -15502,7 +15589,7 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
           diagChip("lang", "both", "दोनों", cfg.lang === "both") +
           diagChip("lang", "hi", "हिंदी", cfg.lang === "hi") +
           diagChip("lang", "en", "English", cfg.lang === "en") +
-          '</div>' +
+          '</div>' + diagMistHtml(cfg) +
           (erDiagError ? '<p role="alert" style="color:#b91c1c;font-weight:700">' +
             esc(erDiagError) + '</p>' : '') +
           '<p style="margin-top:16px"><button class="btn btn-primary" type="button" ' +
@@ -15523,6 +15610,7 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
           b.addEventListener("click", function () {
             var p = b.getAttribute("data-diag-chip").split(":");
             if (p[0] === "count") cfg.count = +p[1];
+            else if (p[0] === "mist") cfg.mist = p[1];
             else cfg.lang = p[1];
             erDiagError = "";
             diagCfgSave(cfg); renderDiag();
@@ -15532,7 +15620,8 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
         if (startBtn) startBtn.addEventListener("click", function () {
           if (erLoggedIn) enterFullScreenAuto();
           diagCfgSave(cfg);
-          startDiag(cfg.exam, cfg.count, cfg.lang, "");
+          startDiag(cfg.exam, cfg.count, cfg.lang, "",
+            cfg.mist !== "off");
         });
       }
       function diagMostCommon(map, dflt) {
@@ -15542,7 +15631,7 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
         });
         return best;
       }
-      function startDiag(examKey, count, lang, focusSec) {
+      function startDiag(examKey, count, lang, focusSec, useMist) {
         var exams = customExamList(), title = "परीक्षा";
         exams.forEach(function (e) { if (e.key === examKey) title = e.title; });
         var pool = CATEGORIES.filter(function (c) {
@@ -15553,7 +15642,19 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
           renderDiag();
           return;
         }
+        var mistInfo = (useMist && !focusSec)
+          ? diagMistInfo(examKey) : null;
+        if (mistInfo && !mistInfo.total) mistInfo = null;
         var order = customShuffle(pool.slice());
+        if (mistInfo) {
+          order.sort(function (a, b) {
+            function w(c) {
+              return (mistInfo.chap[diagMistChapKey(c)] || 0) * 3 +
+                (mistInfo.pids[c.id] || 0);
+            }
+            return w(b) - w(a);
+          });
+        }
         var buckets = {}, secOrder = [], seen = {}, usedSrc = [];
         showTestLoading({ name: focusSec ? "खंड अभ्यास बन रहा है" : "स्तर जाँच बन रही है" });
         var i = 0, loaded = 0;
@@ -15564,7 +15665,15 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
         }
         function finish() {
           var picked = [];
-          secOrder.forEach(function (s) { customShuffle(buckets[s]); });
+          secOrder.forEach(function (s) {
+            customShuffle(buckets[s]);
+            if (mistInfo) buckets[s].sort(function (a, b) {
+              return (b.mw || 0) - (a.mw || 0);
+            });
+          });
+          if (mistInfo) secOrder.sort(function (a, b) {
+            return (mistInfo.sec[b] || 0) - (mistInfo.sec[a] || 0);
+          });
           var round = 0, progressed = true;
           while (picked.length < count && progressed) {
             progressed = false;
@@ -15621,7 +15730,9 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
             retryOnly: true,
             __srcIds: srcIds,
             __origIdx: origIdx,
-            __diag: focusSec ? null : { exam: examKey, title: title },
+            __diag: focusSec ? null : { exam: examKey, title: title,
+              mist: mistInfo ? { total: mistInfo.total,
+                top: diagMistTopLabels(mistInfo) } : null },
             __opts: qs.map(function (q) {
               return String((q.o && q.o.length) || 4);
             }).join("")
@@ -15654,9 +15765,16 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
                     .trim().slice(0, 140) + "|" +
                     (q.o || []).join("|").slice(0, 80);
                   if (seen[key]) return;
+                  if (mistInfo && mistInfo.exact[full.id + "|" + qi])
+                    return;
                   seen[key] = 1;
                   if (!buckets[sec]) { buckets[sec] = []; secOrder.push(sec); }
-                  buckets[sec].push({ q: q, sec: sec, pid: full.id, qi: qi });
+                  buckets[sec].push({ q: q, sec: sec, pid: full.id,
+                    qi: qi, mw: mistInfo
+                      ? (mistInfo.sec[sec] || 0) * 2 +
+                        (mistInfo.chap[diagMistChapKey(full)] || 0) * 3 +
+                        (mistInfo.pids[full.id] ? 1 : 0)
+                      : 0 });
                   added++;
                 });
                 if (added) usedSrc.push(full);
@@ -15679,7 +15797,9 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
           exam: t.__diag.exam, title: t.__diag.title,
           count: r.totalQ, correct: r.correct, wrong: r.wrong,
           skipped: r.skipped, acc: r.accuracy,
-          score: r.score, max: r.max, secs: secs
+          score: r.score, max: r.max, secs: secs,
+          mistTotal: (t.__diag.mist && t.__diag.mist.total) || 0,
+          mistTop: (t.__diag.mist && t.__diag.mist.top) || []
         };
         var h = diagHistLoad();
         if (!h.some(function (e) { return e.id === entry.id; })) {
@@ -15706,6 +15826,7 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
             ? '<p style="margin-top:12px">पहले <b>' + esc(weak.name) +
               '</b> खंड मज़बूत करो — ऊपर उसी खंड का अभ्यास बटन है।</p>'
             : '') +
+          diagMistResultNote(e) +
           diagCompareHtml(e) + diagRefreshHtml(e) +
           '<p style="display:flex;gap:8px;flex-wrap:wrap">' +
           '<button type="button" class="btn btn-primary" data-diag-plan="' +
