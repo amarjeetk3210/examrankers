@@ -2424,3 +2424,24 @@ a{color:var(--primary)}
   .er-sf-sel{max-width:48%}
 }
 @media(prefers-reduced-motion:reduce){.er-sf-chev{transition:none}}
+
+/* Image fix (12 Dec 2026): logo kata/stretch na ho, figure beech
+   mein sahi size, tap par badi, load par page na hile. */
+.brand-mark{overflow:hidden}
+.brand-mark img{object-fit:contain;object-position:center}
+.er-login-logo{object-fit:contain;object-position:center}
+img{height:auto}
+.q-fig{margin-left:auto;margin-right:auto;object-fit:contain;object-position:center;cursor:zoom-in;min-height:110px}
+.opt-img{margin-left:auto;margin-right:auto;object-fit:contain;object-position:center;cursor:zoom-in;min-height:72px}
+.q-fig:not([src]),.opt-img:not([src]){visibility:hidden}
+.er-hero-art{min-width:0}
+.er-rank-card{box-sizing:border-box;margin-left:auto;margin-right:auto}
+.er-img-zoom{position:fixed;inset:0;z-index:9999;background:rgba(4,10,24,.92);display:flex;align-items:center;justify-content:center;padding:18px;cursor:zoom-out}
+.er-img-zoom img{max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;background:#fff;border-radius:12px;padding:10px;box-sizing:border-box;box-shadow:0 24px 60px rgba(0,0,0,.5)}
+.er-img-zoom-close{position:absolute;top:14px;right:14px;width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.12);color:#fff;font-size:19px;cursor:pointer}
+@media(max-width:640px){
+  .q-fig{min-height:88px}
+  .opt-img{min-height:60px}
+  .er-img-zoom{padding:10px}
+}
+@media print{.q-fig,.opt-img{cursor:auto;min-height:0}.er-img-zoom{display:none}}
