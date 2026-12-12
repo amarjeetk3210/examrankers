@@ -8398,7 +8398,7 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
          pehle ka data leak nahi hota. */
       var ER_PERSONAL_KEYS = ["test-book-attempts-v1", "test-book-progress-v1",
         "erBookmarks", "erMistakes", "erGoal", "erFavTests", "erFocus", "erDaily",
-        "erNightMode", "erQFont", "erCustomCfg", "erSyllabus", "erPlan", "erNotesDone", "erVocabDone", "erDrillBest", "erDrillHist", "erTypeBest", "erTypeHist", "erReasonBest", "erReasonHist", "erMathBest", "erMathHist", "erGramBest", "erGramHist", "erCompBest", "erCompHist", "erGkBest", "erGkHist", "erSciBest", "erSciHist", "erHinBest", "erHinHist", "erDiBest", "erDiHist", "erQsSaved", "erQsRecent", "erDiag", "erDiagCfg"];
+        "erNightMode", "erQFont", "erCustomCfg", "erSyllabus", "erPlan", "erNotesDone", "erVocabDone", "erDrillBest", "erDrillHist", "erTypeBest", "erTypeHist", "erReasonBest", "erReasonHist", "erMathBest", "erMathHist", "erGramBest", "erGramHist", "erCompBest", "erCompHist", "erGkBest", "erGkHist", "erSciBest", "erSciHist", "erHinBest", "erHinHist", "erDiBest", "erDiHist", "erQsSaved", "erQsRecent", "erDiag", "erDiagCfg", "erUiLang", "erUiLangAsked"];
       /* Pragati ki prati (11 Dec 2026): saari pragati sirf isi browser
          me hai — ek file me sahej lo, dusre device par wapas la lo.
          Profile/email prati me nahi jata. */
@@ -9674,7 +9674,7 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
         t.questions.forEach(function (q, qi) { if (q.unv) { unvNums.push(qi + 1); } else if (q.del) { delNums.push(qi + 1); if (q.delBy) delBy = q.delBy; } });
         var totalMarks = Math.round((t.questions.length - delNums.length - unvNums.length) * t.marksEach * 100) / 100;
         var marksEach = Math.round(t.marksEach * 100) / 100;
-        var chosenLang = t.langLock || "both";
+        var chosenLang = t.langLock || (window.erUiLangPref === "en" ? "en" : "both");
         var catEntry = null;
         CATEGORIES.forEach(function (c) { if (c.id === testId) catEntry = c; });
         var instrIcon = catEntry && catEntry.icon ? catEntry.icon : "";
@@ -15538,7 +15538,7 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
       function customCfgLoad() {
         if (erCustomCfg) return erCustomCfg;
         var d = { src: "exam", exam: "", subject: "", chapter: "",
-          count: 25, minutes: 0, mode: "exam", lang: "both" };
+          count: 25, minutes: 0, mode: "exam", lang: (window.erUiLangPref === "en" ? "en" : "both") };
         try {
           var s = JSON.parse(localStorage.getItem("erCustomCfg") || "null");
           if (s && typeof s === "object") {
@@ -15891,7 +15891,7 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
       var ER_DIAG = 1;
       var erDiagError = "";
       function diagCfgLoad() {
-        var d = { exam: "", count: 25, lang: "both", mist: "on" };
+        var d = { exam: "", count: 25, lang: (window.erUiLangPref === "en" ? "en" : "both"), mist: "on" };
         try {
           var s = JSON.parse(localStorage.getItem("erDiagCfg") || "null");
           if (s && typeof s === "object") {
@@ -21697,5 +21697,156 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
     })();
     </script>
 
+<style id="er-i18n-css">
+.er-ui-lang{display:inline-flex;align-items:center;border:1.5px solid var(--line,#d7dee8);border-radius:999px;overflow:hidden;background:var(--surface,#fff);flex:none}
+.er-ui-lang button{border:0;background:transparent;color:var(--muted,#5b6b7f);font:inherit;font-size:12.5px;font-weight:700;padding:5px 9px;cursor:pointer;line-height:1.2}
+.er-ui-lang button.on{background:var(--tb-cyan,#0891b2);color:#fff}
+@media(max-width:640px){.er-ui-lang button{font-size:11px;padding:4px 6px}}
+.series-lang,.test-lang,.card-lang{background:rgba(8,145,178,.10);border:1px solid rgba(8,145,178,.35);border-radius:999px;padding:2px 10px}
+.test-lang,.card-lang{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:#0090c1}
+.er-lang-ask{position:fixed;left:50%;transform:translateX(-50%);bottom:18px;z-index:1200;background:var(--surface,#fff);color:var(--ink,#141a24);border:1.5px solid var(--line,#d7dee8);border-radius:16px;box-shadow:0 12px 40px rgba(10,25,47,.25);padding:14px 16px;text-align:center;max-width:min(92vw,420px)}
+.er-lang-ask p{margin:0 0 10px;font-weight:700;font-size:15px}
+.er-lang-ask .row{display:flex;gap:10px;justify-content:center}
+.er-lang-ask .row button{font:inherit;font-weight:800;font-size:15px;padding:10px 22px;border-radius:999px;border:1.5px solid var(--tb-cyan,#0891b2);background:transparent;color:var(--tb-cyan,#0891b2);cursor:pointer}
+.er-lang-ask .row button:hover{background:var(--tb-cyan,#0891b2);color:#fff}
+.er-lang-ask .x{position:absolute;top:4px;right:8px;border:0;background:transparent;font-size:16px;cursor:pointer;color:var(--muted,#5b6b7f);padding:6px}
+</style>
+<script id="er-i18n">
+/* Interface bhasha (12 Dec 2026): header mein हिंदी | English switch.
+   Default Hindi — purane users ke liye kuch nahi badalta, dictionary
+   file sirf English chunne par load hoti hai (page bhari nahi hota).
+   Chunav erUiLang mein yaad rehta hai; ye ER_PERSONAL_KEYS mein hai,
+   isliye logout par stash, wahi account login par wapas, dusra
+   account fresh (Hindi) dekhta hai. Sawal/solution ki samagri nahi
+   badalti — woh pehle se dono language mein hai; English interface
+   par test ke sawalon ki default bhasha English ho jati hai. */
+(function () {
+  var KEY = "erUiLang";
+  function pref() {
+    try { return localStorage.getItem(KEY) === "en" ? "en" : "hi"; }
+    catch (e) { return "hi"; }
+  }
+  window.erUiLangPref = pref();
+  var queue = null;
+  function loadDict(cb) {
+    if (window.ER_I18N_EN) { cb(); return; }
+    if (queue) { queue.push(cb); return; }
+    queue = [cb];
+    var s = document.createElement("script");
+    s.src = "assets/i18n-en.js";
+    s.async = true;
+    s.onload = function () {
+      var q = queue; queue = null;
+      q.forEach(function (f) { f(); });
+    };
+    s.onerror = function () { queue = null; };
+    document.head.appendChild(s);
+  }
+  function paint() {
+    var p = pref();
+    document.querySelectorAll("#er-ui-lang button").forEach(function (b) {
+      var on = b.getAttribute("data-ui-lang") === p;
+      b.classList.toggle("on", on);
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+  }
+  function setInstrLangEn() {
+    ["instr-lang", "instr-lang-top", "instr-lang-declare"].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el && !el.disabled && el.value !== "en") {
+        el.value = "en";
+        el.dispatchEvent(new Event("change", { bubbles: true }));
+      }
+    });
+  }
+  function applyEn() {
+    document.documentElement.lang = "en";
+    loadDict(function () {
+      if (window.erI18nApply) window.erI18nApply();
+      setInstrLangEn();
+    });
+  }
+  function setLang(v) {
+    try { localStorage.setItem(KEY, v); } catch (e) {}
+    window.erUiLangPref = v;
+    last = v;
+    paint();
+    if (v === "en") applyEn();
+    else location.reload();
+  }
+  function build() {
+    if (document.getElementById("er-ui-lang")) { paint(); return; }
+    var host = document.querySelector(".top-icons");
+    if (!host) return;
+    var wrap = document.createElement("div");
+    wrap.className = "er-ui-lang";
+    wrap.id = "er-ui-lang";
+    wrap.setAttribute("role", "group");
+    wrap.setAttribute("aria-label", "भाषा / Language");
+    wrap.innerHTML = '<button type="button" data-ui-lang="hi">हिंदी</button>' +
+      '<button type="button" data-ui-lang="en">English</button>';
+    var langWrap = host.querySelector(".lang-wrap");
+    host.insertBefore(wrap, langWrap || host.firstChild);
+    wrap.addEventListener("click", function (e) {
+      var b = e.target.closest ? e.target.closest("[data-ui-lang]") : null;
+      if (b) setLang(b.getAttribute("data-ui-lang"));
+    });
+    paint();
+  }
+  /* login/logout par pref bahar se badle to interface bhi badle */
+  var last = pref();
+  setInterval(function () {
+    var p = pref();
+    if (p !== last) {
+      last = p;
+      window.erUiLangPref = p;
+      paint();
+      if (p === "en") applyEn();
+      else location.reload();
+    }
+  }, 1200);
+  /* pehli baar aane par chhota language chunav — ek tap mein band,
+     dobara pareshan nahi karta; band karne par default Hindi */
+  function maybeAsk() {
+    try {
+      if (localStorage.getItem(KEY) || localStorage.getItem("erUiLangAsked"))
+        return;
+    } catch (e) { return; }
+    if (document.getElementById("er-lang-ask")) return;
+    var box = document.createElement("div");
+    box.className = "er-lang-ask";
+    box.id = "er-lang-ask";
+    box.setAttribute("role", "dialog");
+    box.setAttribute("aria-label", "भाषा चुनें / Choose your language");
+    box.innerHTML = '<button type="button" class="x" aria-label="बंद करें / Close">✕</button>' +
+      '<p>भाषा चुनें / Choose your language</p>' +
+      '<div class="row"><button type="button" data-ask-lang="hi">हिंदी</button>' +
+      '<button type="button" data-ask-lang="en">English</button></div>';
+    document.body.appendChild(box);
+    function done() {
+      try { localStorage.setItem("erUiLangAsked", "1"); } catch (e) {}
+      box.remove();
+    }
+    box.querySelector(".x").addEventListener("click", done);
+    box.querySelectorAll("[data-ask-lang]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var v = btn.getAttribute("data-ask-lang");
+        done();
+        if (v === "en") setLang("en");
+        else {
+          try { localStorage.setItem(KEY, "hi"); } catch (e) {}
+          window.erUiLangPref = "hi"; last = "hi"; paint();
+        }
+      });
+    });
+  }
+  if (document.readyState === "loading")
+    document.addEventListener("DOMContentLoaded", function () {
+      build(); setTimeout(maybeAsk, 700);
+    });
+  else { build(); setTimeout(maybeAsk, 700); }
+  if (pref() === "en") applyEn();
+})();
+</script>
 </body>
 </html>

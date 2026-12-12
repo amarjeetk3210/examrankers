@@ -6,7 +6,8 @@ var CACHE = "examrankers-v2";
 var SHELL = ["./", "index.html", "manifest.webmanifest",
              "assets/catalog-index.js", "assets/practice-data.js",
              "assets/icon-192.png", "assets/icon-512.png",
-             "assets/logo-mark.webp", "assets/favicon-64.png"];
+             "assets/logo-mark.webp", "assets/favicon-64.png",
+             "assets/i18n-en.js"];
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) {
     return c.addAll(SHELL);
