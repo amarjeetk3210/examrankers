@@ -6392,7 +6392,8 @@ html{scroll-behavior:auto}
          star: 0 aasan, 1 madhyam, 2 kathin */
       var ER_COMP = 1;
       var ER_COMP_CATS = ["हार्डवेयर", "सॉफ़्टवेयर और सिस्टम", "इंटरनेट और नेटवर्क",
-        "MS Office और शॉर्टकट", "संख्या पद्धति", "सुरक्षा और फ़ाइल", "मिश्रित"];
+        "MS Office और शॉर्टकट", "संख्या पद्धति", "सुरक्षा और फ़ाइल",
+        "प्रोग्रामिंग और भाषाएँ", "डेटाबेस", "कंप्यूटर की पीढ़ियाँ", "मिश्रित"];
       var ER_COMP_LEVELS = ["आसान", "मध्यम", "कठिन"];
       var ER_COMP_BANK = {
         "हार्डवेयर": [
@@ -6550,6 +6551,84 @@ html{scroll-behavior:auto}
             "Ransomware फ़ाइलों को बंद (lock) करके खोलने के बदले पैसे माँगता है।"],
           [2, "मज़बूत password कैसा होता है?", "अक्षर, अंक और चिह्न मिला हुआ लंबा", "अपना नाम", "जन्मतिथि", "123456",
             "मज़बूत password लंबा होता है और उसमें अक्षर, अंक व चिह्न मिले होते हैं।"]
+        ],
+        "प्रोग्रामिंग और भाषाएँ": [
+          [0, "Python किस प्रकार की भाषा है?", "उच्च-स्तरीय भाषा", "मशीन भाषा", "केवल चित्र बनाने की भाषा", "हार्डवेयर का हिस्सा",
+            "Python एक उच्च-स्तरीय (high-level) भाषा है, जिसे इंसान आसानी से पढ़ और लिख सकता है।"],
+          [0, "HTML का पूरा नाम क्या है?", "HyperText Markup Language", "HighText Machine Language", "HyperText Making Links", "Home Tool Markup Language",
+            "HTML का पूरा नाम HyperText Markup Language है; इससे वेब पेज की बनावट तैयार होती है।"],
+          [0, "प्रोग्राम में variable का काम क्या है?", "मान रखना", "कागज़ पर छापना", "बिजली देना", "इंटरनेट जोड़ना",
+            "Variable एक नाम वाली जगह है जिसमें कोई मान (value) रखा जाता है।"],
+          [0, "Compiler का मुख्य काम क्या है?", "पूरे प्रोग्राम को मशीन भाषा में बदलना", "फ़ाइल छापना", "तस्वीर बनाना", "पासवर्ड रखना",
+            "Compiler पूरे प्रोग्राम को एक साथ मशीन भाषा में बदल देता है।"],
+          [1, "प्रोग्राम में loop का उपयोग क्यों होता है?", "एक ही काम बार-बार कराने के लिए", "फ़ाइल बंद करने के लिए", "आवाज़ बढ़ाने के लिए", "स्क्रीन साफ़ करने के लिए",
+            "Loop से एक ही निर्देश बार-बार चलता है, बार-बार लिखना नहीं पड़ता।"],
+          [1, "प्रोग्राम में bug का अर्थ क्या है?", "गलती या खराबी", "तेज़ गति", "नई फ़ाइल", "सही उत्तर",
+            "Bug प्रोग्राम में मौजूद गलती को कहते हैं; उसे ठीक करना debugging कहलाता है।"],
+          [1, "C भाषा किसने बनाई थी?", "Dennis Ritchie", "Charles Babbage", "Tim Berners-Lee", "Alan Turing",
+            "C भाषा Dennis Ritchie ने 1970 के दशक की शुरुआत में बनाई थी।"],
+          [1, "Java को platform independent क्यों कहा जाता है?", "Bytecode किसी भी मशीन पर JVM से चलता है", "यह बिना बिजली चलती है", "यह केवल एक ही कंप्यूटर पर चलती है", "इसमें कोड लिखना नहीं पड़ता",
+            "Java का bytecode JVM (Java Virtual Machine) पर चलता है, इसलिए वही प्रोग्राम अलग-अलग मशीनों पर चल जाता है।"],
+          [2, "Interpreter और compiler में मुख्य अंतर क्या है?", "Interpreter एक-एक पंक्ति चलाता है, compiler पूरा प्रोग्राम पहले बदलता है", "दोनों बिल्कुल एक हैं", "Interpreter केवल छापता है", "Compiler केवल तस्वीर बनाता है",
+            "Interpreter निर्देशों को एक-एक करके चलाता है, जबकि compiler पूरे प्रोग्राम को पहले मशीन भाषा में बदल देता है।"],
+          [2, "Recursion किसे कहते हैं?", "जब कोई function स्वयं को ही बुलाए", "जब फ़ाइल दो बार खुले", "जब स्क्रीन बंद हो जाए", "जब दो प्रोग्राम एक साथ चलें",
+            "Recursion में function स्वयं को छोटे हिस्से के लिए बुलाता है, जैसे factorial निकालने में।"],
+          [2, "C, Java और Python में array का पहला index क्या होता है?", "0", "1", "-1", "10",
+            "इन भाषाओं में array की गिनती 0 से शुरू होती है, इसलिए पहला तत्व index 0 पर होता है।"],
+          [2, "Algorithm किसे कहते हैं?", "किसी समस्या को हल करने के चरण-दर-चरण निर्देश", "कंप्यूटर का एक हिस्सा", "एक प्रकार का virus", "फ़ाइल का नाम",
+            "Algorithm किसी समस्या के हल के निश्चित, चरण-दर-चरण निर्देशों को कहते हैं।"]
+        ],
+        "डेटाबेस": [
+          [0, "DBMS का पूरा नाम क्या है?", "Database Management System", "Data Backup Machine System", "Digital Base Making Software", "Data Binary Memory System",
+            "DBMS का पूरा नाम Database Management System है; यह डेटा को रखने और संभालने का software है।"],
+          [0, "डेटाबेस की table में एक row को क्या कहते हैं?", "Record", "Field", "Column", "Key",
+            "Table की हर row एक record होती है, जैसे एक छात्र की पूरी जानकारी।"],
+          [0, "Primary key का काम क्या है?", "हर record की अलग पहचान करना", "फ़ाइल छापना", "डेटा मिटाना", "गति घटाना",
+            "Primary key हर record को अलग पहचान देती है; इसके मान दोहराए नहीं जाते।"],
+          [0, "SQL का पूरा नाम क्या है?", "Structured Query Language", "Simple Question Language", "System Quality Language", "Structured Quick List",
+            "SQL का पूरा नाम Structured Query Language है; इससे डेटाबेस से डेटा निकाला और बदला जाता है।"],
+          [1, "SQL में SELECT का उपयोग किसलिए होता है?", "डेटा निकालने के लिए", "Table मिटाने के लिए", "नई table बनाने के लिए", "पासवर्ड बदलने के लिए",
+            "SELECT से table में से चाहा गया डेटा निकाला जाता है।"],
+          [1, "इनमें से RDBMS का उदाहरण कौन-सा है?", "MySQL", "MS Paint", "Chrome", "Notepad",
+            "MySQL एक relational database management system (RDBMS) है।"],
+          [1, "Table में column को और क्या कहते हैं?", "Field", "Record", "Row", "Tuple का समूह",
+            "Table के हर column को field कहते हैं, जैसे नाम, उम्र आदि।"],
+          [1, "Primary key के मान के बारे में सही बात कौन-सी है?", "वह खाली (NULL) नहीं हो सकता और दोहराया नहीं जाता", "वह हमेशा खाली रहता है", "वह हर record में एक जैसा होता है", "वह केवल अक्षरों में होता है",
+            "Primary key का मान हर record के लिए अलग होता है और खाली नहीं छोड़ा जा सकता।"],
+          [2, "Foreign key का काम क्या है?", "दो table को आपस में जोड़ना", "डेटा छापना", "Table का नाम बदलना", "गति रोकना",
+            "Foreign key एक table के record को दूसरी table की primary key से जोड़ती है।"],
+          [2, "Normalization का मुख्य उद्देश्य क्या है?", "डेटा का दोहराव कम करना", "डेटा बढ़ाना", "फ़ाइल बड़ी करना", "रंग बदलना",
+            "Normalization से एक ही डेटा बार-बार नहीं रखा जाता, जिससे गलती की गुंजाइश घटती है।"],
+          [2, "SQL में JOIN का उपयोग किसलिए होता है?", "दो या अधिक table का डेटा मिलाकर निकालने के लिए", "Table मिटाने के लिए", "नया उपयोगकर्ता बनाने के लिए", "फ़ाइल बंद करने के लिए",
+            "JOIN से संबंधित table का डेटा एक साथ मिलाकर निकाला जाता है।"],
+          [2, "इनमें से DDL का आदेश कौन-सा है?", "CREATE", "SELECT", "INSERT", "UPDATE",
+            "CREATE, ALTER, DROP जैसे आदेश DDL (Data Definition Language) के हैं; SELECT, INSERT, UPDATE DML के हैं।"]
+        ],
+        "कंप्यूटर की पीढ़ियाँ": [
+          [0, "पहली पीढ़ी के कंप्यूटरों में क्या उपयोग होता था?", "Vacuum tube", "Transistor", "Microprocessor", "Integrated circuit",
+            "पहली पीढ़ी (1940 के दशक) के कंप्यूटरों में vacuum tube लगते थे, इसलिए वे बहुत बड़े होते थे।"],
+          [0, "दूसरी पीढ़ी के कंप्यूटरों की पहचान क्या है?", "Transistor", "Vacuum tube", "Microprocessor", "कृत्रिम बुद्धिमत्ता",
+            "दूसरी पीढ़ी में vacuum tube की जगह transistor आए, कंप्यूटर छोटे और तेज़ हुए।"],
+          [0, "तीसरी पीढ़ी में किसका उपयोग शुरू हुआ?", "Integrated circuit (IC)", "Vacuum tube", "Transistor ही केवल", "पंच कार्ड ही केवल",
+            "तीसरी पीढ़ी में integrated circuit (IC) आए, जिनमें कई हिस्से एक ही chip पर होते हैं।"],
+          [0, "कंप्यूटर के जनक किसे कहा जाता है?", "Charles Babbage", "Alan Turing", "Bill Gates", "Dennis Ritchie",
+            "Charles Babbage को कंप्यूटर का जनक कहा जाता है; उन्होंने Analytical Engine की रूपरेखा बनाई थी।"],
+          [1, "चौथी पीढ़ी के कंप्यूटरों की मुख्य पहचान क्या है?", "Microprocessor", "Vacuum tube", "Transistor", "यांत्रिक गियर",
+            "चौथी पीढ़ी में microprocessor आया, जिससे personal computer संभव हुए।"],
+          [1, "ENIAC के बारे में सही बात कौन-सी है?", "पहला सामान्य-उद्देश्य electronic कंप्यूटर था", "पहला laptop था", "पहला mobile phone था", "पहली programming भाषा थी",
+            "ENIAC (1945) पहला सामान्य-उद्देश्य (general-purpose) electronic कंप्यूटर माना जाता है।"],
+          [1, "पहली programmer किसे माना जाता है?", "Ada Lovelace", "Grace Hopper", "Charles Babbage", "Alan Turing",
+            "Ada Lovelace को पहली programmer माना जाता है; उन्होंने Analytical Engine के लिए पहला algorithm लिखा था।"],
+          [1, "UNIVAC I क्यों प्रसिद्ध है?", "पहला व्यावसायिक (commercial) कंप्यूटर था", "पहला खेल था", "पहली website थी", "पहला printer था",
+            "UNIVAC I (1951) पहला व्यावसायिक रूप से बेचा गया कंप्यूटर था।"],
+          [2, "पाँचवीं पीढ़ी के कंप्यूटरों का मुख्य लक्ष्य क्या है?", "कृत्रिम बुद्धिमत्ता (AI)", "Vacuum tube का उपयोग", "आकार बढ़ाना", "केवल जोड़-घटाव",
+            "पाँचवीं पीढ़ी का लक्ष्य कृत्रिम बुद्धिमत्ता है — मशीन का सीखना और निर्णय लेना।"],
+          [2, "Von Neumann architecture की मुख्य बात क्या है?", "प्रोग्राम और डेटा दोनों memory में रखे जाते हैं", "प्रोग्राम कागज़ पर रहता है", "Memory होती ही नहीं", "केवल डेटा memory में रहता है",
+            "Von Neumann architecture में प्रोग्राम और डेटा दोनों एक ही memory में रखे जाते हैं; आज के अधिकांश कंप्यूटर इसी पर आधारित हैं।"],
+          [2, "VLSI तकनीक का संबंध किससे है?", "एक chip पर बहुत अधिक circuit बनाना", "कागज़ पर छपाई", "आवाज़ रिकॉर्ड करना", "बिजली बनाना",
+            "VLSI (Very Large Scale Integration) में एक ही chip पर लाखों circuit बनाए जाते हैं; यही चौथी पीढ़ी की नींव है।"],
+          [2, "Analytical Engine की रूपरेखा किसने बनाई थी?", "Charles Babbage", "Ada Lovelace", "John von Neumann", "Tim Berners-Lee",
+            "Analytical Engine की रूपरेखा Charles Babbage ने 1830 के दशक में बनाई थी; Ada Lovelace ने उसके लिए algorithm लिखा।"]
         ]
       };
       var erCompView = { cat: "मिश्रित", level: "आसान", dur: 120,
@@ -6580,7 +6659,7 @@ html{scroll-behavior:auto}
       function erCompNewQuestion() {
         var v = erCompView;
         var cat = v.cat === "मिश्रित"
-          ? erCompPick(ER_COMP_CATS.slice(0, 6)) : v.cat;
+          ? erCompPick(ER_COMP_CATS.slice(0, 9)) : v.cat;
         var lvl = ER_COMP_LEVELS.indexOf(v.level);
         var pool = ER_COMP_BANK[cat].filter(function (it) {
           return it[0] === lvl;
@@ -6601,7 +6680,7 @@ html{scroll-behavior:auto}
           ? '<p><b><span class="num">' + hist.length + '</span> अभ्यास पूरे</b>' +
             ' · पिछला स्कोर <span class="num">' + hist[0].score +
             "</span> सही · शुद्धता <span class=\"num\">" + hist[0].acc + "%</span></p>"
-          : "<p>हार्डवेयर, सॉफ़्टवेयर, इंटरनेट, MS Office, संख्या पद्धति और सुरक्षा — हर सवाल के साथ हिंदी में व्याख्या।</p>";
+          : "<p>हार्डवेयर, इंटरनेट, MS Office, प्रोग्रामिंग, डेटाबेस और कंप्यूटर की पीढ़ियाँ — हर सवाल के साथ हिंदी में व्याख्या।</p>";
         return '<section class="tb-card" id="er-comp-card" aria-label="English व्याकरण अभ्यास">' +
           "<h2>कंप्यूटर अभ्यास (Computer)</h2>" + line +
           '<p><button class="btn btn-primary" type="button" data-comp-open>कंप्यूटर अभ्यास खोलो</button></p>' +
@@ -8368,7 +8447,7 @@ html{scroll-behavior:auto}
           ["हिंदी व्याकरण अभ्यास (Hindi)", "संधि-समास, मुहावरे, वर्तनी", "data-hin-open", "er-hin-card", "score", "erHinHist"],
           ["English व्याकरण अभ्यास (Grammar)", "रिक्त स्थान, अनुच्छेद, वाक्य क्रम", "data-gram-open", "er-gram-card", "score", "erGramHist"],
           ["शब्दावली (Vocabulary)", "English शब्द, हिंदी अर्थ", "data-vocab-open", "er-vocab-card", "vocab", ""],
-          ["कंप्यूटर अभ्यास (Computer)", "हार्डवेयर, इंटरनेट, MS Office", "data-comp-open", "er-comp-card", "score", "erCompHist"],
+          ["कंप्यूटर अभ्यास (Computer)", "प्रोग्रामिंग, डेटाबेस, हार्डवेयर, इंटरनेट", "data-comp-open", "er-comp-card", "score", "erCompHist"],
           ["टाइपिंग अभ्यास (Typing)", "गति और शुद्धता", "data-type-open", "er-type-card", "type", "erTypeHist"],
           ["गणित गति अभ्यास", "तेज़ गणना, समय के साथ", "data-drill-open", "er-drill-card", "drill", "erDrillHist"],
           ["आँकड़ा-विश्लेषण अभ्यास (Data Interpretation)", "तालिका, स्तंभ, वृत्त, रेखा आलेख", "data-di-open", "er-di-card", "score", "erDiHist"]
