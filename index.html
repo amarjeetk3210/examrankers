@@ -7595,7 +7595,8 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
           ["शब्दावली (Vocabulary)", "English शब्द, हिंदी अर्थ", "data-vocab-open", "er-vocab-card", "vocab", ""],
           ["कंप्यूटर अभ्यास (Computer)", "हार्डवेयर, इंटरनेट, MS Office", "data-comp-open", "er-comp-card", "score", "erCompHist"],
           ["टाइपिंग अभ्यास (Typing)", "गति और शुद्धता", "data-type-open", "er-type-card", "type", "erTypeHist"],
-          ["गणित गति अभ्यास", "तेज़ गणना, समय के साथ", "data-drill-open", "er-drill-card", "drill", "erDrillHist"]
+          ["गणित गति अभ्यास", "तेज़ गणना, समय के साथ", "data-drill-open", "er-drill-card", "drill", "erDrillHist"],
+          ["आँकड़ा-विश्लेषण अभ्यास (Data Interpretation)", "तालिका, स्तंभ, वृत्त, रेखा आलेख", "data-di-open", "er-di-card", "score", "erDiHist"]
         ];
         var totalDone = 0;
         tiles.forEach(function (t) {
@@ -7713,6 +7714,477 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
         return '<section class="tb-card" id="er-fav-card" data-home-extra aria-label="मेरे पसंदीदा टेस्ट">' +
           '<h2>मेरे पसंदीदा टेस्ट — <span class="num">' + ids.length + '</span></h2>' +
           rows + "</section>";
+      }
+      /* आँकड़ा-विश्लेषण अभ्यास (12 Dec 2026): तालिका, स्तंभ आलेख,
+         वृत्त आलेख और रेखा आलेख पढ़कर गणना करना — SSC, Banking
+         और Railway के हर paper का हिस्सा। आँकड़े यहीं बनते हैं,
+         जवाब गणना से निकलता है, व्याख्या में पूरी गणना है।
+         एक ही आँकड़े पर 5 सवालों का समूह, जैसे असली paper में। */
+      var ER_DI = 1;
+      var ER_DI_CATS = ["तालिका", "स्तंभ आलेख", "वृत्त आलेख", "रेखा आलेख", "मिश्रित"];
+      var ER_DI_LEVELS = ["आसान", "मध्यम", "कठिन"];
+      var ER_DI_SCENES = [
+        { title: "एक दुकान की बिक्री", unit: "हज़ार रुपये", labels: ["जनवरी", "फरवरी", "मार्च", "अप्रैल", "मई", "जून"] },
+        { title: "एक कारख़ाने का उत्पादन", unit: "इकाई", labels: ["2020", "2021", "2022", "2023", "2024", "2025"] },
+        { title: "कक्षाओं में छात्र", unit: "छात्र", labels: ["कक्षा 6", "कक्षा 7", "कक्षा 8", "कक्षा 9", "कक्षा 10", "कक्षा 11"] },
+        { title: "शहरों में वर्षा", unit: "मिलीमीटर", labels: ["दिल्ली", "पटना", "लखनऊ", "जयपुर", "भोपाल", "राँची"] },
+        { title: "विषयों में अंक", unit: "अंक", labels: ["गणित", "विज्ञान", "हिंदी", "English", "सामाजिक विज्ञान", "कंप्यूटर"] },
+        { title: "एक गाँव की फ़सल", unit: "क्विंटल", labels: ["गेहूँ", "धान", "मक्का", "चना", "सरसों", "आलू"] }
+      ];
+      var ER_DI_PIE_SCENES = [
+        { title: "एक परिवार का मासिक खर्च", labels: ["भोजन", "किराया", "यात्रा", "पढ़ाई", "अन्य"] },
+        { title: "एक विद्यालय के छात्र", labels: ["कक्षा 6", "कक्षा 7", "कक्षा 8", "कक्षा 9", "कक्षा 10"] },
+        { title: "एक दुकान की बिक्री", labels: ["कपड़े", "जूते", "घड़ियाँ", "बैग", "अन्य"] }
+      ];
+      var erDiView = { cat: "मिश्रित", level: "आसान", dur: 300,
+        running: false, finished: false, q: null, picked: -1,
+        score: 0, wrong: 0, skipped: 0, byCat: {}, startedAt: 0,
+        endsAt: 0, timer: null, saved: false, secs: 0,
+        data: null, setDone: 0, usedTypes: [] };
+      function erDiLoad(key, fallback) {
+        try {
+          var s = JSON.parse(localStorage.getItem(key) || "null");
+          if (s && typeof s === "object") return s;
+        } catch (e) {}
+        return fallback;
+      }
+      function erDiSave(key, value) {
+        try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) {}
+      }
+      function erDiPick(list) {
+        return list[Math.floor(Math.random() * list.length)];
+      }
+      function erDiShuffle(list) {
+        var a = list.slice();
+        for (var i = a.length - 1; i > 0; i--) {
+          var j = Math.floor(Math.random() * (i + 1));
+          var t = a[i]; a[i] = a[j]; a[j] = t;
+        }
+        return a;
+      }
+      function erDiFmt(n) {
+        var r = Math.round(n * 10) / 10;
+        return (r % 1 === 0 ? String(Math.round(r)) : String(r));
+      }
+      function erDiMakeData(cat, lvl) {
+        var n = lvl === 0 ? 4 : (lvl === 1 ? 5 : 6);
+        if (cat === "वृत्त आलेख") {
+          var ps = erDiPick(ER_DI_PIE_SCENES);
+          /* पाँच अलग-अलग हिस्से, योग ठीक 100 */
+          var parts = null, tries = 0;
+          while (!parts && tries++ < 200) {
+            var cand = erDiShuffle([5, 10, 15, 20, 25, 30, 35, 40])
+              .slice(0, 5);
+            if (cand.reduce(function (a, b) { return a + b; }, 0) === 100)
+              parts = cand;
+          }
+          if (!parts) parts = [10, 15, 20, 25, 30];
+          return { cat: cat, title: ps.title, unit: "%",
+            labels: ps.labels.slice(), values: erDiShuffle(parts) };
+        }
+        var sc = erDiPick(ER_DI_SCENES);
+        var step = lvl === 0 ? 10 : 5;
+        var base = lvl === 0 ? 20 : (lvl === 1 ? 30 : 45);
+        var vals = [], guard = 0;
+        while (vals.length < n && guard++ < 500) {
+          var val = base + step * Math.floor(Math.random() * 13);
+          if (vals.indexOf(val) === -1) vals.push(val);
+        }
+        /* औसत साफ़ आए, इसलिए योग n से विभाज्य रखो */
+        var sum = vals.reduce(function (a, b) { return a + b; }, 0);
+        var rem = sum % n;
+        if (rem) {
+          vals[n - 1] += (n - rem);
+          if (vals.indexOf(vals[n - 1]) !== n - 1) vals[n - 1] += n;
+        }
+        return { cat: cat, title: sc.title, unit: sc.unit,
+          labels: sc.labels.slice(0, n), values: vals };
+      }
+      function erDiNumOpts(ans, unit, stepHint) {
+        var step = stepHint || Math.max(5, Math.round(Math.abs(ans) / 10 / 5) * 5);
+        var cands = [ans, ans + step, ans - step, ans + 2 * step,
+          ans - 2 * step, ans + Math.max(1, Math.round(step / 2))];
+        var out = [];
+        cands.forEach(function (c) {
+          c = Math.round(c * 10) / 10;
+          if (c > 0 && out.indexOf(c) === -1 && out.length < 4) out.push(c);
+        });
+        var extra = ans + 3 * step;
+        while (out.length < 4) { out.push(extra); extra += step; }
+        var strs = out.map(function (c) {
+          return erDiFmt(c) + (unit ? " " + unit : "");
+        });
+        var shuffled = erDiShuffle(strs);
+        return { opts: shuffled,
+          ans: shuffled.indexOf(erDiFmt(ans) + (unit ? " " + unit : "")) };
+      }
+      function erDiQuestion(d, lvl) {
+        var labels = d.labels, vals = d.values, n = vals.length;
+        var sum = vals.reduce(function (a, b) { return a + b; }, 0);
+        var maxI = vals.indexOf(Math.max.apply(null, vals));
+        var minI = vals.indexOf(Math.min.apply(null, vals));
+        var i1 = Math.floor(Math.random() * n);
+        var i2 = (i1 + 1 + Math.floor(Math.random() * (n - 1))) % n;
+        var types = lvl === 0
+          ? ["max", "min", "total", "read", "diffMaxMin"]
+          : (lvl === 1
+            ? ["avg", "pairSum", "pairDiff", "share", "max", "total"]
+            : ["growth", "aboveAvg", "shareDiff", "avg", "pairDiff", "share"]);
+        var fresh = types.filter(function (t) {
+          return erDiView.usedTypes.indexOf(t) === -1;
+        });
+        var type = erDiPick(fresh.length ? fresh : types);
+        erDiView.usedTypes.push(type);
+        var q = "", ans = 0, why = "", unit = d.unit, stepHint = 0;
+        if (type === "max" || type === "min") {
+          var idx = type === "max" ? maxI : minI;
+          q = "सबसे " + (type === "max" ? "अधिक" : "कम") + " मान किसका है?";
+          var others = erDiShuffle(labels.filter(function (l, li) {
+            return li !== idx;
+          })).slice(0, 3);
+          var optsL = erDiShuffle([labels[idx]].concat(others));
+          return { cat: d.cat, q: q, opts: optsL,
+            ans: optsL.indexOf(labels[idx]),
+            why: labels[idx] + " का मान " + erDiFmt(vals[idx]) + " " +
+              unit + " है, जो सबसे " + (type === "max" ? "अधिक" : "कम") + " है।" };
+        } else if (type === "total") {
+          q = "सभी का कुल योग कितना है?";
+          ans = sum;
+          why = vals.join(" + ") + " = " + erDiFmt(sum) + " " + unit + "।";
+        } else if (type === "read") {
+          q = labels[i1] + " का मान कितना है?";
+          ans = vals[i1]; stepHint = 10;
+          why = "आँकड़े में " + labels[i1] + " का मान " +
+            erDiFmt(vals[i1]) + " " + unit + " दिया है।";
+        } else if (type === "diffMaxMin") {
+          q = "सबसे अधिक और सबसे कम मान का अंतर कितना है?";
+          ans = vals[maxI] - vals[minI];
+          why = "सबसे अधिक " + labels[maxI] + " = " + erDiFmt(vals[maxI]) +
+            ", सबसे कम " + labels[minI] + " = " + erDiFmt(vals[minI]) +
+            "। अंतर = " + erDiFmt(vals[maxI]) + " − " + erDiFmt(vals[minI]) +
+            " = " + erDiFmt(ans) + " " + unit + "।";
+        } else if (type === "avg") {
+          q = "सभी का औसत कितना है?";
+          ans = sum / n;
+          why = "कुल योग = " + erDiFmt(sum) + " " + unit + "। औसत = " +
+            erDiFmt(sum) + " ÷ " + n + " = " + erDiFmt(ans) + " " + unit + "।";
+        } else if (type === "pairSum") {
+          q = labels[i1] + " और " + labels[i2] + " का कुल योग कितना है?";
+          ans = vals[i1] + vals[i2];
+          why = labels[i1] + " = " + erDiFmt(vals[i1]) + ", " + labels[i2] +
+            " = " + erDiFmt(vals[i2]) + "। योग = " + erDiFmt(vals[i1]) +
+            " + " + erDiFmt(vals[i2]) + " = " + erDiFmt(ans) + " " + unit + "।";
+        } else if (type === "pairDiff") {
+          var big = vals[i1] > vals[i2] ? i1 : i2;
+          var small = big === i1 ? i2 : i1;
+          q = labels[big] + " का मान " + labels[small] +
+            " से कितना अधिक है?";
+          ans = vals[big] - vals[small];
+          why = labels[big] + " = " + erDiFmt(vals[big]) + ", " +
+            labels[small] + " = " + erDiFmt(vals[small]) + "। अंतर = " +
+            erDiFmt(vals[big]) + " − " + erDiFmt(vals[small]) + " = " +
+            erDiFmt(ans) + " " + unit + "।";
+        } else if (type === "share") {
+          q = labels[i1] + " का हिस्सा कुल का कितना प्रतिशत है?";
+          ans = Math.round(vals[i1] * 1000 / sum) / 10;
+          unit = "%"; stepHint = 5;
+          why = labels[i1] + " = " + erDiFmt(vals[i1]) + ", कुल = " +
+            erDiFmt(sum) + "। हिस्सा = " + erDiFmt(vals[i1]) + " ÷ " +
+            erDiFmt(sum) + " × 100 = " + erDiFmt(ans) + "%।";
+        } else if (type === "growth") {
+          var first = vals[0], last = vals[n - 1];
+          q = labels[0] + " से " + labels[n - 1] +
+            " तक मान में कितने प्रतिशत का परिवर्तन हुआ?";
+          ans = Math.round(Math.abs(last - first) * 1000 / first) / 10;
+          unit = "%"; stepHint = 5;
+          why = labels[0] + " = " + erDiFmt(first) + ", " + labels[n - 1] +
+            " = " + erDiFmt(last) + "। परिवर्तन = " +
+            erDiFmt(Math.abs(last - first)) + " ÷ " + erDiFmt(first) +
+            " × 100 = " + erDiFmt(ans) + "% (" +
+            (last >= first ? "वृद्धि" : "कमी") + ")।";
+        } else if (type === "aboveAvg") {
+          var avg = sum / n;
+          ans = vals.filter(function (x) { return x > avg; }).length;
+          q = "कितने मान औसत से अधिक हैं?";
+          unit = ""; stepHint = 1;
+          why = "औसत = " + erDiFmt(sum) + " ÷ " + n + " = " +
+            erDiFmt(avg) + " " + d.unit + "। इससे अधिक मान " +
+            erDiFmt(ans) + " हैं।";
+        } else { /* shareDiff */
+          var dShare = Math.abs(vals[maxI] - vals[minI]) * 100 / sum;
+          q = "सबसे अधिक और सबसे कम हिस्से का अंतर कुल का कितना प्रतिशत है?";
+          ans = Math.round(dShare * 10) / 10;
+          unit = "%"; stepHint = 5;
+          why = "सबसे अधिक " + labels[maxI] + " = " + erDiFmt(vals[maxI]) +
+            ", सबसे कम " + labels[minI] + " = " + erDiFmt(vals[minI]) +
+            ", कुल = " + erDiFmt(sum) + "। अंतर का प्रतिशत = (" +
+            erDiFmt(vals[maxI]) + " − " + erDiFmt(vals[minI]) + ") ÷ " +
+            erDiFmt(sum) + " × 100 = " + erDiFmt(ans) + "%।";
+        }
+        var made = erDiNumOpts(ans, unit, stepHint);
+        return { cat: d.cat, q: q, opts: made.opts, ans: made.ans, why: why };
+      }
+      function erDiNewQuestion() {
+        var v = erDiView;
+        var lvl = ER_DI_LEVELS.indexOf(v.level);
+        if (!v.data || v.setDone >= 5) {
+          var cat = v.cat === "मिश्रित"
+            ? erDiPick(ER_DI_CATS.slice(0, 4)) : v.cat;
+          v.data = erDiMakeData(cat, lvl);
+          v.setDone = 0;
+          v.usedTypes = [];
+        }
+        v.setDone++;
+        v.q = erDiQuestion(v.data, lvl);
+        v.q.setNo = v.setDone;
+        v.picked = -1;
+      }
+      function erDiVisualHtml(d) {
+        var head = '<p style="margin:0 0 8px"><b>' + esc(d.title) +
+          "</b> (" + esc(d.unit) + ")</p>";
+        if (d.cat === "तालिका") {
+          var rows = d.labels.map(function (l, i) {
+            return "<tr><td style=\"padding:6px 12px;border:1px solid var(--line)\">" +
+              esc(l) + "</td><td class=\"num\" style=\"padding:6px 12px;border:1px solid var(--line);text-align:right\"><b>" +
+              erDiFmt(d.values[i]) + "</b></td></tr>";
+          }).join("");
+          return head + '<table style="border-collapse:collapse;min-width:min(340px,100%)">' +
+            rows + "</table>";
+        }
+        if (d.cat === "स्तंभ आलेख") {
+          var max = Math.max.apply(null, d.values);
+          var bars = d.labels.map(function (l, i) {
+            var h = Math.max(8, Math.round(d.values[i] * 100 / max));
+            return '<div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;min-width:0">' +
+              '<b class="num" style="font-size:13px">' + erDiFmt(d.values[i]) + "</b>" +
+              '<div style="width:70%;height:' + h + '%;min-height:10px;background:var(--primary,#2563eb);border-radius:6px 6px 0 0"></div>' +
+              '<span style="font-size:12.5px;text-align:center;word-break:break-word">' +
+              esc(l) + "</span></div>";
+          }).join("");
+          return head + '<div style="display:flex;gap:8px;height:190px;align-items:stretch">' +
+            bars + "</div>";
+        }
+        if (d.cat === "वृत्त आलेख") {
+          var colors = ["#2563eb", "#16a34a", "#f59e0b", "#dc2626", "#7c3aed"];
+          var acc = 0, stops = [];
+          d.values.forEach(function (val, i) {
+            stops.push(colors[i % colors.length] + " " + acc + "% " +
+              (acc + val) + "%");
+            acc += val;
+          });
+          var legend = d.labels.map(function (l, i) {
+            return '<div style="display:flex;gap:8px;align-items:center">' +
+              '<span style="width:14px;height:14px;border-radius:4px;background:' +
+              colors[i % colors.length] + '"></span>' + esc(l) +
+              ' — <b class="num">' + erDiFmt(d.values[i]) + "%</b></div>";
+          }).join("");
+          return head + '<div style="display:flex;gap:18px;flex-wrap:wrap;align-items:center">' +
+            '<div role="img" aria-label="वृत्त आलेख" style="width:170px;height:170px;border-radius:50%;background:conic-gradient(' +
+            stops.join(", ") + ')"></div><div style="display:flex;flex-direction:column;gap:6px">' +
+            legend + "</div></div>";
+        }
+        /* रेखा आलेख */
+        var w = 560, hgt = 200, pad = 34;
+        var mx = Math.max.apply(null, d.values);
+        var mn = Math.min.apply(null, d.values);
+        var span = Math.max(10, mx - mn);
+        var pts = d.values.map(function (val, i) {
+          var x = pad + i * (w - 2 * pad) / Math.max(1, d.values.length - 1);
+          var y = 24 + (mx - val) * (hgt - 70) / span;
+          return { x: Math.round(x), y: Math.round(y), val: val, l: d.labels[i] };
+        });
+        var line = pts.map(function (p) { return p.x + "," + p.y; }).join(" ");
+        var dots = pts.map(function (p) {
+          return '<circle cx="' + p.x + '" cy="' + p.y + '" r="5" fill="#2563eb"></circle>' +
+            '<text x="' + p.x + '" y="' + (p.y - 10) +
+            '" text-anchor="middle" font-size="13" font-weight="700">' +
+            erDiFmt(p.val) + "</text>" +
+            '<text x="' + p.x + '" y="' + (hgt - 8) +
+            '" text-anchor="middle" font-size="12.5">' + esc(p.l) + "</text>";
+        }).join("");
+        return head + '<svg viewBox="0 0 ' + w + " " + hgt +
+          '" role="img" aria-label="रेखा आलेख" style="width:100%;max-width:560px;height:auto">' +
+          '<polyline points="' + line +
+          '" fill="none" stroke="#2563eb" stroke-width="3"></polyline>' +
+          dots + "</svg>";
+      }
+      function erDiChip(group, value, label, active) {
+        return '<button type="button" class="er-sf-chip' + (active ? " active" : "") +
+          '" data-di-chip="' + group + ":" + value + '" aria-pressed="' +
+          (active ? "true" : "false") + '">' + label + "</button>";
+      }
+      function erDiTimeText(sec) {
+        var m = Math.floor(sec / 60), s = sec % 60;
+        return m + ":" + (s < 10 ? "0" : "") + s;
+      }
+      function erDiStopTimer() {
+        if (erDiView.timer) {
+          clearInterval(erDiView.timer);
+          erDiView.timer = null;
+        }
+      }
+      function erDiAnswered() {
+        var v = erDiView;
+        return v.score + v.wrong + v.skipped;
+      }
+      function erDiAcc() {
+        var v = erDiView, done = v.score + v.wrong;
+        return done ? Math.round(v.score * 100 / done) : 0;
+      }
+      function erDiFinish() {
+        var v = erDiView;
+        if (!v.running) return;
+        v.running = false;
+        v.finished = true;
+        erDiStopTimer();
+        v.secs = Math.max(1, Math.round((Date.now() - v.startedAt) / 1000));
+        if (v.dur) v.secs = Math.min(v.dur, v.secs);
+        if (!v.saved && erDiAnswered() > 0) {
+          v.saved = true;
+          var all = erDiLoad("erDiBest", {});
+          var key = v.cat + "|" + v.level + "|" + v.dur;
+          if (!all[key] || v.score > all[key].score)
+            all[key] = { score: v.score, acc: erDiAcc() };
+          erDiSave("erDiBest", all);
+          var hist = erDiLoad("erDiHist", []);
+          hist.unshift({ cat: v.cat, level: v.level, dur: v.dur,
+            score: v.score, wrong: v.wrong, skipped: v.skipped,
+            acc: erDiAcc() });
+          erDiSave("erDiHist", hist.slice(0, 20));
+        }
+        renderDi(true);
+      }
+      function renderDi(keepScroll) {
+        if (!erRequireLogin(function () { renderDi(); })) return;
+        clearLastResult();
+        setPlayerMode(false);
+        setInstrMode(false);
+        var y = keepScroll ? window.scrollY : 0;
+        var v = erDiView;
+        var head = '<p><button class="btn btn-ghost" type="button" data-di-back>← वापस जाएँ</button></p>' +
+          '<section class="tb-card" aria-label="आँकड़ा-विश्लेषण अभ्यास">' +
+          "<h2>आँकड़ा-विश्लेषण अभ्यास (Data Interpretation)</h2>";
+        var body = "";
+        if (v.running && v.q) {
+          var left = v.dur
+            ? Math.max(0, Math.ceil((v.endsAt - Date.now()) / 1000)) : 0;
+          var opts = v.q.opts.map(function (o, i) {
+            var cls = "btn btn-ghost er-reason-opt";
+            var mark = "";
+            if (v.picked !== -1 && i === v.q.ans) { cls += " right"; mark = " ✓"; }
+            else if (v.picked === i) { cls += " wrong"; mark = " ✗"; }
+            return '<button type="button" class="' + cls +
+              '" data-di-opt="' + i + '"' +
+              (v.picked !== -1 ? " disabled" : "") + ">" +
+              esc(o) + mark + "</button>";
+          }).join("");
+          body = '<div class="er-reason-stat">' +
+            "<span>" + esc(v.q.cat) + " · " + esc(v.level) +
+            ' · समूह सवाल <b class="num">' + v.q.setNo + "/5</b></span>" +
+            (v.dur ? '<span>समय: <b class="num" id="er-di-time">' +
+              erDiTimeText(left) + "</b></span>" : "") +
+            '<span>सही: <b class="num">' + v.score + "</b></span>" +
+            '<span>गलत: <b class="num">' + v.wrong + "</b></span>" +
+            '<span>छोड़े: <b class="num">' + v.skipped + "</b></span></div>" +
+            '<div style="margin:14px 0">' + erDiVisualHtml(v.data) + "</div>" +
+            '<p class="er-reason-q">' + esc(v.q.q) + "</p>" +
+            '<div class="er-reason-opts">' + opts + "</div>" +
+            (v.picked === -1
+              ? '<p><button class="btn btn-ghost" type="button" data-di-skip>सवाल छोड़ो</button> ' +
+                '<button class="btn btn-ghost" type="button" data-di-stop>अभ्यास बंद करो</button></p>'
+              : "<p><b>" + (v.picked === v.q.ans
+                  ? "सही जवाब ✓"
+                  : (v.picked === -2 ? "सवाल छोड़ा — सही जवाब ऊपर हरे रंग में है"
+                                     : "गलत — सही जवाब ऊपर हरे रंग में है")) +
+                "</b></p>" +
+                '<div class="er-reason-why"><b>व्याख्या:</b> ' + esc(v.q.why) + "</div>" +
+                '<p><button class="btn btn-primary" type="button" data-di-next>अगला सवाल</button> ' +
+                '<button class="btn btn-ghost" type="button" data-di-stop>अभ्यास बंद करो</button></p>');
+        } else {
+          var all = erDiLoad("erDiBest", {});
+          var best = all[v.cat + "|" + v.level + "|" + v.dur] || null;
+          var hist = erDiLoad("erDiHist", []);
+          var catChips = ER_DI_CATS.map(function (c) {
+            return erDiChip("cat", c, esc(c), v.cat === c);
+          }).join("");
+          var levelChips = ER_DI_LEVELS.map(function (c) {
+            return erDiChip("level", c, esc(c), v.level === c);
+          }).join("");
+          var durChips = [[120, "2 मिनट"], [300, "5 मिनट"], [600, "10 मिनट"],
+            [0, "बिना समय"]].map(function (d) {
+              return erDiChip("dur", d[0], d[1], v.dur === d[0]);
+            }).join("");
+          var perMin = v.secs
+            ? Math.round(v.score * 600 / v.secs) / 10 : 0;
+          var breakdown = "";
+          if (v.finished) {
+            var rows = Object.keys(v.byCat).map(function (c) {
+              var b = v.byCat[c];
+              return "<li>" + esc(c) + ' — सही <span class="num">' + b.ok +
+                '</span> / कुल <span class="num">' + b.total + "</span></li>";
+            }).join("");
+            if (rows) breakdown = "<h3>आलेख के अनुसार</h3>" +
+              '<ul class="er-reason-hist">' + rows + "</ul>";
+          }
+          body = (v.finished
+            ? "<p><b>अभ्यास पूरा ✓</b></p>" +
+              '<div class="er-reason-stat">' +
+              '<span>सही: <b class="num">' + v.score + "</b></span>" +
+              '<span>गलत: <b class="num">' + v.wrong + "</b></span>" +
+              '<span>छोड़े: <b class="num">' + v.skipped + "</b></span>" +
+              '<span>शुद्धता: <b class="num">' + erDiAcc() + "%</b></span>" +
+              '<span>सही प्रति मिनट: <b class="num">' + perMin + "</b></span></div>" +
+              breakdown
+            : "<p>तालिका, स्तंभ, वृत्त और रेखा आलेख पढ़कर गणना करो। एक ही आँकड़े पर 5 सवालों का समूह आएगा, हर सवाल के बाद पूरी गणना दिखेगी।</p>") +
+            (best
+              ? '<p>इस चुनाव में सर्वश्रेष्ठ: <b><span class="num">' + best.score +
+                " सही</span></b> · शुद्धता <span class=\"num\">" + best.acc + "%</span></p>"
+              : "") +
+            '<div class="er-sf-row">' + catChips + "</div>" +
+            '<div class="er-sf-row">' + levelChips + "</div>" +
+            '<div class="er-sf-row">' + durChips + "</div>" +
+            '<p><button class="btn btn-primary" type="button" data-di-start>' +
+            (v.finished ? "फिर से शुरू करो" : "अभ्यास शुरू करो") + "</button></p>" +
+            (hist.length
+              ? "<h3>पिछले अभ्यास</h3><ul class=\"er-reason-hist\">" +
+                hist.slice(0, 5).map(function (h) {
+                  return "<li>" + esc(h.cat) + " · " + esc(h.level) +
+                    ' · सही <span class="num">' + h.score + "</span>" +
+                    ' · शुद्धता <span class="num">' + h.acc + "%</span></li>";
+                }).join("") + "</ul>"
+              : "");
+        }
+        app.innerHTML = '<div class="wrap" style="max-width:980px;margin:0 auto;padding:16px">' +
+          head + body + "</section></div>";
+        window.scrollTo(0, y);
+        erDiStopTimer();
+        if (v.running && v.dur) {
+          v.timer = setInterval(function () {
+            var left = Math.max(0,
+              Math.ceil((v.endsAt - Date.now()) / 1000));
+            var el = document.getElementById("er-di-time");
+            if (el) el.textContent = erDiTimeText(left);
+            if (left <= 0) erDiFinish();
+          }, 500);
+        }
+      }
+      function erDiStart() {
+        var v = erDiView;
+        v.running = true;
+        v.finished = false;
+        v.score = 0; v.wrong = 0; v.skipped = 0; v.byCat = {};
+        v.saved = false; v.secs = 0;
+        v.data = null; v.setDone = 0; v.usedTypes = [];
+        v.startedAt = Date.now();
+        v.endsAt = Date.now() + v.dur * 1000;
+        erDiNewQuestion();
+        renderDi();
+      }
+      function erDiRecord(ok) {
+        var v = erDiView;
+        if (!v.byCat[v.q.cat]) v.byCat[v.q.cat] = { ok: 0, total: 0 };
+        v.byCat[v.q.cat].total++;
+        if (ok) v.byCat[v.q.cat].ok++;
       }
       function applyHomeSearch() {
         var input = document.getElementById("header-search");
@@ -7856,7 +8328,7 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
          pehle ka data leak nahi hota. */
       var ER_PERSONAL_KEYS = ["test-book-attempts-v1", "test-book-progress-v1",
         "erBookmarks", "erMistakes", "erGoal", "erFavTests", "erFocus", "erDaily",
-        "erNightMode", "erQFont", "erCustomCfg", "erSyllabus", "erPlan", "erNotesDone", "erVocabDone", "erDrillBest", "erDrillHist", "erTypeBest", "erTypeHist", "erReasonBest", "erReasonHist", "erMathBest", "erMathHist", "erGramBest", "erGramHist", "erCompBest", "erCompHist", "erGkBest", "erGkHist", "erSciBest", "erSciHist", "erHinBest", "erHinHist", "erQsSaved", "erQsRecent", "erDiag", "erDiagCfg"];
+        "erNightMode", "erQFont", "erCustomCfg", "erSyllabus", "erPlan", "erNotesDone", "erVocabDone", "erDrillBest", "erDrillHist", "erTypeBest", "erTypeHist", "erReasonBest", "erReasonHist", "erMathBest", "erMathHist", "erGramBest", "erGramHist", "erCompBest", "erCompHist", "erGkBest", "erGkHist", "erSciBest", "erSciHist", "erHinBest", "erHinHist", "erDiBest", "erDiHist", "erQsSaved", "erQsRecent", "erDiag", "erDiagCfg"];
       /* Pragati ki prati (11 Dec 2026): saari pragati sirf isi browser
          me hai — ek file me sahej lo, dusre device par wapas la lo.
          Profile/email prati me nahi jata. */
@@ -11721,6 +12193,50 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
             erTypeView.typed = "";
             erTypeBuildText();
             renderTyping(true);
+          }
+          return;
+        }
+        var dio = t.closest("[data-di-open]");
+        if (dio && !dio.disabled) { renderDi(); return; }
+        if (t.closest("[data-di-back]")) {
+          erDiStopTimer();
+          erDiView.running = false;
+          renderHome();
+          return;
+        }
+        if (t.closest("[data-di-start]")) { erDiStart(); return; }
+        if (t.closest("[data-di-stop]")) { erDiFinish(); return; }
+        if (t.closest("[data-di-next]") && erDiView.running) {
+          erDiNewQuestion();
+          renderDi(true);
+          return;
+        }
+        if (t.closest("[data-di-skip]") && erDiView.running &&
+            erDiView.picked === -1) {
+          erDiView.picked = -2;
+          erDiView.skipped++;
+          erDiRecord(false);
+          renderDi(true);
+          return;
+        }
+        var dop = t.closest("[data-di-opt]");
+        if (dop && erDiView.running && erDiView.picked === -1) {
+          var di = +dop.getAttribute("data-di-opt");
+          erDiView.picked = di;
+          if (di === erDiView.q.ans) erDiView.score++;
+          else erDiView.wrong++;
+          erDiRecord(di === erDiView.q.ans);
+          renderDi(true);
+          return;
+        }
+        var dch = t.closest("[data-di-chip]");
+        if (dch && !erDiView.running) {
+          var dp = (dch.getAttribute("data-di-chip") || "").split(":");
+          if (dp.length >= 2) {
+            var dv = dp.slice(1).join(":");
+            erDiView[dp[0]] = dp[0] === "dur" ? +dv : dv;
+            erDiView.finished = false;
+            renderDi(true);
           }
           return;
         }
