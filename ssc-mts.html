@@ -556,9 +556,14 @@
       var erFirstSave = true;
       function erViewHash(v) {
         var enc = encodeURIComponent;
-        if (v.v === "home")
-          return v.exam ? "#/exam/" + enc(v.exam)
-                        : (v.all ? "#previous-year-papers" : "#home");
+        if (v.v === "home") {
+          if (v.exam) return "#/exam/" + enc(v.exam);
+          if (v.side === "papers" || v.all) return "#previous-year-papers";
+          if (v.side === "series") return "#test-series";
+          if (v.side && v.side.indexOf("cat:") === 0)
+            return "#exams-" + enc(v.side.slice(4));
+          return "#home";
+        }
         if (v.v === "instr") return "#/test/" + enc(v.id);
         if (v.v === "test") return "#/test/" + enc(v.id) + "/attempt";
         if (v.v === "result")
@@ -585,11 +590,14 @@
       }
       function erParseHash() {
         var h = window.location.hash || "";
-        if (h === "#home" || h === "#test-series" || h === "#exams" ||
-            /^#exams-[a-z0-9-]+$/.test(h))
-          return { v: "home", exam: "", all: false };
+        if (h === "#home") return { v: "home", exam: "", all: false };
+        if (h === "#test-series" || h === "#exams")
+          return { v: "home", exam: "", all: false, side: "series" };
+        var catM = h.match(/^#exams-([a-z0-9-]+)$/);
+        if (catM)
+          return { v: "home", exam: "", all: false, side: "cat:" + catM[1] };
         if (h === "#previous-year-papers")
-          return { v: "home", exam: "", all: true };
+          return { v: "home", exam: "", all: true, side: "papers" };
         if (h === "#attempted-tests") return { v: "attempts" };
         if (h.indexOf("#/") !== 0) return null;
         var parts = h.slice(2).split("/").map(function (s) {
@@ -673,7 +681,8 @@
         try {
           if (v.v === "home") {
             if (v.exam) renderHome(v.exam);
-            else if (v.all) renderHome(null, true);
+            else if (v.side) renderHome(null, v.side === "papers", v.side);
+            else if (v.all) renderHome(null, true, "papers");
             else renderHome();
             return true;
           }
@@ -1328,10 +1337,14 @@
           return;
         }
         /* Link renderHome badlega (har click par link change). */
-        if (scrollId === "all-papers") { renderHome(null, true); return; }
+        if (scrollId === "all-papers") { renderHome(null, true, "papers"); return; }
         if (scrollId && scrollId.indexOf("exam-") === 0) { renderHome(scrollId.slice(5)); return; }
+        if (scrollId === "series-sections") { renderHome(null, false, "series"); return; }
+        if (scrollId && scrollId.indexOf("cat-") === 0) {
+          renderHome(null, false, "cat:" + scrollId.slice(4));
+          return;
+        }
         renderHome();
-        if (scrollId === "series-sections") setTabs("series");
         if (scrollId) {
           var el = document.getElementById(scrollId);
           if (el) {
@@ -1345,6 +1358,14 @@
          paper), aur search par matching paper cards. */
       var openExamKey = null;
       var showAllPapers = false;
+      /* Sidebar se chuna hissa hi khule, baaki sab band (Amarjeet,
+         12 Dec 2026): null = poora home, "series" = sirf Test
+         Series, "papers" = sirf Previous Year Papers (asal PYQ),
+         "cat:<cat>" = sirf wahi category. */
+      var erSideOnly = null;
+      function openExamKeySide(examKey, sideOnly) {
+        return examKey ? null : (sideOnly || null);
+      }
       var ensureTestSections = null; // renderHome bharta hai — saare paper cards sirf zaroorat par bante hain
       /* खोज छँटाई (11 Dec 2026): साल, स्थिति, भाषा, प्रकार और क्रम —
          सब असली डेटा से; स्थिति अपने attempts/progress से। */
@@ -6358,33 +6379,53 @@
         var q = input.value.trim().toLowerCase();
         if (clearBtn) clearBtn.hidden = !q;
         if (!document.getElementById("test-sections")) return;
-        var mode = (q || erSfActive()) ? "search" : (openExamKey ? "exam" : (showAllPapers ? "search" : "series"));
-        if (mode === "search" && ensureTestSections) ensureTestSections();
+        var mode = (q || erSfActive()) ? "search" : (openExamKey ? "exam" : ((showAllPapers || erSideOnly === "papers") ? "papers" : (erSideOnly ? "seriesonly" : "series")));
+        if ((mode === "search" || mode === "papers") && ensureTestSections) ensureTestSections();
         var seriesSec = document.getElementById("series-sections");
         var testSec = document.getElementById("test-sections");
         var seriesPage = document.getElementById("series-page");
         var howWrap = document.getElementById("how-wrap");
         var adhureSec = document.getElementById("adhure-tests");
-        if (seriesSec) seriesSec.style.display = mode === "series" ? "" : "none";
-        if (testSec) testSec.style.display = mode === "search" ? "" : "none";
+        if (seriesSec) seriesSec.style.display = (mode === "series" || mode === "seriesonly") ? "" : "none";
+        if (testSec) testSec.style.display = (mode === "search" || mode === "papers") ? "" : "none";
         if (seriesPage) seriesPage.style.display = mode === "exam" ? "" : "none";
         if (howWrap) howWrap.style.display = mode === "series" ? "" : "none";
-        app.querySelectorAll("[data-home-extra]").forEach(function (el) { el.style.display = mode === "series" ? "" : "none"; });
-        /* adhure tests (Resume) har mode mein upar dikhen — series page
-           ya search mein chhup jaane se Resume milta hi nahi tha */
-        if (adhureSec) adhureSec.style.display = "";
+        /* keval wahi khule: side-only mode mein home ke baaki hisse
+           (hero, category grid, study, why, FAQ, footer) band;
+           seriesonly mein sirf category pills + series hissa */
+        app.querySelectorAll("[data-home-extra]").forEach(function (el) {
+          var pills = el.classList && el.classList.contains("er-cat-pills");
+          el.style.display = (mode === "series" || (mode === "seriesonly" && pills)) ? "" : "none";
+        });
+        /* adhure tests (Resume) home/search/exam par dikhen; sidebar
+           ke side-only hisse mein baaki sab ke saath band rahen */
+        if (adhureSec) adhureSec.style.display =
+          (mode === "seriesonly" || mode === "papers") ? "none" : "";
+        if (mode === "seriesonly" && seriesSec) {
+          var wantCat = erSideOnly && erSideOnly.indexOf("cat:") === 0
+            ? erSideOnly.slice(4) : null;
+          seriesSec.querySelectorAll(".cat-block").forEach(function (blk) {
+            blk.style.display = (!wantCat || blk.id === "cat-" + wantCat) ? "" : "none";
+          });
+          app.querySelectorAll("[data-cat-filter]").forEach(function (x) {
+            var on = x.getAttribute("data-cat-filter") === (wantCat || "all");
+            x.classList.toggle("active", on);
+            x.setAttribute("aria-pressed", on ? "true" : "false");
+          });
+        }
         var sfBar = document.getElementById("er-sf");
-        if (sfBar) sfBar.hidden = mode !== "search";
+        if (sfBar) sfBar.hidden = !(mode === "search" || mode === "papers");
         erSfSync();
         var tokens = q ? q.split(/\s+/) : [];
         var visible = 0;
-        if (mode === "search") {
+        if (mode === "search" || mode === "papers") {
           /* ek hi pass: pehle har divider/block ke liye saare card
              dobara khoje jaate the, phone par home atak jata tha */
           var ygSeen = {}, blkSeen = [], secSeen = [];
           app.querySelectorAll(".cat-card[data-search]").forEach(function (card) {
             var hay = card.getAttribute("data-search") || "";
             var show = true;
+            if (mode === "papers" && card.getAttribute("data-pyq") !== "1") show = false;
             for (var i = 0; i < tokens.length; i++) {
               if (hay.indexOf(tokens[i]) === -1) { show = false; break; }
             }
@@ -6444,7 +6485,7 @@
           searchCount.textContent = q
             ? ("\u201c" + input.value.trim() + "\u201d के लिए " + visible + " टेस्ट मिले")
             : (erSfActive() ? ("छँटाई के बाद " + visible + " टेस्ट मिले")
-              : (mode === "search" ? ("सभी Previous Year Papers — " + visible + " टेस्ट") : ""));
+              : (mode === "papers" ? ("Previous Year Papers — " + visible + " पेपर") : ""));
         }
       }
       function clearHomeSearch(focusIt) {
@@ -6794,7 +6835,14 @@
           if (erLoggedIn) go(); else erRequireLogin(go);
           return;
         }
-        if (t.closest("[data-er-allpapers]")) { goHomeThen("all-papers"); return; }
+        if (t.closest("[data-er-allpapers]")) {
+          goHomeThen("all-papers");
+          try {
+            if (window.location.hash !== "#previous-year-papers")
+              history.pushState(null, "", "#previous-year-papers");
+          } catch (e) {}
+          return;
+        }
         var emn = t.closest("[data-er-mnav]");
         if (emn) {
           var _mk = emn.getAttribute("data-er-mnav");
@@ -6850,8 +6898,19 @@
         }
         var sc = t.closest("[data-er-scroll]");
         if (sc) {
-          var el2 = document.getElementById(sc.getAttribute("data-er-scroll"));
-          if (el2 && el2.scrollIntoView) el2.scrollIntoView({ block: "start" });
+          var scId = sc.getAttribute("data-er-scroll");
+          if (scId === "series-sections" || scId.indexOf("cat-") === 0) {
+            goHomeThen(scId);
+            try {
+              var wantHash2 = scId === "series-sections"
+                ? "#test-series" : "#exams-" + scId.slice(4);
+              if (window.location.hash !== wantHash2)
+                history.pushState(null, "", wantHash2);
+            } catch (e) {}
+          } else {
+            var el2 = document.getElementById(scId);
+            if (el2 && el2.scrollIntoView) el2.scrollIntoView({ block: "start" });
+          }
         }
         var yf = t.closest(".yct-jump a[data-yct-filter]");
         if (yf) {
@@ -7162,15 +7221,17 @@
         document.getElementById("header-search-clear").addEventListener("click", function () { clearHomeSearch(true); });
       })();
 
-      function renderHome(examKey, allPapers) {
-        erSaveView({ v: "home", exam: examKey || "", all: !!allPapers });
+      function renderHome(examKey, allPapers, sideOnly) {
+        erSideOnly = openExamKeySide(examKey, sideOnly);
+        erSaveView({ v: "home", exam: examKey || "", all: !!allPapers,
+                     side: erSideOnly || "" });
         clearLastResult();
         openExamKey = examKey || null;
         showAllPapers = !!allPapers && !openExamKey;
         setInstrMode(false);
         setPlayerMode(false);
         applyYctTheme(isBookExam(openExamKey) || isYctPage());
-        setTabs(openExamKey ? "series" : (showAllPapers ? "papers" : "home"));
+        setTabs(openExamKey ? "series" : (showAllPapers || erSideOnly === "papers" ? "papers" : (erSideOnly ? "series" : "home")));
         var savedList = allProgress();
         var bellDot = document.getElementById("bell-dot");
         if (bellDot) bellDot.hidden = !savedList.length;
@@ -7191,7 +7252,7 @@
           });
         });
         if (openExamKey && !(byExam[openExamKey] && byExam[openExamKey].length)) openExamKey = null;
-        if (!openExamKey && !showAllPapers) setTabs("home");
+        if (!openExamKey && !showAllPapers && !erSideOnly) setTabs("home");
 
         function escAttr(s) { return esc(s).replace(/"/g, "&quot;"); }
         var bookIc = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V4a1 1 0 0 0-1-1H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg>';
@@ -7261,7 +7322,8 @@
             (/similar/i.test(c.en || "") ? "memory" : "original") + '" data-sf-done="' +
             (attempts.some(function (r) { return r.testId === c.id; }) ? "1" : "0") +
             '" data-sf-resume="' + (prog ? "1" : "0") + '" data-sf-q="' + c.questions.length +
-            '" data-sf-min="' + (c.minutes || 10) + '" data-sf-idx="' + item.idx + '" data-sf-cat="' + erCatOfExam(def.key) + '" data-sf-fav="' + (erFavHas(c.id) ? "1" : "0") + '"';
+            '" data-sf-min="' + (c.minutes || 10) + '" data-sf-idx="' + item.idx + '" data-sf-cat="' + erCatOfExam(def.key) + '" data-sf-fav="' + (erFavHas(c.id) ? "1" : "0") +
+            '" data-pyq="' + (/original paper/i.test(c.en || "") && !/similar/i.test(c.en || "") ? "1" : "0") + '"';
           var cardBody =
             '<span class="card-top"><span class="card-ic">' + c.icon + '</span><span class="card-tags"><span class="tag-type">' + (/similar/i.test(c.en || "") ? "MEMORY-BASED" : "ORIGINAL PAPER") + '</span><span class="tag-free">FREE</span></span></span>' +
             '<h3>' + esc(c.name) + '</h3>' +
@@ -7925,6 +7987,20 @@
         app.querySelectorAll("[data-cat-filter]").forEach(function (b) {
           b.addEventListener("click", function () {
             var f = b.getAttribute("data-cat-filter");
+            if (erSideOnly) {
+              /* side-only mein pill = sirf wahi category khule,
+                 link bhi usi ka ho jaye */
+              erSideOnly = f === "all" ? "series" : "cat:" + f;
+              erSaveView({ v: "home", exam: "", all: false,
+                           side: erSideOnly });
+              try {
+                var wantHash = f === "all" ? "#test-series" : "#exams-" + f;
+                if (window.location.hash !== wantHash)
+                  history.pushState(null, "", wantHash);
+              } catch (e) {}
+              applyHomeSearch();
+              return;
+            }
             app.querySelectorAll("[data-cat-filter]").forEach(function (x) {
               var on = x === b;
               x.classList.toggle("active", on);
