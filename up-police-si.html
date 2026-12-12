@@ -444,6 +444,29 @@
 
       /* scoring mein gine jaane wale sawal — BPSC dwara nirast (del) sawal bahar */
       function effQuestions(c) { if (c.__eff != null) return c.__eff; var n = 0; c.questions.forEach(function (q) { if (!q.del) n++; }); return n; }
+      /* Test ka asal type (12 Dec 2026 label fix): Original Paper
+         sirf wahi jiske en mein saaf "Original Paper" hai — practice/
+         mock/chapter test ko Original Paper kabhi mat likho. */
+      function erTestType(c) {
+        var en = (c.en || "").toLowerCase(), nm = (c.name || "").toLowerCase();
+        var t = en + " " + nm;
+        if (/similar|memory-based|memory based/.test(t)) return { key: "memory", label: "MEMORY-BASED" };
+        if (/original paper/.test(en)) return { key: "original", label: "ORIGINAL PAPER" };
+        if (/mixed mock|mock test/.test(t)) return { key: "mock", label: "MOCK TEST" };
+        if (/practice set/.test(t) || nm.indexOf("\u092a\u094d\u0930\u0948\u0915\u094d\u091f\u093f\u0938 \u0938\u0947\u091f") !== -1) return { key: "practice", label: "PRACTICE SET" };
+        if (/practice/.test(t)) return { key: "practice", label: "PRACTICE TEST" };
+        if (/solved paper/.test(en)) return { key: "solved", label: "SOLVED PAPER" };
+        return { key: "chapter", label: "CHAPTER TEST" };
+      }
+      /* Marks ki wajah: del/unv sawal ank se bahar hain, isliye
+         100 sawal par 95 Marks ho sakte hain — ginati saaf likho. */
+      function erMarksNote(c) {
+        var ex = c.questions.length - effQuestions(c);
+        if (ex <= 0) return "";
+        return window.erUiLangPref === "en"
+          ? ex + " questions excluded from marks"
+          : ex + " \u0938\u0935\u093e\u0932 \u0905\u0902\u0915 \u0938\u0947 \u092c\u093e\u0939\u0930";
+      }
       /* nirast sawal ka label — BPSC purane tests mein delBy nahi hai */
       function delBadge(q) { if (q.unv) return "उत्तर सत्यापित नहीं / Answer not verified — कोई अंक नहीं"; return q.delBy ? (q.delBy + " द्वारा निरस्त / Deleted — कोई अंक नहीं") : "BPSC द्वारा निरस्त — कोई अंक नहीं"; }
 
@@ -1463,7 +1486,8 @@
             erSfChip("lang", "hi", "केवल हिंदी") + erSfChip("lang", "en", "English only") + "</div>" +
           '<div class="er-sf-row"><span class="er-sf-label">प्रकार</span>' +
             erSfChip("type", "all", "सभी") + erSfChip("type", "original", "ORIGINAL PAPER") +
-            erSfChip("type", "memory", "MEMORY-BASED") +
+            erSfChip("type", "practice", "PRACTICE") + erSfChip("type", "chapter", "CHAPTER TEST") +
+            erSfChip("type", "mock", "MOCK TEST") + erSfChip("type", "memory", "MEMORY-BASED") +
             '<button type="button" class="er-sf-chip er-sf-clear" data-sf-clear hidden>छँटाई साफ़ करें</button></div>' +
           '<div class="er-sf-row"><span class="er-sf-label">क्रम</span>' +
             erSfChip("sort", "default", "सामान्य क्रम") + erSfChip("sort", "year-desc", "नया साल पहले") +
@@ -7319,16 +7343,16 @@
           var yg = def.key + "-" + (item.sk.grp || 0) + "-" + item.sk.year;
           var sfAttrs = ' data-sf-year="' + paperYear(c) + '" data-sf-lang="' +
             (c.enOnly ? "en" : (c.hiOnly ? "hi" : "both")) + '" data-sf-type="' +
-            (/similar/i.test(c.en || "") ? "memory" : "original") + '" data-sf-done="' +
+            erTestType(c).key + '" data-sf-done="' +
             (attempts.some(function (r) { return r.testId === c.id; }) ? "1" : "0") +
             '" data-sf-resume="' + (prog ? "1" : "0") + '" data-sf-q="' + c.questions.length +
             '" data-sf-min="' + (c.minutes || 10) + '" data-sf-idx="' + item.idx + '" data-sf-cat="' + erCatOfExam(def.key) + '" data-sf-fav="' + (erFavHas(c.id) ? "1" : "0") +
             '" data-pyq="' + (/original paper/i.test(c.en || "") && !/similar/i.test(c.en || "") ? "1" : "0") + '"';
           var cardBody =
-            '<span class="card-top"><span class="card-ic">' + c.icon + '</span><span class="card-tags"><span class="tag-type">' + (/similar/i.test(c.en || "") ? "MEMORY-BASED" : "ORIGINAL PAPER") + '</span><span class="tag-free">FREE</span></span></span>' +
+            '<span class="card-top"><span class="card-ic">' + c.icon + '</span><span class="card-tags"><span class="tag-type">' + erTestType(c).label + '</span><span class="tag-free">FREE</span></span></span>' +
             '<h3>' + esc(c.name) + '</h3>' +
             (dateLine ? '<p class="card-date">' + icCal + esc(dateLine) + '</p>' : '') +
-            '<span class="card-meta2"><span>' + icFile + '<span class="num">' + c.questions.length + '</span> सवाल</span><span>' + icClock + '<span class="num">' + (c.minutes || 10) + '</span> मिनट</span><span class="card-pace"><span class="num">' + Math.round((c.minutes || 10) * 60 / Math.max(1, c.questions.length)) + '</span> सेकंड/सवाल</span><span>' + icAward + '<span class="num">' + (Math.round(effQuestions(c) * (c.marksEach || 1) * 100) / 100) + '</span> अंक</span>' + (c.negLabel ? '<span class="neg">−' + esc(c.negLabel) + ' नेगेटिव</span>' : '<span class="neg-none">कोई नेगेटिव नहीं</span>') + '</span>' + testSectionLineHtml(c);
+            '<span class="card-meta2"><span>' + icFile + '<span class="num">' + c.questions.length + '</span> सवाल</span><span>' + icClock + '<span class="num">' + (c.minutes || 10) + '</span> मिनट</span><span class="card-pace"><span class="num">' + Math.round((c.minutes || 10) * 60 / Math.max(1, c.questions.length)) + '</span> सेकंड/सवाल</span><span>' + icAward + '<span class="num">' + (Math.round(effQuestions(c) * (c.marksEach || 1) * 100) / 100) + '</span> अंक</span>' + (erMarksNote(c) ? '<span class="marks-note">(' + esc(erMarksNote(c)) + ')</span>' : '') + (c.negLabel ? '<span class="neg">−' + esc(c.negLabel) + ' नेगेटिव</span>' : '<span class="neg-none">कोई नेगेटिव नहीं</span>') + '</span>' + testSectionLineHtml(c);
           if (prog) {
             var pctDone = prog.total ? Math.round(prog.answered / prog.total * 100) : 0;
             return '<article class="cat-card has-resume" data-yg="' + yg + '" data-search="' + escAttr(hay) + '"' + sfAttrs + '>' +
@@ -7438,18 +7462,20 @@
           var prog = savedById[c.id] || null;
           var yct = yctChapterOfId(c.id);
           var yctAttrs = yct ? ' data-yct-subject="' + yct.kind + '" data-yct-chapter="' + yct.chapter + '"' : '';
-          yctAttrs += ' data-row-type="' + (/similar/i.test(c.en || "") ? "memory" : "original") + '" data-row-done="' + (attempts.some(function (r) { return r.testId === c.id; }) ? "1" : "0") + '"';
+          yctAttrs += ' data-row-type="' + erTestType(c).key + '" data-row-done="' + (attempts.some(function (r) { return r.testId === c.id; }) ? "1" : "0") + '"';
           var enParts = (c.en || "").split("·");
           var dateLine = enParts.length > 1 ? enParts.slice(1).join("·").trim() : "";
           var marks = Math.round(effQuestions(c) * (c.marksEach || 1) * 100) / 100;
           var meta = '<span><b class="num">' + c.questions.length + '</b> Questions</span><span class="sep" aria-hidden="true">|</span>' +
-            '<span><b class="num">' + marks + '</b> Marks</span><span class="sep" aria-hidden="true">|</span>' +
+            '<span><b class="num">' + marks + '</b> Marks</span>' +
+            (erMarksNote(c) ? '<span class="marks-note">(' + esc(erMarksNote(c)) + ')</span>' : '') +
+            '<span class="sep" aria-hidden="true">|</span>' +
             '<span><b class="num">' + (c.minutes || 10) + '</b> Mins</span>' +
             (dateLine ? '<span class="sep" aria-hidden="true">·</span><span>' + esc(dateLine) + '</span>' : '') +
             '<span class="sep" aria-hidden="true">·</span>' +
             (c.negLabel ? '<span class="neg">−' + esc(c.negLabel) + ' नेगेटिव</span>' : '<span class="neg-none">कोई नेगेटिव नहीं</span>');
           var main = '<div class="test-row-main">' +
-            '<h3>' + esc(c.name) + ' <span class="tag-free">FREE</span><span class="tag-type">' + (/similar/i.test(c.en || "") ? "MEMORY-BASED" : "ORIGINAL PAPER") + '</span></h3>' +
+            '<h3>' + esc(c.name) + ' <span class="tag-free">FREE</span><span class="tag-type">' + erTestType(c).label + '</span></h3>' +
             '<p class="test-meta">' + meta + '</p>' +
             '<span class="test-lang">' + icTranslate + (c.enOnly ? 'English only' : (c.hiOnly ? 'Hindi only' : 'Hindi + English · Bilingual')) + '</span>' +
             testSectionLineHtml(c) + bmBadgeHtml(c);
@@ -7726,14 +7752,21 @@
             '</div></section>' +
             (isYct ? yctSuggestHtml : '') + erTabsHtml +
             (function () {
-              var nOrig = 0, nMem = 0;
-              items.forEach(function (it) { if (/similar/i.test(it.c.en || "")) nMem++; else nOrig++; });
+              var typeCounts = {};
+              items.forEach(function (it) {
+                var tk = erTestType(it.c).key;
+                typeCounts[tk] = (typeCounts[tk] || 0) + 1;
+              });
               function chip(v, label, n) {
                 return '<button type="button" data-series-filter="' + v + '" aria-pressed="' + (v === "all" ? "true" : "false") + '">' + label + ' <span class="num">(' + n + ')</span></button>';
               }
+              var typeChips = [["original", "Original Paper"], ["practice", "Practice"],
+                ["chapter", "Chapter Test"], ["mock", "Mock Test"],
+                ["solved", "Solved Paper"], ["memory", "Memory-Based"]]
+                .filter(function (tc) { return typeCounts[tc[0]]; })
+                .map(function (tc) { return chip(tc[0], tc[1], typeCounts[tc[0]]); }).join("");
               return '<div class="series-filter" role="group" aria-label="टेस्ट छाँटें">' +
-                chip("all", "सभी टेस्ट", items.length) +
-                (nMem ? chip("original", "Original Paper", nOrig) + chip("memory", "Memory-Based", nMem) : "") +
+                chip("all", "सभी टेस्ट", items.length) + typeChips +
                 chip("done", "किए हुए", done) + chip("todo", "बाकी", items.length - done) +
                 '</div>';
             })() +
@@ -7944,7 +7977,7 @@
             '<details><summary>क्या सच में फ्री है?</summary><p>हाँ, अभी 100% फ्री।</p></details>' +
             '<details><summary>Google लॉगिन क्यों ज़रूरी है?</summary><p>टेस्ट और प्रगति एक जगह रखने के लिए।</p></details>' +
             '<details><summary>हिंदी में टेस्ट दे सकता हूँ?</summary><p>हाँ — हिंदी, English या दोनों।</p></details>' +
-            '<details><summary>Previous-Year Papers कहाँ से आए?</summary><p>कार्ड पर ORIGINAL PAPER या MEMORY-BASED लिखा है।</p></details>' +
+            '<details><summary>Previous-Year Papers कहाँ से आए?</summary><p>असली पेपर के कार्ड पर ORIGINAL PAPER लिखा है। Practice, Mock और Chapter Test पर उनका अपना नाम लिखा है।</p></details>' +
             '<details><summary>अधूरा टेस्ट फिर से मिलेगा?</summary><p>हाँ, अधूरे टेस्ट से जारी रख सकते हो।</p></details>' +
             '</div></section>';
         var erFinalHtml =
