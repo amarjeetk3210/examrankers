@@ -4925,7 +4925,8 @@ html{scroll-behavior:auto}
       var ER_MATH = 1;
       var ER_MATH_CATS = ["प्रतिशत", "लाभ-हानि", "ब्याज",
         "समय और कार्य", "चाल, दूरी और समय", "अनुपात और औसत",
-        "सरलीकरण", "संख्या पद्धति", "क्षेत्रमिति", "बीजगणित", "मिश्रित"];
+        "सरलीकरण", "संख्या पद्धति", "क्षेत्रमिति", "बीजगणित",
+        "ज्यामिति", "त्रिकोणमिति", "सांख्यिकी", "मिश्रित"];
       var ER_MATH_LEVELS = ["आसान", "मध्यम", "कठिन"];
       var erMathView = { cat: "मिश्रित", level: "आसान", dur: 120,
         running: false, finished: false, q: null, picked: -1,
@@ -5347,10 +5348,136 @@ html{scroll-behavior:auto}
           "चरण 1: (x + 1/x)² = x² + 1/x² + 2। चरण 2: इसलिए x² + 1/x² = " +
           k + "² − 2 = " + (k * k) + " − 2 = " + (k * k - 2) + "।");
       }
+      function erMathGeometry(level) {
+        var cat = "ज्यामिति";
+        var kind = erMathRnd(0, level === "आसान" ? 1 : 2);
+        if (kind === 0) {
+          var a = erMathRnd(25, 80), b = erMathRnd(25, 70);
+          if (a + b >= 165) b = 160 - a;
+          return erMathMake(cat,
+            "एक त्रिभुज के दो कोण " + a + "° और " + b +
+            "° हैं। तीसरा कोण कितना होगा?", 180 - a - b, "°",
+            "चरण 1: त्रिभुज के तीनों कोणों का योग 180° होता है। चरण 2: तीसरा कोण = 180° − " +
+            a + "° − " + b + "° = " + (180 - a - b) + "°।");
+        }
+        if (kind === 1) {
+          var n = erMathPick([5, 6, 7, 8, 9, 10, 12]);
+          if (erMathRnd(0, 1) === 0)
+            return erMathMake(cat,
+              n + " भुजाओं वाले बहुभुज के अंतःकोणों का योग कितना होगा?",
+              (n - 2) * 180, "°",
+              "अंतःकोणों का योग = (भुजाएँ − 2) × 180° = (" + n +
+              " − 2) × 180° = " + ((n - 2) * 180) + "°।");
+          var m = erMathPick([5, 6, 8, 9, 10, 12]);
+          return erMathMake(cat,
+            "एक सम " + m + "-भुज के प्रत्येक बाह्य कोण का मान कितना होगा?",
+            360 / m, "°",
+            "सभी बाह्य कोणों का योग 360° होता है, इसलिए प्रत्येक बाह्य कोण = 360° / " +
+            m + " = " + (360 / m) + "°।");
+        }
+        var triples = [[3, 4, 5], [5, 12, 13], [8, 15, 17], [7, 24, 25],
+          [6, 8, 10], [9, 12, 15], [12, 16, 20], [20, 21, 29]];
+        var t = erMathPick(triples), k = erMathRnd(1, 4);
+        return erMathMake(cat,
+          "एक समकोण त्रिभुज की दो भुजाएँ " + (t[0] * k) + " cm और " +
+          (t[1] * k) + " cm हैं। कर्ण कितना लंबा होगा?", t[2] * k, " cm",
+          "चरण 1: पाइथागोरस प्रमेय से कर्ण² = " + (t[0] * k) + "² + " +
+          (t[1] * k) + "² = " + ((t[0] * k) * (t[0] * k) + (t[1] * k) * (t[1] * k)) +
+          "। चरण 2: कर्ण = √" + (t[2] * k * t[2] * k) + " = " + (t[2] * k) + " cm।");
+      }
+      function erMathTrig(level) {
+        var cat = "त्रिकोणमिति";
+        var kind = erMathRnd(0, level === "आसान" ? 1 : 2);
+        if (kind === 0) {
+          var a = erMathRnd(2, 9), b = erMathRnd(2, 9), c = erMathRnd(2, 9);
+          return erMathMake(cat,
+            a + " sin 90° + " + b + " cos 0° + " + c +
+            " tan 45° का मान कितना है?", a + b + c, "",
+            "चरण 1: sin 90° = 1, cos 0° = 1 और tan 45° = 1। चरण 2: मान = " +
+            a + " + " + b + " + " + c + " = " + (a + b + c) + "।");
+        }
+        if (kind === 1) {
+          var triples = [[3, 4, 5], [5, 12, 13], [8, 15, 17],
+            [7, 24, 25], [20, 21, 29]];
+          var t = erMathPick(triples);
+          return erMathMake(cat,
+            "यदि sinθ = " + t[0] + "/" + t[2] + " हो, तो " + t[2] +
+            " cosθ का मान कितना होगा?", t[1], "",
+            "चरण 1: sinθ = लंब/कर्ण = " + t[0] + "/" + t[2] +
+            ", इसलिए आधार = √(" + t[2] + "² − " + t[0] + "²) = " + t[1] +
+            "। चरण 2: cosθ = आधार/कर्ण = " + t[1] + "/" + t[2] +
+            ", इसलिए " + t[2] + " cosθ = " + t[1] + "।");
+        }
+        if (erMathRnd(0, 1) === 0) {
+          var h = erMathPick([10, 12, 15, 18, 20, 24, 25, 30, 36, 40]);
+          return erMathMake(cat,
+            "एक मीनार की ऊँचाई " + h +
+            " m है और सूर्य का उन्नयन कोण 45° है। मीनार की छाया कितनी लंबी होगी?",
+            h, " m",
+            "चरण 1: tan 45° = ऊँचाई / छाया = 1। चरण 2: इसलिए छाया = ऊँचाई = " +
+            h + " m।");
+        }
+        var k = erMathRnd(2, 12);
+        return erMathMake(cat,
+          k + "(sin²θ + cos²θ) + tan 45° का मान कितना है?", k + 1, "",
+          "चरण 1: sin²θ + cos²θ = 1 और tan 45° = 1। चरण 2: मान = " +
+          k + " × 1 + 1 = " + (k + 1) + "।");
+      }
+      function erMathStats(level) {
+        var cat = "सांख्यिकी";
+        var kind = erMathRnd(0, level === "आसान" ? 1 : 2);
+        if (kind === 0) {
+          var mean = erMathPick([20, 25, 30, 35, 40, 45, 50, 60]);
+          var d1 = erMathRnd(-8, 8), d2 = erMathRnd(-8, 8);
+          var d3 = erMathRnd(-8, 8), d4 = erMathRnd(-8, 8);
+          var nums = [mean + d1, mean + d2, mean + d3, mean + d4,
+            mean - d1 - d2 - d3 - d4];
+          return erMathMake(cat,
+            "संख्याओं " + nums.join(", ") + " का माध्य कितना है?",
+            mean, "",
+            "चरण 1: योग = " + nums.join(" + ") + " = " + (mean * 5) +
+            "। चरण 2: माध्य = योग / 5 = " + (mean * 5) + " / 5 = " + mean + "।");
+        }
+        if (kind === 1) {
+          var start = erMathRnd(4, 30), sorted = [], cur = start;
+          for (var i = 0; i < 7; i++) {
+            sorted.push(cur);
+            cur += erMathRnd(2, 9);
+          }
+          var shown = erMathShuffle(sorted);
+          return erMathMake(cat,
+            "संख्याओं " + shown.join(", ") + " की माध्यिका कितनी है?",
+            sorted[3], "",
+            "चरण 1: बढ़ते क्रम में — " + sorted.join(", ") +
+            "। चरण 2: 7 संख्याओं में बीच वाली (चौथी) संख्या " +
+            sorted[3] + " है, यही माध्यिका है।");
+        }
+        if (erMathRnd(0, 1) === 0) {
+          var mode = erMathRnd(5, 40), others = [];
+          while (others.length < 4) {
+            var x = erMathRnd(3, 50);
+            if (x !== mode && others.indexOf(x) < 0) others.push(x);
+          }
+          var list = erMathShuffle([mode, mode, mode].concat(others));
+          return erMathMake(cat,
+            "संख्याओं " + list.join(", ") + " का बहुलक कितना है?",
+            mode, "",
+            mode + " सबसे अधिक (3 बार) आया है, इसलिए बहुलक " + mode + " है।");
+        }
+        var lo = erMathRnd(3, 25), hi = lo + erMathPick([18, 24, 30, 36, 42, 48]);
+        var mid = [];
+        for (var j = 0; j < 4; j++) mid.push(erMathRnd(lo + 1, hi - 1));
+        var list2 = erMathShuffle([lo, hi].concat(mid));
+        return erMathMake(cat,
+          "संख्याओं " + list2.join(", ") + " का परास कितना है?",
+          hi - lo, "",
+          "चरण 1: सबसे बड़ी संख्या " + hi + " और सबसे छोटी " + lo +
+          " है। चरण 2: परास = " + hi + " − " + lo + " = " + (hi - lo) + "।");
+      }
       function erMathNewQuestion() {
         var v = erMathView;
         var cat = v.cat === "मिश्रित"
-          ? erMathPick(ER_MATH_CATS.slice(0, 10)) : v.cat;
+          ? erMathPick(ER_MATH_CATS.slice(0, 13)) : v.cat;
         if (cat === "प्रतिशत") v.q = erMathPercent(v.level);
         else if (cat === "लाभ-हानि") v.q = erMathProfit(v.level);
         else if (cat === "ब्याज") v.q = erMathInterest(v.level);
@@ -5360,6 +5487,9 @@ html{scroll-behavior:auto}
         else if (cat === "संख्या पद्धति") v.q = erMathNumber(v.level);
         else if (cat === "क्षेत्रमिति") v.q = erMathMensuration(v.level);
         else if (cat === "बीजगणित") v.q = erMathAlgebra(v.level);
+        else if (cat === "ज्यामिति") v.q = erMathGeometry(v.level);
+        else if (cat === "त्रिकोणमिति") v.q = erMathTrig(v.level);
+        else if (cat === "सांख्यिकी") v.q = erMathStats(v.level);
         else v.q = erMathRatio(v.level);
         v.picked = -1;
       }
@@ -5369,7 +5499,7 @@ html{scroll-behavior:auto}
           ? '<p><b><span class="num">' + hist.length + '</span> अभ्यास पूरे</b>' +
             ' · पिछला स्कोर <span class="num">' + hist[0].score +
             "</span> सही · शुद्धता <span class=\"num\">" + hist[0].acc + "%</span></p>"
-          : "<p>प्रतिशत, ब्याज, समय-कार्य, सरलीकरण, संख्या पद्धति, क्षेत्रमिति और बीजगणित — हर सवाल के साथ चरण-दर-चरण हल।</p>";
+          : "<p>प्रतिशत, सरलीकरण, क्षेत्रमिति, बीजगणित, ज्यामिति, त्रिकोणमिति और सांख्यिकी — हर सवाल के साथ चरण-दर-चरण हल।</p>";
         return '<section class="tb-card" id="er-math-card" aria-label="गणित प्रश्न अभ्यास">' +
           "<h2>गणित प्रश्न अभ्यास (Maths)</h2>" + line +
           '<p><button class="btn btn-primary" type="button" data-math-open>गणित प्रश्न अभ्यास खोलो</button></p>' +
@@ -8076,7 +8206,7 @@ html{scroll-behavior:auto}
       }
       function practiceHubHtml() {
         var tiles = [
-          ["गणित प्रश्न अभ्यास (Maths)", "प्रतिशत, सरलीकरण, क्षेत्रमिति, बीजगणित", "data-math-open", "er-math-card", "score", "erMathHist"],
+          ["गणित प्रश्न अभ्यास (Maths)", "ज्यामिति, त्रिकोणमिति, सांख्यिकी, बीजगणित", "data-math-open", "er-math-card", "score", "erMathHist"],
           ["तर्कशक्ति अभ्यास (Reasoning)", "श्रृंखला, कोडिंग, बैठक, संबंध, असमानता", "data-reason-open", "er-reason-card", "score", "erReasonHist"],
           ["सामान्य ज्ञान अभ्यास (GK)", "इतिहास, राजव्यवस्था, भूगोल", "data-gk-open", "er-gk-card", "score", "erGkHist"],
           ["विज्ञान अभ्यास (Science)", "भौतिकी, रसायन, जीव विज्ञान", "data-sci-open", "er-sci-card", "score", "erSciHist"],
