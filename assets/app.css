@@ -1889,10 +1889,10 @@ body.yct .tool-btn.is-on { color: #0E5C43; border-color: #0E5C43; }
 
 /* --- YCT series page: subject jump nav, grouped subject sections, suggested next, weak chapters --- */
 body.yct .yct-jump { display: flex; gap: 8px; flex-wrap: wrap; margin: 18px 0 6px; }
-body.yct .yct-jump a { border: 1.5px solid #E6E2D8; background: #fff; color: #0E5C43; border-radius: 99px; padding: 9px 16px; font-weight: 700; font-size: 14.5px; text-decoration: none; min-height: 44px; display: inline-flex; align-items: center; }
-body.yct .yct-jump a:hover { background: #E4F0E9; border-color: #0E5C43; }
-body.yct .yct-jump a.active { background: #0E5C43; color: #fff; border-color: #0E5C43; }
-body.yct .yct-chapter-jump a { font-size: 13.5px; padding: 7px 13px; min-height: 38px; }
+body.yct .yct-jump a, body.yct .yct-jump button { font: inherit; cursor: pointer; border: 1.5px solid #E6E2D8; background: #fff; color: #0E5C43; border-radius: 99px; padding: 9px 16px; font-weight: 700; font-size: 14.5px; text-decoration: none; min-height: 44px; display: inline-flex; align-items: center; }
+body.yct .yct-jump a:hover, body.yct .yct-jump button:hover { background: #E4F0E9; border-color: #0E5C43; }
+body.yct .yct-jump a.active, body.yct .yct-jump button.active { background: #0E5C43; color: #fff; border-color: #0E5C43; }
+body.yct .yct-chapter-jump a, body.yct .yct-chapter-jump button { font-size: 13.5px; padding: 7px 13px; min-height: 38px; }
 body.yct .yct-subject { margin: 26px 0 8px; grid-column: 1 / -1; min-width: 0; }
 body.yct .yct-subject-head { background: #0E5C43; color: #fff; border-radius: 12px; padding: 14px 18px; display: flex; gap: 12px; align-items: baseline; justify-content: space-between; flex-wrap: wrap; }
 body.yct .yct-subject-head h2 { margin: 0; font-size: 21px; color: #fff; }

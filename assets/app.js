@@ -7061,12 +7061,12 @@
             if (el2 && el2.scrollIntoView) el2.scrollIntoView({ block: "start" });
           }
         }
-        var yf = t.closest(".yct-jump a[data-yct-filter]");
+        var yf = t.closest(".yct-jump [data-yct-filter]");
         if (yf) {
           e.preventDefault();
           var fk = yf.getAttribute("data-yct-filter");
           var yn = yf.closest(".yct-jump");
-          var yl = yn.querySelectorAll("a[data-yct-filter]");
+          var yl = yn.querySelectorAll("[data-yct-filter]");
           for (var yi = 0; yi < yl.length; yi++) yl[yi].classList.toggle("active", yl[yi] === yf);
           var ys = document.querySelectorAll("section.yct-subject");
           for (var yj = 0; yj < ys.length; yj++) ys[yj].style.display = (fk === "all" || ys[yj].id === "yct-sub-" + fk) ? "" : "none";
@@ -7078,13 +7078,13 @@
             else {
               var ysec = document.getElementById("yct-sub-" + fk);
               var ychs = ysec ? ysec.querySelectorAll(".yct-chapter") : [];
-              var yh = '<a href="#" data-yct-chapter="all" class="active">सभी अध्याय</a>';
+              var yh = '<button type="button" data-yct-chapter="all" class="active">सभी अध्याय</button>';
               for (var ym = 0; ym < ychs.length; ym++) {
                 var yck = ychs[ym].getAttribute("data-yct-chapter") || "";
                 var yhead = ychs[ym].querySelector(".yct-chapter-head b");
                 var ylab = yhead ? yhead.textContent.split(":")[0].trim() : "";
                 if (!ylab) ylab = "अध्याय " + (ym + 1);
-                yh += '<a href="#" data-yct-chapter="' + yck + '">' + esc(ylab) + '</a>';
+                yh += '<button type="button" data-yct-chapter="' + yck + '">' + esc(ylab) + '</button>';
               }
               ycNav.innerHTML = yh;
               ycNav.hidden = false;
@@ -7094,12 +7094,12 @@
           if (yfirst && yfirst.scrollIntoView) yfirst.scrollIntoView({ block: "start" });
           return;
         }
-        var yc = t.closest("#yct-chapter-jump a[data-yct-chapter]");
+        var yc = t.closest("#yct-chapter-jump [data-yct-chapter]");
         if (yc) {
           e.preventDefault();
           var ck2 = yc.getAttribute("data-yct-chapter");
           var cn = yc.closest("#yct-chapter-jump");
-          var cl = cn.querySelectorAll("a[data-yct-chapter]");
+          var cl = cn.querySelectorAll("[data-yct-chapter]");
           for (var ci = 0; ci < cl.length; ci++) cl[ci].classList.toggle("active", cl[ci] === yc);
           var allCh2 = document.querySelectorAll(".yct-chapter");
           var firstCh = null;
@@ -7672,8 +7672,8 @@
               : def.key === "railsubj"
               ? [["ntpc-reasoning", "NTPC तर्कशक्ति", "NTPC Reasoning", "तर्कशक्ति"], ["je-mech", "JE Mechanical Stage-II", "JE Mechanical Stage-II", "JE Mechanical"], ["ecg", "ECG Technician", "ECG Technician", "ECG"], ["hmi", "Health & Malaria Inspector", "Health & Malaria Inspector", "Health Inspector"], ["alp-basic", "ALP Basic Science & Engineering", "ALP Basic Science & Engineering", "ALP Science"]]
               : [["phy", "भौतिक विज्ञान", "Physics", "भौतिकी"], ["che", "रसायन विज्ञान", "Chemistry", "रसायन"], ["bio", "जीव विज्ञान", "Biology", "जीव"], ["com", "कंप्यूटर", "Computer", "कंप्यूटर"], ["env", "पर्यावरण", "Environment", "पर्यावरण"], ["gk", "सामान्य ज्ञान", "General Knowledge", "सामान्य ज्ञान"]];
-            yctJumpHtml = '<nav class="yct-jump" aria-label="विषय पर जाएँ">' + '<a href="#" data-yct-filter="all" class="active">सभी</a>' + yctSubDefs.map(function (sd) {
-              return '<a href="#yct-sub-' + sd[0] + '" data-yct-filter="' + sd[0] + '">' + sd[3] + '</a>';
+            yctJumpHtml = '<nav class="yct-jump" aria-label="विषय पर जाएँ">' + '<button type="button" data-yct-filter="all" class="active">सभी</button>' + yctSubDefs.map(function (sd) {
+              return '<button type="button" data-yct-filter="' + sd[0] + '">' + sd[3] + '</button>';
             }).join("") + '</nav>';
             var next = null, worst = null, worstAcc = 101;
             items.forEach(function (it) { if (!attemptedIds[it.c.id] && !next) next = it; });
@@ -17438,14 +17438,24 @@
         var t = getTest(testId);
         if (!t || !t.questions || !t.questions.length) return false;
         var html = erPaperHtml(t, lang || "both", kind || "paper");
-        var w = null;
-        try { w = window.open("", "_blank"); } catch (e) { w = null; }
-        if (w && w.document) {
-          w.document.open(); w.document.write(html); w.document.close();
-          setTimeout(function () { try { w.focus(); w.print(); } catch (e) {} }, 700);
+        /* Link audit (12 Dec 2026): print bhi isi tab mein — alag tab nahi.
+           Chhupa iframe bana kar usi se print dialog khulta hai. */
+        try {
+          var oldFr = document.getElementById("er-print-frame");
+          if (oldFr) oldFr.remove();
+          var fr = document.createElement("iframe");
+          fr.id = "er-print-frame";
+          fr.setAttribute("aria-hidden", "true");
+          fr.style.cssText = "position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden";
+          document.body.appendChild(fr);
+          var fd = fr.contentWindow.document;
+          fd.open(); fd.write(html); fd.close();
+          setTimeout(function () {
+            try { fr.contentWindow.focus(); fr.contentWindow.print(); } catch (e) {}
+          }, 700);
           return true;
-        }
-        /* popup band ho to wahi page file ki tarah download kar do */
+        } catch (e) {}
+        /* iframe na bane to wahi page file ki tarah download kar do */
         var blob = new Blob([html], { type: "text/html;charset=utf-8" });
         var a = document.createElement("a");
         a.href = URL.createObjectURL(blob);
