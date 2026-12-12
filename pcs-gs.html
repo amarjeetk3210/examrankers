@@ -1433,74 +1433,176 @@
       /* गति: asal second/sawaal (12 Dec 2026) */
       function erSfPaceSec(min, q) { return q > 0 ? (min || 10) * 60 / q : 999; }
       function erSfPaceBucket(min, q) { var s = erSfPaceSec(min, q); return s < 40 ? "p40" : s < 60 ? "p60" : "p61"; }
-      function erSfBarHtml() {
-        var counts = {};
-        CATEGORIES.forEach(function (c) {
+      var erSfMoreOpen = false;
+      function erSfIsPyq(c) {
+        return /original paper/i.test(c.en || "") &&
+          !/similar/i.test(c.en || "");
+      }
+      function erSfExtraActive() {
+        return erSf.dur !== "all" || erSf.qty !== "all" ||
+          erSf.pace !== "all" || erSf.status !== "all" ||
+          erSf.lang !== "all" || erSf.type !== "all";
+      }
+      function erSfRowsHtml(scope) {
+        /* Ginati keval isi page ke tests ki (12 Dec 2026): PYQ
+           page par 384 asal paper, search par kul tests. */
+        var list = scope === "papers"
+          ? CATEGORIES.filter(erSfIsPyq) : CATEGORIES;
+        var counts = {}, catCounts = {}, durCounts = {},
+            qtyCounts = {}, paceCounts = {};
+        list.forEach(function (c) {
           var y = paperYear(c);
           if (y) counts[y] = (counts[y] || 0) + 1;
-        });
-        var years = Object.keys(counts).sort(function (a, b) { return b - a; });
-        var catCounts = {}, durCounts = {}, qtyCounts = {}, paceCounts = {};
-        CATEGORIES.forEach(function (c) {
           var ck = erCatOfExam(examKeyOf(c.id));
           catCounts[ck] = (catCounts[ck] || 0) + 1;
           var dk = erSfDurBucket(c.minutes || 10);
           durCounts[dk] = (durCounts[dk] || 0) + 1;
           var qk = erSfQtyBucket((c.questions || []).length);
           qtyCounts[qk] = (qtyCounts[qk] || 0) + 1;
-          var pk = erSfPaceBucket(c.minutes || 10, (c.questions || []).length);
+          var pk = erSfPaceBucket(c.minutes || 10,
+            (c.questions || []).length);
           paceCounts[pk] = (paceCounts[pk] || 0) + 1;
         });
-        function cnt(map, k) { return '<small class="num">' + (map[k] || 0) + "</small>"; }
-        var catLabels = [["ssc", "SSC"], ["railway", "Railway"], ["yct", "विषयवार"],
-          ["defence", "Defence"], ["banking", "Banking"], ["state", "BPSC"], ["other", "अन्य"]];
-        return '<section class="er-sf" id="er-sf" aria-label="टेस्ट छाँटो" hidden>' +
-          '<div class="er-sf-row"><span class="er-sf-label">साल</span>' +
-            erSfChip("year", "all", "सभी साल") +
+        var years = Object.keys(counts).sort(function (a, b) {
+          return b - a;
+        });
+        function cnt(map, k) {
+          return '<small class="num">' + (map[k] || 0) + "</small>";
+        }
+        function row(label, chips) {
+          return '<div class="er-sf-row"><span class="er-sf-label">' +
+            label + "</span>" + chips + "</div>";
+        }
+        var catLabels = [["ssc", "SSC"], ["railway", "Railway"],
+          ["yct", "\u0935\u093f\u0937\u092f\u0935\u093e\u0930"],
+          ["defence", "Defence"], ["banking", "Banking"],
+          ["state", "BPSC"],
+          ["other", "\u0905\u0928\u094d\u092f"]];
+        var favIds = {};
+        erFavLoad().forEach(function (id) { favIds[id] = 1; });
+        var favN = list.filter(function (c) {
+          return favIds[c.id];
+        }).length;
+        var moreOpen = erSfMoreOpen || erSfExtraActive();
+        var durChips = [["d30", "30 min \u0924\u0915"],
+            ["d60", "31\u201360 min"], ["d120", "61\u2013120 min"],
+            ["d121", "120 min+"]]
+          .filter(function (x) { return durCounts[x[0]]; })
+          .map(function (x) {
+            return erSfChip("dur", x[0], x[1] + cnt(durCounts, x[0]));
+          }).join("");
+        var qtyChips = [["q25", "25 \u0924\u0915"],
+            ["q50", "26\u201350"], ["q100", "51\u2013100"],
+            ["q101", "100+"]]
+          .filter(function (x) { return qtyCounts[x[0]]; })
+          .map(function (x) {
+            return erSfChip("qty", x[0], x[1] + cnt(qtyCounts, x[0]));
+          }).join("");
+        var paceChips = [["p61", "60s+ /Q"], ["p60", "40\u201359s /Q"],
+            ["p40", "40s \u0938\u0947 \u0915\u092e /Q"]]
+          .filter(function (x) { return paceCounts[x[0]]; })
+          .map(function (x) {
+            return erSfChip("pace", x[0],
+              x[1] + cnt(paceCounts, x[0]));
+          }).join("");
+        return row("Year",
+            erSfChip("year", "all", "All Years") +
             years.map(function (y) {
-              return erSfChip("year", y, '<span class="num">' + y + '</span><small class="num">' + counts[y] + "</small>");
-            }).join("") + "</div>" +
-          '<div class="er-sf-row"><span class="er-sf-label">परीक्षा</span>' +
-            erSfChip("cat", "all", "सभी") +
-            catLabels.filter(function (x) { return catCounts[x[0]]; }).map(function (x) {
-              return erSfChip("cat", x[0], x[1] + cnt(catCounts, x[0]));
-            }).join("") + "</div>" +
-          '<div class="er-sf-row"><span class="er-sf-label">समय</span>' +
-            erSfChip("dur", "all", "सभी") +
-            erSfChip("dur", "d30", '<span class="num">30</span> मिनट तक' + cnt(durCounts, "d30")) +
-            erSfChip("dur", "d60", '<span class="num">31–60</span> मिनट' + cnt(durCounts, "d60")) +
-            erSfChip("dur", "d120", '<span class="num">61–120</span> मिनट' + cnt(durCounts, "d120")) +
-            erSfChip("dur", "d121", '<span class="num">120</span> मिनट से ज़्यादा' + cnt(durCounts, "d121")) + "</div>" +
-          '<div class="er-sf-row"><span class="er-sf-label">सवाल</span>' +
-            erSfChip("qty", "all", "सभी") +
-            erSfChip("qty", "q25", '<span class="num">25</span> तक' + cnt(qtyCounts, "q25")) +
-            erSfChip("qty", "q50", '<span class="num">26–50</span>' + cnt(qtyCounts, "q50")) +
-            erSfChip("qty", "q100", '<span class="num">51–100</span>' + cnt(qtyCounts, "q100")) +
-            erSfChip("qty", "q101", '<span class="num">100</span> से ज़्यादा' + cnt(qtyCounts, "q101")) + "</div>" +
-          '<div class="er-sf-row"><span class="er-sf-label">गति</span>' +
-            erSfChip("pace", "all", "सभी गति") +
-            erSfChip("pace", "p61", 'आरामदायक · <span class="num">60</span> सेकंड/सवाल से ज़्यादा' + cnt(paceCounts, "p61")) +
-            erSfChip("pace", "p60", 'तेज़ · <span class="num">40–59</span> सेकंड/सवाल' + cnt(paceCounts, "p60")) +
-            erSfChip("pace", "p40", 'बहुत तेज़ · <span class="num">40</span> सेकंड/सवाल से कम' + cnt(paceCounts, "p40")) + "</div>" +
-          '<div class="er-sf-row"><span class="er-sf-label">स्थिति</span>' +
-            erSfChip("status", "all", "सभी") + erSfChip("status", "todo", "बाकी") +
-            erSfChip("status", "done", "किए हुए") + erSfChip("status", "resume", "अधूरे") +
-            erSfChip("status", "fav", "★ पसंदीदा" + '<small class="num">' + erFavLoad().length + "</small>") + "</div>" +
-          '<div class="er-sf-row"><span class="er-sf-label">भाषा</span>' +
-            erSfChip("lang", "all", "सभी") + erSfChip("lang", "both", "हिंदी + English") +
-            erSfChip("lang", "hi", "केवल हिंदी") + erSfChip("lang", "en", "English only") + "</div>" +
-          '<div class="er-sf-row"><span class="er-sf-label">प्रकार</span>' +
-            erSfChip("type", "all", "सभी") + erSfChip("type", "original", "ORIGINAL PAPER") +
-            erSfChip("type", "practice", "PRACTICE") + erSfChip("type", "chapter", "CHAPTER TEST") +
-            erSfChip("type", "mock", "MOCK TEST") + erSfChip("type", "memory", "MEMORY-BASED") +
-            '<button type="button" class="er-sf-chip er-sf-clear" data-sf-clear hidden>छँटाई साफ़ करें</button></div>' +
-          '<div class="er-sf-row"><span class="er-sf-label">क्रम</span>' +
-            erSfChip("sort", "default", "सामान्य क्रम") + erSfChip("sort", "year-desc", "नया साल पहले") +
-            erSfChip("sort", "year-asc", "पुराना साल पहले") + erSfChip("sort", "q-asc", "कम सवाल") +
-            erSfChip("sort", "q-desc", "ज़्यादा सवाल") + erSfChip("sort", "min-asc", "कम समय") +
-            erSfChip("sort", "pace-asc", "तेज़ गति पहले") +
-            erSfChip("sort", "pace-desc", "आरामदायक गति पहले") + "</div>" +
-          "</section>";
+              return erSfChip("year", y,
+                '<span class="num">' + y + '</span>' +
+                '<small class="num">' + counts[y] + "</small>");
+            }).join("")) +
+          row("Exam",
+            erSfChip("cat", "all", "All") +
+            catLabels.filter(function (x) {
+              return catCounts[x[0]];
+            }).map(function (x) {
+              return erSfChip("cat", x[0],
+                x[1] + cnt(catCounts, x[0]));
+            }).join("")) +
+          row("Sort",
+            erSfChip("sort", "default", "Default") +
+            erSfChip("sort", "year-desc", "Newest first") +
+            erSfChip("sort", "year-asc", "Oldest first") +
+            erSfChip("sort", "q-asc", "Fewest Q") +
+            erSfChip("sort", "q-desc", "Most Q") +
+            erSfChip("sort", "min-asc", "Shortest") +
+            erSfChip("sort", "pace-asc", "Fast pace") +
+            erSfChip("sort", "pace-desc", "Easy pace") +
+            '<button type="button" class="er-sf-chip er-sf-more" ' +
+              'data-sf-more aria-expanded="' +
+              (moreOpen ? "true" : "false") + '">' +
+              (moreOpen ? "Less filters" : "More filters") +
+              "</button>" +
+            '<button type="button" class="er-sf-chip er-sf-clear" ' +
+              'data-sf-clear hidden>Clear filters</button>') +
+          '<div class="er-sf-extra"' + (moreOpen ? "" : " hidden") +
+            ">" +
+          (durChips ? row("Time",
+            erSfChip("dur", "all", "All") + durChips) : "") +
+          (qtyChips ? row("Questions",
+            erSfChip("qty", "all", "All") + qtyChips) : "") +
+          (paceChips ? row("Pace",
+            erSfChip("pace", "all", "All") + paceChips) : "") +
+          row("Status",
+            erSfChip("status", "all", "All") +
+            erSfChip("status", "todo",
+              "\u092c\u093e\u0915\u0940") +
+            erSfChip("status", "done",
+              "\u0915\u093f\u090f \u0939\u0941\u090f") +
+            erSfChip("status", "resume",
+              "\u0905\u0927\u0942\u0930\u0947") +
+            erSfChip("status", "fav",
+              "\u2605 \u092a\u0938\u0902\u0926\u0940\u0926\u093e" +
+              '<small class="num">' + favN + "</small>")) +
+          row("Language",
+            erSfChip("lang", "all", "All") +
+            erSfChip("lang", "both",
+              "\u0939\u093f\u0902\u0926\u0940 + English") +
+            erSfChip("lang", "hi",
+              "\u0915\u0947\u0935\u0932 " +
+              "\u0939\u093f\u0902\u0926\u0940") +
+            erSfChip("lang", "en", "English only")) +
+          (scope === "papers" ? "" : row("Type",
+            erSfChip("type", "all", "All") +
+            erSfChip("type", "original", "ORIGINAL PAPER") +
+            erSfChip("type", "practice", "PRACTICE") +
+            erSfChip("type", "chapter", "CHAPTER TEST") +
+            erSfChip("type", "mock", "MOCK TEST") +
+            erSfChip("type", "memory", "MEMORY-BASED"))) +
+          "</div>";
+      }
+      function erSfBarHtml() {
+        var scope = (showAllPapers || erSideOnly === "papers")
+          ? "papers" : "all";
+        return '<section class="er-sf" id="er-sf" ' +
+          'aria-label="Filter tests" data-sf-scope="' + scope +
+          '" hidden>' + erSfRowsHtml(scope) + "</section>";
+      }
+      function erSfBind() {
+        app.querySelectorAll("[data-sf]").forEach(function (b) {
+          b.addEventListener("click", function () {
+            var p = (b.getAttribute("data-sf") || "").split(":");
+            if (p.length === 2) {
+              erSf[p[0]] = p[1];
+              applyHomeSearch();
+            }
+          });
+        });
+        var moreBtn = app.querySelector("[data-sf-more]");
+        if (moreBtn) moreBtn.addEventListener("click", function () {
+          erSfMoreOpen = !erSfMoreOpen;
+          var bar = document.getElementById("er-sf");
+          if (bar) {
+            bar.innerHTML = erSfRowsHtml(
+              bar.getAttribute("data-sf-scope") || "all");
+            erSfBind();
+            erSfSync();
+          }
+        });
+        var sfClearBtn = app.querySelector("[data-sf-clear]");
+        if (sfClearBtn) sfClearBtn.addEventListener("click",
+          function () { erSfReset(); applyHomeSearch(); });
       }
       /* सूत्र और शॉर्ट नोट्स (11 Dec 2026): ६ विषय, मूल नोट्स,
          खोज, याद-निशान और प्रगति — सब इसी browser में। */
@@ -6408,7 +6510,13 @@
         var q = input.value.trim().toLowerCase();
         if (clearBtn) clearBtn.hidden = !q;
         if (!document.getElementById("test-sections")) return;
-        var mode = (q || erSfActive()) ? "search" : (openExamKey ? "exam" : ((showAllPapers || erSideOnly === "papers") ? "papers" : (erSideOnly ? "seriesonly" : "series")));
+        /* PYQ page par filter/search lagne se mode papers hi rahe
+           (12 Dec 2026): pehle koi bhi filter lagte hi mode
+           "search" ho jata tha aur practice/chapter test PYQ
+           page mein ghus aate the. */
+        var mode = (showAllPapers || erSideOnly === "papers") ? "papers"
+          : ((q || erSfActive()) ? "search"
+            : (openExamKey ? "exam" : (erSideOnly ? "seriesonly" : "series")));
         if ((mode === "search" || mode === "papers") && ensureTestSections) ensureTestSections();
         var seriesSec = document.getElementById("series-sections");
         var testSec = document.getElementById("test-sections");
@@ -6443,7 +6551,17 @@
           });
         }
         var sfBar = document.getElementById("er-sf");
-        if (sfBar) sfBar.hidden = !(mode === "search" || mode === "papers");
+        if (sfBar) {
+          var sfScope = mode === "papers" ? "papers" : "all";
+          if (sfBar.getAttribute("data-sf-scope") !== sfScope) {
+            if (sfScope === "papers" && erSf.type !== "all")
+              erSf.type = "all";
+            sfBar.setAttribute("data-sf-scope", sfScope);
+            sfBar.innerHTML = erSfRowsHtml(sfScope);
+            erSfBind();
+          }
+          sfBar.hidden = !(mode === "search" || mode === "papers");
+        }
         erSfSync();
         var tokens = q ? q.split(/\s+/) : [];
         var visible = 0;
@@ -8075,16 +8193,7 @@
 
         /* header search ka filter (applyHomeSearch shell code mein hai) */
         document.getElementById("no-results-clear").addEventListener("click", function () { clearHomeSearch(true); });
-        app.querySelectorAll("[data-sf]").forEach(function (b) {
-          b.addEventListener("click", function () {
-            var p = (b.getAttribute("data-sf") || "").split(":");
-            if (p.length === 2) { erSf[p[0]] = p[1]; applyHomeSearch(); }
-          });
-        });
-        var sfClearBtn = app.querySelector("[data-sf-clear]");
-        if (sfClearBtn) sfClearBtn.addEventListener("click", function () {
-          erSfReset(); applyHomeSearch();
-        });
+        erSfBind();
         applyHomeSearch();
 
         window.scrollTo(0, 0);
