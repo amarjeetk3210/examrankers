@@ -16914,6 +16914,153 @@ html{scroll-behavior:auto}
       function qsWhereOk(h) {
         return !erQsState.where || h.where === erQsState.where;
       }
+      /* खोज में समानार्थी शब्द (12 Dec 2026): Hindi शब्द से
+         English वाले सवाल और English शब्द से Hindi वाले सवाल भी
+         मिलते हैं; नुक़्ता/चंद्रबिंदु/देवनागरी अंक का अंतर नहीं
+         रोकता। */
+      var ER_QSSYN = 1;
+      var QS_SYN = [
+        ["संविधान", "constitution"], ["संसद", "parliament"],
+        ["राष्ट्रपति", "president"], ["प्रधानमंत्री", "prime minister"],
+        ["राज्यपाल", "governor"], ["न्यायालय", "court"],
+        ["न्यायपालिका", "judiciary"], ["चुनाव", "election"],
+        ["मतदान", "voting"], ["अनुच्छेद", "article"],
+        ["मौलिक अधिकार", "fundamental rights"],
+        ["नागरिकता", "citizenship"], ["पंचायत", "panchayat"],
+        ["विधानसभा", "legislative assembly"],
+        ["लोकसभा", "lok sabha"], ["राज्यसभा", "rajya sabha"],
+        ["नदी", "river"], ["पर्वत", "mountain"], ["पठार", "plateau"],
+        ["जलवायु", "climate"], ["मानसून", "monsoon"],
+        ["वर्षा", "rainfall"], ["बारिश", "rain"],
+        ["मिट्टी", "soil"], ["फसल", "crop"], ["सिंचाई", "irrigation"],
+        ["बंदरगाह", "port"], ["राजधानी", "capital"],
+        ["महाद्वीप", "continent"], ["महासागर", "ocean"],
+        ["द्वीप", "island"], ["मरुस्थल", "desert"],
+        ["रेगिस्तान", "desert"], ["ज्वालामुखी", "volcano"],
+        ["भूकंप", "earthquake"], ["प्रकाश", "light"],
+        ["संश्लेषण", "synthesis"], ["गुरुत्वाकर्षण", "gravitation"],
+        ["गुरुत्व", "gravity"], ["वेग", "velocity"],
+        ["त्वरण", "acceleration"], ["ऊर्जा", "energy"],
+        ["विद्युत", "electricity"], ["चुंबक", "magnet"],
+        ["चुम्बक", "magnet"], ["ध्वनि", "sound"], ["दर्पण", "mirror"],
+        ["लेंस", "lens"], ["अम्ल", "acid"], ["क्षार", "alkali"],
+        ["लवण", "salt"], ["धातु", "metal"], ["अधातु", "non-metal"],
+        ["परमाणु", "atom"], ["अणु", "molecule"], ["तत्व", "element"],
+        ["यौगिक", "compound"], ["कोशिका", "cell"],
+        ["जीवाणु", "bacteria"], ["विषाणु", "virus"],
+        ["विटामिन", "vitamin"], ["प्रोटीन", "protein"],
+        ["रक्त", "blood"], ["हृदय", "heart"], ["मस्तिष्क", "brain"],
+        ["पाचन", "digestion"], ["श्वसन", "respiration"],
+        ["प्रजनन", "reproduction"], ["आनुवंशिक", "genetic"],
+        ["पर्यावरण", "environment"], ["प्रदूषण", "pollution"],
+        ["जैविक", "biological"], ["मुगल", "mughal"],
+        ["स्वतंत्रता", "independence"], ["गांधी", "gandhi"],
+        ["नेहरू", "nehru"], ["अकबर", "akbar"], ["अशोक", "ashoka"],
+        ["मौर्य", "maurya"], ["प्रतिशत", "percentage"],
+        ["लाभ", "profit"], ["हानि", "loss"], ["ब्याज", "interest"],
+        ["अनुपात", "ratio"], ["औसत", "average"],
+        ["त्रिभुज", "triangle"], ["वृत्त", "circle"],
+        ["वर्ग", "square"], ["आयत", "rectangle"], ["कोण", "angle"],
+        ["क्षेत्रफल", "area"], ["परिमाप", "perimeter"],
+        ["आयतन", "volume"], ["समीकरण", "equation"],
+        ["भिन्न", "fraction"], ["संख्या", "number"],
+        ["अभाज्य", "prime"], ["श्रृंखला", "series"],
+        ["कूट", "coding"], ["दिशा", "direction"],
+        ["कंप्यूटर", "computer"], ["सॉफ्टवेयर", "software"],
+        ["हार्डवेयर", "hardware"], ["इंटरनेट", "internet"],
+        ["मुद्रा", "currency"], ["बजट", "budget"],
+        ["मुद्रास्फीति", "inflation"], ["बेरोजगारी", "unemployment"],
+        ["गरीबी", "poverty"], ["जनसंख्या", "population"],
+        ["साक्षरता", "literacy"], ["रेलवे", "railway"],
+        ["परीक्षा", "examination"], ["प्रश्न", "question"],
+        ["उत्तर", "answer"], ["विकल्प", "option"],
+        ["अध्याय", "chapter"], ["विषय", "subject"],
+        ["इतिहास", "history"], ["भूगोल", "geography"],
+        ["विज्ञान", "science"], ["गणित", "mathematics"],
+        ["अर्थशास्त्र", "economics"], ["राजनीति", "politics"],
+        ["संधि", "treaty"], ["सेना", "army"], ["नौसेना", "navy"],
+        ["वायुसेना", "air force"], ["अंतरिक्ष", "space"],
+        ["उपग्रह", "satellite"], ["ग्रह", "planet"],
+        ["सूर्य", "solar"], ["चंद्रमा", "moon"], ["तारा", "star"],
+        ["पृथ्वी", "earth"], ["तापमान", "temperature"],
+        ["दबाव", "pressure"], ["घनत्व", "density"],
+        ["गति", "motion"], ["दूरी", "distance"],
+        ["लंबाई", "length"], ["चौड़ाई", "breadth"],
+        ["ऊंचाई", "height"], ["गहराई", "depth"],
+        ["द्रव्यमान", "mass"], ["तरल", "liquid"], ["ठोस", "solid"],
+        ["वाष्प", "vapour"], ["बर्फ", "ice"], ["पानी", "water"],
+        ["वन्यजीव", "wildlife"], ["अभयारण्य", "sanctuary"],
+        ["नृत्य", "dance"], ["संगीत", "music"],
+        ["त्योहार", "festival"], ["भाषा", "language"],
+        ["साहित्य", "literature"], ["कवि", "poet"],
+        ["लेखक", "author"], ["हिंदी", "hindi"],
+        ["अंग्रेजी", "english"], ["व्याकरण", "grammar"],
+        ["पर्यायवाची", "synonym"], ["विलोम", "antonym"],
+        ["मुहावरा", "idiom"], ["लोकोक्ति", "proverb"],
+        ["संधि विच्छेद", "sandhi"], ["समास", "samas"],
+        ["उपसर्ग", "prefix"], ["प्रत्यय", "suffix"],
+        ["संज्ञा", "noun"], ["सर्वनाम", "pronoun"],
+        ["विशेषण", "adjective"], ["क्रिया", "verb"],
+        ["कारक", "case"], ["लिंग", "gender"], ["वचन", "number"],
+        ["काल", "tense"]
+      ];
+      function qsNorm(s) {
+        return String(s || "").toLowerCase().normalize("NFC")
+          .replace(/[०-९]/g, function (d) {
+            return "०१२३४५६७८९".indexOf(d);
+          })
+          .replace(/\u093c/g, "")
+          .replace(/\u0901/g, "\u0902")
+          .replace(/[\u200c\u200d]/g, "");
+      }
+      var qsSynMap = null;
+      function qsSynBuild() {
+        if (qsSynMap) return qsSynMap;
+        qsSynMap = {};
+        QS_SYN.forEach(function (g) {
+          var norm = g.map(qsNorm);
+          g.forEach(function (w, i) {
+            qsSynMap[norm[i]] = g;
+          });
+        });
+        return qsSynMap;
+      }
+      function qsExpand(term) {
+        var map = qsSynBuild();
+        var t = qsNorm(term);
+        var out = [t], seen = {};
+        seen[t] = 1;
+        function addGroup(g) {
+          g.forEach(function (w) {
+            var n = qsNorm(w);
+            if (!seen[n]) { seen[n] = 1; out.push(n); }
+          });
+        }
+        if (map[t]) addGroup(map[t]);
+        else if (t.length >= 4) {
+          Object.keys(map).forEach(function (k) {
+            if (k.length >= 4 &&
+                (k.indexOf(t) === 0 || t.indexOf(k) === 0))
+              addGroup(map[k]);
+          });
+        }
+        return out;
+      }
+      function qsSynNote(terms, termAlts) {
+        var bits = [];
+        terms.forEach(function (term, i) {
+          var extra = termAlts[i].filter(function (a) {
+            return a !== qsNorm(term);
+          });
+          if (extra.length)
+            bits.push("<b>" + esc(term) + "</b> के साथ <b>" +
+              extra.map(esc).join("</b>, <b>") + "</b>");
+        });
+        if (!bits.length) return "";
+        return "<p>समानार्थी शब्द भी खोजे गए — " +
+          bits.join(" · ") +
+          " — ताकि दूसरी भाषा वाले सवाल भी मिलें।</p>";
+      }
       function qsResultsHtml() {
         var all = erQsState.exam === "__all";
         var exams = customExamList().filter(function (e) {
@@ -16926,6 +17073,13 @@ html{scroll-behavior:auto}
         });
         var terms = erQsState.q.toLowerCase().split(/\s+/)
           .filter(function (w) { return w.length >= 2; });
+        var termAlts = terms.map(qsExpand);
+        var hlTerms = [];
+        termAlts.forEach(function (alts) {
+          alts.forEach(function (a) {
+            if (hlTerms.indexOf(a) < 0) hlTerms.push(a);
+          });
+        });
         if (!terms.length) {
           return "<p>ऊपर शब्द लिखो — " +
             (all ? "सभी परीक्षाओं के" : "इस परीक्षा के") +
@@ -16954,12 +17108,19 @@ html{scroll-behavior:auto}
           if (!idx) return;
           for (var i = 0; i < idx.rows.length; i++) {
             var r = idx.rows[i];
-            var hayQ = (r[2] + " " + r[3]).toLowerCase();
-            var hay = hayQ + " " + (r[4] || "").toLowerCase(), ok = true;
-            var inQ = true;
-            for (var j = 0; j < terms.length; j++) {
-              if (hay.indexOf(terms[j]) < 0) { ok = false; break; }
-              if (hayQ.indexOf(terms[j]) < 0) inQ = false;
+            if (!r._nq) {
+              r._nq = qsNorm(r[2] + " " + r[3]);
+              r._n = r._nq + " " + qsNorm(r[4] || "");
+            }
+            var hayQ = r._nq, hay = r._n, ok = true, inQ = true;
+            for (var j = 0; j < termAlts.length; j++) {
+              var alts = termAlts[j], hitAny = false, hitQ = false;
+              for (var k2 = 0; k2 < alts.length; k2++) {
+                if (hay.indexOf(alts[k2]) >= 0) hitAny = true;
+                if (hayQ.indexOf(alts[k2]) >= 0) hitQ = true;
+              }
+              if (!hitAny) { ok = false; break; }
+              if (!hitQ) inQ = false;
             }
             if (!ok) continue;
             var dk = r[2] + "|" + r[3];
@@ -16977,7 +17138,7 @@ html{scroll-behavior:auto}
             "</b> परीक्षा खोजी गईं — बाकी खुल रही हैं, result बढ़ता रहेगा।</p>"
           : "";
         if (!hits.length) {
-          return progress +
+          return progress + qsSynNote(terms, termAlts) +
             "<p>कोई सवाल नहीं मिला। दूसरा शब्द लिखकर देखो।</p>";
         }
         if (erQsState.sec && !hits.some(function (h) {
@@ -17062,7 +17223,8 @@ html{scroll-behavior:auto}
           });
         }
         var shown = view.slice(0, erQsState.shown || 50);
-        var html = progress + "<p><b class=\"num\">" + erFmt(view.length) +
+        var html = progress + qsSynNote(terms, termAlts) +
+          "<p><b class=\"num\">" + erFmt(view.length) +
           "</b> सवाल मिले" +
           (erQsState.sec ? " — खंड: <b>" + esc(erQsState.sec) + "</b>" : "") +
           (erQsState.yr ? " — साल: <b class=\"num\">" +
@@ -17213,17 +17375,17 @@ html{scroll-behavior:auto}
         html += shown.map(function (h) {
           var r = h.r, testId = h.idx.tests[r[0]];
           var cat = findCat(testId);
-          var qText = qsHighlight(r[2], terms);
+          var qText = qsHighlight(r[2], hlTerms);
           if (r[3] && r[3] !== r[2]) {
             qText += ' <span class="lang-slash" aria-hidden="true">/</span> ' +
-              '<span lang="en">' + qsHighlight(r[3], terms) + "</span>";
+              '<span lang="en">' + qsHighlight(r[3], hlTerms) + "</span>";
           }
           return '<div class="er-qs-row" style="padding:12px 0;' +
             'border-bottom:1px solid var(--line)">' +
             "<p style=\"margin:0 0 6px\">" + qText + "</p>" +
             (h.where === "opt" && r[4]
               ? "<p style=\"margin:0 0 6px\"><b>विकल्प:</b> " +
-                qsHighlight(r[4], terms) + "</p>" : "") +
+                qsHighlight(r[4], hlTerms) + "</p>" : "") +
             '<p style="margin:0 0 8px">' +
             (all ? "<b>" + esc(qsExamTitle(h.exam)) + "</b> · " : "") +
             "<b>" + esc(cat ? cat.name : testId) +
@@ -17283,7 +17445,9 @@ html{scroll-behavior:auto}
           '<section class="tb-card" aria-label="सवाल खोजो">' +
           "<h2>सवाल खोजो</h2>" +
           "<p>सभी परीक्षा या एक परीक्षा चुनो और शब्द लिखो — सभी टेस्टों के " +
-          "सवालों और उनके विकल्पों में खोज होगी, हिंदी या English दोनों में।</p>" +
+          "सवालों और उनके विकल्पों में खोज होगी। Hindi शब्द लिखो तो " +
+          "English वाले सवाल भी मिलेंगे और English शब्द से Hindi वाले भी — " +
+          "जैसे संविधान / constitution।</p>" +
           '<p><label>परीक्षा<br><select id="er-qs-exam" ' +
           'style="max-width:100%;padding:8px">' + opts + "</select></label></p>" +
           '<div id="er-qs-dl">' + qsDlHtml() + "</div>" +
