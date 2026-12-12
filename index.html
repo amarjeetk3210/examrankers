@@ -7207,6 +7207,18 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
               '<span class="series-counts"><span><b class="num">' + items.length + '</b>Total Tests</span><span class="sep" aria-hidden="true">|</span><span class="free-part"><b class="num">' + items.length + '</b>Free Tests</span></span>' +
               '<span class="series-lang">' + icTranslate + seriesLangLabel(items, def.key) + '</span>' +
               seriesBreakupLineHtml(def.key) +
+              (function () {
+                var nP = 0, nF = 0;
+                items.forEach(function (it) {
+                  if (/original paper/i.test(it.c.en || "") && !/similar/i.test(it.c.en || "")) nP++; else nF++;
+                });
+                var parts = [];
+                if (isBookExam(def.key)) parts.push("Chapter-wise " + items.length);
+                else parts.push("Chapter-wise · Sectional");
+                if (nP) parts.push("PYQ " + nP);
+                if (nF && !isBookExam(def.key)) parts.push("Full Test " + nF);
+                return '<span class="series-tabs-line">' + parts.join(" · ") + '</span>';
+              })() +
               '<span class="series-divider" aria-hidden="true"></span>' +
               '<span class="series-bullets">' + bullets + '</span>' +
             '</span>' +
@@ -7273,6 +7285,7 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
           var yearList = Object.keys(years).sort().reverse().join(", ");
           var isYct = isBookExam(def.key);
           var rows = "", lastYg = null;
+          var pyqRows = "", fullRows = "", sectionalHtml = "", chapterHtml = "", nPyq = 0, nFull = 0;
           var yctJumpHtml = "", yctSuggestHtml = "", yctInfoRows = "", avgAccHtml = "";
           if (isYct) {
             var chapters = [];
@@ -7357,18 +7370,126 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
               });
               rows += '</section>';
             });
+            sectionalHtml = '<p class="series-tab-note">विषय के हिसाब से Sectional Test — विषय चुनें, उसके Chapter-wise Test खुलेंगे। सभी FREE · Hindi + English।</p><div class="sec-card-grid">' +
+              yctSubDefs.map(function (sd) {
+                var subItems = items.filter(function (it) { return yctChapterOfId(it.c.id).kind === sd[0]; });
+                if (!subItems.length) return "";
+                var subQ = 0, chSeen = {}, chN = 0;
+                subItems.forEach(function (it) {
+                  subQ += it.c.questions.length;
+                  var ck = yctChapterOfId(it.c.id).chapter;
+                  if (!chSeen[ck]) { chSeen[ck] = true; chN++; }
+                });
+                return '<div class="sec-card"><h3>' + esc(sd[1]) + '</h3>' +
+                  '<p><b class="num">' + subItems.length + '</b> Tests · <b class="num">' + subQ + '</b> Questions · <b class="num">' + chN + '</b> Chapters</p>' +
+                  '<p class="sec-card-lang">FREE · Hindi + English</p>' +
+                  '<button class="btn btn-primary btn-sm" type="button" data-series-jump="chapter" data-jump-target="yct-sub-' + sd[0] + '">Chapter-wise Test देखें</button></div>';
+              }).join("") + '</div>';
           } else {
-            items.forEach(function (it, ii) {
-              var yg = (it.sk.grp || 0) + "-" + it.sk.year;
-              if (yg !== lastYg) {
-                lastYg = yg;
-                var yc = 0;
-                for (var j = ii; j < items.length && ((items[j].sk.grp || 0) + "-" + items[j].sk.year) === yg; j++) yc++;
-                rows += '<div class="year-divider"><b class="num">' + esc(it.sk.label || it.sk.year) + '</b><span>' + yc + ' पेपर</span></div>';
-              }
-              rows += testRowHtml(it, def);
-            });
+            var pyqItems = items.filter(function (it) { return /original paper/i.test(it.c.en || "") && !/similar/i.test(it.c.en || ""); });
+            var fullItems = items.filter(function (it) { return pyqItems.indexOf(it) === -1; });
+            nPyq = pyqItems.length; nFull = fullItems.length;
+            function yearRows(list) {
+              var out = "", ly = null;
+              list.forEach(function (it, ii) {
+                var yg = (it.sk.grp || 0) + "-" + it.sk.year;
+                if (yg !== ly) {
+                  ly = yg;
+                  var yc = 0;
+                  for (var j = ii; j < list.length && ((list[j].sk.grp || 0) + "-" + list[j].sk.year) === yg; j++) yc++;
+                  out += '<div class="year-divider"><b class="num">' + esc(it.sk.label || it.sk.year) + '</b><span>' + yc + ' पेपर</span></div>';
+                }
+                out += testRowHtml(it, def);
+              });
+              return out;
+            }
+            pyqRows = yearRows(pyqItems);
+            fullRows = yearRows(fullItems);
+            rows = pyqRows + fullRows;
           }
+          /* Test Series tabs: Chapter-wise | Sectional | PYQ | Full.
+             PYQ sirf PYQ section mein; baaki usse alag. */
+          var erTabs = [];
+          if (isYct) {
+            erTabs.push(["chapter", "Chapter-wise Test", items.length,
+              yctJumpHtml + '<nav class="yct-jump yct-chapter-jump" id="yct-chapter-jump" aria-label="अध्याय चुनें" hidden></nav>' + rows]);
+            if (sectionalHtml) erTabs.push(["sectional", "Sectional Test", null, sectionalHtml]);
+            if (nFull) erTabs.push(["full", "Full Test", nFull, fullRows]);
+          } else {
+            /* Chapter-wise: is pariksha ke vishayon ke chapter tests
+               (maujooda subject tests, ginati asal catalog se) */
+            var chSrc = {
+              cgl: 1, chsl: 1, gd: 1, mts: 1, alp: 2, ntpc: 2, groupd: 2,
+              je: 2, technician: 2, rpfsi: 2, ibps: 3, ibpspo: 3,
+              cds: 4, nda: 4, afcat: 4, agniveer: 4, bpsc: 5, rlypractice: 2
+            }[def.key] || 1;
+            var chDefs = [
+              ["Maths", "ycteng", /^yct-eng-rrb-maths-/],
+              ["Reasoning", "reasoning", /^ssc-reasoning-/],
+              ["General Knowledge", "ycthin", /^yct-hin-gk-/],
+              ["General Science", "ycthin", /^yct-hin-(phy|che|bio)-/],
+              ["Computer", "bookshin", /^yct-hin-computer-/]
+            ];
+            if (chSrc === 2) chDefs.push(["Railway Practice", "rlypractice", /^rly-new-/]);
+            if (chSrc === 5) chDefs = [["General Studies", "pcsgs", /^(pcs|upsc)-/],
+              ["General Knowledge", "ycthin", /^yct-hin-gk-/],
+              ["General Science", "ycthin", /^yct-hin-(phy|che|bio)-/]];
+            var chCards = "", chTotal = 0;
+            chDefs.forEach(function (cd) {
+              var n = 0, q = 0, chSeen = {}, chN = 0;
+              CATEGORIES.forEach(function (c) {
+                if (!cd[2].test(c.id)) return;
+                n++; q += c.questions.length;
+                var yc = yctChapterOfId(c.id);
+                var ck = yc ? yc.chapter : c.id.replace(/-\d+$/, "");
+                if (!chSeen[ck]) { chSeen[ck] = true; chN++; }
+              });
+              if (!n) return;
+              chTotal += n;
+              chCards += '<div class="sec-card"><h3>' + cd[0] + '</h3>' +
+                '<p><b class="num">' + n + '</b> Tests · <b class="num">' + q + '</b> Questions · <b class="num">' + chN + '</b> Chapters</p>' +
+                '<p class="sec-card-lang">FREE · Hindi + English</p>' +
+                '<button class="btn btn-primary btn-sm" type="button" data-open-exam="' + cd[1] + '">Chapter-wise Test देखें</button></div>';
+            });
+            if (chCards) erTabs.push(["chapter", "Chapter-wise Test", chTotal,
+              '<p class="series-tab-note">विषय चुनें — हर विषय के Chapter-wise Test Hindi + English दोनों में हैं। सभी FREE।</p><div class="sec-card-grid">' + chCards + '</div>']);
+            var secList = SECTION_DATA[def.key];
+            if (secList && secList.length >= 2) {
+              var secHtml = '<p class="series-tab-note">एक Section का अलग अभ्यास — असली पेपर के उसी Section के सवाल, Hindi + English। सभी FREE।</p>';
+              secList.forEach(function (s) {
+                secHtml += '<div class="sec-card sec-card-wide"><h3>' + esc(s[0]) + '</h3>' +
+                  '<p><b class="num">' + s[1] + '</b> Questions · FREE · Hindi + English</p>' +
+                  secTestBtnHtml(def.key, s[0], s) + '</div>';
+              });
+              erTabs.push(["sectional", "Sectional Test", secList.length, secHtml]);
+            } else {
+              var bl2 = bankSectionsForKey(def.key);
+              if (bl2.length >= 2) {
+                erTabs.push(["sectional", "Sectional Test", bl2.length,
+                  '<p class="series-tab-note">हर विषय का अलग पेपर होता है — विषय के पेपर PYQ section में साल के क्रम में हैं।</p><div class="sec-card-grid">' +
+                  bl2.map(function (s) {
+                    return '<div class="sec-card"><h3>' + esc(s[0]) + '</h3><p><b class="num">' + s[1] + '</b> Questions · FREE · Hindi + English</p>' +
+                      '<button class="btn btn-primary btn-sm" type="button" data-series-jump="pyq">PYQ section देखें</button></div>';
+                  }).join("") + '</div>']);
+              }
+            }
+            if (nPyq) erTabs.push(["pyq", "PYQ", nPyq,
+              '<p class="series-tab-note">PYQ — पिछले साल के असली पेपर, साल और Shift के क्रम में। Hindi + English दोनों में। सभी FREE।</p>' + pyqRows]);
+            if (nFull) erTabs.push(["full", "Full Test", nFull,
+              '<p class="series-tab-note">Full Test — पूरे Mock / Practice पेपर। Hindi + English दोनों में। सभी FREE।</p>' + fullRows]);
+          }
+          var erDefaultTab = isYct ? "chapter" : (nPyq ? "pyq" : (erTabs.length ? erTabs[0][0] : ""));
+          var erTabsHtml = erTabs.length > 1 ?
+            '<div class="series-tabs" role="tablist" aria-label="Test Series">' +
+            erTabs.map(function (t) {
+              return '<button type="button" role="tab" data-series-tab="' + t[0] + '" aria-selected="' +
+                (t[0] === erDefaultTab ? "true" : "false") + '">' + t[1] +
+                (t[2] != null ? ' <span class="num">(' + t[2] + ')</span>' : "") + '</button>';
+            }).join("") + '</div>' : "";
+          var erPanelsHtml = erTabs.map(function (t) {
+            return '<section class="series-panel" data-series-panel="' + t[0] + '"' +
+              (t[0] === erDefaultTab ? "" : " hidden") + '>' + t[3] + '</section>';
+          }).join("");
           return '<div id="series-page" class="cat-' + cat.cat + '">' +
             '<nav class="crumb" aria-label="Breadcrumb">' +
               '<button type="button" id="exam-back">Home</button><span class="sep" aria-hidden="true">›</span>' +
@@ -7398,7 +7519,7 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
               '<div><dt>भाषा / Language</dt><dd>' + seriesLangLabel(items, def.key) + '</dd></div>' +
             '</dl></div>' +
             '</div></section>' +
-            (isYct ? yctSuggestHtml + yctJumpHtml + '<nav class="yct-jump yct-chapter-jump" id="yct-chapter-jump" aria-label="अध्याय चुनें" hidden></nav>' : '') +
+            (isYct ? yctSuggestHtml : '') + erTabsHtml +
             (function () {
               var nOrig = 0, nMem = 0;
               items.forEach(function (it) { if (/similar/i.test(it.c.en || "")) nMem++; else nOrig++; });
@@ -7411,7 +7532,7 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
                 chip("done", "किए हुए", done) + chip("todo", "बाकी", items.length - done) +
                 '</div>';
             })() +
-            '<div class="test-list">' + rows + '</div>' +
+            '<div class="test-list">' + erPanelsHtml + '</div>' +
             '</div>';
         }
 
@@ -9978,6 +10099,31 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
         if (t.closest("#btn-pause-cancel")) { unpauseTest(); return; }
         if (t.closest("#btn-pause-tests")) { exitPausedToTests(); return; }
         if (t.closest("#btn-pause")) { pauseTest(); return; }
+        var stBtn = t.closest("[data-series-tab]");
+        if (stBtn) {
+          var stv = stBtn.getAttribute("data-series-tab");
+          document.querySelectorAll("[data-series-tab]").forEach(function (b) {
+            b.setAttribute("aria-selected", b === stBtn ? "true" : "false");
+          });
+          document.querySelectorAll("[data-series-panel]").forEach(function (p) {
+            p.hidden = p.getAttribute("data-series-panel") !== stv;
+          });
+          return;
+        }
+        var sjBtn = t.closest("[data-series-jump]");
+        if (sjBtn) {
+          var sjv = sjBtn.getAttribute("data-series-jump");
+          document.querySelectorAll("[data-series-tab]").forEach(function (b) {
+            b.setAttribute("aria-selected", b.getAttribute("data-series-tab") === sjv ? "true" : "false");
+          });
+          document.querySelectorAll("[data-series-panel]").forEach(function (p) {
+            p.hidden = p.getAttribute("data-series-panel") !== sjv;
+          });
+          var sjTarget = sjBtn.getAttribute("data-jump-target");
+          var sjEl = sjTarget && document.getElementById(sjTarget);
+          if (sjEl && sjEl.scrollIntoView) sjEl.scrollIntoView({ behavior: "smooth", block: "start" });
+          return;
+        }
         var sfBtn = t.closest("[data-series-filter]");
         if (sfBtn) {
           var sf = sfBtn.getAttribute("data-series-filter");
