@@ -450,8 +450,59 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
       /* Index catalog assets/catalog-index.js se defer load hota hai;
          aate hi home render hota hai (shell/spinner pehle dikhta hai).
          Naya test jodein to catalog usi file mein badlein. */
+
+      /* Sidebar ginati catalog aane par taaza karo (12 Dec 2026):
+         catalog defer load hota hai, initShell usse pehle 0 ginati
+         se sidebar bana deta hai — catalog aate hi asal ginati
+         bhar do, warna 0 atka rehta hai. */
+      function erRefreshShellCounts() {
+        try {
+          if (!CATEGORIES.length) return;
+          var examCounts = {}, catCounts = {}, examTotal = 0;
+          CATEGORIES.forEach(function (c) {
+            var k = examKeyOf(c.id);
+            examCounts[k] = (examCounts[k] || 0) + 1;
+          });
+          EXAM_CATALOG.forEach(function (cat) {
+            var n = 0;
+            cat.exams.forEach(function (def) {
+              n += examCounts[def.key] || 0;
+              if (examCounts[def.key]) examTotal++;
+            });
+            catCounts[cat.cat] = n;
+          });
+          var set = function (sel, val) {
+            var el = document.querySelector(sel);
+            if (el) el.textContent = val;
+          };
+          set("#side-series .side-count", examTotal);
+          set("#side-papers .side-count", CATEGORIES.length);
+          var rows = document.querySelectorAll(".side-stats .row b");
+          if (rows.length >= 3) {
+            rows[0].textContent = CATEGORIES.length;
+            rows[1].textContent = totalQuestions();
+            rows[2].textContent = examTotal;
+          }
+          var ps = document.getElementById("profile-stats");
+          if (ps) ps.textContent = window.erUiLangPref === "en"
+            ? CATEGORIES.length + " tests \u00b7 " + totalQuestions() + " questions"
+            : CATEGORIES.length + " \u091f\u0947\u0938\u094d\u091f \u00b7 " + totalQuestions() + " \u0938\u0935\u093e\u0932";
+          var sub = document.getElementById("side-exams-sub");
+          if (sub) {
+            var h = "";
+            EXAM_CATALOG.forEach(function (cat) {
+              if (!catCounts[cat.cat]) return;
+              h += '<button class="side-item" type="button" data-nav-cat="' + cat.cat + '">' +
+                (SHELL_ICONS[cat.cat] || SHELL_ICONS.other) + '<span>' + esc(cat.title) + '</span>' +
+                '<span class="side-count num">' + catCounts[cat.cat] + '</span></button>';
+            });
+            sub.innerHTML = h;
+          }
+        } catch (e) {}
+      }
       window.erCatalogReady = function (rows) {
         CATEGORIES = erBuildCategories(rows);
+        erRefreshShellCounts();
         var appEl = document.getElementById("app");
         if (appEl && appEl.innerHTML.indexOf("टेस्ट लोड हो रहे हैं") !== -1)
           erBootRoute();
@@ -6911,8 +6962,8 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
             '<button class="side-item" type="button" data-side="home" id="side-home">' + SHELL_ICONS.home + '<span>Home</span></button>' +
           '</div>' +
           '<div class="side-group"><p class="side-label">TESTS</p>' +
-            '<button class="side-item" type="button" data-side="series" id="side-series">' + SHELL_ICONS.grid + '<span>Test Series</span><span class="side-count num">' + examTotal + '</span></button>' +
-            '<button class="side-item" type="button" data-side="papers" id="side-papers">' + SHELL_ICONS.file + '<span>Previous Year Papers</span><span class="side-count num">' + CATEGORIES.length + '</span></button>' +
+            '<button class="side-item" type="button" data-side="series" id="side-series">' + SHELL_ICONS.grid + '<span>Test Series</span><span class="side-count num">' + (CATEGORIES.length ? examTotal : "\u2026") + '</span></button>' +
+            '<button class="side-item" type="button" data-side="papers" id="side-papers">' + SHELL_ICONS.file + '<span>Previous Year Papers</span><span class="side-count num">' + (CATEGORIES.length || "\u2026") + '</span></button>' +
             '<button class="side-item" type="button" data-side="results" id="side-results">' + SHELL_ICONS.chart + '<span>Attempted Tests</span></button>' +
           '</div>' +
           '<div class="side-group"><p class="side-label">MISCELLANEOUS</p>' +
@@ -6921,14 +6972,15 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
           '</div>' +
           '<div class="side-group"><p class="side-label">MORE</p>' +
             '<div class="side-stats">' +
-              '<div class="row"><span>कुल टेस्ट</span><b class="num">' + CATEGORIES.length + '</b></div>' +
-              '<div class="row"><span>कुल सवाल</span><b class="num">' + totalQuestions() + '</b></div>' +
-              '<div class="row"><span>परीक्षाएँ</span><b class="num">' + examTotal + '</b></div>' +
+              '<div class="row"><span>कुल टेस्ट</span><b class="num">' + (CATEGORIES.length || "\u2026") + '</b></div>' +
+              '<div class="row"><span>कुल सवाल</span><b class="num">' + (CATEGORIES.length ? totalQuestions() : "\u2026") + '</b></div>' +
+              '<div class="row"><span>परीक्षाएँ</span><b class="num">' + (CATEGORIES.length ? examTotal : "\u2026") + '</b></div>' +
               '<div class="side-free">अभी 100% फ्री · Google लॉगिन के बाद टेस्ट</div>' +
             '</div>' +
           '</div>';
 
-        document.getElementById("profile-stats").textContent = CATEGORIES.length + " टेस्ट · " + totalQuestions() + " सवाल";
+        document.getElementById("profile-stats").textContent = CATEGORIES.length
+          ? CATEGORIES.length + " टेस्ट · " + totalQuestions() + " सवाल" : "…";
 
         function refreshBell() {
           var n = allProgress().length;
