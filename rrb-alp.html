@@ -7632,7 +7632,7 @@ html{scroll-behavior:auto}
          pehle ka data leak nahi hota. */
       var ER_PERSONAL_KEYS = ["test-book-attempts-v1", "test-book-progress-v1",
         "erBookmarks", "erMistakes", "erGoal", "erFavTests", "erFocus", "erDaily",
-        "erNightMode", "erQFont", "erCustomCfg", "erSyllabus", "erPlan", "erNotesDone", "erVocabDone", "erDrillBest", "erDrillHist", "erTypeBest", "erTypeHist", "erReasonBest", "erReasonHist", "erMathBest", "erMathHist", "erGramBest", "erGramHist", "erCompBest", "erCompHist", "erGkBest", "erGkHist", "erSciBest", "erSciHist", "erHinBest", "erHinHist", "erQsSaved", "erQsRecent"];
+        "erNightMode", "erQFont", "erCustomCfg", "erSyllabus", "erPlan", "erNotesDone", "erVocabDone", "erDrillBest", "erDrillHist", "erTypeBest", "erTypeHist", "erReasonBest", "erReasonHist", "erMathBest", "erMathHist", "erGramBest", "erGramHist", "erCompBest", "erCompHist", "erGkBest", "erGkHist", "erSciBest", "erSciHist", "erHinBest", "erHinHist", "erQsSaved", "erQsRecent", "erDiag", "erDiagCfg"];
       /* Pragati ki prati (11 Dec 2026): saari pragati sirf isi browser
          me hai — ek file me sahej lo, dusre device par wapas la lo.
          Profile/email prati me nahi jata. */
@@ -11182,6 +11182,23 @@ html{scroll-behavior:auto}
         }
         var co = t.closest("[data-custom-open]");
         if (co && !co.disabled) { renderCustomBuilder(); return; }
+        var dgo = t.closest("[data-diag-open]");
+        if (dgo && !dgo.disabled) { renderDiag(); return; }
+        if (t.closest("[data-diag-back]")) { renderHome(); return; }
+        var dgp = t.closest("[data-diag-practice]");
+        if (dgp && !dgp.disabled) {
+          if (erLoggedIn) enterFullScreenAuto();
+          startDiag(dgp.getAttribute("data-diag-exam"), 15,
+            diagCfgLoad().lang,
+            dgp.getAttribute("data-diag-practice"));
+          return;
+        }
+        if (t.closest("[data-diag-clear]")) {
+          if (window.confirm("स्तर जाँच का इतिहास मिटा दें?")) {
+            diagHistSave([]); renderDiag();
+          }
+          return;
+        }
         if (t.closest("[data-custom-back]")) { renderHome(); return; }
         var plf = t.closest("[data-plan-focus]");
         if (plf) { erPlanDraft.focus = plf.getAttribute("data-plan-focus"); renderPlan(); return; }
@@ -14641,7 +14658,8 @@ html{scroll-behavior:auto}
           '<p>परीक्षा या विषय चुनो, सवाल और समय तय करो — टेस्ट तुम्हारे हिसाब से बनेगा।</p>' +
           '<p style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-primary" type="button" data-custom-open>टेस्ट बनाओ</button>' +
           '<button class="btn btn-ghost" type="button" data-plan-open>अध्ययन योजना</button>' +
-          '<button class="btn btn-ghost" type="button" data-qs-open-page>सवाल खोजो</button></p>' +
+          '<button class="btn btn-ghost" type="button" data-qs-open-page>सवाल खोजो</button>' +
+          '<button class="btn btn-ghost" type="button" data-diag-open>🎯 स्तर जाँच</button></p>' +
           '</section>';
       }
       function customChip(group, value, label, on) {
@@ -14895,6 +14913,359 @@ html{scroll-behavior:auto}
           });
         }
         next();
+      }
+
+      /* स्तर जाँच (12 Dec 2026): परीक्षा चुनो — हर खंड से बराबर
+         असली सवाल आते हैं, result पर खंड-वार स्तर (कमज़ोर पहले),
+         कमज़ोर खंड का सीधा अभ्यास और पिछली जाँचों का इतिहास।
+         सवाल मौजूदा पेपरों से ही आते हैं; इतिहास सिर्फ़ इसी
+         browser में (erDiag) रहता है। */
+      var ER_DIAG = 1;
+      var erDiagError = "";
+      function diagCfgLoad() {
+        var d = { exam: "", count: 25, lang: "both" };
+        try {
+          var s = JSON.parse(localStorage.getItem("erDiagCfg") || "null");
+          if (s && typeof s === "object") {
+            for (var k in d) if (s[k] != null) d[k] = s[k];
+          }
+        } catch (e) {}
+        if ([15, 25, 40].indexOf(+d.count) === -1) d.count = 25;
+        if (["both", "hi", "en"].indexOf(d.lang) === -1) d.lang = "both";
+        return d;
+      }
+      function diagCfgSave(cfg) {
+        try { localStorage.setItem("erDiagCfg", JSON.stringify(cfg)); } catch (e) {}
+      }
+      function diagHistLoad() {
+        try {
+          var s = JSON.parse(localStorage.getItem("erDiag") || "null");
+          return Array.isArray(s) ? s : [];
+        } catch (e) { return []; }
+      }
+      function diagHistSave(h) {
+        try { localStorage.setItem("erDiag", JSON.stringify(h.slice(0, 30))); } catch (e) {}
+      }
+      function diagLevel(acc, attempted) {
+        if (!attempted || attempted < 3)
+          return { label: "और सवाल चाहिए", color: "#b45309" };
+        if (acc >= 75) return { label: "मज़बूत", color: "#15803d" };
+        if (acc >= 55) return { label: "ठीक-ठाक", color: "#0e7490" };
+        if (acc >= 35) return { label: "सुधार चाहिए", color: "#b45309" };
+        return { label: "शुरुआत से मज़बूत करो", color: "#b91c1c" };
+      }
+      function diagDate(ts) {
+        var d = new Date(ts || Date.now());
+        function p(n) { return (n < 10 ? "0" : "") + n; }
+        return p(d.getDate()) + "/" + p(d.getMonth() + 1) + "/" + d.getFullYear();
+      }
+      function diagChip(group, value, label, on) {
+        return '<button type="button" class="er-cat-pill' + (on ? " active" : "") +
+          '" data-diag-chip="' + group + ":" + value + '" aria-pressed="' +
+          (on ? "true" : "false") + '">' + label + '</button>';
+      }
+      function diagSecRowsHtml(secs, examKey) {
+        var sorted = secs.slice().sort(function (a, b) {
+          var aa = a.attempted >= 3 ? a.acc : 101;
+          var bb = b.attempted >= 3 ? b.acc : 101;
+          return aa - bb;
+        });
+        return sorted.map(function (s) {
+          var lv = diagLevel(s.acc, s.attempted);
+          var w = Math.max(0, Math.min(100, s.acc || 0));
+          return '<div style="padding:10px 0;border-bottom:1px solid var(--line)">' +
+            '<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;' +
+            'justify-content:space-between"><b>' + esc(s.name) + '</b>' +
+            '<span style="color:' + lv.color + ';font-weight:700">' + lv.label +
+            '</span></div>' +
+            '<div style="height:10px;border-radius:99px;background:var(--line);' +
+            'overflow:hidden;margin:6px 0" role="progressbar" aria-valuenow="' + w +
+            '" aria-valuemin="0" aria-valuemax="100" aria-label="' +
+            esc(s.name).replace(/"/g, "&quot;") + ' सटीकता ' + w + '%">' +
+            '<div style="height:100%;width:' + w + '%;background:' + lv.color +
+            '"></div></div>' +
+            '<span class="num">' + s.correct + '/' + s.attempted +
+            '</span> सही · सटीकता <span class="num">' + s.acc + '%</span>' +
+            (examKey && s.attempted >= 3 && s.acc < 75
+              ? ' <button type="button" class="btn btn-ghost" data-diag-practice="' +
+                esc(s.name).replace(/"/g, "&quot;") + '" data-diag-exam="' +
+                esc(examKey).replace(/"/g, "&quot;") +
+                '">इस खंड का अभ्यास</button>'
+              : "") +
+            '</div>';
+        }).join("");
+      }
+      function diagHistHtml() {
+        var h = diagHistLoad();
+        if (!h.length)
+          return '<p>अभी कोई स्तर जाँच नहीं हुई। पहली जाँच से पता चलेगा ' +
+            'कौन-सा खंड मज़बूत है और कहाँ सुधार चाहिए।</p>';
+        var rows = h.slice(0, 5).map(function (e, idx) {
+          var prev = null;
+          for (var i = idx + 1; i < h.length; i++) {
+            if (h[i].exam === e.exam) { prev = h[i]; break; }
+          }
+          var delta = "";
+          if (prev) {
+            var dd = e.acc - prev.acc;
+            delta = ' · पिछली जाँच से <b class="num">' +
+              (dd > 0 ? "+" : "") + dd + '%</b>';
+          }
+          var weak = (e.secs || []).filter(function (s) {
+            return s.attempted >= 3;
+          }).sort(function (a, b) { return a.acc - b.acc; })[0];
+          return '<div style="padding:10px 0;border-bottom:1px solid var(--line)">' +
+            '<b>' + esc(e.title || "परीक्षा") + '</b> · <span class="num">' +
+            diagDate(e.at) + '</span><br>सटीकता <b class="num">' + e.acc +
+            '%</b> · <span class="num">' + e.correct + '/' +
+            (e.correct + e.wrong) + '</span> सही' + delta +
+            (weak ? '<br>सबसे कमज़ोर खंड: <b>' + esc(weak.name) +
+              '</b> (<span class="num">' + weak.acc + '%</span>)' : "") +
+            '</div>';
+        }).join("");
+        return rows +
+          '<p style="margin-top:12px"><button type="button" class="btn btn-ghost" ' +
+          'data-diag-clear>जाँच का इतिहास मिटाओ</button></p>';
+      }
+      function renderDiag() {
+        if (!erRequireLogin(function () { renderDiag(); })) return;
+        clearLastResult();
+        setPlayerMode(false);
+        setInstrMode(false);
+        var cfg = diagCfgLoad();
+        var exams = customExamList();
+        if (!cfg.exam || !exams.some(function (e) { return e.key === cfg.exam; }))
+          cfg.exam = exams.length ? exams[0].key : "";
+        var title = "";
+        exams.forEach(function (e) { if (e.key === cfg.exam) title = e.title; });
+        app.innerHTML =
+          '<div class="wrap" style="max-width:760px;margin:0 auto;padding:16px">' +
+          '<p><button class="btn btn-ghost" type="button" data-diag-back>← वापस जाएँ</button></p>' +
+          '<section class="tb-card" aria-label="स्तर जाँच">' +
+          '<h2>🎯 स्तर जाँच</h2>' +
+          '<p>परीक्षा चुनो — हर खंड से बराबर असली सवाल आएँगे। ' +
+          'अंत में खंड-वार स्तर मिलेगा: कौन-सा खंड मज़बूत है, कहाँ सुधार चाहिए।</p>' +
+          customSelect("er-diag-exam", "परीक्षा",
+            exams.map(function (e) {
+              return { value: e.key,
+                label: e.title + " · " + erFmt(e.qs) + " सवाल" };
+            }), cfg.exam) +
+          '<label style="display:block;margin:14px 0 6px;font-weight:700">सवाल</label>' +
+          '<div class="er-cat-pills" role="group" aria-label="सवाल चुनो">' +
+          diagChip("count", "15", "15 सवाल · 15 मिनट", cfg.count === 15) +
+          diagChip("count", "25", "25 सवाल · 25 मिनट", cfg.count === 25) +
+          diagChip("count", "40", "40 सवाल · 40 मिनट", cfg.count === 40) +
+          '</div>' +
+          '<label style="display:block;margin:14px 0 6px;font-weight:700">भाषा</label>' +
+          '<div class="er-cat-pills" role="group" aria-label="भाषा चुनो">' +
+          diagChip("lang", "both", "दोनों", cfg.lang === "both") +
+          diagChip("lang", "hi", "हिंदी", cfg.lang === "hi") +
+          diagChip("lang", "en", "English", cfg.lang === "en") +
+          '</div>' +
+          (erDiagError ? '<p role="alert" style="color:#b91c1c;font-weight:700">' +
+            esc(erDiagError) + '</p>' : '') +
+          '<p style="margin-top:16px"><button class="btn btn-primary" type="button" ' +
+          'id="er-diag-start"' + (cfg.exam ? '' : ' disabled') +
+          '>स्तर जाँच शुरू करो — ' + esc(title) + '</button></p>' +
+          '</section>' +
+          '<section class="tb-card" aria-label="पिछली स्तर जाँच" style="margin-top:16px">' +
+          '<h2>पिछली स्तर जाँच</h2>' + diagHistHtml() +
+          '</section></div>';
+        window.scrollTo(0, 0);
+        var sel = document.getElementById("er-diag-exam");
+        if (sel) sel.addEventListener("change", function () {
+          cfg.exam = sel.value; erDiagError = "";
+          diagCfgSave(cfg); renderDiag();
+        });
+        app.querySelectorAll("[data-diag-chip]").forEach(function (b) {
+          b.addEventListener("click", function () {
+            var p = b.getAttribute("data-diag-chip").split(":");
+            if (p[0] === "count") cfg.count = +p[1];
+            else cfg.lang = p[1];
+            erDiagError = "";
+            diagCfgSave(cfg); renderDiag();
+          });
+        });
+        var startBtn = document.getElementById("er-diag-start");
+        if (startBtn) startBtn.addEventListener("click", function () {
+          if (erLoggedIn) enterFullScreenAuto();
+          diagCfgSave(cfg);
+          startDiag(cfg.exam, cfg.count, cfg.lang, "");
+        });
+      }
+      function diagMostCommon(map, dflt) {
+        var best = dflt, bestN = -1;
+        Object.keys(map).forEach(function (k) {
+          if (map[k] > bestN) { bestN = map[k]; best = k; }
+        });
+        return best;
+      }
+      function startDiag(examKey, count, lang, focusSec) {
+        var exams = customExamList(), title = "परीक्षा";
+        exams.forEach(function (e) { if (e.key === examKey) title = e.title; });
+        var pool = CATEGORIES.filter(function (c) {
+          return examKeyOf(c.id) === examKey;
+        });
+        if (!pool.length) {
+          erDiagError = "इस परीक्षा में टेस्ट नहीं मिला — दूसरी परीक्षा चुनो।";
+          renderDiag();
+          return;
+        }
+        var order = customShuffle(pool.slice());
+        var buckets = {}, secOrder = [], seen = {}, usedSrc = [];
+        showTestLoading({ name: focusSec ? "खंड अभ्यास बन रहा है" : "स्तर जाँच बन रही है" });
+        var i = 0, loaded = 0;
+        function bucketTotal() {
+          return secOrder.reduce(function (a, s) {
+            return a + buckets[s].length;
+          }, 0);
+        }
+        function finish() {
+          var picked = [];
+          secOrder.forEach(function (s) { customShuffle(buckets[s]); });
+          var round = 0, progressed = true;
+          while (picked.length < count && progressed) {
+            progressed = false;
+            for (var si = 0; si < secOrder.length &&
+                 picked.length < count; si++) {
+              var b = buckets[secOrder[si]];
+              if (round < b.length) {
+                picked.push(b[round]);
+                progressed = true;
+              }
+            }
+            round++;
+          }
+          if (picked.length < 5) {
+            erDiagError = "इतने सवाल नहीं मिले — दूसरी परीक्षा चुनो।";
+            renderDiag();
+            return;
+          }
+          var groups = {}, groupOrder = [];
+          picked.forEach(function (it) {
+            if (!groups[it.sec]) { groups[it.sec] = []; groupOrder.push(it.sec); }
+            groups[it.sec].push(it);
+          });
+          var qs = [], sections = [], srcIds = [], origIdx = [];
+          groupOrder.forEach(function (sec) {
+            var from = qs.length;
+            groups[sec].forEach(function (it) {
+              qs.push(it.q); srcIds.push(it.pid); origIdx.push(it.qi);
+            });
+            sections.push({ name: sec, from: from, to: qs.length - 1 });
+          });
+          var negCount = {}, marksCount = {}, negLabelOf = {};
+          usedSrc.forEach(function (c) {
+            var neg = (c.neg != null ? c.neg : 0.25);
+            negCount[neg] = (negCount[neg] || 0) + 1;
+            negLabelOf[neg] = (c.negLabel != null ? c.negLabel : String(neg));
+            var mk = (c.marksEach != null ? c.marksEach : 1);
+            marksCount[mk] = (marksCount[mk] || 0) + 1;
+          });
+          var neg = +diagMostCommon(negCount, 0.25);
+          var test = {
+            id: (focusSec ? "diagfocus-" : "diag-") + Date.now(),
+            name: focusSec
+              ? "खंड अभ्यास — " + focusSec
+              : "स्तर जाँच — " + title,
+            en: focusSec ? "Section Practice · " + focusSec
+              : "Level Check · " + title,
+            questions: qs,
+            minutes: qs.length,
+            marksEach: +diagMostCommon(marksCount, 1),
+            negEach: neg,
+            negLabel: negLabelOf[neg] || String(neg),
+            sections: sections,
+            retryOnly: true,
+            __srcIds: srcIds,
+            __origIdx: origIdx,
+            __diag: focusSec ? null : { exam: examKey, title: title },
+            __opts: qs.map(function (q) {
+              return String((q.o && q.o.length) || 4);
+            }).join("")
+          };
+          startTest(test, focusSec ? "practice" : "exam", null, lang || "both");
+        }
+        function next() {
+          if (!document.getElementById("tb-loading")) return;
+          var enough = bucketTotal() >= count * 3 &&
+            (focusSec || secOrder.length >= 2 || loaded >= 6);
+          if ((enough && loaded >= 3) || i >= order.length || loaded >= 10) {
+            finish();
+            return;
+          }
+          var entry = order[i++];
+          ensureTestData(entry.id, function (ok) {
+            loaded++;
+            if (ok) {
+              var full = findCat(entry.id);
+              if (full && full.questions) {
+                var added = 0;
+                full.questions.forEach(function (q, qi) {
+                  if (!q || q.del || q.unv) return;
+                  if (!q.o || q.o.length < 2) return;
+                  if (typeof q.a !== "number" || q.a < 0 ||
+                      q.a >= q.o.length) return;
+                  var sec = customSecName(full, qi, title);
+                  if (focusSec && sec !== focusSec) return;
+                  var key = String(q.q || "").replace(/\s+/g, " ")
+                    .trim().slice(0, 140) + "|" +
+                    (q.o || []).join("|").slice(0, 80);
+                  if (seen[key]) return;
+                  seen[key] = 1;
+                  if (!buckets[sec]) { buckets[sec] = []; secOrder.push(sec); }
+                  buckets[sec].push({ q: q, sec: sec, pid: full.id, qi: qi });
+                  added++;
+                });
+                if (added) usedSrc.push(full);
+              }
+            }
+            next();
+          });
+        }
+        next();
+      }
+      function diagRecord(t, r) {
+        if (!t || !t.__diag || !r) return null;
+        var secs = getSections(t).map(function (sec) {
+          var st = sectionStats(t, r, sec);
+          return { name: sec.name, q: st.q, attempted: st.attempted,
+            correct: st.correct, wrong: st.wrong, acc: st.acc };
+        });
+        var entry = {
+          id: t.id, at: r.attemptedAt || Date.now(),
+          exam: t.__diag.exam, title: t.__diag.title,
+          count: r.totalQ, correct: r.correct, wrong: r.wrong,
+          skipped: r.skipped, acc: r.accuracy,
+          score: r.score, max: r.max, secs: secs
+        };
+        var h = diagHistLoad();
+        if (!h.some(function (e) { return e.id === entry.id; })) {
+          h.unshift(entry);
+          diagHistSave(h);
+        }
+        return entry;
+      }
+      function diagResultHtml(r, t) {
+        if (!t || !t.__diag || !r) return "";
+        var e = diagRecord(t, r);
+        if (!e) return "";
+        var lv = diagLevel(e.acc, e.correct + e.wrong);
+        var weak = e.secs.filter(function (s) {
+          return s.attempted >= 3;
+        }).sort(function (a, b) { return a.acc - b.acc; })[0];
+        return '<section class="tb-card" aria-label="स्तर जाँच की रिपोर्ट">' +
+          '<h2>🎯 स्तर जाँच — ' + esc(e.title) + '</h2>' +
+          '<p>कुल स्तर: <b style="color:' + lv.color + '">' + lv.label +
+          '</b> · सटीकता <b class="num">' + e.acc + '%</b></p>' +
+          diagSecRowsHtml(e.secs, e.exam) +
+          (weak
+            ? '<p style="margin-top:12px">पहले <b>' + esc(weak.name) +
+              '</b> खंड मज़बूत करो — ऊपर उसी खंड का अभ्यास बटन है।</p>'
+            : '') +
+          '<p><button type="button" class="btn btn-ghost" data-diag-open>' +
+          'फिर स्तर जाँच करो</button></p>' +
+          '</section>';
       }
       /* अध्याय-वार पढ़ाई प्रगति (11 Dec 2026): हर अध्याय की स्थिति
          खुद निशान करो — बाकी / चल रहा है / हो गया / दोहराना है।
@@ -17108,6 +17479,7 @@ html{scroll-behavior:auto}
 
         app.innerHTML =
           '<div class="view-in">' +
+          diagResultHtml(r, t) +
           '<section class="tb-card thanks-card">' +
             '<h1>Thank You!</h1>' +
             
