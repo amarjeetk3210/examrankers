@@ -6886,6 +6886,7 @@
           .then(function (u) {
             if (!u || !u.email) throw new Error("no email");
             erSaveProfile({ name: u.name || u.email, email: u.email, picture: u.picture || "" });
+            erLoginRecordAfterLogin(erProfile, resp.access_token);
             var act = erPendingAction; erPendingAction = null;
             erCloseLogin(false);
             if (act) act();
@@ -6897,6 +6898,30 @@
         if (t === "popup_closed_by_user") erShowLoginError("लॉगिन वाली विंडो बंद हो गई — दोबारा बटन दबाकर अकाउंट चुनो।");
         else if (t === "access_denied") erShowLoginError("लॉगिन नहीं हुआ। फिर कोशिश करो।");
         else erShowLoginError("Google से लॉगिन नहीं हो पाया — दोबारा कोशिश करो।");
+      }
+
+      /* Login record (12 Dec 2026): module lazy load hota hai, pehla
+         page bhari nahi hota. Config khaali ho to module band rehta
+         hai — koi record nahi, login par koi asar nahi. */
+      var erLoginRecordLoading = null;
+      function erLoadLoginRecord() {
+        if (window.erRecordLogin) return Promise.resolve(true);
+        if (erLoginRecordLoading) return erLoginRecordLoading;
+        erLoginRecordLoading = new Promise(function (resolve) {
+          var s = document.createElement("script");
+          s.src = "assets/login-record.js"; s.async = true;
+          s.onload = function () { resolve(true); };
+          s.onerror = function () { resolve(false); };
+          document.head.appendChild(s);
+        });
+        return erLoginRecordLoading;
+      }
+      function erLoginRecordAfterLogin(profile, accessToken) {
+        erLoadLoginRecord().then(function () {
+          try {
+            if (window.erRecordLogin) window.erRecordLogin(profile, accessToken);
+          } catch (e) {}
+        });
       }
       function erStartGoogleLogin() {
         var el = document.getElementById("er-login-error");
@@ -6919,6 +6944,7 @@
         closeDropdowns(); closeSidebar();
         var m = document.getElementById("er-login-modal");
         if (m) { m.hidden = false; var b = document.getElementById("er-google-btn"); if (b) b.focus(); }
+        erLoadLoginRecord().then(function () { try { if (window.erLoginRecordNotice) window.erLoginRecordNotice(); } catch (e) {} });
       }
       function erCloseLogin(clearPending) {
         var m = document.getElementById("er-login-modal");

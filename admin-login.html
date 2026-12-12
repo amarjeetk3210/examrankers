@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Login Record — ExamRankers</title>
+<link rel="icon" href="assets/favicon-64.png">
+<style>
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+         background:#0d1530; color:#eef1ff; }
+  header { background:linear-gradient(120deg,#141e4a,#3b2fb0); padding:18px 16px;
+           display:flex; align-items:center; gap:12px; }
+  header img { width:44px; height:44px; border-radius:10px; object-fit:contain; }
+  header h1 { font-size:20px; margin:0; }
+  header h1 span { color:#ff8a1e; }
+  header p { margin:2px 0 0; font-size:13px; opacity:.85; }
+  main { max-width:860px; margin:0 auto; padding:18px 14px 40px; }
+  .card { background:#fff; color:#16204a; border-radius:14px; padding:18px;
+          box-shadow:0 8px 28px rgba(0,0,0,.35); }
+  .card h2 { margin:0 0 8px; font-size:18px; }
+  .card p { margin:6px 0; line-height:1.6; font-size:15px; }
+  a.btn { display:inline-block; margin-top:12px; background:#ff8a1e; color:#fff;
+          text-decoration:none; font-weight:700; padding:11px 18px; border-radius:10px; }
+  .count { font-size:15px; margin:0 0 12px; }
+  .tablewrap { overflow-x:auto; }
+  table { border-collapse:collapse; width:100%; min-width:560px; font-size:14px; }
+  th, td { text-align:left; padding:10px 8px; border-bottom:1px solid #e3e7f7;
+           vertical-align:top; word-break:break-word; }
+  th { color:#3b2fb0; }
+  .empty { text-align:center; padding:26px 10px; color:#4a5578; }
+  @media (max-width:480px) { header h1 { font-size:18px; } .card { padding:14px; } }
+</style>
+</head>
+<body>
+<header>
+  <img src="assets/logo-mark.webp" alt="ExamRankers">
+  <div>
+    <h1>Exam<span>Rankers</span> — Login Record</h1>
+    <p>कौन-कौन लॉगिन हुआ · सिर्फ़ admin के लिए</p>
+  </div>
+</header>
+<main>
+  <div class="card" id="box">
+    <h2>जाँच हो रही है…</h2>
+    <p>एक पल रुकिए।</p>
+  </div>
+</main>
+<script src="assets/login-record.js"></script>
+<script>
+(function () {
+  "use strict";
+  var box = document.getElementById("box");
+  function show(title, paras, btn) {
+    box.innerHTML = "";
+    var h = document.createElement("h2"); h.textContent = title; box.appendChild(h);
+    (paras || []).forEach(function (t) {
+      var p = document.createElement("p"); p.textContent = t; box.appendChild(p);
+    });
+    if (btn) {
+      var a = document.createElement("a");
+      a.className = "btn"; a.href = btn.href; a.textContent = btn.text;
+      box.appendChild(a);
+    }
+  }
+  function fmt(d) {
+    if (!d) return "—";
+    try {
+      return d.toLocaleString("hi-IN", { day:"numeric", month:"short", year:"numeric",
+        hour:"numeric", minute:"2-digit" });
+    } catch (e) { return String(d); }
+  }
+  var profile = null;
+  try { profile = JSON.parse(localStorage.getItem("erProfile") || "null"); } catch (e) {}
+  var email = profile && profile.email ? String(profile.email).trim().toLowerCase() : "";
+  var admin = window.erLoginRecordAdminEmail || "";
+
+  if (!email) {
+    show("पहले लॉगिन करो",
+      ["यह page सिर्फ़ admin के लिए है। पहले ExamRankers पर अपने admin email से Google लॉगिन करो, फिर यह page खोलो।"],
+      { href: "./", text: "ExamRankers खोलो" });
+    return;
+  }
+  if (email !== admin) {
+    show("यह page सिर्फ़ admin के लिए है",
+      ["इस account (" + email + ") को login list देखने की अनुमति नहीं है।"]);
+    return;
+  }
+  if (!window.erLoginRecordConfigured || !window.erLoginRecordConfigured()) {
+    show("Setup अभी बाकी है",
+      ["Admin page तैयार है, पर login record का setup अभी पूरा नहीं हुआ है — इसलिए अभी कोई record नहीं है और कोई list नहीं दिखेगी।",
+       "Setup पूरा होते ही, जो भी site पर लॉगिन करेगा उसका नाम, email और समय यहाँ दिखने लगेगा।"]);
+    return;
+  }
+  show("List आ रही है…", ["एक पल रुकिए।"]);
+  window.erLoginRecordList().then(function (rows) {
+    box.innerHTML = "";
+    var h = document.createElement("h2"); h.textContent = "लॉगिन हुए लोग"; box.appendChild(h);
+    var c = document.createElement("p"); c.className = "count";
+    c.textContent = "कुल " + rows.length + " लोग लॉगिन हुए हैं।";
+    box.appendChild(c);
+    if (!rows.length) {
+      var e = document.createElement("p"); e.className = "empty";
+      e.textContent = "अभी कोई लॉगिन record नहीं है। कोई site पर लॉगिन करेगा तो यहाँ दिखेगा।";
+      box.appendChild(e);
+      return;
+    }
+    var wrap = document.createElement("div"); wrap.className = "tablewrap";
+    var table = document.createElement("table");
+    var thead = document.createElement("thead");
+    thead.innerHTML = "<tr><th>नाम</th><th>Email</th><th>आख़िरी लॉगिन</th><th>पहला लॉगिन</th><th>कितनी बार</th></tr>";
+    table.appendChild(thead);
+    var tbody = document.createElement("tbody");
+    rows.forEach(function (r) {
+      var tr = document.createElement("tr");
+      [r.name || "—", r.email || "—", fmt(r.lastLogin), fmt(r.firstLogin),
+       String(r.loginCount || 1)].forEach(function (v) {
+        var td = document.createElement("td"); td.textContent = v; tr.appendChild(td);
+      });
+      tbody.appendChild(tr);
+    });
+    table.appendChild(tbody);
+    wrap.appendChild(table);
+    box.appendChild(wrap);
+  }).catch(function (err) {
+    var m = err && err.message;
+    if (m === "not-logged-in") {
+      show("फिर से लॉगिन करो",
+        ["Record देखने के लिए ExamRankers पर admin email से एक बार फिर Google लॉगिन करो, फिर यह page खोलो।"],
+        { href: "./", text: "ExamRankers खोलो" });
+    } else if (m === "not-admin") {
+      show("यह page सिर्फ़ admin के लिए है",
+        ["इस account को login list देखने की अनुमति नहीं है।"]);
+    } else {
+      show("List नहीं आ पाई",
+        ["Internet जाँचकर page दोबारा खोलो। फिर भी न आए तो setup की जाँच करनी होगी।"]);
+    }
+  });
+})();
+</script>
+</body>
+</html>
