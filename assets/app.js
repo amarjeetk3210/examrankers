@@ -1315,6 +1315,22 @@
         });
         var clr = document.querySelector("[data-sf-clear]");
         if (clr) clr.hidden = !erSfActive();
+        /* Chuna hua naam ke paas saaf dikhe */
+        document.querySelectorAll("[data-sf-sel]").forEach(
+          function (selEl) {
+            var g = selEl.getAttribute("data-sf-sel");
+            var chip = document.querySelector(
+              '[data-sf="' + g + ":" + erSf[g] + '"]');
+            if (!chip) return;
+            var clone = chip.cloneNode(true);
+            clone.querySelectorAll("small").forEach(
+              function (sm) { sm.remove(); });
+            selEl.textContent = clone.textContent.trim();
+            var accEl = selEl.closest("[data-sf-acc]");
+            if (accEl) accEl.classList.toggle("has-sel",
+              g === "sort" ? erSf.sort !== "default"
+                           : erSf[g] !== "all");
+          });
       }
       function erSfChip(group, value, label) {
         return '<button type="button" class="er-sf-chip" data-sf="' + group + ":" + value +
@@ -1341,9 +1357,12 @@
           erSf.pace !== "all" || erSf.status !== "all" ||
           erSf.lang !== "all" || erSf.type !== "all";
       }
+      var erSfOpenGroup = null;
       function erSfRowsHtml(scope) {
         /* Ginati keval isi page ke tests ki (12 Dec 2026): PYQ
-           page par 384 asal paper, search par kul tests. */
+           page par 384 asal paper, search par kul tests.
+           Keval naam dikhte hain; click par andar ke options
+           khulte hain, baaki band (accordion). */
         var list = scope === "papers"
           ? CATEGORIES.filter(erSfIsPyq) : CATEGORIES;
         var counts = {}, catCounts = {}, durCounts = {},
@@ -1367,9 +1386,23 @@
         function cnt(map, k) {
           return '<small class="num">' + (map[k] || 0) + "</small>";
         }
-        function row(label, chips) {
-          return '<div class="er-sf-row"><span class="er-sf-label">' +
-            label + "</span>" + chips + "</div>";
+        function acc(group, label, sel, chips) {
+          var open = erSfOpenGroup === group;
+          var active = group === "sort"
+            ? erSf.sort !== "default" : erSf[group] !== "all";
+          return '<div class="er-sf-acc' + (open ? " open" : "") +
+            (active ? " has-sel" : "") + '" data-sf-acc="' + group +
+            '"><button type="button" class="er-sf-head" ' +
+            'data-sf-head="' + group + '" aria-expanded="' +
+            (open ? "true" : "false") + '">' +
+            '<span class="er-sf-label">' + label + "</span>" +
+            '<span class="er-sf-sel" data-sf-sel="' + group + '">' +
+            sel + "</span>" +
+            '<span class="er-sf-chev" aria-hidden="true">' +
+            "\u25be</span></button>" +
+            '<div class="er-sf-panel" data-sf-panel="' + group +
+            '"' + (open ? "" : " hidden") + ">" + chips +
+            "</div></div>";
         }
         var catLabels = [["ssc", "SSC"], ["railway", "Railway"],
           ["yct", "\u0935\u093f\u0937\u092f\u0935\u093e\u0930"],
@@ -1381,69 +1414,59 @@
         var favN = list.filter(function (c) {
           return favIds[c.id];
         }).length;
-        var moreOpen = erSfMoreOpen || erSfExtraActive();
-        var durChips = [["d30", "30 min \u0924\u0915"],
-            ["d60", "31\u201360 min"], ["d120", "61\u2013120 min"],
-            ["d121", "120 min+"]]
+        var durChips = [["d30", "30 \u092e\u093f\u0928\u091f \u0924\u0915"],
+            ["d60", "31\u201360 \u092e\u093f\u0928\u091f"],
+            ["d120", "61\u2013120 \u092e\u093f\u0928\u091f"],
+            ["d121", "120 \u092e\u093f\u0928\u091f \u0938\u0947 \u091c\u093c\u094d\u092f\u093e\u0926\u093e"]]
           .filter(function (x) { return durCounts[x[0]]; })
           .map(function (x) {
             return erSfChip("dur", x[0], x[1] + cnt(durCounts, x[0]));
           }).join("");
         var qtyChips = [["q25", "25 \u0924\u0915"],
             ["q50", "26\u201350"], ["q100", "51\u2013100"],
-            ["q101", "100+"]]
+            ["q101", "100 \u0938\u0947 \u091c\u093c\u094d\u092f\u093e\u0926\u093e"]]
           .filter(function (x) { return qtyCounts[x[0]]; })
           .map(function (x) {
             return erSfChip("qty", x[0], x[1] + cnt(qtyCounts, x[0]));
           }).join("");
-        var paceChips = [["p61", "60s+ /Q"], ["p60", "40\u201359s /Q"],
-            ["p40", "40s \u0938\u0947 \u0915\u092e /Q"]]
+        var paceChips = [
+            ["p61", "\u0906\u0930\u093e\u092e\u0926\u093e\u092f\u0915 \u00b7 60 \u0938\u0947\u0915\u0902\u0921/\u0938\u0935\u093e\u0932 \u0938\u0947 \u091c\u093c\u094d\u092f\u093e\u0926\u093e"],
+            ["p60", "\u0924\u0947\u091c\u093c \u00b7 40\u201359 \u0938\u0947\u0915\u0902\u0921/\u0938\u0935\u093e\u0932"],
+            ["p40", "\u092c\u0939\u0941\u0924 \u0924\u0947\u091c\u093c \u00b7 40 \u0938\u0947\u0915\u0902\u0921/\u0938\u0935\u093e\u0932 \u0938\u0947 \u0915\u092e"]]
           .filter(function (x) { return paceCounts[x[0]]; })
           .map(function (x) {
             return erSfChip("pace", x[0],
               x[1] + cnt(paceCounts, x[0]));
           }).join("");
-        return row("Year",
-            erSfChip("year", "all", "All Years") +
+        var S = {
+          all: "\u0938\u092d\u0940",
+          allYear: "\u0938\u092d\u0940 \u0938\u093e\u0932",
+          allPace: "\u0938\u092d\u0940 \u0917\u0924\u093f",
+          defSort: "\u0938\u093e\u092e\u093e\u0928\u094d\u092f \u0915\u094d\u0930\u092e"
+        };
+        return acc("year", "\u0938\u093e\u0932", S.allYear,
+            erSfChip("year", "all", S.allYear) +
             years.map(function (y) {
               return erSfChip("year", y,
                 '<span class="num">' + y + '</span>' +
                 '<small class="num">' + counts[y] + "</small>");
             }).join("")) +
-          row("Exam",
-            erSfChip("cat", "all", "All") +
+          acc("cat", "\u092a\u0930\u0940\u0915\u094d\u0937\u093e", S.all,
+            erSfChip("cat", "all", S.all) +
             catLabels.filter(function (x) {
               return catCounts[x[0]];
             }).map(function (x) {
               return erSfChip("cat", x[0],
                 x[1] + cnt(catCounts, x[0]));
             }).join("")) +
-          row("Sort",
-            erSfChip("sort", "default", "Default") +
-            erSfChip("sort", "year-desc", "Newest first") +
-            erSfChip("sort", "year-asc", "Oldest first") +
-            erSfChip("sort", "q-asc", "Fewest Q") +
-            erSfChip("sort", "q-desc", "Most Q") +
-            erSfChip("sort", "min-asc", "Shortest") +
-            erSfChip("sort", "pace-asc", "Fast pace") +
-            erSfChip("sort", "pace-desc", "Easy pace") +
-            '<button type="button" class="er-sf-chip er-sf-more" ' +
-              'data-sf-more aria-expanded="' +
-              (moreOpen ? "true" : "false") + '">' +
-              (moreOpen ? "Less filters" : "More filters") +
-              "</button>" +
-            '<button type="button" class="er-sf-chip er-sf-clear" ' +
-              'data-sf-clear hidden>Clear filters</button>') +
-          '<div class="er-sf-extra"' + (moreOpen ? "" : " hidden") +
-            ">" +
-          (durChips ? row("Time",
-            erSfChip("dur", "all", "All") + durChips) : "") +
-          (qtyChips ? row("Questions",
-            erSfChip("qty", "all", "All") + qtyChips) : "") +
-          (paceChips ? row("Pace",
-            erSfChip("pace", "all", "All") + paceChips) : "") +
-          row("Status",
-            erSfChip("status", "all", "All") +
+          (durChips ? acc("dur", "\u0938\u092e\u092f", S.all,
+            erSfChip("dur", "all", S.all) + durChips) : "") +
+          (qtyChips ? acc("qty", "\u0938\u0935\u093e\u0932", S.all,
+            erSfChip("qty", "all", S.all) + qtyChips) : "") +
+          (paceChips ? acc("pace", "\u0917\u0924\u093f", S.allPace,
+            erSfChip("pace", "all", S.allPace) + paceChips) : "") +
+          acc("status", "\u0938\u094d\u0925\u093f\u0924\u093f", S.all,
+            erSfChip("status", "all", S.all) +
             erSfChip("status", "todo",
               "\u092c\u093e\u0915\u0940") +
             erSfChip("status", "done",
@@ -1453,22 +1476,43 @@
             erSfChip("status", "fav",
               "\u2605 \u092a\u0938\u0902\u0926\u0940\u0926\u093e" +
               '<small class="num">' + favN + "</small>")) +
-          row("Language",
-            erSfChip("lang", "all", "All") +
+          acc("lang", "\u092d\u093e\u0937\u093e", S.all,
+            erSfChip("lang", "all", S.all) +
             erSfChip("lang", "both",
               "\u0939\u093f\u0902\u0926\u0940 + English") +
             erSfChip("lang", "hi",
               "\u0915\u0947\u0935\u0932 " +
               "\u0939\u093f\u0902\u0926\u0940") +
             erSfChip("lang", "en", "English only")) +
-          (scope === "papers" ? "" : row("Type",
-            erSfChip("type", "all", "All") +
+          (scope === "papers" ? "" :
+            acc("type", "\u092a\u094d\u0930\u0915\u093e\u0930", S.all,
+            erSfChip("type", "all", S.all) +
             erSfChip("type", "original", "ORIGINAL PAPER") +
             erSfChip("type", "practice", "PRACTICE") +
             erSfChip("type", "chapter", "CHAPTER TEST") +
             erSfChip("type", "mock", "MOCK TEST") +
             erSfChip("type", "memory", "MEMORY-BASED"))) +
-          "</div>";
+          acc("sort", "\u0915\u094d\u0930\u092e", S.defSort,
+            erSfChip("sort", "default", S.defSort) +
+            erSfChip("sort", "year-desc",
+              "\u0928\u092f\u093e \u0938\u093e\u0932 \u092a\u0939\u0932\u0947") +
+            erSfChip("sort", "year-asc",
+              "\u092a\u0941\u0930\u093e\u0928\u093e \u0938\u093e\u0932 \u092a\u0939\u0932\u0947") +
+            erSfChip("sort", "q-asc",
+              "\u0915\u092e \u0938\u0935\u093e\u0932") +
+            erSfChip("sort", "q-desc",
+              "\u091c\u093c\u094d\u092f\u093e\u0926\u093e \u0938\u0935\u093e\u0932") +
+            erSfChip("sort", "min-asc",
+              "\u0915\u092e \u0938\u092e\u092f") +
+            erSfChip("sort", "pace-asc",
+              "\u0924\u0947\u091c\u093c \u0917\u0924\u093f \u092a\u0939\u0932\u0947") +
+            erSfChip("sort", "pace-desc",
+              "\u0906\u0930\u093e\u092e\u0926\u093e\u092f\u0915 \u0917\u0924\u093f \u092a\u0939\u0932\u0947")) +
+          '<div class="er-sf-foot">' +
+          '<button type="button" class="er-sf-chip er-sf-clear" ' +
+          'data-sf-clear hidden>' +
+          "\u091b\u0901\u091f\u093e\u0908 \u0938\u093e\u092b\u093c \u0915\u0930\u0947\u0902" +
+          "</button></div>";
       }
       function erSfBarHtml() {
         var scope = (showAllPapers || erSideOnly === "papers")
@@ -1478,6 +1522,23 @@
           '" hidden>' + erSfRowsHtml(scope) + "</section>";
       }
       function erSfBind() {
+        app.querySelectorAll("[data-sf-head]").forEach(function (h) {
+          h.addEventListener("click", function () {
+            var g = h.getAttribute("data-sf-head");
+            erSfOpenGroup = erSfOpenGroup === g ? null : g;
+            app.querySelectorAll("[data-sf-acc]").forEach(
+              function (accEl) {
+                var on = accEl.getAttribute("data-sf-acc") ===
+                  erSfOpenGroup;
+                accEl.classList.toggle("open", on);
+                var panel = accEl.querySelector("[data-sf-panel]");
+                if (panel) panel.hidden = !on;
+                var head = accEl.querySelector("[data-sf-head]");
+                if (head) head.setAttribute("aria-expanded",
+                  on ? "true" : "false");
+              });
+          });
+        });
         app.querySelectorAll("[data-sf]").forEach(function (b) {
           b.addEventListener("click", function () {
             var p = (b.getAttribute("data-sf") || "").split(":");
@@ -1486,17 +1547,6 @@
               applyHomeSearch();
             }
           });
-        });
-        var moreBtn = app.querySelector("[data-sf-more]");
-        if (moreBtn) moreBtn.addEventListener("click", function () {
-          erSfMoreOpen = !erSfMoreOpen;
-          var bar = document.getElementById("er-sf");
-          if (bar) {
-            bar.innerHTML = erSfRowsHtml(
-              bar.getAttribute("data-sf-scope") || "all");
-            erSfBind();
-            erSfSync();
-          }
         });
         var sfClearBtn = app.querySelector("[data-sf-clear]");
         if (sfClearBtn) sfClearBtn.addEventListener("click",

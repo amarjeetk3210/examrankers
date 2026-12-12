@@ -2397,3 +2397,30 @@ a{color:var(--primary)}
   .er-sf-chip,.bank-year-chip,.er-year-chip{transition:none}
   .er-sf-chip:hover,.bank-year-chip:hover,.er-year-chip:hover{transform:none}
 }
+
+/* Filter accordion designer design (12 Dec 2026): keval naam
+   dikhen, click par andar ke options arrange hokar khulen. */
+.er-sf{padding:6px 10px}
+.er-sf-acc{border-radius:14px}
+.er-sf-acc+.er-sf-acc{border-top:1px dashed color-mix(in srgb,var(--line) 75%,transparent)}
+.er-sf-head{appearance:none;width:100%;display:flex;align-items:center;gap:10px;background:none;border:0;font:inherit;cursor:pointer;text-align:left;padding:11px 8px;border-radius:12px;min-height:48px}
+.er-sf-head:hover{background:color-mix(in srgb,var(--tb-cyan) 6%,transparent)}
+.er-sf-head:focus-visible{outline:3px solid color-mix(in srgb,var(--tb-cyan) 45%,transparent);outline-offset:1px}
+.er-sf-head .er-sf-label{min-width:64px;font-size:14.5px;font-weight:800;letter-spacing:0;text-transform:none;color:var(--ink)}
+.er-sf-sel{margin-left:auto;font-size:13px;font-weight:700;color:var(--muted);background:color-mix(in srgb,var(--line) 38%,transparent);border-radius:999px;padding:3px 11px;white-space:nowrap;max-width:55%;overflow:hidden;text-overflow:ellipsis}
+.er-sf-acc.has-sel .er-sf-sel{color:#fff;background:linear-gradient(135deg,var(--tb-cyan),#0e7490);box-shadow:0 4px 12px rgba(8,145,178,.28)}
+.er-sf-chev{color:var(--muted);font-size:15px;transition:transform .18s ease}
+.er-sf-acc.open .er-sf-chev{transform:rotate(180deg)}
+.er-sf-acc.open{background:color-mix(in srgb,var(--tb-cyan) 4%,transparent)}
+.er-sf-panel{display:flex;flex-wrap:wrap;gap:7px;padding:2px 8px 13px}
+.er-sf-panel[hidden]{display:none}
+.er-sf-foot{display:flex;justify-content:flex-end;padding:4px 8px 8px}
+.er-sf-foot .er-sf-clear[hidden]{display:none}
+@media(max-width:640px){
+  .er-sf{padding:4px 6px}
+  .er-sf-head{padding:10px 6px;min-height:48px}
+  .er-sf-head .er-sf-label{min-width:54px;font-size:14px}
+  .er-sf-panel{padding:2px 6px 12px;gap:6px}
+  .er-sf-sel{max-width:48%}
+}
+@media(prefers-reduced-motion:reduce){.er-sf-chev{transition:none}}
