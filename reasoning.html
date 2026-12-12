@@ -178,6 +178,14 @@
          catalog defer load hota hai, initShell usse pehle 0 ginati
          se sidebar bana deta hai — catalog aate hi asal ginati
          bhar do, warna 0 atka rehta hai. */
+      function erPyqCount() {
+        var n = 0;
+        CATEGORIES.forEach(function (c) {
+          if (/original paper/i.test(c.en || "") &&
+              !/similar/i.test(c.en || "")) n++;
+        });
+        return n;
+      }
       function erRefreshShellCounts() {
         try {
           if (!CATEGORIES.length) return;
@@ -199,7 +207,7 @@
             if (el) el.textContent = val;
           };
           set("#side-series .side-count", examTotal);
-          set("#side-papers .side-count", CATEGORIES.length);
+          set("#side-papers .side-count", erPyqCount());
           var rows = document.querySelectorAll(".side-stats .row b");
           if (rows.length >= 3) {
             rows[0].textContent = CATEGORIES.length;
@@ -225,9 +233,10 @@
       }
       window.erCatalogReady = function (rows) {
         CATEGORIES = erBuildCategories(rows);
+        attempts = loadAttempts();
         erRefreshShellCounts();
         var appEl = document.getElementById("app");
-        if (appEl && appEl.innerHTML.indexOf("टेस्ट लोड हो रहे हैं") !== -1)
+        if (appEl && appEl.querySelector(".tb-loading"))
           erBootRoute();
       };
       window.erCatalogFail = function () {
@@ -522,6 +531,102 @@
           return null;
         } catch (e) { return null; }
       }
+
+      /* Refresh par wahi page (12 Dec 2026): current view isi tab ke
+         sessionStorage mein save hota hai; boot par wahi view wapas
+         khulta hai. Naya tab / bahari direct link par sessionStorage
+         khaali hota hai, isliye wahan normal home hi khulega. Path
+         bhi milaya jata hai — dusre exam page par jaane se purana
+         view nahi khulega, sirf refresh par bachega. */
+      var ER_VIEW_KEY = "tb-view";
+      function erViewPath() {
+        try {
+          return (window.location.pathname || "/").replace(/index\.html$/, "");
+        } catch (e) { return "/"; }
+      }
+      function erSaveView(v) {
+        try {
+          v.p = erViewPath();
+          sessionStorage.setItem(ER_VIEW_KEY, JSON.stringify(v));
+        } catch (e) {}
+      }
+      function erReadView() {
+        try {
+          var o = JSON.parse(sessionStorage.getItem(ER_VIEW_KEY) || "null");
+          if (!o || !o.v || o.p !== erViewPath()) return null;
+          return o;
+        } catch (e) { return null; }
+      }
+      function erAttemptOf(v) {
+        for (var i = 0; i < attempts.length; i++) {
+          if (attempts[i].testId === v.id &&
+              attempts[i].attemptedAt === v.at) return attempts[i];
+        }
+        return null;
+      }
+      function erRestoreView() {
+        var v = erReadView();
+        if (!v) return false;
+        try {
+          if (v.v === "home") {
+            if (v.exam) renderHome(v.exam);
+            else if (v.all) renderHome(null, true);
+            else renderHome();
+            return true;
+          }
+          if (v.v === "instr" && findCat(v.id)) {
+            renderInstructions(v.id);
+            return true;
+          }
+          if (v.v === "test" && findCat(v.id)) {
+            /* beech test mein refresh: saved progress se wahi test
+               resume; progress na mile to usi test ki instructions */
+            resumeTest(v.id);
+            return true;
+          }
+          if (v.v === "result" || v.v === "analysis" ||
+              v.v === "solutions") {
+            var r = erAttemptOf(v);
+            if (!r || !findCat(v.id)) return false;
+            withTestData(v.id, function () {
+              var t = getTest(v.id);
+              if (!t) { renderHome(); return; }
+              if (v.v === "result") renderResult(r, t);
+              else if (v.v === "analysis") renderAnalysis(r, t);
+              else openSolutions(r, t, v.idx || 0);
+            });
+            return true;
+          }
+          var simple = {
+            attempts: renderAttempts, dashboard: renderDashboard,
+            plan: renderPlan, builder: renderCustomBuilder,
+            diag: renderDiag, syllabus: renderSyllabus,
+            qsearch: renderQSearch, offline: window.erOfflinePage,
+            pyqanalysis: renderPyqAnalysis
+          };
+          if (simple[v.v]) { simple[v.v](); return true; }
+          if (v.v === "pyqbank") {
+            renderPyqBank(v.exam || null, v.subject || null,
+                          v.chapter || null, v.year || null);
+            return true;
+          }
+          var practice = {
+            notes: renderNotes, vocab: renderVocab, drill: renderDrill,
+            typing: renderTyping, reasoning: renderReasoning,
+            maths: renderMaths, grammar: renderGrammar,
+            comp: renderComp, gk: renderGk, sci: renderSci,
+            hin: renderHin, di: renderDi
+          };
+          if (practice[v.v]) {
+            var fn = practice[v.v];
+            erLoadPractice(function (ok) {
+              if (ok) fn(); else renderHome();
+            });
+            return true;
+          }
+        } catch (e) { return false; }
+        return false;
+      }
       function storeAttempts() {
         var list = attempts.slice(0, 100);
         while (list.length) {
@@ -675,6 +780,7 @@
         return validProgress(testId, loadProgressMap()[testId]);
       }
       function allProgress() {
+        if (!CATEGORIES.length) return [];
         var map = loadProgressMap(), list = [], dirty = false;
         Object.keys(map).forEach(function (id) {
           var p = validProgress(id, map[id]);
@@ -749,6 +855,13 @@
       }
       function erBootRoute() {
         var hadRoute = erStripRouteHash();
+        var goto = null;
+        try { goto = sessionStorage.getItem("tb-goto"); sessionStorage.removeItem("tb-goto"); } catch (e) {}
+        if (goto) { goHomeThen(goto); return; }
+        /* Refresh par wahi page: isi tab mein save view wapas kholo.
+           Bahari direct link (route hash) par ye nahi chalega —
+           wahan normal home hi khulega. */
+        if (!hadRoute && erRestoreView()) return;
         if (!hadRoute) {
           var lr = readLastResult();
           if (lr && findCat(lr.testId)) {
@@ -759,9 +872,7 @@
             return;
           }
         }
-        var goto = null;
-        try { goto = sessionStorage.getItem("tb-goto"); sessionStorage.removeItem("tb-goto"); } catch (e) {}
-        if (goto) goHomeThen(goto); else renderHome();
+        renderHome();
       }
       function esc(s) {
         return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
@@ -1281,6 +1392,7 @@
           (active ? "true" : "false") + '">' + label + "</button>";
       }
       function renderNotes(keepScroll) {
+        erSaveView({ v: "notes" });
         if (!erRequireLogin(function () { renderNotes(); })) return;
         clearLastResult();
         setPlayerMode(false);
@@ -1489,6 +1601,7 @@
           opts + foot + "</section>";
       }
       function renderVocab(keepScroll) {
+        erSaveView({ v: "vocab" });
         if (!erRequireLogin(function () { renderVocab(); })) return;
         clearLastResult();
         setPlayerMode(false);
@@ -1736,6 +1849,7 @@
         renderDrill(true);
       }
       function renderDrill(keepScroll) {
+        erSaveView({ v: "drill" });
         if (!erRequireLogin(function () { renderDrill(); })) return;
         clearLastResult();
         setPlayerMode(false);
@@ -1949,6 +2063,7 @@
         renderTyping(true);
       }
       function renderTyping(keepScroll) {
+        erSaveView({ v: "typing" });
         if (!erRequireLogin(function () { renderTyping(); })) return;
         clearLastResult();
         setPlayerMode(false);
@@ -3222,6 +3337,7 @@
         renderReasoning(true);
       }
       function renderReasoning(keepScroll) {
+        erSaveView({ v: "reasoning" });
         if (!erRequireLogin(function () { renderReasoning(); })) return;
         clearLastResult();
         setPlayerMode(false);
@@ -4137,6 +4253,7 @@
         renderMaths(true);
       }
       function renderMaths(keepScroll) {
+        erSaveView({ v: "maths" });
         if (!erRequireLogin(function () { renderMaths(); })) return;
         clearLastResult();
         setPlayerMode(false);
@@ -4413,6 +4530,7 @@
         renderGrammar(true);
       }
       function renderGrammar(keepScroll) {
+        erSaveView({ v: "grammar" });
         if (!erRequireLogin(function () { renderGrammar(); })) return;
         clearLastResult();
         setPlayerMode(false);
@@ -4656,6 +4774,7 @@
         renderComp(true);
       }
       function renderComp(keepScroll) {
+        erSaveView({ v: "comp" });
         if (!erRequireLogin(function () { renderComp(); })) return;
         clearLastResult();
         setPlayerMode(false);
@@ -4894,6 +5013,7 @@
         renderGk(true);
       }
       function renderGk(keepScroll) {
+        erSaveView({ v: "gk" });
         if (!erRequireLogin(function () { renderGk(); })) return;
         clearLastResult();
         setPlayerMode(false);
@@ -5132,6 +5252,7 @@
         renderSci(true);
       }
       function renderSci(keepScroll) {
+        erSaveView({ v: "sci" });
         if (!erRequireLogin(function () { renderSci(); })) return;
         clearLastResult();
         setPlayerMode(false);
@@ -5370,6 +5491,7 @@
         renderHin(true);
       }
       function renderHin(keepScroll) {
+        erSaveView({ v: "hin" });
         if (!erRequireLogin(function () { renderHin(); })) return;
         clearLastResult();
         setPlayerMode(false);
@@ -5990,6 +6112,7 @@
         renderDi(true);
       }
       function renderDi(keepScroll) {
+        erSaveView({ v: "di" });
         if (!erRequireLogin(function () { renderDi(); })) return;
         clearLastResult();
         setPlayerMode(false);
@@ -6399,6 +6522,7 @@
         });
         try { sessionStorage.removeItem("tb-last-result"); } catch (e) {}
         try { sessionStorage.removeItem("tb-goto"); } catch (e) {}
+        try { sessionStorage.removeItem("tb-view"); } catch (e) {}
       }
       function erAcctRestore(email) {
         var mine = erAcctStashRead()[email];
@@ -6714,7 +6838,7 @@
           '</div>' +
           '<div class="side-group"><p class="side-label">TESTS</p>' +
             '<button class="side-item" type="button" data-side="series" id="side-series">' + SHELL_ICONS.grid + '<span>Test Series</span><span class="side-count num">' + (CATEGORIES.length ? examTotal : "\u2026") + '</span></button>' +
-            '<button class="side-item" type="button" data-side="papers" id="side-papers">' + SHELL_ICONS.file + '<span>Previous Year Papers</span><span class="side-count num">' + (CATEGORIES.length || "\u2026") + '</span></button>' +
+            '<button class="side-item" type="button" data-side="papers" id="side-papers">' + SHELL_ICONS.file + '<span>Previous Year Papers</span><span class="side-count num">' + (CATEGORIES.length ? erPyqCount() : "\u2026") + '</span></button>' +
             '<button class="side-item" type="button" data-side="results" id="side-results">' + SHELL_ICONS.chart + '<span>Attempted Tests</span></button>' +
           '</div>' +
           '<div class="side-group"><p class="side-label">MISCELLANEOUS</p>' +
@@ -6824,6 +6948,7 @@
       })();
 
       function renderHome(examKey, allPapers) {
+        erSaveView({ v: "home", exam: examKey || "", all: !!allPapers });
         clearLastResult();
         openExamKey = examKey || null;
         showAllPapers = !!allPapers && !openExamKey;
@@ -7637,6 +7762,7 @@
       /* ================= INSTRUCTIONS ================= */
       var chosenMode = "exam";
       function renderInstructions(testId) {
+        erSaveView({ v: "instr", id: testId });
         clearLastResult();
         if (!erRequireLogin(function () { renderInstructions(testId); })) return;
         var entry = findCat(testId);
@@ -9641,6 +9767,7 @@
       /* resume diya ho to wahi sawal, jawab, marks, language aur bacha
          hua time lekar shuru karo — timer reset nahi hota */
       function startTest(t, mode, resume, lang) {
+        if (findCat(t.id)) erSaveView({ v: "test", id: t.id });
         /* auto Full Screen: sirf user ke click (transient
            activation) par; page-load deep-link par nahi.
            userActivation na ho to bhi koshish karo. */
@@ -13655,6 +13782,7 @@
       }
       var erCustomError = "";
       function renderCustomBuilder() {
+        erSaveView({ v: "builder" });
         if (!erRequireLogin(function () { renderCustomBuilder(); })) return;
         clearLastResult();
         setPlayerMode(false);
@@ -14298,6 +14426,7 @@
           'data-diag-clear>जाँच का इतिहास मिटाओ</button></p>';
       }
       function renderDiag() {
+        erSaveView({ v: "diag" });
         if (!erRequireLogin(function () { renderDiag(); })) return;
         clearLastResult();
         setPlayerMode(false);
@@ -14669,6 +14798,7 @@
           '</div></div>';
       }
       function renderSyllabus(keepScroll) {
+        erSaveView({ v: "syllabus" });
         if (!erRequireLogin(function () { renderSyllabus(); })) return;
         clearLastResult();
         setPlayerMode(false);
@@ -14973,6 +15103,7 @@
             : '') + '</div>' + dashBar(g.acc, color) + '</div>';
       }
       function renderDashboard() {
+        erSaveView({ v: "dashboard" });
         if (!erRequireLogin(function () { renderDashboard(); })) return;
         clearLastResult();
         setPlayerMode(false);
@@ -15192,6 +15323,7 @@
           '"><h3 style="margin:0 0 6px">' + label + "</h3>" + inner + "</section>";
       }
       function renderPlan() {
+        erSaveView({ v: "plan" });
         if (!erRequireLogin(function () { renderPlan(); })) return;
         clearLastResult();
         setPlayerMode(false);
@@ -16457,6 +16589,7 @@
         if (box) box.innerHTML = qsResultsHtml();
       }
       function renderQSearch() {
+        erSaveView({ v: "qsearch" });
         if (!erRequireLogin(function () { renderQSearch(); })) return;
         var exams = customExamList();
         if (erQsState.exam !== "__all" &&
@@ -16850,6 +16983,7 @@
           '"><h3 style="margin:0 0 6px">' + label + "</h3>" + inner + "</section>";
       }
       function renderPlan() {
+        erSaveView({ v: "plan" });
         if (!erRequireLogin(function () { renderPlan(); })) return;
         clearLastResult();
         setPlayerMode(false);
@@ -16977,6 +17111,8 @@
         window.scrollTo(0, 0);
       }
       function renderResult(r, t) {
+        if (findCat(r.testId))
+          erSaveView({ v: "result", id: r.testId, at: r.attemptedAt });
         saveLastResult(r);
         try { if (window.history && history.replaceState) history.replaceState(null, "", window.location.pathname); } catch (e) {}
         setInstrMode(false);
@@ -17136,6 +17272,8 @@
       }
 
       function renderAnalysis(r, t) {
+        if (findCat(r.testId))
+          erSaveView({ v: "analysis", id: r.testId, at: r.attemptedAt });
         clearLastResult();
         setInstrMode(false);
         setPlayerMode(false);
@@ -17353,6 +17491,9 @@
       }
 
       function renderSolutions(r, t, keepScroll) {
+        if (findCat(r.testId))
+          erSaveView({ v: "solutions", id: r.testId, at: r.attemptedAt,
+                       idx: solState.idx || 0 });
         setInstrMode(false);
         setPlayerMode(true);
         applyYctTheme(t.theme === "yct" || isYctPage());
@@ -18037,6 +18178,9 @@
           '<div class="bank-row-actions"><button class="btn btn-primary btn-sm" type="button" data-pyq-bank-start="' + c.id + '">शुरू करो</button>' + '</div></div>';
       }
       function renderPyqBank(examKey, subject, chapter, year) {
+        erSaveView({ v: "pyqbank", exam: examKey || "",
+                     subject: subject || "", chapter: chapter || "",
+                     year: year || null });
         clearLastResult();
         setInstrMode(false);
         setPlayerMode(false);
@@ -18222,6 +18366,7 @@
       }
 
       function renderPyqAnalysis() {
+        erSaveView({ v: "pyqanalysis" });
         clearLastResult();
         setInstrMode(false);
         setPlayerMode(false);
@@ -18289,6 +18434,7 @@
       }
 
       function renderAttempts() {
+        erSaveView({ v: "attempts" });
         clearLastResult();
         if (!erRequireLogin(function () { renderAttempts(); })) return;
         setInstrMode(false);
@@ -18701,6 +18847,7 @@
       }
       /* "मेरे ऑफ़लाइन टेस्ट" page */
       function renderOfflinePage() {
+        erSaveView({ v: "offline" });
         var app = document.getElementById("app");
         if (!app) return;
         var m = metaGet(), ids = Object.keys(m);
