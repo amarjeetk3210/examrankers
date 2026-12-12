@@ -418,7 +418,44 @@
           attemptNo: Math.max(1, Math.floor(numOr(raw.attemptNo, 1))),
           rating: (typeof raw.rating === "number" && raw.rating >= 0 && raw.rating <= 5) ? Math.floor(raw.rating) : 0,
           savedQs: objOr(raw.savedQs), helpful: objOr(raw.helpful),
-          reports: objOr(raw.reports), reattempt: objOr(raw.reattempt)
+          reports: objOr(raw.reports), reattempt: objOr(raw.reattempt),
+          rough: (function () {
+            var out = {}, n = t.questions.length;
+            if (raw.rough && typeof raw.rough === "object" && !Array.isArray(raw.rough)) {
+              Object.keys(raw.rough).forEach(function (k) {
+                var qi = parseInt(k, 10);
+                if (qi >= 0 && qi < n && typeof raw.rough[k] === "string" && raw.rough[k]) out[qi] = raw.rough[k].slice(0, 4000);
+              });
+            }
+            return out;
+          })(),
+          roughDraw: (function () {
+            var out = {}, n = t.questions.length;
+            if (raw.roughDraw && typeof raw.roughDraw === "object" &&
+                !Array.isArray(raw.roughDraw)) {
+              Object.keys(raw.roughDraw).forEach(function (k) {
+                var qi = parseInt(k, 10);
+                if (!(qi >= 0 && qi < n) || !Array.isArray(raw.roughDraw[k])) return;
+                var strokes = [];
+                raw.roughDraw[k].slice(0, 150).forEach(function (st) {
+                  if (!Array.isArray(st) || st.length < 4) return;
+                  var c = (typeof st[0] === "number" && st[0] >= -1 && st[0] <= 3)
+                    ? Math.floor(st[0]) : 0;
+                  var w = (typeof st[1] === "number" && st[1] > 0)
+                    ? Math.min(40, st[1]) : 6;
+                  var pts = [c, w];
+                  for (var pi = 2; pi + 1 < st.length && pts.length < 802; pi += 2) {
+                    if (typeof st[pi] !== "number" || typeof st[pi + 1] !== "number") break;
+                    pts.push(Math.max(0, Math.min(1000, Math.round(st[pi]))),
+                             Math.max(0, Math.min(1000, Math.round(st[pi + 1]))));
+                  }
+                  if (pts.length >= 4) strokes.push(pts);
+                });
+                if (strokes.length) out[qi] = strokes;
+              });
+            }
+            return out;
+          })()
         };
       }
       function loadAttempts() {
@@ -11947,6 +11984,68 @@
         });
         ctx.globalCompositeOperation = "source-over";
       }
+
+      /* Solutions par mera rough kaam (12 Dec 2026): test ke dauraan
+         likha/banaya rough kaam result ke saath save hota hai, hal ke
+         neeche dikhta hai — apna hisaab hal se milane ke liye. */
+      function roughCountOf(r) {
+        var seen = {}, n = 0;
+        [r && r.rough, r && r.roughDraw].forEach(function (o) {
+          if (o && typeof o === "object") Object.keys(o).forEach(function (k) {
+            if (!seen[k] && o[k] && (!Array.isArray(o[k]) || o[k].length)) {
+              seen[k] = 1; n++;
+            }
+          });
+        });
+        return n;
+      }
+      function roughSolHtml(r, i, en) {
+        var txt = (r.rough && typeof r.rough[i] === "string") ? r.rough[i] : "";
+        var strokes = (r.roughDraw && Array.isArray(r.roughDraw[i]))
+          ? r.roughDraw[i] : [];
+        if (!txt && !strokes.length) return "";
+        return '<section class="sol-rough" aria-label="' +
+          (en ? "My rough work" : "मेरा रफ काम") + '">' +
+          '<h3 class="sol-rough-head">✏️ ' +
+          (en ? "My Rough Work" : "मेरा रफ काम") + '</h3>' +
+          '<p class="sol-rough-note">' + (en
+            ? "Compare it with the solution above — where did your working differ?"
+            : "ऊपर के हल से मिलाकर देखें — आपका हिसाब कहाँ अलग हुआ?") + '</p>' +
+          (txt ? '<pre class="sol-rough-text">' + esc(txt) + '</pre>' : '') +
+          (strokes.length
+            ? '<canvas id="sol-rough-canvas" width="1200" height="620" role="img" aria-label="' +
+              (en ? "My rough drawing for this question"
+                  : "इस सवाल के लिए मेरी रफ आकृति") + '"></canvas>'
+            : '') +
+          '</section>';
+      }
+      function roughSolDraw(r, i) {
+        var cv = document.getElementById("sol-rough-canvas");
+        if (!cv || !cv.getContext) return;
+        var ctx = cv.getContext("2d");
+        if (!ctx) return;
+        var strokes = (r.roughDraw && r.roughDraw[i]) || [];
+        ctx.lineCap = "round"; ctx.lineJoin = "round";
+        strokes.forEach(function (st) {
+          if (!Array.isArray(st) || st.length < 4) return;
+          ctx.globalCompositeOperation =
+            st[0] === -1 ? "destination-out" : "source-over";
+          ctx.strokeStyle = ER_ROUGH_COLORS[st[0]] || ER_ROUGH_COLORS[0];
+          ctx.lineWidth = Math.max(1, (st[1] || 6) * cv.width / 1000);
+          ctx.beginPath();
+          ctx.moveTo(st[2] * cv.width / 1000, st[3] * cv.height / 1000);
+          if (st.length === 4) {
+            ctx.lineTo(st[2] * cv.width / 1000 + 0.1,
+                       st[3] * cv.height / 1000 + 0.1);
+          }
+          for (var k = 4; k + 1 < st.length; k += 2) {
+            ctx.lineTo(st[k] * cv.width / 1000,
+                       st[k + 1] * cv.height / 1000);
+          }
+          ctx.stroke();
+        });
+        ctx.globalCompositeOperation = "source-over";
+      }
       function roughDrawBind(s) {
         var box = document.getElementById("rough-box");
         if (!box) return;
@@ -12796,7 +12895,9 @@
           totalQ: t.questions.length, effQ: t.questions.filter(function (q) { return !q.del; }).length,
           minutes: t.minutes, marksEach: t.marksEach, negLabel: t.negLabel,
           attemptedAt: Date.now(), attemptNo: attemptNo, rating: s.rating || 0,
-          savedQs: {}, helpful: {}, reports: Object.assign({}, s.reports || {}), reattempt: {}
+          savedQs: {}, helpful: {}, reports: Object.assign({}, s.reports || {}), reattempt: {},
+          rough: (function () { var o = {}; Object.keys(s.rough || {}).forEach(function (k) { if (s.rough[k]) o[k] = s.rough[k]; }); return o; })(),
+          roughDraw: (function () { var o = {}; Object.keys(s.roughDraw || {}).forEach(function (k) { if (s.roughDraw[k] && s.roughDraw[k].length) o[k] = JSON.parse(JSON.stringify(s.roughDraw[k])); }); return o; })()
         };
         if (!t.retryOnly) { attempts.unshift(result); storeAttempts(); }
         if (t.dailyKey) recordDailyDone(t, result);
@@ -18606,6 +18707,7 @@
           if (solState.filter === "incorrect") return st === "bad";
           if (solState.filter === "unattempted") return st === "skip";
           if (solState.filter === "saved") return !!(r.savedQs && r.savedQs[pi]);
+          if (solState.filter === "rough") return !!((r.rough && r.rough[pi]) || (r.roughDraw && r.roughDraw[pi] && r.roughDraw[pi].length));
           return true;
         }
         /* फ़िल्टर-आधारित Solutions नेविगेशन — फ़िल्टर लगने पर Previous/Next
@@ -18668,7 +18770,7 @@
 
         var solMatch = solMatchList();
         var solMatchPos = solMatch.indexOf(i) + 1;
-        var solFilterLabel = { correct: "सही", incorrect: "गलत", unattempted: "छूटे", saved: "Saved" }[solState.filter] || "";
+        var solFilterLabel = { correct: "सही", incorrect: "गलत", unattempted: "छूटे", saved: "Saved", rough: (lang === "en" || window.erUiLangPref === "en") ? "Rough Work" : "रफ काम वाले" }[solState.filter] || "";
         var solFilterPill = "";
         if (solState.filter !== "all" && solFilterLabel) {
           solFilterPill = '<span class="meta-pill">फ़िल्टर: ' + solFilterLabel + ' · <span class="num">' + (solMatchPos > 0 ? solMatchPos + " / " + solMatch.length : solMatch.length + " सवाल") + '</span></span> ';
@@ -18692,11 +18794,13 @@
             (solState.reattemptOn && r.reattempt[i] != null
               ? '<p class="lang-note" style="margin-top:14px;">Re-attempt: ' + (r.reattempt[i] === q.a && !q.del ? 'सही जवाब ✓' : 'गलत जवाब — सही विकल्प हरा (green) दिखाया गया है।') + '</p>'
               : '') +
-            solHtml;
+            solHtml +
+            roughSolHtml(r, i, lang === "en" || window.erUiLangPref === "en");
         }
 
         var solFilterOpts = [["all", "Filter: All"], ["correct", "Filter: Correct"], ["incorrect", "Filter: Incorrect"], ["unattempted", "Filter: Unattempted"]];
         if (t.theme === "yct") solFilterOpts.push(["saved", "Filter: Saved"]);
+        if (roughCountOf(r) > 0) solFilterOpts.push(["rough", "Filter: Rough Work (" + roughCountOf(r) + ")"]);
         var summaryRowsHtml = getSections(t).map(function (sec, k) {
           var st = sectionStats(t, r, sec);
           return '<tr><td data-label="S. No." class="num">' + (k + 1) + '</td><td data-label="Section">' + esc(sec.name) + '</td>' +
@@ -18794,6 +18898,7 @@
           '</div>';
 
         bindStars(function (v) { r.rating = v; storeAttempts(); });
+        roughSolDraw(r, i);
         document.getElementById("player-back").addEventListener("click", function () { renderAnalysis(r, t); });
         document.getElementById("player-analytics").addEventListener("click", function () { renderAnalysis(r, t); });
         var langSel = document.getElementById("player-lang");
