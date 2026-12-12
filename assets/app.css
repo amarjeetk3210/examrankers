@@ -2234,3 +2234,116 @@ a{color:var(--primary)}
   .er-sf-clear{margin-left:0}
 }
 @media(prefers-reduced-motion:reduce){.er-sf-chip{transition:none}.er-sf-chip:hover{transform:none}}
+
+/* Mobile test fix (12 Dec 2026) */
+@media (max-width: 760px) {
+  html, body { overflow-x: clip; }
+  body { -webkit-tap-highlight-color: transparent; }
+  button, .opt-row, .opt, .pal-tile, select, input, textarea {
+    touch-action: manipulation;
+  }
+  select, input, textarea { font-size: 16px; }
+  /* upar ki patti chhoti: ek line, title kata hua, stars chhupe */
+  .tb-topbar { flex-wrap: nowrap; padding: 6px 10px; gap: 8px; min-height: 52px; }
+  .tb-back { width: 44px; height: 44px; }
+  .tb-title-wrap { flex: 1 1 auto; min-width: 0; }
+  .tb-title-wrap b { font-size: 15.5px; }
+  .tb-title-wrap span { max-width: 100%; font-size: 12.5px; }
+  .tb-top-right { flex: 0 0 auto; flex-wrap: nowrap; gap: 8px; margin-left: 0; }
+  .tb-top-right .rate-wrap { display: none; }
+  .fullscreen-btn { padding: 8px 10px; min-height: 44px; }
+  .fullscreen-btn .fs-label { display: none; }
+  .analytics-tab { padding: 9px 12px; min-height: 44px; font-size: 13px; }
+  /* section patti ek line mein, side scroll */
+  .tb-sections { flex-wrap: nowrap; padding: 6px 10px; gap: 10px; }
+  .sections-label { display: none; }
+  .section-pill { white-space: nowrap; padding: 6px 14px; font-size: 14px; }
+  .tb-sections-right { flex-wrap: nowrap; margin-left: auto; }
+  .view-select { min-height: 44px; max-width: 46vw; }
+  .q-prog { top: 0; }
+  /* sawal wala hissa */
+  .q-area { padding: 12px 12px 18px; }
+  .q-head-row { gap: 8px 12px; padding-bottom: 10px; margin-bottom: 12px; }
+  .q-no { font-size: 16.5px; }
+  .q-timer { font-size: 16px; }
+  /* tools ek hi line mein side-scroll, sawal turant dikhe */
+  .q-tools {
+    order: 3; flex: 1 1 100%; margin-left: 0; flex-wrap: nowrap;
+    overflow-x: auto; overflow-y: hidden; padding-bottom: 4px;
+    scrollbar-width: none; -webkit-overflow-scrolling: touch;
+  }
+  .q-tools::-webkit-scrollbar { display: none; }
+  .q-tools .tool-btn, .q-tools .tool-text-btn {
+    flex: 0 0 auto; min-height: 44px; white-space: nowrap;
+  }
+  .player-page .q-text { font-size: 17.5px; line-height: 1.55; margin-bottom: 14px; }
+  .player-page[data-qfont="0"] .q-text { font-size: 16px; }
+  .player-page[data-qfont="2"] .q-text { font-size: 20px; }
+  .q-text table, .opt-text table, .sol-body table {
+    display: block; max-width: 100%; overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .q-text img, .opt-text img, .sol-body img { max-width: 100%; height: auto; }
+  .opt-rows { gap: 10px; }
+  .opt-row {
+    min-height: 58px; padding: 14px 12px; font-size: 16px;
+    align-items: center; border-width: 1.5px;
+  }
+  .opt-row .radio { width: 26px; height: 26px; }
+  .elim-btn { width: 42px; min-height: 58px; }
+  .conf-pill { min-height: 44px; }
+  /* neeche ke button: hamesha dikhen, do saaf kataar */
+  .player-footer {
+    display: grid; grid-template-columns: 1fr 1.25fr 1fr;
+    gap: 8px; padding: 9px 10px calc(9px + env(safe-area-inset-bottom));
+  }
+  .player-footer .footer-time { display: none; }
+  .player-footer .kbd-hint { display: none; }
+  .foot-btn { min-height: 50px; padding: 10px 6px; font-size: 14.5px; width: 100%; }
+  .foot-submit { margin-left: 0; }
+  .player-footer .pal-toggle { grid-column: 1 / 3; }
+  .player-footer #btn-qpaper { grid-column: 3 / 4; }
+  /* palette sheet: band karne ka button, bade tile */
+  .palette-rail[aria-label="Question palette"] { max-height: 78dvh; }
+  .palette-head {
+    display: flex; align-items: center; gap: 10px;
+    position: sticky; top: 0; z-index: 2;
+  }
+  .pal-close {
+    margin-left: auto; appearance: none; border: 0; cursor: pointer;
+    width: 44px; height: 44px; border-radius: 10px; font: inherit;
+    font-size: 18px; font-weight: 800; background: rgba(18,58,109,.1);
+    color: inherit; display: none; align-items: center; justify-content: center;
+  }
+  .pal-grid2 { grid-template-columns: repeat(5, 1fr); gap: 10px; }
+  .pal-tile { height: 48px; font-size: 16px; }
+  .legend-grid { grid-template-columns: 1fr 1fr; }
+  /* instructions */
+  .instr-tabs { overflow-x: auto; scrollbar-width: none; }
+  .instr-tabs::-webkit-scrollbar { display: none; }
+  .instr-tab { flex: 0 0 auto; min-height: 52px; }
+  .instr-footer {
+    padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+  }
+  .instr-foot-btns { flex: 1 1 100%; margin-left: 0; }
+  .instr-foot-btns .btn, .instr-foot-btns button {
+    flex: 1; min-height: 50px;
+  }
+  .instr-lang-select { min-height: 48px; }
+  /* result / solutions */
+  .tb-card { padding: 16px 14px; }
+  .sol-tabs { overflow-x: auto; scrollbar-width: none; gap: 16px; }
+  .sol-tabs::-webkit-scrollbar { display: none; }
+  .sol-tab { flex: 0 0 auto; min-height: 46px; }
+  .modal-overlay { padding: 10px; align-items: flex-end; }
+  .modal-card { max-height: calc(100dvh - 20px); }
+  .modal-actions .cyan-btn, .modal-actions .outline-cyan-btn,
+  .modal-foot .cyan-btn, .modal-foot .outline-cyan-btn {
+    flex: 1 1 40%; min-height: 50px; padding-left: 10px; padding-right: 10px;
+  }
+  .report-tiles { grid-template-columns: 1fr 1fr; gap: 10px; }
+  .helpful-btn { min-height: 48px; flex: 1; }
+}
+@media (max-width: 900px) {
+  .pal-close { display: inline-flex; }
+}

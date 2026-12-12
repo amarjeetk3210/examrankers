@@ -10795,6 +10795,13 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
           });
           return;
         }
+        if (t.closest("[data-pal-close]")) {
+          var railC = document.querySelector('.palette-rail[aria-label="Question palette"]');
+          if (railC) railC.classList.remove("sheet-open");
+          var tglC = document.querySelector("[data-pal-toggle]");
+          if (tglC) tglC.setAttribute("aria-expanded", "false");
+          return;
+        }
         var palTgl = t.closest("[data-pal-toggle]");
         if (palTgl) {
           var rail = document.querySelector('.palette-rail[aria-label="Question palette"]');
@@ -12390,7 +12397,7 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
           '<div class="player-main">' +
             '<section class="q-area">' + leftHtml + '</section>' +
             '<aside class="palette-rail" aria-label="Question palette">' +
-              '<div class="palette-head">SECTION: ' + esc(getSections(t)[sectionIndexOf(t, i)].name) + '</div>' +
+              '<div class="palette-head"><span>SECTION: ' + esc(getSections(t)[sectionIndexOf(t, i)].name) + '</span>' +'<button class="pal-close" type="button" data-pal-close aria-label="सवाल सूची बंद करें">✕</button></div>' +
               '<div class="palette-body">' +
                 '<div class="legend-grid">' +
                   legendItem("answered") + legendItem("marked") +
@@ -18591,7 +18598,7 @@ main.wrap:has(.tb-home){padding-top:10px;padding-bottom:18px}
                   '<span class="row"><span class="speed-dot-lg spd-ontime-wrong"></span>On Time but not Correct</span>' +
                 '</div>' +
               '</div>' +
-              '<div class="palette-head">SECTION: ' + esc(getSections(t)[sectionIndexOf(t, i)].name) + '</div>' +
+              '<div class="palette-head"><span>SECTION: ' + esc(getSections(t)[sectionIndexOf(t, i)].name) + '</span>' +'<button class="pal-close" type="button" data-pal-close aria-label="सवाल सूची बंद करें">✕</button></div>' +
               '<div class="palette-body">' + solSecProgHtml + '<div class="pal-grid2">' + palHtml + '</div></div>' +
             '</aside>' +
           '</div>' +
