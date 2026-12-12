@@ -4,7 +4,8 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light" />
-    <link rel="icon" type="image/png" href="assets/icon-192.png" />
+    <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon-64.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png" />
     <title>SSC GD Constable मॉक टेस्ट — ExamRankers</title>
     <meta name="description" content="SSC GD Constable के असली पिछले साल के पेपर — फ्री मॉक टेस्ट, हिंदी व English, सेक्शन-वार विश्लेषण के साथ।" />
     <meta name="theme-color" content="#0c1a36" />
@@ -20,7 +21,9 @@
     <meta property="og:title" content="SSC GD Constable मॉक टेस्ट — ExamRankers" />
     <meta property="og:description" content="SSC GD Constable के असली पिछले साल के पेपर — फ्री मॉक टेस्ट, हिंदी व English, सेक्शन-वार विश्लेषण के साथ।" />
     <meta property="og:url" content="https://examrankers.github.io/ssc-gd.html" />
-    <meta name="twitter:card" content="summary" />
+    <meta property="og:image" content="https://examrankers.github.io/assets/og-image.jpg" />
+    <meta name="twitter:image" content="https://examrankers.github.io/assets/og-image.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Hind:wght@400;500;600;700&family=Archivo:wght@600;700;800&family=Poppins:wght@500;600;700&family=Mukta:wght@400;500;600;700;800&family=Tiro+Devanagari+Hindi:ital@0;1&display=swap" rel="stylesheet" />
@@ -117,13 +120,13 @@
       .side-brand { width: 100%; padding: 2px 6px 20px; }
       .brand-mark {
         width: 40px; height: 40px; border-radius: 11px; flex: 0 0 auto;
-        background: linear-gradient(145deg, #1e56d8, #0a9b7e);
+        background: transparent;
         display: flex; align-items: center; justify-content: center; color: #fff;
       }
-      .brand-mark svg { width: 23px; height: 23px; }
+      .brand-mark img { width: 100%; height: 100%; display: block; border-radius: inherit; }
       .brand-text { line-height: 1.12; }
       .brand-text b { display: block; color: #fff; font-family: "Poppins", "Hind", sans-serif; font-size: 21px; font-weight: 700; letter-spacing: .01em; white-space: nowrap; }
-      .brand-text b em { font-style: normal; color: #3ddbb9; }
+      .brand-text b em { font-style: normal; color: #fb923c; }
       .brand-text span { display: block; color: #98a2b5; font-size: 11.5px; font-weight: 600; letter-spacing: .03em; white-space: nowrap; }
       .side-group { margin-bottom: 24px; }
       .side-label { font-family: "Poppins", "Hind", sans-serif; font-size: 11.5px; font-weight: 700; letter-spacing: .12em; color: #7e8798; margin: 0 10px 8px; }
@@ -170,7 +173,7 @@
       .icon-btn svg { width: 22px; height: 22px; }
       .topbar-brand { display: none; flex: 0 0 auto; }
       .topbar-brand .brand-text b { color: #141a24; font-size: 19px; }
-      .topbar-brand .brand-text b em { color: #0a9b7e; }
+      .topbar-brand .brand-text b em { color: #ea580c; }
 
       .header-search {
         flex: 1 1 auto; max-width: 640px; height: 44px;
@@ -1724,6 +1727,7 @@
       .er-final-cta h2{margin:0 0 8px;font-family:"Poppins","Hind",sans-serif;font-size:clamp(20px,3vw,27px)}
       .er-final-cta p{margin:0 0 20px;color:#c9d8ee}
       .er-login-card{padding:28px 26px 24px;text-align:center;position:relative}
+      .er-login-logo{width:64px;height:64px;border-radius:16px;display:block;margin:0 auto 12px}
       .er-login-card h2{margin:0 0 8px;font-family:"Poppins","Hind",sans-serif;font-size:22px;color:#141a24}
       .er-login-card p{margin:0 auto 18px;color:var(--muted);font-size:15px;max-width:42ch}
       .er-google-btn{appearance:none;cursor:pointer;width:100%;min-height:52px;background:#fff;border:1.5px solid #c3ccd9;border-radius:10px;font:inherit;font-weight:700;font-size:16px;color:#1f2a37;display:flex;align-items:center;justify-content:center;gap:11px}
@@ -2022,7 +2026,7 @@ html{scroll-behavior:auto}
     <div class="shell" id="shell">
       <aside class="sidebar" id="sidebar" aria-label="मुख्य मेनू">
         <button class="brand side-brand" id="brand-home" type="button" aria-label="ExamRankers — Home">
-          <span class="brand-mark"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="4" y="12" width="4.5" height="8" rx="1.2" opacity=".55"/><rect x="9.75" y="8" width="4.5" height="12" rx="1.2" opacity=".8"/><rect x="15.5" y="4" width="4.5" height="16" rx="1.2"/></svg></span>
+          <span class="brand-mark"><img src="assets/logo-mark.webp" alt="" width="40" height="40" /></span>
           <span class="brand-text"><b>Exam<em>Rankers</em></b><span>सरकारी परीक्षाओं के असली प्रश्न-पत्र</span></span>
         </button>
         <nav id="side-nav" aria-label="साइट नेविगेशन"></nav>
@@ -2034,7 +2038,7 @@ html{scroll-behavior:auto}
           <div class="topbar-in">
             <button class="icon-btn" id="menu-btn" type="button" aria-label="मेनू खोलें" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M4 6.5h16M4 12h16M4 17.5h16"/></svg></button>
             <button class="brand topbar-brand" id="brand-home-m" type="button" aria-label="ExamRankers — Home">
-              <span class="brand-mark"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="4" y="12" width="4.5" height="8" rx="1.2" opacity=".55"/><rect x="9.75" y="8" width="4.5" height="12" rx="1.2" opacity=".8"/><rect x="15.5" y="4" width="4.5" height="16" rx="1.2"/></svg></span>
+              <span class="brand-mark"><img src="assets/logo-mark.webp" alt="" width="40" height="40" /></span>
               <span class="brand-text"><b>Exam<em>Rankers</em></b></span>
             </button>
             <nav class="topnav" aria-label="मुख्य"><button type="button" data-er-scroll="series-sections">टेस्ट सीरीज़</button><button type="button" data-pyq-bank>प्रश्न बैंक</button><button type="button" data-pyq-analysis>PYQ Analysis</button></nav>
@@ -2091,6 +2095,7 @@ html{scroll-behavior:auto}
     <div class="modal-overlay" id="er-login-modal" hidden role="dialog" aria-modal="true" aria-labelledby="er-login-title">
       <div class="modal-card narrow er-login-card">
         <button class="er-login-close" id="er-login-close" type="button" aria-label="बंद करें">✕</button>
+        <img class="er-login-logo" src="assets/logo-mark.webp" alt="ExamRankers" width="64" height="64" />
         <h2 id="er-login-title">टेस्ट के लिए लॉगिन करो</h2>
         <p>अभी 100% फ्री।</p>
         <button class="er-google-btn" id="er-google-btn" type="button"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.611 20.083H42V20H24v8h11.303c-1.649 4.657-6.08 8-11.303 8-6.627 0-12-5.373-12-12s5.373-12 12-12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4 12.955 4 4 12.955 4 24s8.955 20 20 20 20-8.955 20-20c0-1.341-.138-2.65-.389-3.917z"/><path fill="#FF3D00" d="m6.306 14.691 6.571 4.819C14.655 15.108 18.961 12 24 12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4 16.318 4 9.656 8.337 6.306 14.691z"/><path fill="#4CAF50" d="M24 44c5.166 0 9.86-1.977 13.409-5.192l-6.19-5.238C29.211 35.091 26.715 36 24 36c-5.202 0-9.619-3.317-11.283-7.946l-6.522 5.025C9.505 39.556 16.227 44 24 44z"/><path fill="#1976D2" d="M43.611 20.083H42V20H24v8h11.303c-.792 2.237-2.231 4.166-4.087 5.571.001-.001.002-.001.003-.002l6.19 5.238C36.971 39.205 44 34 44 24c0-1.341-.138-2.65-.389-3.917z"/></svg><span>Google से लॉगिन करो</span></button>
