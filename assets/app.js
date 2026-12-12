@@ -45,6 +45,24 @@
         };
         document.head.appendChild(s);
       }
+
+      /* Admin Panel site control (12 Dec 2026): chhota module, async
+         load — pehla page bhari nahi. Draft badlaav sirf admin ke
+         device par preview; Firebase setup ke baad sabke liye live. */
+      var erSiteControlLoading = null;
+      function erLoadSiteControl() {
+        if (window.erSiteControlCatalog) return Promise.resolve(true);
+        if (erSiteControlLoading) return erSiteControlLoading;
+        erSiteControlLoading = new Promise(function (resolve) {
+          var s = document.createElement("script");
+          s.src = "assets/site-control.js"; s.async = true;
+          s.onload = function () { resolve(true); };
+          s.onerror = function () { resolve(false); };
+          document.head.appendChild(s);
+        });
+        return erSiteControlLoading;
+      }
+      erLoadSiteControl();
       document.addEventListener("click", function (e) {
         if (ER_PRACTICE_LOADED) return;
         var t = e.target;
@@ -129,7 +147,15 @@
         } catch (e) {}
       }
       window.erCatalogReady = function (rows) {
+        if (!window.erSiteControlCatalog && !window.__erSCWaited) {
+          window.__erSCWaited = true;
+          erLoadSiteControl().then(function () { window.erCatalogReady(rows); });
+          return;
+        }
         CATEGORIES = erBuildCategories(rows);
+        if (window.erSiteControlCatalog) {
+          try { CATEGORIES = window.erSiteControlCatalog(CATEGORIES); } catch (e) {}
+        }
         attempts = loadAttempts();
         erRefreshShellCounts();
         var appEl = document.getElementById("app");
@@ -275,7 +301,12 @@
             ok = entryLoaded(findCat(testId));
           }
           delete tbSrcLoading[c.__src];
-          queue.forEach(function (f) { f(ok); });
+          erLoadSiteControl().then(function () {
+            if (ok && window.erSiteControlTest) {
+              try { window.erSiteControlTest(findCat(testId)); } catch (e) {}
+            }
+            queue.forEach(function (f) { f(ok); });
+          });
         };
         s.onerror = function () {
           delete tbSrcLoading[c.__src];

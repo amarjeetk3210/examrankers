@@ -4,138 +4,813 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Login Record — ExamRankers</title>
+<title>Admin Panel — ExamRankers</title>
 <link rel="icon" href="assets/favicon-64.png">
 <style>
   * { box-sizing: border-box; }
   body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
          background:#0d1530; color:#eef1ff; }
-  header { background:linear-gradient(120deg,#141e4a,#3b2fb0); padding:18px 16px;
-           display:flex; align-items:center; gap:12px; }
+  header { background:linear-gradient(120deg,#141e4a,#3b2fb0); padding:16px;
+           display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
   header img { width:44px; height:44px; border-radius:10px; object-fit:contain; }
   header h1 { font-size:20px; margin:0; }
   header h1 span { color:#ff8a1e; }
   header p { margin:2px 0 0; font-size:13px; opacity:.85; }
-  main { max-width:860px; margin:0 auto; padding:18px 14px 40px; }
+  header .sp { flex:1; }
+  main { max-width:980px; margin:0 auto; padding:16px 12px 48px; }
   .card { background:#fff; color:#16204a; border-radius:14px; padding:18px;
-          box-shadow:0 8px 28px rgba(0,0,0,.35); }
-  .card h2 { margin:0 0 8px; font-size:18px; }
-  .card p { margin:6px 0; line-height:1.6; font-size:15px; }
-  a.btn { display:inline-block; margin-top:12px; background:#ff8a1e; color:#fff;
-          text-decoration:none; font-weight:700; padding:11px 18px; border-radius:10px; }
-  .count { font-size:15px; margin:0 0 12px; }
+          box-shadow:0 8px 28px rgba(0,0,0,.35); margin-bottom:16px; }
+  .card h2 { margin:0 0 10px; font-size:18px; }
+  .card h3 { margin:16px 0 8px; font-size:16px; }
+  .card p, .card li { line-height:1.65; font-size:15px; }
+  .tabs { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px; }
+  .tabs button { border:0; cursor:pointer; font:inherit; font-weight:700;
+    padding:10px 14px; border-radius:999px; background:#1c2a5e; color:#dbe4ff; }
+  .tabs button.on { background:#ff8a1e; color:#1a1200; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:12px; }
+  .stat { background:#eef1ff; border-radius:12px; padding:14px; text-align:center; }
+  .stat b { display:block; font-size:24px; color:#3b2fb0; }
+  .stat span { font-size:13px; color:#4a5578; }
+  button.btn, a.btn { display:inline-block; border:0; cursor:pointer; font:inherit;
+    background:#ff8a1e; color:#fff; text-decoration:none; font-weight:700;
+    padding:10px 16px; border-radius:10px; margin:4px 4px 4px 0; }
+  button.btn.alt { background:#3b2fb0; }
+  button.btn.ghost { background:#eef1ff; color:#16204a; }
+  button.btn.danger { background:#c62828; }
+  button.btn:disabled { opacity:.45; cursor:not-allowed; }
+  input[type=text], input[type=search], input[type=number], textarea, select {
+    width:100%; font:inherit; padding:10px; border:1px solid #c6cdf0;
+    border-radius:10px; margin:4px 0 10px; background:#fff; color:#16204a; }
+  textarea { min-height:74px; }
+  label { font-weight:700; font-size:14px; display:block; margin-top:8px; }
+  .row { display:flex; gap:10px; flex-wrap:wrap; }
+  .row > div { flex:1; min-width:160px; }
   .tablewrap { overflow-x:auto; }
-  table { border-collapse:collapse; width:100%; min-width:560px; font-size:14px; }
-  th, td { text-align:left; padding:10px 8px; border-bottom:1px solid #e3e7f7;
+  table { border-collapse:collapse; width:100%; min-width:520px; font-size:14px; }
+  th, td { text-align:left; padding:9px 8px; border-bottom:1px solid #e3e7f7;
            vertical-align:top; word-break:break-word; }
   th { color:#3b2fb0; }
-  .empty { text-align:center; padding:26px 10px; color:#4a5578; }
-  @media (max-width:480px) { header h1 { font-size:18px; } .card { padding:14px; } }
+  .note { background:#fff4e5; border:1px solid #ffd9a8; border-radius:10px;
+          padding:12px 14px; margin:10px 0; }
+  .ok { background:#e8f7ee; border:1px solid #a9dfc0; border-radius:10px;
+        padding:12px 14px; margin:10px 0; }
+  .qitem { border:1px solid #e3e7f7; border-radius:12px; padding:12px; margin:10px 0; }
+  .qitem .qt { font-weight:700; }
+  .muted { color:#4a5578; font-size:13px; }
+  .hidden { display:none !important; }
+  @media (max-width:520px) { header h1 { font-size:18px; } .card { padding:14px; }
+    .tabs button { padding:9px 11px; font-size:14px; } }
 </style>
 </head>
 <body>
 <header>
   <img src="assets/logo-mark.webp" alt="ExamRankers">
   <div>
-    <h1>Exam<span>Rankers</span> — Login Record</h1>
-    <p>कौन-कौन लॉगिन हुआ · सिर्फ़ admin के लिए</p>
+    <h1>Exam<span>Rankers</span> — Admin Panel</h1>
+    <p>सब कुछ control करो · सिर्फ़ admin के लिए · अभी 100% फ्री</p>
   </div>
+  <div class="sp"></div>
+  <a class="btn alt" href="./">Site खोलो</a>
 </header>
 <main>
-  <div class="card" id="box">
-    <h2>जाँच हो रही है…</h2>
-    <p>एक पल रुकिए।</p>
+  <div class="card" id="gate"><h2>जाँच हो रही है…</h2><p>एक पल रुकिए।</p></div>
+  <div id="panel" class="hidden">
+    <nav class="tabs" id="tabs">
+      <button type="button" data-tab="dash" class="on">Dashboard</button>
+      <button type="button" data-tab="login">Login हुए लोग</button>
+      <button type="button" data-tab="tests">Test और सवाल</button>
+      <button type="button" data-tab="newtest">नया Test</button>
+      <button type="button" data-tab="setting">Site Setting</button>
+      <button type="button" data-tab="score">Score / Attempt</button>
+      <button type="button" data-tab="save">Save / Live करो</button>
+    </nav>
+
+    <section class="card tabpage" id="tab-dash">
+      <h2>Site की गिनती</h2>
+      <div class="grid" id="stats"><p>गिनती आ रही है…</p></div>
+      <p class="muted" id="dash-note"></p>
+      <h3>तुरंत काम</h3>
+      <button class="btn" type="button" data-goto="tests">सवाल edit करो</button>
+      <button class="btn alt" type="button" data-goto="newtest">नया test जोड़ो</button>
+      <button class="btn ghost" type="button" data-goto="setting">घोषणा लगाओ</button>
+      <button class="btn ghost" type="button" data-goto="save">बदलाव live करो</button>
+    </section>
+
+    <section class="card tabpage hidden" id="tab-login">
+      <h2>Login हुए लोग</h2>
+      <div id="login-box"><p>देख रहे हैं…</p></div>
+    </section>
+
+    <section class="card tabpage hidden" id="tab-tests">
+      <h2>Test खोजो, सवाल देखो और edit करो</h2>
+      <input type="search" id="test-search" placeholder="Test का नाम लिखो, जैसे SSC CGL या ALP">
+      <div id="test-results"></div>
+      <div id="test-open"></div>
+    </section>
+
+    <section class="card tabpage hidden" id="tab-newtest">
+      <h2>नया Test जोड़ो</h2>
+      <p>नया test बनाकर सवाल जोड़ो। Save करने पर यह draft में रहेगा;
+         live करने का रास्ता <b>Save / Live करो</b> में है।</p>
+      <label>Test का नाम</label>
+      <input type="text" id="nt-name" placeholder="जैसे मेरा नया Practice Test">
+      <label>English नाम</label>
+      <input type="text" id="nt-en" placeholder="My New Practice Test">
+      <div class="row">
+        <div><label>समय (मिनट)</label><input type="number" id="nt-min" value="30" min="1"></div>
+        <div><label>Negative marking</label><input type="text" id="nt-neg" value="0.25"></div>
+      </div>
+      <div id="nt-questions"></div>
+      <button class="btn ghost" type="button" id="nt-add-q">+ सवाल जोड़ो</button>
+      <button class="btn" type="button" id="nt-save">नया Test save करो</button>
+      <div id="nt-msg"></div>
+      <h3>मेरे जोड़े test</h3>
+      <div id="nt-list"></div>
+    </section>
+
+    <section class="card tabpage hidden" id="tab-setting">
+      <h2>Site Setting</h2>
+      <label>घोषणा (site के सबसे ऊपर दिखेगी)</label>
+      <input type="text" id="set-ann" maxlength="300"
+             placeholder="जैसे नया test आ गया है">
+      <label>Maintenance संदेश (लिखोगे तो site बंद दिखेगी, admin को नहीं)</label>
+      <textarea id="set-maint" maxlength="500"
+        placeholder="खाली छोड़ो तो site आम चलेगी"></textarea>
+      <button class="btn" type="button" id="set-save">Setting save करो</button>
+      <button class="btn ghost" type="button" id="set-clear">दोनों हटाओ</button>
+      <div id="set-msg"></div>
+      <h3>छुपाए हुए test</h3>
+      <div id="hidden-list"></div>
+      <p class="muted">किसी test को छुपाना हो तो <b>Test और सवाल</b> में
+        test खोलकर “Test छुपाओ” दबाओ।</p>
+    </section>
+
+    <section class="card tabpage hidden" id="tab-score">
+      <h2>Score / Attempt</h2>
+      <p class="muted">ये इस device/browser पर दिए गए test के score हैं।
+        दूसरे लोगों के score server setup के बाद ही दिखेंगे — अभी कोई
+        server record नहीं है, इसलिए यहाँ सिर्फ़ तुम्हारे attempt हैं।</p>
+      <div id="attempt-box"></div>
+    </section>
+
+    <section class="card tabpage hidden" id="tab-save">
+      <h2>Save / Live करो</h2>
+      <div id="save-state"></div>
+      <h3>बदलाव कहाँ save होते हैं</h3>
+      <p>Panel के हर बदलाव पहले इस device के <b>draft</b> में save होते हैं
+         और तुम्हें site पर preview दिखता है। सबके लिए live करने के दो रास्ते हैं:</p>
+      <ol>
+        <li><b>अभी का रास्ता:</b> नीचे से बदलाव वाली file download करो और
+            Muse को भेज दो — Muse उसे site में लगाकर live कर देगा।</li>
+        <li><b>Setup के बाद:</b> Firebase setup पूरा होते ही नीचे
+            “सबके लिए live करो” button चालू हो जाएगा; फिर panel से
+            save करते ही बदलाव सबको दिखेंगे।</li>
+      </ol>
+      <button class="btn" type="button" id="dl-edits">बदलाव file download करो</button>
+      <button class="btn alt" type="button" id="live-edits">सबके लिए live करो</button>
+      <label>बदलाव file वापस लाओ (import)</label>
+      <input type="file" id="import-edits" accept=".json,application/json">
+      <button class="btn danger" type="button" id="clear-edits">सारे draft बदलाव हटाओ</button>
+      <div id="save-msg"></div>
+      <h3>Setup के step (एक बार, तुम्हारे account से)</h3>
+      <ol>
+        <li>console.firebase.google.com पर अपने Gmail से login करके
+            free project <b>ExamRankers</b> बनाओ। Card नहीं लगेगा।</li>
+        <li>Web app जोड़ो; वहाँ दिखा config (apiKey, authDomain,
+            projectId, appId) Muse को दो — ये secret नहीं है।</li>
+        <li>Authentication में Google login चालू करो और authorized
+            domain में <b>examrankers.github.io</b> जोड़ो।</li>
+        <li>Firestore Database बनाकर Muse के दिए rules लगाओ —
+            login list और site control सिर्फ़ admin बदल पाएगा।</li>
+        <li>Google Cloud में OAuth consent screen को Publish करो,
+            ताकि दूसरे लोग भी login कर सकें।</li>
+      </ol>
+      <p class="muted">Password या OTP कभी किसी को मत दो। Panel में
+         कोई token नहीं रखा जाता।</p>
+    </section>
   </div>
 </main>
 <script src="assets/login-record.js"></script>
+<script src="assets/site-control.js"></script>
+<script src="assets/catalog-index.js"></script>
 <script>
 (function () {
   "use strict";
-  var box = document.getElementById("box");
-  function show(title, paras, btn) {
-    box.innerHTML = "";
-    var h = document.createElement("h2"); h.textContent = title; box.appendChild(h);
-    (paras || []).forEach(function (t) {
-      var p = document.createElement("p"); p.textContent = t; box.appendChild(p);
+  var $ = function (id) { return document.getElementById(id); };
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c];
     });
-    if (btn) {
-      var a = document.createElement("a");
-      a.className = "btn"; a.href = btn.href; a.textContent = btn.text;
-      box.appendChild(a);
-    }
   }
-  function fmt(d) {
-    if (!d) return "—";
-    try {
-      return d.toLocaleString("hi-IN", { day:"numeric", month:"short", year:"numeric",
-        hour:"numeric", minute:"2-digit" });
-    } catch (e) { return String(d); }
+  function fmtDate(ts) {
+    if (!ts) return "—";
+    var d = (ts instanceof Date) ? ts : new Date(ts);
+    if (isNaN(d)) return "—";
+    try { return d.toLocaleString("hi-IN", { day:"numeric", month:"short",
+      year:"numeric", hour:"numeric", minute:"2-digit" }); }
+    catch (e) { return String(d); }
   }
   var profile = null;
   try { profile = JSON.parse(localStorage.getItem("erProfile") || "null"); } catch (e) {}
   var email = profile && profile.email ? String(profile.email).trim().toLowerCase() : "";
-  var admin = window.erLoginRecordAdminEmail || "";
+  var admin = window.erLoginRecordAdminEmail || "amarjitkumar3210@gmail.com";
+  var gate = $("gate");
 
   if (!email) {
-    show("पहले लॉगिन करो",
-      ["यह page सिर्फ़ admin के लिए है। पहले ExamRankers पर अपने admin email से Google लॉगिन करो, फिर यह page खोलो।"],
-      { href: "./", text: "ExamRankers खोलो" });
+    gate.innerHTML = "<h2>पहले लॉगिन करो</h2><p>यह Admin Panel सिर्फ़ admin " +
+      "के लिए है। पहले ExamRankers पर अपने admin email से Google लॉगिन " +
+      "करो, फिर यह page खोलो।</p>" +
+      '<a class="btn" href="./">ExamRankers खोलो</a>';
     return;
   }
   if (email !== admin) {
-    show("यह page सिर्फ़ admin के लिए है",
-      ["इस account (" + email + ") को login list देखने की अनुमति नहीं है।"]);
+    gate.innerHTML = "<h2>यह panel सिर्फ़ admin के लिए है</h2><p>इस account (" +
+      esc(email) + ") को Admin Panel खोलने की अनुमति नहीं है।</p>" +
+      '<a class="btn" href="./">ExamRankers खोलो</a>';
     return;
   }
-  if (!window.erLoginRecordConfigured || !window.erLoginRecordConfigured()) {
-    show("Setup अभी बाकी है",
-      ["Admin page तैयार है, पर login record का setup अभी पूरा नहीं हुआ है — इसलिए अभी कोई record नहीं है और कोई list नहीं दिखेगी।",
-       "Setup पूरा होते ही, जो भी site पर लॉगिन करेगा उसका नाम, email और समय यहाँ दिखने लगेगा।"]);
-    return;
+  gate.classList.add("hidden");
+  $("panel").classList.remove("hidden");
+
+  /* ---------- draft data ---------- */
+  function control() {
+    var d = window.erSiteControlData ? window.erSiteControlData() : {};
+    d.announcement = d.announcement || "";
+    d.maintenance = d.maintenance || "";
+    d.hiddenTests = Array.isArray(d.hiddenTests) ? d.hiddenTests : [];
+    d.customTests = Array.isArray(d.customTests) ? d.customTests : [];
+    d.edits = (d.edits && typeof d.edits === "object") ? d.edits : {};
+    return d;
   }
-  show("List आ रही है…", ["एक पल रुकिए।"]);
-  window.erLoginRecordList().then(function (rows) {
-    box.innerHTML = "";
-    var h = document.createElement("h2"); h.textContent = "लॉगिन हुए लोग"; box.appendChild(h);
-    var c = document.createElement("p"); c.className = "count";
-    c.textContent = "कुल " + rows.length + " लोग लॉगिन हुए हैं।";
-    box.appendChild(c);
-    if (!rows.length) {
-      var e = document.createElement("p"); e.className = "empty";
-      e.textContent = "अभी कोई लॉगिन record नहीं है। कोई site पर लॉगिन करेगा तो यहाँ दिखेगा।";
-      box.appendChild(e);
+  var ctrl = control();
+  function saveDraft(msgEl, text) {
+    if (window.erSiteControlSaveDraft) window.erSiteControlSaveDraft(ctrl);
+    renderSaveState(); renderHidden(); renderCustomList();
+    if (msgEl) msgEl.innerHTML = '<div class="ok">' + esc(text ||
+      "Draft save हो गया। तुम्हें site पर preview दिखेगा; सबके लिए " +
+      "live करने का रास्ता Save / Live करो में है।") + "</div>";
+  }
+  function editCount() {
+    var n = 0;
+    Object.keys(ctrl.edits).forEach(function (id) {
+      var e = ctrl.edits[id] || {};
+      n += Object.keys(e.edit || {}).length +
+           (e.add || []).length + (e.del || []).length;
+    });
+    return n;
+  }
+
+  /* ---------- tabs ---------- */
+  function showTab(name) {
+    var btns = document.querySelectorAll("#tabs button");
+    btns.forEach(function (b) { b.classList.toggle("on", b.dataset.tab === name); });
+    document.querySelectorAll(".tabpage").forEach(function (s) {
+      s.classList.toggle("hidden", s.id !== "tab-" + name);
+    });
+    window.scrollTo(0, 0);
+  }
+  $("tabs").addEventListener("click", function (e) {
+    var b = e.target.closest("button[data-tab]");
+    if (b) showTab(b.dataset.tab);
+  });
+  document.querySelectorAll("[data-goto]").forEach(function (b) {
+    b.addEventListener("click", function () { showTab(b.dataset.goto); });
+  });
+
+  /* ---------- dashboard ---------- */
+  var catalog = Array.isArray(window.__ER_CATALOG) ? window.__ER_CATALOG : [];
+  function renderStats() {
+    var tests = catalog.length, qs = 0, eff = 0, pyq = 0;
+    catalog.forEach(function (r) {
+      qs += r[11] || 0; eff += r[12] || 0;
+      if (/original paper/i.test(r[2] || "")) pyq++;
+    });
+    var html = "";
+    [[tests, "कुल Test"], [qs, "कुल सवाल"], [pyq, "Original Paper"],
+     [eff, "अंक वाले सवाल"], [qs - eff, "अंक से बाहर सवाल"],
+     [editCount(), "Draft सवाल बदलाव"],
+     [ctrl.customTests.length, "मेरे जोड़े test"],
+     [ctrl.hiddenTests.length, "छुपाए test"]].forEach(function (s) {
+      html += '<div class="stat"><b>' + Number(s[0]).toLocaleString("hi-IN") +
+              "</b><span>" + esc(s[1]) + "</span></div>";
+    });
+    $("stats").innerHTML = html;
+    $("dash-note").textContent =
+      "Detailed solution की आख़िरी गिनती (12 Dec 2026): 71,809 सवाल " +
+      "detailed, करीब 3,476 छोटे बचे हैं। Panel हर test file खोलकर " +
+      "गिनती नहीं करता, इसलिए ये गिनती batch report से है।";
+  }
+  renderStats();
+
+  /* ---------- login list ---------- */
+  function renderLogin() {
+    var box = $("login-box");
+    if (!window.erLoginRecordConfigured || !window.erLoginRecordConfigured()) {
+      box.innerHTML =
+        '<div class="note"><b>Setup अभी बाकी है।</b> Login record का ' +
+        "setup पूरा नहीं हुआ है, इसलिए अभी कोई list नहीं है और कोई " +
+        "झूठा data नहीं दिखाया जा रहा। अभी site पर सिर्फ़ तुम्हारा " +
+        "email login हो सकता है।</div>" +
+        "<p>Setup के step <b>Save / Live करो</b> में लिखे हैं। Setup " +
+        "पूरा होते ही यहाँ दिखेगा: कुल कितने लोग, कौन-कौन email, " +
+        "पहला और आख़िरी login, और कितनी बार login हुआ।</p>" +
+        '<button class="btn" type="button" id="login-goto-save">Setup step देखो</button>';
+      $("login-goto-save").addEventListener("click", function () { showTab("save"); });
       return;
     }
-    var wrap = document.createElement("div"); wrap.className = "tablewrap";
-    var table = document.createElement("table");
-    var thead = document.createElement("thead");
-    thead.innerHTML = "<tr><th>नाम</th><th>Email</th><th>आख़िरी लॉगिन</th><th>पहला लॉगिन</th><th>कितनी बार</th></tr>";
-    table.appendChild(thead);
-    var tbody = document.createElement("tbody");
-    rows.forEach(function (r) {
-      var tr = document.createElement("tr");
-      [r.name || "—", r.email || "—", fmt(r.lastLogin), fmt(r.firstLogin),
-       String(r.loginCount || 1)].forEach(function (v) {
-        var td = document.createElement("td"); td.textContent = v; tr.appendChild(td);
-      });
-      tbody.appendChild(tr);
+    box.innerHTML = "<p>List आ रही है…</p>";
+    window.erLoginRecordList().then(function (rows) {
+      var html = "<p><b>कुल " + rows.length + " लोग login हुए हैं।</b></p>";
+      if (!rows.length) {
+        html += "<p>अभी कोई login record नहीं है।</p>";
+      } else {
+        html += '<div class="tablewrap"><table><thead><tr><th>नाम</th>' +
+          "<th>Email</th><th>आख़िरी login</th><th>पहला login</th>" +
+          "<th>कितनी बार</th></tr></thead><tbody>";
+        rows.forEach(function (r) {
+          html += "<tr><td>" + esc(r.name || "—") + "</td><td>" +
+            esc(r.email || "—") + "</td><td>" + esc(fmtDate(r.lastLogin)) +
+            "</td><td>" + esc(fmtDate(r.firstLogin)) + "</td><td>" +
+            esc(r.loginCount || 1) + "</td></tr>";
+        });
+        html += "</tbody></table></div>";
+      }
+      box.innerHTML = html;
+    }).catch(function (err) {
+      var m = err && err.message;
+      box.innerHTML = '<div class="note">' + esc(
+        m === "not-logged-in" ? "Record देखने के लिए site पर admin email से एक बार फिर Google login करो।" :
+        m === "not-admin" ? "इस account को login list देखने की अनुमति नहीं है।" :
+        "List नहीं आ पाई। Internet जाँचकर page दोबारा खोलो।") + "</div>";
     });
-    table.appendChild(tbody);
-    wrap.appendChild(table);
-    box.appendChild(wrap);
-  }).catch(function (err) {
-    var m = err && err.message;
-    if (m === "not-logged-in") {
-      show("फिर से लॉगिन करो",
-        ["Record देखने के लिए ExamRankers पर admin email से एक बार फिर Google लॉगिन करो, फिर यह page खोलो।"],
-        { href: "./", text: "ExamRankers खोलो" });
-    } else if (m === "not-admin") {
-      show("यह page सिर्फ़ admin के लिए है",
-        ["इस account को login list देखने की अनुमति नहीं है।"]);
-    } else {
-      show("List नहीं आ पाई",
-        ["Internet जाँचकर page दोबारा खोलो। फिर भी न आए तो setup की जाँच करनी होगी।"]);
+  }
+  renderLogin();
+
+  /* ---------- test search / open / edit ---------- */
+  var openTest = null; /* {row, full} */
+  function testName(r) { return r[1] || r[0]; }
+  function renderTestResults(q) {
+    q = String(q || "").trim().toLowerCase();
+    var box = $("test-results");
+    if (!q) { box.innerHTML = '<p class="muted">ऊपर test का नाम लिखो। ' +
+      "कुल " + catalog.length.toLocaleString("hi-IN") + " test हैं।</p>"; return; }
+    var hits = catalog.filter(function (r) {
+      return (String(r[1]) + " " + String(r[2] || "") + " " + r[0])
+        .toLowerCase().indexOf(q) >= 0;
+    }).slice(0, 30);
+    if (!hits.length) { box.innerHTML = "<p>कोई test नहीं मिला।</p>"; return; }
+    var html = '<div class="tablewrap"><table><thead><tr><th>Test</th>' +
+      "<th>सवाल</th><th></th></tr></thead><tbody>";
+    hits.forEach(function (r) {
+      html += "<tr><td>" + esc(testName(r)) + '<br><span class="muted">' +
+        esc(r[0]) + "</span></td><td>" + esc(r[11]) + "</td>" +
+        '<td><button class="btn alt" type="button" data-open-test="' +
+        esc(r[0]) + '">खोलो</button></td></tr>';
+    });
+    box.innerHTML = html + "</tbody></table></div>";
+    box.querySelectorAll("[data-open-test]").forEach(function (b) {
+      b.addEventListener("click", function () { openTestById(b.dataset.openTest); });
+    });
+  }
+  $("test-search").addEventListener("input", function () {
+    renderTestResults(this.value);
+  });
+  renderTestResults("");
+
+  function loadTestFile(id, cb) {
+    var g = "__TB_" + id;
+    if (window[g] && window[g].length) { cb(window[g][0]); return; }
+    var s = document.createElement("script");
+    s.src = "assets/t/" + encodeURIComponent(id) + ".js";
+    s.onload = function () {
+      cb(window[g] && window[g].length ? window[g][0] : null);
+    };
+    s.onerror = function () { cb(null); };
+    document.head.appendChild(s);
+  }
+  function draftQuestions(id, full) {
+    var qs = (full.questions || []).map(function (q) {
+      return JSON.parse(JSON.stringify(q));
+    });
+    var ed = ctrl.edits[id];
+    if (ed) {
+      Object.keys(ed.edit || {}).forEach(function (k) {
+        var i = parseInt(k, 10);
+        if (i >= 0 && i < qs.length) qs[i] = ed.edit[k];
+      });
+      (ed.add || []).forEach(function (q) { qs.push(q); });
+      if ((ed.del || []).length) {
+        var del = {}; ed.del.forEach(function (i) { del[i] = true; });
+        qs = qs.filter(function (_q, i) { return !del[i]; });
+      }
     }
+    return qs;
+  }
+  function openTestById(id) {
+    var row = catalog.filter(function (r) { return r[0] === id; })[0];
+    var box = $("test-open");
+    box.innerHTML = "<p>Test खुल रहा है…</p>";
+    loadTestFile(id, function (full) {
+      if (!full) {
+        box.innerHTML = '<div class="note">यह test नहीं खुल पाया। ' +
+          "Internet जाँचकर फिर कोशिश करो।</div>";
+        return;
+      }
+      openTest = { row: row, full: full };
+      renderOpenTest();
+    });
+  }
+  function qForm(prefix, q) {
+    q = q || { q:"", qe:"", o:["","","",""], oe:["","","",""], a:0, e:"", ee:"" };
+    var o = Array.isArray(q.o) ? q.o : [];
+    var oe = Array.isArray(q.oe) ? q.oe : [];
+    var html = '<label>सवाल (Hindi)</label><textarea id="' + prefix + '-q">' +
+      esc(q.q || "") + "</textarea>" +
+      '<label>Question (English)</label><textarea id="' + prefix + '-qe">' +
+      esc(q.qe || "") + "</textarea>";
+    for (var i = 0; i < 4; i++) {
+      html += '<div class="row"><div><label>विकल्प ' + "ABCD"[i] +
+        ' (Hindi)</label><input type="text" id="' + prefix + "-o" + i +
+        '" value="' + esc(o[i] || "") + '"></div>' +
+        '<div><label>Option ' + "ABCD"[i] +
+        ' (English)</label><input type="text" id="' + prefix + "-oe" + i +
+        '" value="' + esc(oe[i] || "") + '"></div></div>';
+    }
+    html += '<label>सही जवाब</label><select id="' + prefix + '-a">';
+    for (var j = 0; j < 4; j++) {
+      html += '<option value="' + j + '"' + (q.a === j ? " selected" : "") +
+        ">" + "ABCD"[j] + "</option>";
+    }
+    html += '</select><label>Solution (Hindi)</label><textarea id="' +
+      prefix + '-e">' + esc(q.e || "") + "</textarea>" +
+      '<label>Solution (English)</label><textarea id="' + prefix + '-ee">' +
+      esc(q.ee || "") + "</textarea>";
+    return html;
+  }
+  function readQForm(prefix, base) {
+    var q = base ? JSON.parse(JSON.stringify(base)) : {};
+    q.q = $(prefix + "-q").value.trim();
+    q.qe = $(prefix + "-qe").value.trim();
+    q.o = [0,1,2,3].map(function (i) { return $(prefix + "-o" + i).value.trim(); });
+    q.oe = [0,1,2,3].map(function (i) { return $(prefix + "-oe" + i).value.trim(); });
+    q.a = parseInt($(prefix + "-a").value, 10) || 0;
+    q.e = $(prefix + "-e").value.trim();
+    q.ee = $(prefix + "-ee").value.trim();
+    if (!q.qe) delete q.qe;
+    if (q.oe.every(function (x) { return !x; })) delete q.oe;
+    if (!q.ee) delete q.ee;
+    return q;
+  }
+  function renderOpenTest() {
+    var box = $("test-open");
+    var full = openTest.full, id = full.id;
+    var qs = draftQuestions(id, full);
+    var hidden = ctrl.hiddenTests.indexOf(id) >= 0;
+    var html = "<h3>" + esc(full.name || id) + "</h3>" +
+      '<p class="muted">' + esc(full.en || "") + " · " + qs.length +
+      " सवाल (draft बदलाव समेत)</p>" +
+      '<input type="search" id="q-search" placeholder="इस test में सवाल खोजो">' +
+      '<button class="btn ghost" type="button" id="test-hide">' +
+      (hidden ? "Test वापस दिखाओ" : "Test छुपाओ") + "</button>" +
+      '<button class="btn alt" type="button" id="q-add-open">+ नया सवाल जोड़ो</button>' +
+      '<div id="q-add-box"></div><div id="q-list"></div>';
+    box.innerHTML = html;
+    $("test-hide").addEventListener("click", function () {
+      var i = ctrl.hiddenTests.indexOf(id);
+      if (i >= 0) ctrl.hiddenTests.splice(i, 1);
+      else ctrl.hiddenTests.push(id);
+      saveDraft(null); renderStats(); renderOpenTest();
+    });
+    $("q-add-open").addEventListener("click", function () {
+      var b = $("q-add-box");
+      b.innerHTML = '<div class="qitem"><p class="qt">नया सवाल</p>' +
+        qForm("addq", null) +
+        '<button class="btn" type="button" id="q-add-save">सवाल जोड़ो</button>' +
+        '<div id="q-add-msg"></div></div>';
+      $("q-add-save").addEventListener("click", function () {
+        var q = readQForm("addq", null);
+        if (!q.q || q.o.some(function (x) { return !x; })) {
+          $("q-add-msg").innerHTML =
+            '<div class="note">सवाल और चारों विकल्प लिखना ज़रूरी है।</div>';
+          return;
+        }
+        ctrl.edits[id] = ctrl.edits[id] || { edit:{}, add:[], del:[] };
+        ctrl.edits[id].add = ctrl.edits[id].add || [];
+        ctrl.edits[id].add.push(q);
+        saveDraft(null); renderStats(); renderOpenTest();
+      });
+    });
+    function renderQs(filter) {
+      filter = String(filter || "").trim().toLowerCase();
+      var list = $("q-list");
+      var shown = 0, html2 = "";
+      qs.forEach(function (q, i) {
+        if (filter && String(q.q || "").toLowerCase().indexOf(filter) < 0 &&
+            String(q.qe || "").toLowerCase().indexOf(filter) < 0) return;
+        if (shown >= 50) return;
+        shown++;
+        html2 += '<div class="qitem"><p class="qt">Q.' + (i + 1) + " " +
+          esc(String(q.q || "").slice(0, 220)) + "</p>" +
+          '<p class="muted">सही जवाब: ' + esc("ABCD"[q.a] || "?") +
+          (q.del || q.unv ? " · अंक से बाहर" : "") + "</p>" +
+          '<button class="btn ghost" type="button" data-q-edit="' + i +
+          '">Edit करो</button>' +
+          '<button class="btn danger" type="button" data-q-del="' + i +
+          '">सवाल हटाओ</button>' +
+          '<div id="q-edit-' + i + '"></div></div>';
+      });
+      list.innerHTML = html2 || "<p>कोई सवाल नहीं मिला।</p>";
+      list.querySelectorAll("[data-q-edit]").forEach(function (b) {
+        b.addEventListener("click", function () {
+          var i = parseInt(b.dataset.qEdit, 10);
+          var holder = $("q-edit-" + i);
+          holder.innerHTML = qForm("eq" + i, qs[i]) +
+            '<button class="btn" type="button" id="q-save-' + i +
+            '">बदलाव save करो</button><div id="q-msg-' + i + '"></div>';
+          $("q-save-" + i).addEventListener("click", function () {
+            var q = readQForm("eq" + i, qs[i]);
+            if (!q.q || q.o.some(function (x) { return !x; })) {
+              $("q-msg-" + i).innerHTML =
+                '<div class="note">सवाल और चारों विकल्प ज़रूरी हैं।</div>';
+              return;
+            }
+            /* draft index ko asal index se jodo: add hue sawal aakhir mein */
+            var baseN = (full.questions || []).length;
+            ctrl.edits[id] = ctrl.edits[id] || { edit:{}, add:[], del:[] };
+            if (i < baseN && !(ctrl.edits[id].del || []).length) {
+              ctrl.edits[id].edit = ctrl.edits[id].edit || {};
+              ctrl.edits[id].edit[i] = q;
+            } else {
+              /* hataye/jode sawalon ke baad index badal jata hai —
+                 poora test draft ke roop mein rakho */
+              var all = qs.slice(); all[i] = q;
+              ctrl.edits[id] = { edit:{}, add: all.slice(baseN),
+                                 del: [] };
+              for (var k = 0; k < baseN; k++) {
+                if (JSON.stringify(all[k]) !==
+                    JSON.stringify((full.questions || [])[k])) {
+                  ctrl.edits[id].edit[k] = all[k];
+                }
+              }
+            }
+            saveDraft(null); renderStats(); renderOpenTest();
+          });
+        });
+      });
+      list.querySelectorAll("[data-q-del]").forEach(function (b) {
+        b.addEventListener("click", function () {
+          var i = parseInt(b.dataset.qDel, 10);
+          if (!window.confirm("Q." + (i + 1) + " हटाना है?")) return;
+          var baseN = (full.questions || []).length;
+          ctrl.edits[id] = ctrl.edits[id] || { edit:{}, add:[], del:[] };
+          if (i < baseN && !(ctrl.edits[id].add || []).length) {
+            ctrl.edits[id].del = ctrl.edits[id].del || [];
+            if (ctrl.edits[id].del.indexOf(i) < 0) ctrl.edits[id].del.push(i);
+            if (ctrl.edits[id].edit) delete ctrl.edits[id].edit[i];
+          } else {
+            var all = qs.slice(); all.splice(i, 1);
+            ctrl.edits[id] = { edit:{}, add: all.slice(baseN), del: [] };
+            for (var k = 0; k < Math.min(baseN, all.length); k++) {
+              if (JSON.stringify(all[k]) !==
+                  JSON.stringify((full.questions || [])[k])) {
+                ctrl.edits[id].edit[k] = all[k];
+              }
+            }
+            for (var d = all.length; d < baseN; d++) ctrl.edits[id].del.push(d);
+          }
+          saveDraft(null); renderStats(); renderOpenTest();
+        });
+      });
+    }
+    renderQs("");
+    $("q-search").addEventListener("input", function () { renderQs(this.value); });
+  }
+
+  /* ---------- naya test ---------- */
+  var ntCount = 0;
+  function addNtQuestion() {
+    ntCount++;
+    var div = document.createElement("div");
+    div.className = "qitem";
+    div.innerHTML = '<p class="qt">सवाल ' + ntCount + "</p>" +
+      qForm("ntq" + ntCount, null);
+    $("nt-questions").appendChild(div);
+  }
+  addNtQuestion();
+  $("nt-add-q").addEventListener("click", addNtQuestion);
+  $("nt-save").addEventListener("click", function () {
+    var name = $("nt-name").value.trim();
+    if (!name) {
+      $("nt-msg").innerHTML = '<div class="note">Test का नाम लिखो।</div>';
+      return;
+    }
+    var questions = [];
+    for (var i = 1; i <= ntCount; i++) {
+      if (!$("ntq" + i + "-q")) continue;
+      var q = readQForm("ntq" + i, null);
+      if (!q.q) continue;
+      if (q.o.some(function (x) { return !x; })) {
+        $("nt-msg").innerHTML = '<div class="note">सवाल ' + i +
+          " के चारों विकल्प लिखो।</div>";
+        return;
+      }
+      questions.push(q);
+    }
+    if (!questions.length) {
+      $("nt-msg").innerHTML = '<div class="note">कम से कम एक सवाल लिखो।</div>';
+      return;
+    }
+    var id = "admin-" + Date.now().toString(36);
+    ctrl.customTests.push({
+      id: id, name: name, en: $("nt-en").value.trim(),
+      minutes: parseInt($("nt-min").value, 10) || 30,
+      neg: parseFloat($("nt-neg").value) || 0,
+      negLabel: $("nt-neg").value.trim() || "0",
+      marksEach: 1, questions: questions
+    });
+    saveDraft($("nt-msg"), "नया test draft में save हो गया (" +
+      questions.length + " सवाल)। Live करने का रास्ता Save / Live करो में है।");
+    renderStats();
+  });
+  function renderCustomList() {
+    var box = $("nt-list");
+    if (!box) return;
+    if (!ctrl.customTests.length) {
+      box.innerHTML = '<p class="muted">अभी कोई नया test नहीं जोड़ा।</p>';
+      return;
+    }
+    var html = "";
+    ctrl.customTests.forEach(function (t, i) {
+      html += '<div class="qitem"><p class="qt">' + esc(t.name) + "</p>" +
+        '<p class="muted">' + (t.questions || []).length + " सवाल · " +
+        esc(t.id) + "</p>" +
+        '<button class="btn danger" type="button" data-nt-del="' + i +
+        '">Test हटाओ</button></div>';
+    });
+    box.innerHTML = html;
+    box.querySelectorAll("[data-nt-del]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        ctrl.customTests.splice(parseInt(b.dataset.ntDel, 10), 1);
+        saveDraft(null); renderStats();
+      });
+    });
+  }
+  renderCustomList();
+
+  /* ---------- setting ---------- */
+  $("set-ann").value = ctrl.announcement || "";
+  $("set-maint").value = ctrl.maintenance || "";
+  $("set-save").addEventListener("click", function () {
+    ctrl.announcement = $("set-ann").value.trim();
+    ctrl.maintenance = $("set-maint").value.trim();
+    saveDraft($("set-msg"));
+  });
+  $("set-clear").addEventListener("click", function () {
+    ctrl.announcement = ""; ctrl.maintenance = "";
+    $("set-ann").value = ""; $("set-maint").value = "";
+    saveDraft($("set-msg"), "घोषणा और maintenance हटा दिए।");
+  });
+  function renderHidden() {
+    var box = $("hidden-list");
+    if (!box) return;
+    if (!ctrl.hiddenTests.length) {
+      box.innerHTML = '<p class="muted">कोई test छुपा नहीं है।</p>';
+      return;
+    }
+    var html = "";
+    ctrl.hiddenTests.forEach(function (id) {
+      var row = catalog.filter(function (r) { return r[0] === id; })[0];
+      html += '<div class="qitem"><p class="qt">' +
+        esc(row ? testName(row) : id) + "</p>" +
+        '<button class="btn ghost" type="button" data-unhide="' + esc(id) +
+        '">वापस दिखाओ</button></div>';
+    });
+    box.innerHTML = html;
+    box.querySelectorAll("[data-unhide]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        var i = ctrl.hiddenTests.indexOf(b.dataset.unhide);
+        if (i >= 0) ctrl.hiddenTests.splice(i, 1);
+        saveDraft(null); renderStats();
+      });
+    });
+  }
+  renderHidden();
+
+  /* ---------- score / attempt ---------- */
+  function renderAttempts() {
+    var box = $("attempt-box");
+    var list = [];
+    try {
+      list = JSON.parse(localStorage.getItem("test-book-attempts-v1") || "[]");
+    } catch (e) {}
+    if (!Array.isArray(list) || !list.length) {
+      box.innerHTML = "<p>इस device पर अभी कोई attempt नहीं है।</p>";
+      return;
+    }
+    list = list.slice().sort(function (a, b) {
+      return (b.attemptedAt || 0) - (a.attemptedAt || 0);
+    });
+    var html = '<div class="tablewrap"><table><thead><tr><th>Test</th>' +
+      "<th>Score</th><th>सही / गलत / छूटे</th><th>समय</th><th></th>" +
+      "</tr></thead><tbody>";
+    list.forEach(function (r, i) {
+      html += "<tr><td>" + esc(r.name || r.testId) + "</td><td>" +
+        esc(r.score) + " / " + esc(r.max) + "</td><td>" +
+        esc(r.correct) + " / " + esc(r.wrong) + " / " + esc(r.skipped) +
+        "</td><td>" + esc(fmtDate(r.attemptedAt)) + "</td>" +
+        '<td><button class="btn danger" type="button" data-att-del="' + i +
+        '">हटाओ</button></td></tr>';
+    });
+    box.innerHTML = html + "</tbody></table></div>";
+    box.querySelectorAll("[data-att-del]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        var i = parseInt(b.dataset.attDel, 10);
+        if (!window.confirm("यह attempt हटाना है?")) return;
+        list.splice(i, 1);
+        try { localStorage.setItem("test-book-attempts-v1",
+          JSON.stringify(list)); } catch (e) {}
+        renderAttempts();
+      });
+    });
+  }
+  renderAttempts();
+
+  /* ---------- save / live ---------- */
+  function renderSaveState() {
+    var box = $("save-state");
+    if (!box) return;
+    var configured = window.erLoginRecordConfigured &&
+      window.erLoginRecordConfigured();
+    box.innerHTML =
+      '<div class="' + (configured ? "ok" : "note") + '">' +
+      (configured
+        ? "<b>Setup पूरा है।</b> “सबके लिए live करो” दबाते ही बदलाव सबको दिखेंगे।"
+        : "<b>Setup अभी बाकी है।</b> बदलाव draft में save हैं और तुम्हें " +
+          "preview दिखेगा। सबके लिए live करने के लिए बदलाव file " +
+          "download करके Muse को भेजो, या नीचे के setup step पूरे करो।") +
+      "</div><p>Draft बदलाव: सवाल " + editCount() + " · नए test " +
+      ctrl.customTests.length + " · छुपाए test " + ctrl.hiddenTests.length +
+      " · घोषणा " + (ctrl.announcement ? "है" : "नहीं") +
+      " · maintenance " + (ctrl.maintenance ? "है" : "नहीं") + "</p>";
+    $("live-edits").disabled = !configured;
+  }
+  renderSaveState();
+  $("dl-edits").addEventListener("click", function () {
+    var blob = new Blob([JSON.stringify(ctrl, null, 2)],
+      { type: "application/json" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "examrankers-admin-badlaav.json";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+    $("save-msg").innerHTML = '<div class="ok">File download हो गई। ' +
+      "इसे Muse को भेज दो, Muse site में लगाकर live कर देगा।</div>";
+  });
+  $("live-edits").addEventListener("click", function () {
+    if (!window.erSiteControlSaveRemote) return;
+    $("save-msg").innerHTML = "<p>Live हो रहा है…</p>";
+    window.erSiteControlSaveRemote(ctrl).then(function () {
+      $("save-msg").innerHTML =
+        '<div class="ok">हो गया — बदलाव सबके लिए live हैं।</div>';
+    }).catch(function (err) {
+      var m = err && err.message;
+      $("save-msg").innerHTML = '<div class="note">' + esc(
+        m === "setup-pending" ? "Setup अभी बाकी है।" :
+        m === "not-logged-in" ? "Site पर admin email से फिर login करो।" :
+        m === "not-admin" ? "इस account को live करने की अनुमति नहीं है।" :
+        "Live नहीं हो पाया। Internet जाँचकर फिर कोशिश करो।") + "</div>";
+    });
+  });
+  $("import-edits").addEventListener("change", function () {
+    var f = this.files && this.files[0];
+    if (!f) return;
+    var reader = new FileReader();
+    reader.onload = function () {
+      try {
+        var d = JSON.parse(String(reader.result || ""));
+        ctrl.announcement = String(d.announcement || "");
+        ctrl.maintenance = String(d.maintenance || "");
+        ctrl.hiddenTests = Array.isArray(d.hiddenTests) ? d.hiddenTests : [];
+        ctrl.customTests = Array.isArray(d.customTests) ? d.customTests : [];
+        ctrl.edits = (d.edits && typeof d.edits === "object") ? d.edits : {};
+        $("set-ann").value = ctrl.announcement;
+        $("set-maint").value = ctrl.maintenance;
+        saveDraft($("save-msg"), "File के बदलाव draft में आ गए।");
+        renderStats();
+      } catch (e) {
+        $("save-msg").innerHTML =
+          '<div class="note">यह file सही नहीं है।</div>';
+      }
+    };
+    reader.readAsText(f);
+  });
+  $("clear-edits").addEventListener("click", function () {
+    if (!window.confirm("सारे draft बदलाव हटाने हैं?")) return;
+    ctrl = { announcement:"", maintenance:"", hiddenTests:[],
+             customTests:[], edits:{} };
+    $("set-ann").value = ""; $("set-maint").value = "";
+    saveDraft($("save-msg"), "सारे draft बदलाव हट गए।");
+    renderStats();
   });
 })();
 </script>
